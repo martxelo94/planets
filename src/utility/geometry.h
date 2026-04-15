@@ -21,4 +21,15 @@ int LineToLineIntersection(Vector2 p0, Vector2 d0, Vector2 p1, Vector2 d1, Vecto
 int IsPointInsideTriangle(Vector2 point, Vector2 a, Vector2 b, Vector2 c);
 float DistancePointToLine(Vector2 point, LineSegment lineSegment);
 int IsAtLeftSide(Vector2 point, LineSegment lineSegment);
+
+float ComputeVolume(float mass, float density);
+float ComputeDensity(float mass, float volume);
+float ComputeMass(float density, float volume);
+float ComputeSphereVolume(float radius);
+float ComputeSphereRadiusFromVolume(float volume);
+float ComputeSphereRadiusFromArea(float area);
+float ComputeSphereArea(float radius);
+float ComputeSphereRadiusFromMassAndDensity(float mass, float density);
+float ComputeMassFromSphereRadiusAndDensity(float radius, float density);
+float ComputeDensityFromSphereRadiusAndMass(float radius, float mass);
 #endif

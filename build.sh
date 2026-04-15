@@ -1,2 +1,2 @@
 #!bin/bash
-conan build . --build=missing --profile=debug
+conan build . --build=missing --profile=default

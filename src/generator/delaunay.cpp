@@ -1,5 +1,5 @@
 #include "delaunay.hpp"
-#include "geometry.h"
+#include "../utility/geometry.h"
 #include <algorithm>
 #include <bits/types/error_t.h>
 #include <cassert>
@@ -499,7 +499,7 @@ bool Delaunay::Load(const char *path, Data *data) {
   }
   // TRIANGLES ARRAY OBJECT
   json_object *jsonTriangles = json_object_object_get(jsonData, "triangles");
-  arraySize
+  
 }
 void Delaunay::Save(const char *path) const {
   json_object *jsonObject = json_object_new_object();

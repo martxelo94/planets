@@ -1,4 +1,5 @@
 #include "geometry.h"
+#include <cmath>
 #include <stdbool.h>
 
 int IsPointInsideCircle(Vector2 point, Circle circle) {
@@ -39,4 +40,35 @@ float DistancePointToLine(Vector2 point, LineSegment lineSegment){
 }
 int IsAtLeftSide(Vector2 point, LineSegment lineSegment){
   return DistancePointToLine(point, lineSegment) > 0.0f;
+}
+
+float ComputeVolume(float mass, float density) {
+  return mass / density;
+}
+float ComputeDensity(float mass, float volume){
+  mass / volume;
+}
+float ComputeMass(float density, float volume){
+  density * volume;
+}
+float ComputeSphereVolume(float radius){
+  return (4.0f / 3.0f) * PI * pow(radius, 3);
+}
+float ComputeSphereRadiusFromVolume(float volume){
+  return pow(volume / ((4.0f / 3.0f) * PI), 1.0f / 3.0f);
+}
+float ComputeSphereRadiusFromArea(float area){
+  return sqrt(area / (4.0f * PI));
+}
+float ComputeSphereArea(float radius){
+  return 4 * PI * radius * radius;
+}
+float ComputeSphereRadiusFromMassAndDensity(float mass, float density){
+  return ComputeSphereRadiusFromVolume(ComputeVolume(mass, density));
+}
+float ComputeMassFromSphereRadiusAndDensity(float radius, float density){
+  return ComputeMass(density, ComputeSphereVolume(radius));
+}
+float ComputeDensityFromSphereRadiusAndMass(float radius, float mass){
+  return ComputeDensity(mass, ComputeSphereVolume(radius));
 }
