@@ -1,0 +1,24 @@
+#ifndef GEOMETRY_H
+#define GEOMETRY_H
+
+#include <raymath.h>
+
+typedef struct Circle{
+    Vector2 center;
+    float radius2;
+} Circle;
+typedef struct LineSegment{
+    Vector2 start;
+    Vector2 end;
+} LineSegment;
+typedef struct Triangle{
+    Vector2 a, b, c;
+} Triangle;
+
+int IsPointInsideCircle(Vector2 point, Circle circle);
+Circle GetCircumcircle(Vector2 a, Vector2 b, Vector2 c);
+int LineToLineIntersection(Vector2 p0, Vector2 d0, Vector2 p1, Vector2 d1, Vector2 *intersecionPoint);
+int IsPointInsideTriangle(Vector2 point, Vector2 a, Vector2 b, Vector2 c);
+float DistancePointToLine(Vector2 point, LineSegment lineSegment);
+int IsAtLeftSide(Vector2 point, LineSegment lineSegment);
+#endif
