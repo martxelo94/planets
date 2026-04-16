@@ -8,11 +8,13 @@
 #include <string>
 #include <vector>
 
+#include "../utility/json_utility.hpp"
+
 class Delaunay {
 #pragma region DATA
 public:
-typedef short IndexType;
-typedef long int AdjacencyMapKeyType;
+  typedef short IndexType;
+  typedef long int AdjacencyMapKeyType;
   typedef std::map<AdjacencyMapKeyType, IndexType> AdjacencyMap;
   typedef std::vector<IndexType> VectorIndexType;
   typedef std::vector<VectorIndexType> AdjacencyArray;
@@ -21,6 +23,8 @@ typedef long int AdjacencyMapKeyType;
     AdjacencyArray edges;
     VectorIndexType triangles;
     VectorIndexType triangleAdjacency;
+
+    JSON_PARSE_DECL(Data)
   };
 
 private:
@@ -36,14 +40,16 @@ private:
   struct DistanceComparator {
     const std::vector<Vector2> &points;
     const Vector2 p;
-    DistanceComparator(const std::vector<Vector2> &points, IndexType refPointIdx);
+    DistanceComparator(const std::vector<Vector2> &points,
+                       IndexType refPointIdx);
     bool operator()(IndexType a, IndexType b) const;
   };
-  struct AngleComparator{
+  struct AngleComparator {
     const std::vector<Vector2> &points;
     Vector2 p, lp;
     int dir = 0;
-    AngleComparator(const std::vector<Vector2> &points, Vector2 p, Vector2 lp, bool clockwise = false);
+    AngleComparator(const std::vector<Vector2> &points, Vector2 p, Vector2 lp,
+                    bool clockwise = false);
     bool operator()(IndexType a, IndexType b) const;
   };
 
@@ -102,6 +108,7 @@ private:
   bool SanityChecks();
   bool IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,
                         const VectorIndexType &subset) const;
+
 public:
   static AdjacencyMapKeyType AdjacencyKey(IndexType a, IndexType b);
   static void SplitLong(AdjacencyMapKeyType l, IndexType *a, IndexType *b);
@@ -111,7 +118,7 @@ public:
 #pragma region SAVE/LOAD
 private:
   static std::string GetDataPath(IndexType pointCount);
-  static bool Load(const char *path, Data* data);
+  static bool Load(const char *path, Data *data);
   void Save(const char *path) const;
 
 public:

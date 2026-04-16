@@ -1,5 +1,5 @@
 #include "geometry.h"
-#include <cmath>
+#include <math.h>
 #include <stdbool.h>
 
 int IsPointInsideCircle(Vector2 point, Circle circle) {
@@ -46,10 +46,10 @@ float ComputeVolume(float mass, float density) {
   return mass / density;
 }
 float ComputeDensity(float mass, float volume){
-  mass / volume;
+  return mass / volume;
 }
 float ComputeMass(float density, float volume){
-  density * volume;
+  return density * volume;
 }
 float ComputeSphereVolume(float radius){
   return (4.0f / 3.0f) * PI * pow(radius, 3);

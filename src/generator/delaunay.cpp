@@ -1,5 +1,6 @@
 #include "delaunay.hpp"
 #include "../utility/geometry.h"
+#include "../utility/json_utility.hpp"
 #include <algorithm>
 #include <bits/types/error_t.h>
 #include <cassert>
@@ -12,6 +13,7 @@
 #include <numeric>
 #include <raylib.h>
 #include <raymath.h>
+#include <vector>
 
 #pragma region CONSTRUCTOR
 
@@ -470,6 +472,23 @@ const Delaunay::Data &Delaunay::GetData() const { return data; }
 #pragma endregion
 
 #pragma region SAVE/LOAD
+
+void Delaunay::Data::Load(json_object* jsonObject, const char *key){
+    json_object *jsonData = json_object_object_get(jsonObject, key);
+
+  JsonUtility::Load(jsonData, "edges", &edges);
+  JsonUtility::Load(jsonData, "triangles", &triangles);
+  JsonUtility::Load(jsonData, "triangleAdjacency", &triangleAdjacency);
+}
+void Delaunay::Data::Save(json_object* jsonObject, const char *key) const{
+  json_object* jsonData = json_object_new_object();
+  json_object_object_add(jsonObject, key, jsonData);
+  JsonUtility::Save(jsonData, "edges", edges);
+  JsonUtility::Save(jsonData, "triangles", triangles);
+  JsonUtility::Save(jsonData, "triangleAdjacency", triangleAdjacency);
+}
+
+
 std::string Delaunay::GetDataPath(IndexType pointCount) {
   return TextFormat("resources/planet_data/%i_tiles/triangulation_%i",
                     pointCount, pointCount);
@@ -481,58 +500,12 @@ bool Delaunay::Load(const char *path, Data *data) {
   if (fileData == NULL)
     return false;
   json_object *jsonObject = json_tokener_parse(fileData);
-  // DATA OBJECT
-  json_object *jsonData = json_object_object_get(jsonObject, "data");
-  // EDGES ARRAY OF ARRAYS OBJECT
-  json_object *jsonEdges = json_object_object_get(jsonData, "edges");
-  int arraySize = json_object_array_length(jsonEdges);
-  data->edges.reserve(arraySize);
-  for(int i = 0; i < arraySize; ++i){
-    json_object *jsonEdgesIndexes = json_object_array_get_idx(jsonEdges, i);
-    int arraySize2 = json_object_array_length(jsonEdgesIndexes);
-    data->edges.push_back({});
-    data->edges.back().reserve(arraySize2);
-    for(int j = 0; j < arraySize2; ++j){
-      json_object *jsonEdgeIndex = json_object_array_get_idx(jsonEdgesIndexes, j);
-      data->edges[i].push_back(json_object_get_int(jsonEdgesIndexes));
-    }
-  }
-  // TRIANGLES ARRAY OBJECT
-  json_object *jsonTriangles = json_object_object_get(jsonData, "triangles");
-  
+  data->Load(jsonObject, "data");
+  json_object_put(jsonObject);
 }
 void Delaunay::Save(const char *path) const {
   json_object *jsonObject = json_object_new_object();
-  // DATA OBJECT
-  json_object *jsonData = json_object_new_object();
-  json_object_object_add(jsonObject, "data", jsonData);
-  // EDGES ARRAY OF ARRAYS OBJECT
-  json_object *jsonEdges = json_object_new_array_ext(data.edges.size());
-  json_object_object_add(jsonData, "edges", jsonEdges);
-  for (int i = 0; i < data.edges.size(); ++i) {
-    json_object *jsonEdgesIndexes =
-        json_object_new_array_ext(data.edges[i].size());
-    json_object_array_add(jsonEdges, jsonEdgesIndexes);
-    for (int j = 0; j < data.edges[i].size(); ++j) {
-      json_object *jsonEdgeIndex = json_object_new_int(data.edges[i][j]);
-      json_object_array_add(jsonEdgesIndexes, jsonEdgeIndex);
-    }
-  }
-  // TRIANGLES ARRAY OBJECT
-  json_object *jsonTriangles = json_object_new_array_ext(data.triangles.size());
-  json_object_object_add(jsonData, "triangles", jsonTriangles);
-  for (int i = 0; i < data.triangles.size(); ++i) {
-    json_object *jsonTriangle = json_object_new_int(data.triangles[i]);
-    json_object_array_add(jsonTriangles, jsonTriangle);
-  }
-  // TRIANGLE ADJACENCY ARRAY OBJECT
-  json_object *jsonTriangleAdjacency =
-      json_object_new_array_ext(data.triangleAdjacency.size());
-  json_object_object_add(jsonData, "triangleAdjacency", jsonTriangleAdjacency);
-  for (int i = 0; i < data.triangleAdjacency.size(); ++i) {
-    json_object *jsonTriangle = json_object_new_int(data.triangleAdjacency[i]);
-    json_object_array_add(jsonTriangleAdjacency, jsonTriangle);
-  }
+  data.Save(jsonObject, "data");
 
   // Save to file
   const char *str = json_object_to_json_string(jsonObject);

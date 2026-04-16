@@ -8,6 +8,7 @@ namespace TP{
         STAR,
         Count
     };
+    extern const char *const nameAstroType[AstroType::Count];
 }
 
 #endif
