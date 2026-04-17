@@ -23,8 +23,6 @@ public:
     AdjacencyArray edges;
     VectorIndexType triangles;
     VectorIndexType triangleAdjacency;
-
-    JSON_PARSE_DECL(Data)
   };
 
 private:
@@ -118,13 +116,13 @@ public:
 #pragma region SAVE/LOAD
 private:
   static std::string GetDataPath(IndexType pointCount);
-  static bool Load(const char *path, Data *data);
-  void Save(const char *path) const;
-
+  JSON_FILE_IO_DECL(Delaunay)
 public:
-  static Data Load(IndexType pointCount);
-  void Save() const;
+  bool FromFile(IndexType pointCount);
+  bool ToFile() const;
 #pragma endregion
 };
+
+JSON_PARSE_DECL(Delaunay::Data)
 
 #endif

@@ -3,4 +3,6 @@
 
 #define DEBUG_MODE 1
 
+#define VAR_NAME(var) #var
+
 #endif

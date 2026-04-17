@@ -10,8 +10,9 @@ namespace TP{
         float gravityConstant = 1.0f;
 
         float ComputeEscapeSpeedSq(float mass, float invRadius); 
+        float ComputeEscapeSpeed(float mass, float invRadius); 
 
-        JSON_PARSE_DECL(Physics)
+        JSON_FILE_IO_DECL(Physics)
     };
     extern Physics physics;
 }

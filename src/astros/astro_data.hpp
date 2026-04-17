@@ -40,10 +40,9 @@ public:
 
 private:
   void SetProperties(float mass);
-
-public:
-  JSON_PARSE_DECL(AstroData)
 };
 } // namespace TP
+
+JSON_PARSE_DECL(TP::AstroData)
 
 #endif

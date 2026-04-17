@@ -1,4 +1,5 @@
 #include "delaunay.hpp"
+#include "../definitions.h"
 #include "../utility/geometry.h"
 #include "../utility/json_utility.hpp"
 #include <algorithm>
@@ -473,50 +474,46 @@ const Delaunay::Data &Delaunay::GetData() const { return data; }
 
 #pragma region SAVE/LOAD
 
-void Delaunay::Data::Load(json_object* jsonObject, const char *key){
-    json_object *jsonData = json_object_object_get(jsonObject, key);
-
-  JsonUtility::Load(jsonData, "edges", &edges);
-  JsonUtility::Load(jsonData, "triangles", &triangles);
-  JsonUtility::Load(jsonData, "triangleAdjacency", &triangleAdjacency);
+void JsonUtility ::Load(json_object *jsonObject, Delaunay ::Data *object) {
+  JsonUtility::Load(jsonObject, VAR_NAME(edges), &object->edges);
+  JsonUtility::Load(jsonObject, VAR_NAME(triangles), &object->triangles);
+  JsonUtility::Load(jsonObject, VAR_NAME(triangleAdjacency),
+                    &object->triangleAdjacency);
 }
-void Delaunay::Data::Save(json_object* jsonObject, const char *key) const{
-  json_object* jsonData = json_object_new_object();
-  json_object_object_add(jsonObject, key, jsonData);
-  JsonUtility::Save(jsonData, "edges", edges);
-  JsonUtility::Save(jsonData, "triangles", triangles);
-  JsonUtility::Save(jsonData, "triangleAdjacency", triangleAdjacency);
+json_object *JsonUtility ::Save(const Delaunay ::Data &object) {
+  json_object *jsonObject = json_object_new_object();
+  JsonUtility::Save(jsonObject, VAR_NAME(edges), object.edges);
+  JsonUtility::Save(jsonObject, VAR_NAME(triangles), object.triangles);
+  JsonUtility::Save(jsonObject, VAR_NAME(triangleAdjacency),
+                    object.triangleAdjacency);
+  return jsonObject;
 }
-
 
 std::string Delaunay::GetDataPath(IndexType pointCount) {
   return TextFormat("resources/planet_data/%i_tiles/triangulation_%i",
                     pointCount, pointCount);
 }
-bool Delaunay::Load(const char *path, Data *data) {
-  char *fileData = LoadFileText(path);
-  TraceLog(LOG_INFO, "Load Delaunay:%s\nPATH:%s",
-           fileData != NULL ? "SUCCESS" : "FAIL", path);
-  if (fileData == NULL)
-    return false;
-  json_object *jsonObject = json_tokener_parse(fileData);
-  data->Load(jsonObject, "data");
+bool Delaunay ::FromFile(const char *path) {
+  json_object *jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject != NULL)
+    JsonUtility::Load(jsonObject, VAR_NAME(data), &data);
   json_object_put(jsonObject);
+  return jsonObject != NULL;
 }
-void Delaunay::Save(const char *path) const {
+bool Delaunay ::ToFile(const char *path) const {
   json_object *jsonObject = json_object_new_object();
-  data.Save(jsonObject, "data");
-
-  // Save to file
-  const char *str = json_object_to_json_string(jsonObject);
-  bool success = SaveFileText(path, (char *)str);
-  TraceLog(LOG_INFO, "Save Delaunay:%s\nPATH:%s", success ? "SUCCESS" : "FAIL",
-           path);
+  JsonUtility::Save(jsonObject, VAR_NAME(data), data);
+  bool success = JsonUtility::ToFile(path, jsonObject);
   // Cleanup
   json_object_put(jsonObject);
+  return success;
 }
 
-Delaunay::Data Delaunay::Load(IndexType pointCount) {}
-void Delaunay::Save() const {}
+bool Delaunay::FromFile(IndexType pointCount) {
+  return FromFile(GetDataPath(pointCount).c_str());
+}
+bool Delaunay::ToFile() const {
+  return ToFile(GetDataPath(data.edges.size()).c_str());
+}
 
 #pragma endregion
