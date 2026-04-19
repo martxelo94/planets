@@ -32,4 +32,7 @@ float ComputeSphereArea(float radius);
 float ComputeSphereRadiusFromMassAndDensity(float mass, float density);
 float ComputeMassFromSphereRadiusAndDensity(float radius, float density);
 float ComputeDensityFromSphereRadiusAndMass(float radius, float mass);
+
+Vector3 ProjectVector3ToPlane(Vector3 v, Vector3 n);
+Vector3 ProjectPointToPlane(Vector3 p, Vector3 origin, Vector3 normal);
 #endif

@@ -42,9 +42,8 @@ bool Delaunay::DistanceComparator::operator()(IndexType a, IndexType b) const {
 }
 
 Delaunay::AngleComparator::AngleComparator(const std::vector<Vector2> &points,
-                                           Vector2 p, Vector2 lp,
-                                           bool clockwise)
-    : points(points), p(p), lp(lp), dir(clockwise ? 1 : -1) {}
+                                           Vector2 p, Vector2 lp)
+    : points(points), p(p), lp(lp) {}
 bool Delaunay::AngleComparator::operator()(IndexType a, IndexType b) const {
   float angleA = Vector2Angle(points[a] - p, lp);
   float angleB = Vector2Angle(points[b] - p, lp);
@@ -490,19 +489,18 @@ json_object *JsonUtility ::Save(const Delaunay ::Data &object) {
 }
 
 std::string Delaunay::GetDataPath(IndexType pointCount) {
-  return TextFormat("resources/planet_data/%i_tiles/triangulation_%i",
+  return TextFormat("resources/planet_data/%i_tiles/triangulation_%i.json",
                     pointCount, pointCount);
 }
 bool Delaunay ::FromFile(const char *path) {
   json_object *jsonObject = JsonUtility::FromFile(path);
   if (jsonObject != NULL)
-    JsonUtility::Load(jsonObject, VAR_NAME(data), &data);
+    JsonUtility::Load(jsonObject, &data);
   json_object_put(jsonObject);
   return jsonObject != NULL;
 }
 bool Delaunay ::ToFile(const char *path) const {
-  json_object *jsonObject = json_object_new_object();
-  JsonUtility::Save(jsonObject, VAR_NAME(data), data);
+  json_object *jsonObject = JsonUtility::Save(data);
   bool success = JsonUtility::ToFile(path, jsonObject);
   // Cleanup
   json_object_put(jsonObject);

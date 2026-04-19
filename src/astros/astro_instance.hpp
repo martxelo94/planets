@@ -7,9 +7,15 @@
 namespace TP{
 
     class AstroInstance{
+        public:
         Transform transform;
-
+        Model model;
         AstroData* data;
+protected:
+        virtual void SetAstroVisuals() = 0;
+public:
+        void Generate(AstroData* data);
+        virtual void Draw() const;
     };
 }
 

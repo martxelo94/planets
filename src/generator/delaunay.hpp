@@ -1,9 +1,10 @@
 #ifndef DELAUNAY_H
 #define DELAUNAY_H
 
+#include <raylib.h>
+
 #include <array>
 #include <map>
-#include <raylib.h>
 #include <raymath.h>
 #include <string>
 #include <vector>
@@ -45,9 +46,7 @@ private:
   struct AngleComparator {
     const std::vector<Vector2> &points;
     Vector2 p, lp;
-    int dir = 0;
-    AngleComparator(const std::vector<Vector2> &points, Vector2 p, Vector2 lp,
-                    bool clockwise = false);
+    AngleComparator(const std::vector<Vector2> &points, Vector2 p, Vector2 lp);
     bool operator()(IndexType a, IndexType b) const;
   };
 

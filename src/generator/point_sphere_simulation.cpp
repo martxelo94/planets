@@ -1,0 +1,146 @@
+#include "point_sphere_simulation.hpp"
+#include "../utility/random.hpp"
+#include "generator.hpp"
+#include <algorithm>
+
+namespace TP {
+
+PointSphereSimulation::DistanceComparator::DistanceComparator(
+    const std::vector<Vector3> &points, int pointIdx)
+    : points(points), p(points[pointIdx]) {}
+
+bool PointSphereSimulation::DistanceComparator::operator()(int a, int b) const {
+  float dist2A = Vector3LengthSqr(p - points[a]);
+  float dist2B = Vector3LengthSqr(p - points[b]);
+  return dist2A < dist2B;
+}
+
+void PointSphereSimulation::Initialize() {
+  radius = generator.ComputeRadiusFromTileCount(pointCount);
+  enableUpdate = false;
+}
+
+void PointSphereSimulation::Update() {
+  if (!enableUpdate)
+    return;
+  if (IsKeyPressed(KEY_SPACE))
+    isOptimalSeparation = true;
+
+  RepelPointStep(GetFrameTime());
+  if (isOptimalSeparation || currentIterations >= maxIterations)
+    StopSimulation();
+  ++currentIterations;
+}
+
+void PointSphereSimulation::GenerateRandomPointsOverSphere() {
+  radius = generator.ComputeRadiusFromTileCount(pointCount);
+  points.clear();
+  points.resize(pointCount);
+  repelForces.clear();
+  repelForces.resize(pointCount, Vector3Zeros);
+  for (int i = 0; i < pointCount; ++i) {
+    Vector3 p = Vector3Normalize({GetRandomValue(-1.0f, 1.0f),
+                                  GetRandomValue(-1.0f, 1.0f),
+                                  GetRandomValue(-1.0f, 1.0f)});
+    points.push_back(p * radius);
+  }
+  posAtNearPointSorting.clear();
+  posAtNearPointSorting.resize(points.size());
+  std::copy(points.cbegin(), points.cend(), posAtNearPointSorting.begin());
+  nearPointsToCheck.clear();
+  nearPointsToCheck.resize(points.size());
+  for (int i = 0; i < nearPointsToCheck.size(); ++i)
+    SetNearPoints(i);
+}
+
+void PointSphereSimulation::StartSimulation() {
+  GenerateRandomPointsOverSphere();
+  currentIterations = 0;
+  isOptimalSeparation = false;
+  enableUpdate = true;
+}
+
+void PointSphereSimulation::StopSimulation() {
+  enableUpdate = false;
+  onSimulationStop();
+}
+
+void PointSphereSimulation::SetNearPoints(int idx) {
+  std::vector<int> nearPoints;
+  nearPoints.reserve(maxNearPointCount + 1);
+  for (int i = 0; i < points.size(); ++i) {
+    if (i == idx)
+      continue;
+    nearPoints.push_back(i);
+    std::sort(nearPoints.begin(), nearPoints.end(),
+              DistanceComparator(points, idx));
+    if (nearPoints.size() > maxNearPointCount)
+      nearPoints.erase(nearPoints.cbegin() + maxNearPointCount,
+                       nearPoints.cend());
+  }
+  nearPointsToCheck[idx] = std::move(nearPoints);
+  posAtNearPointSorting[idx] = points[idx];
+}
+
+void PointSphereSimulation::ComputeForces(float delta) {
+  for (int i = 0; i < points.size(); ++i) {
+    Vector3 force = Vector3Zeros;
+    for (int j = 0; j < nearPointsToCheck[i].size(); ++j) {
+      Vector3 diff = points[i] - points[nearPointsToCheck[i][j]];
+      float mag2 = Vector3LengthSqr(diff);
+      force += Vector3Normalize(diff) / mag2;
+    }
+    repelForces[i] = force * delta * repelForce;
+  }
+}
+
+void PointSphereSimulation::ApplyRepelForces() {
+  int minimalMove = 0;
+  for (int i = 0; i < repelForces.size(); ++i) {
+    Vector3 pos = points[i];
+    points[i] += repelForces[i];
+    points[i] = Vector3Normalize(points[i]) * radius;
+    Vector3 deltaSeparation = points[i] - pos;
+    float dist2 = Vector3LengthSqr(deltaSeparation);
+    if (dist2 < minimalDeltaSeparation * minimalDeltaSeparation)
+      ++minimalMove;
+    deltaSeparation = posAtNearPointSorting[i] - points[i];
+    dist2 = Vector3LengthSqr(deltaSeparation);
+    if (dist2 > minimalSeparationForSorting * minimalSeparationForSorting)
+      SetNearPoints(i);
+  }
+  isOptimalSeparation = minimalMove == points.size();
+}
+
+void PointSphereSimulation::RepelPointStep(float delta) {
+  ComputeForces(delta);
+  ApplyRepelForces();
+}
+
+std::string PointSphereSimulation::GetDataPath(int pointCount) {
+  return TextFormat("resources/planet_data/%i_tiles/points_%i.json", pointCount,
+                    pointCount);
+}
+
+bool PointSphereSimulation::FromFile(int pointCount) {
+  return FromFile(GetDataPath(pointCount).c_str());
+}
+
+bool PointSphereSimulation::ToFile() const {
+  return ToFile(GetDataPath(pointCount).c_str());
+}
+
+bool PointSphereSimulation::FromFile(const char *path) {
+  json_object *jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject != NULL)
+    JsonUtility::Load(jsonObject, &points);
+  json_object_put(jsonObject);
+  return jsonObject != NULL;
+}
+bool PointSphereSimulation::ToFile(const char *path) const {
+  json_object *jsonObject = JsonUtility::Save(points);
+  bool success = JsonUtility::ToFile(path, jsonObject);
+  json_object_put(jsonObject);
+  return success;
+}
+} // namespace TP
