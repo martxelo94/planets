@@ -1,127 +1,159 @@
 #include "delaunay_test_scene.hpp"
 #include "../generator/spherical_delaunay.hpp"
 #include "../generator/generator.hpp"
+#include "../definitions.h"
 #include <functional>
 #include <raylib.h>
-namespace TP {
+#define RAYGUI_IMPLEMENTATION
+#include "../graphics/raygui.h"
 
-void DelaunayTestScene::Initialize() {
-  currentPoints = minPoints;
-  if (startOnPlay)
-    StartToSimulateAll();
-}
+namespace TP
+{
 
-void DelaunayTestScene::Free() {
-  // TODO: implement me
-}
-
-void DelaunayTestScene::Update() {
-  // TODO: implement me
-}
-
-void DelaunayTestScene::Draw() {
-  BeginDrawing();
-  BeginMode3D(camera);
+  void DelaunayTestScene::Initialize()
   {
-    DrawSphere(Vector3Zeros, pointSphereSimulation.radius, DARKGRAY);
-    for(int i = 0; i < pointSphereSimulation.pointCount; ++i){
-      Color c = pointSphereSimulation.isOptimalSeparation? GREEN : RED;
-      DrawSphere(pointSphereSimulation.points[i], generator.tileArea, c);
+    currentPoints = minPoints;
+    if (startOnPlay)
+      StartToSimulateAll();
+  }
+
+  void DelaunayTestScene::Free()
+  {
+    // TODO: implement me
+  }
+
+  void DelaunayTestScene::Update()
+  {
+    // TODO: implement me
+  }
+
+  void DelaunayTestScene::Draw()
+  {
+    BeginMode3D(camera);
+    {
+      DrawSphere(Vector3Zeros, pointSphereSimulation.radius, DARKGRAY);
+      for (int i = 0; i < pointSphereSimulation.pointCount; ++i)
+      {
+        Color c = pointSphereSimulation.isOptimalSeparation ? GREEN : RED;
+        DrawSphere(pointSphereSimulation.points[i], generator.tileArea, c);
+      }
     }
+    EndMode3D();
   }
-  EndMode3D();
-  EndDrawing();
-}
 
-void DelaunayTestScene::DrawGui() {
-  // TODO: implement me
-}
-
-void foo() {}
-void DelaunayTestScene::StartToSimulateAll() {
-  if (currentPoints > maxPoints) {
-    TraceLog(LOG_INFO, "Simulation set (%i,%i) FINISHED", minPoints, maxPoints);
-    return;
+  void DelaunayTestScene::DrawGui()
+  {
+    const int guiWidth = 100;
+    const int guiHeight = GetScreenHeight();
+    const int guiPosX = GetScreenWidth() - guiWidth;
+    const int guiPosY = 0;
+    DrawLine(guiPosX, guiPosY, 1, guiHeight, DARKGRAY);
+    DrawRectangle(guiPosX, guiPosY, guiWidth, guiHeight, LIGHTGRAY);
+    // TODO: GUI inspector
+    GuiValueBox(Rectangle{(float)guiPosX, guiPosY, 80, 20}, VAR_NAME(maxAcceptableTileNeighbors), &maxAcceptableTileNeighbors, 3, 16, true);
+    GuiValueBox(Rectangle{(float)guiPosX, guiPosY + 30, 80, 20}, VAR_NAME(minPoints), &minPoints, 3, 16, true);
+    GuiValueBox(Rectangle{(float)guiPosX, guiPosY + 60, 80, 20}, VAR_NAME(maxPoints), &maxPoints, 3, 16, true);
   }
-  pointSphereSimulation.pointCount = currentPoints;
-  pointSphereSimulation.onSimulationStop =
-      std::bind(&DelaunayTestScene::OnSimulateAllStop, this);
-  pointSphereSimulation.StartSimulation();
-}
-void DelaunayTestScene::OnSimulateAllStop() {
-  pointSphereSimulation.onSimulationStop = nullptr;
-  bool success = GeneratePlanetPointData();
-  TraceLog(LOG_INFO, "Sphere triangulation with %i points finished. %s",
-           pointSphereSimulation.pointCount, success ? "SUCCESS" : "FAILED");
-  if (success || !repeatSimulationForFailedPoints)
-    currentPoints += step;
-  StartToSimulateAll();
-}
 
-void DelaunayTestScene::StartToSimulateCurrent() {
-  pointSphereSimulation.pointCount = currentPoints;
-  pointSphereSimulation.onSimulationStop =
-      std::bind(&DelaunayTestScene::OnSimulateCurrentStop, this);
-  pointSphereSimulation.StartSimulation();
-}
-
-void DelaunayTestScene::OnSimulateCurrentStop() {
-  pointSphereSimulation.onSimulationStop = nullptr;
-  bool success = GeneratePlanetPointData();
-  TraceLog(LOG_INFO, "Sphere triangulation with %i points finished. %s",
-           pointSphereSimulation.pointCount, success ? "SUCCESS" : "FAILED");
-  if (!success && repeatSimulationForFailedPoints)
-    StartToSimulateCurrent();
-}
-
-bool DelaunayTestScene::GeneratePlanetPointData() {
-  if (saveResults)
-    pointSphereSimulation.ToFile();
-  SphericalDelaunay delaunay = SphericalDelaunay(pointSphereSimulation.points);
-
-  if (!delaunay.Incremental()) {
-    TraceLog(LOG_ERROR, "Failed Delaunay triangulation at %i points!",
-             pointSphereSimulation.pointCount);
-    return false;
+  void foo() {}
+  void DelaunayTestScene::StartToSimulateAll()
+  {
+    if (currentPoints > maxPoints)
+    {
+      TraceLog(LOG_INFO, "Simulation set (%i,%i) FINISHED", minPoints, maxPoints);
+      return;
+    }
+    pointSphereSimulation.pointCount = currentPoints;
+    pointSphereSimulation.onSimulationStop =
+        std::bind(&DelaunayTestScene::OnSimulateAllStop, this);
+    pointSphereSimulation.StartSimulation();
   }
-  for (int i = 0; i < delaunay.GetData().edges.size(); ++i) {
-    if (delaunay.GetData().edges[i].size() > maxAcceptableTileNeighbors) {
-      TraceLog(LOG_ERROR,
-               "Triangulation with %i discarded: %i neighbors at point %i",
-               pointSphereSimulation.pointCount,
-               delaunay.GetData().edges[i].size(), i);
+  void DelaunayTestScene::OnSimulateAllStop()
+  {
+    pointSphereSimulation.onSimulationStop = nullptr;
+    bool success = GeneratePlanetPointData();
+    TraceLog(LOG_INFO, "Sphere triangulation with %i points finished. %s",
+             pointSphereSimulation.pointCount, success ? "SUCCESS" : "FAILED");
+    if (success || !repeatSimulationForFailedPoints)
+      currentPoints += step;
+    StartToSimulateAll();
+  }
+
+  void DelaunayTestScene::StartToSimulateCurrent()
+  {
+    pointSphereSimulation.pointCount = currentPoints;
+    pointSphereSimulation.onSimulationStop =
+        std::bind(&DelaunayTestScene::OnSimulateCurrentStop, this);
+    pointSphereSimulation.StartSimulation();
+  }
+
+  void DelaunayTestScene::OnSimulateCurrentStop()
+  {
+    pointSphereSimulation.onSimulationStop = nullptr;
+    bool success = GeneratePlanetPointData();
+    TraceLog(LOG_INFO, "Sphere triangulation with %i points finished. %s",
+             pointSphereSimulation.pointCount, success ? "SUCCESS" : "FAILED");
+    if (!success && repeatSimulationForFailedPoints)
+      StartToSimulateCurrent();
+  }
+
+  bool DelaunayTestScene::GeneratePlanetPointData()
+  {
+    if (saveResults)
+      pointSphereSimulation.ToFile();
+    SphericalDelaunay delaunay = SphericalDelaunay(pointSphereSimulation.points);
+
+    if (!delaunay.Incremental())
+    {
+      TraceLog(LOG_ERROR, "Failed Delaunay triangulation at %i points!",
+               pointSphereSimulation.pointCount);
       return false;
     }
-  }
-  if (saveResults)
-    delaunay.ToFile();
-  // TODO: set debug planet to show final visuals
-  return true;
-}
-
-void DelaunayTestScene::RemakeAllTriangulations() {
-  for (int i = minPoints; i <= maxPoints; i += step) {
-    bool success = pointSphereSimulation.FromFile(i);
-    if (success)
-      continue;
-    const std::vector<Vector3> &points = pointSphereSimulation.points;
-    SphericalDelaunay delaunay = SphericalDelaunay(points);
-    if (delaunay.Incremental()) {
-      TraceLog(LOG_ERROR, "Failed Delaunay triangulation at %i points!",
-               points.size());
-      continue;
-    }
-    for (int j = 0; j < delaunay.GetData().edges.size(); ++j) {
-      if (delaunay.GetData().edges[j].size() > maxAcceptableTileNeighbors) {
+    for (int i = 0; i < delaunay.GetData().edges.size(); ++i)
+    {
+      if (delaunay.GetData().edges[i].size() > maxAcceptableTileNeighbors)
+      {
         TraceLog(LOG_ERROR,
                  "Triangulation with %i discarded: %i neighbors at point %i",
                  pointSphereSimulation.pointCount,
-                 delaunay.GetData().edges[j].size(), j);
-        continue;
+                 delaunay.GetData().edges[i].size(), i);
+        return false;
       }
     }
     if (saveResults)
       delaunay.ToFile();
+    // TODO: set debug planet to show final visuals
+    return true;
   }
-}
+
+  void DelaunayTestScene::RemakeAllTriangulations()
+  {
+    for (int i = minPoints; i <= maxPoints; i += step)
+    {
+      bool success = pointSphereSimulation.FromFile(i);
+      if (success)
+        continue;
+      const std::vector<Vector3> &points = pointSphereSimulation.points;
+      SphericalDelaunay delaunay = SphericalDelaunay(points);
+      if (delaunay.Incremental())
+      {
+        TraceLog(LOG_ERROR, "Failed Delaunay triangulation at %i points!",
+                 points.size());
+        continue;
+      }
+      for (int j = 0; j < delaunay.GetData().edges.size(); ++j)
+      {
+        if (delaunay.GetData().edges[j].size() > maxAcceptableTileNeighbors)
+        {
+          TraceLog(LOG_ERROR,
+                   "Triangulation with %i discarded: %i neighbors at point %i",
+                   pointSphereSimulation.pointCount,
+                   delaunay.GetData().edges[j].size(), j);
+          continue;
+        }
+      }
+      if (saveResults)
+        delaunay.ToFile();
+    }
+  }
 } // namespace TP

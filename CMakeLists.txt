@@ -24,7 +24,7 @@ list(FILTER SOURCES EXCLUDE REGEX "~$")                 # Exclude backup files
 add_executable(planetas ${SOURCES})
 
 target_link_libraries(planetas PRIVATE raylib)
-target_link_libraries(planetas PRIVATE json-c)
+target_link_libraries(planetas PRIVATE json-c::json-c)
 
 install(TARGETS planetas DESTINATION "."
         RUNTIME DESTINATION bin
