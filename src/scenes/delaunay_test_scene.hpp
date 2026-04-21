@@ -3,9 +3,8 @@
 
 #include "scene.hpp"
 #include "../generator/point_sphere_simulation.hpp"
-namespace TP{
-
-
+namespace TP
+{
 
     class DelaunayTestScene : public Scene
     {
@@ -16,16 +15,18 @@ namespace TP{
         int minPoints;
         int maxPoints;
         int step = 1;
-        bool startOnPlay;
+        bool startOnPlay = false;
         bool saveResults = true;
         bool repeatSimulationForFailedPoints = true;
-        public:
+
+    public:
         virtual void Initialize();
         virtual void Free();
         virtual void Update();
         virtual void Draw();
         virtual void DrawGui();
-        private:
+
+    private:
         void StartToSimulateAll();
         void OnSimulateAllStop();
         void StartToSimulateCurrent();

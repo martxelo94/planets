@@ -5,4 +5,6 @@
 
 #define VAR_NAME(var) #var
 
+#define PRINT_SEPARATOR_STR "------------------------------------------------------"
+
 #endif

@@ -4,10 +4,14 @@
 #include <raymath.h>
 #include "scenes/delaunay_test_scene.hpp"
 #include "scenes/scene.hpp"
+#include "definitions.h"
 #include <string>
 #include <vector>
 
-int main() {
+int main()
+{
+  TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
+
   planetas();
 
   // Application info
@@ -21,12 +25,19 @@ int main() {
   const int screenHeight = 450;
   const char *screenTitle = "TilePlanets";
   InitWindow(screenWidth, screenHeight, screenTitle);
+  SetWindowMinSize(10, 10);
+  int currentMonitor = GetCurrentMonitor();
+  SetWindowMaxSize(GetMonitorWidth(currentMonitor), GetMonitorHeight(currentMonitor));
+
+  SetWindowState(FLAG_WINDOW_RESIZABLE);
 
   SetTargetFPS(60); // Set our game to run at 60 frames-per-second
 
   //--------------------------------------------------------------------------------------
   TP::Scene *scene = nullptr;
   scene = new TP::DelaunayTestScene();
+
+  TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
   // Main game loop
   while (!WindowShouldClose()) // Detect window close button or ESC key
   {
@@ -36,17 +47,19 @@ int main() {
     // Draw
     //----------------------------------------------------------------------------------
     BeginDrawing();
+    ClearBackground(RAYWHITE);
     scene->Draw();
     scene->DrawGui();
     DrawFPS(10, 10);
     EndDrawing();
     //----------------------------------------------------------------------------------
   }
+  TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
 
-  Planet planet;
-  bool loaded = planet.Load("resources/test_planet.json");
-  planet.name = loaded ? "Chiripiti" + planet.name : "Chiripitiflautico";
-  planet.Save("resources/test_planet.json");
+  // Planet planet;
+  // bool loaded = planet.Load("resources/test_planet.json");
+  // planet.name = loaded ? "Chiripiti" + planet.name : "Chiripitiflautico";
+  // planet.Save("resources/test_planet.json");
 
   // De-Initialization
   //--------------------------------------------------------------------------------------
@@ -55,5 +68,7 @@ int main() {
 
   CloseWindow(); // Close window and OpenGL context
 
+  TraceLog(LOG_INFO, "Closing program");
+  TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
   return 0;
 }

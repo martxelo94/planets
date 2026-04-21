@@ -12,7 +12,16 @@ namespace TP
 
   void DelaunayTestScene::Initialize()
   {
+    camera.position = {0.0f, 10.0f, 10.0f};
+    camera.target = Vector3Zeros;
+    camera.up = {0.0f, 1.0f, 0.0f};
+    camera.fovy = 45.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+
     currentPoints = minPoints;
+
+    pointSphereSimulation.Initialize();
+
     if (startOnPlay)
       StartToSimulateAll();
   }
@@ -24,30 +33,27 @@ namespace TP
 
   void DelaunayTestScene::Update()
   {
-    // TODO: implement me
+    pointSphereSimulation.Update();
   }
 
   void DelaunayTestScene::Draw()
   {
     BeginMode3D(camera);
     {
-      DrawSphere(Vector3Zeros, pointSphereSimulation.radius, DARKGRAY);
-      for (int i = 0; i < pointSphereSimulation.pointCount; ++i)
-      {
-        Color c = pointSphereSimulation.isOptimalSeparation ? GREEN : RED;
-        DrawSphere(pointSphereSimulation.points[i], generator.tileArea, c);
-      }
+      pointSphereSimulation.Draw();
+      DrawGrid(10, 1);
     }
     EndMode3D();
   }
 
   void DelaunayTestScene::DrawGui()
   {
+    pointSphereSimulation.DrawGui();
     const int guiWidth = 100;
     const int guiHeight = GetScreenHeight();
     const int guiPosX = GetScreenWidth() - guiWidth;
     const int guiPosY = 0;
-    DrawLine(guiPosX, guiPosY, 1, guiHeight, DARKGRAY);
+    DrawLine(guiPosX, guiPosY, guiPosX, guiHeight, DARKGRAY);
     DrawRectangle(guiPosX, guiPosY, guiWidth, guiHeight, LIGHTGRAY);
     // TODO: GUI inspector
     GuiValueBox(Rectangle{(float)guiPosX, guiPosY, 80, 20}, VAR_NAME(maxAcceptableTileNeighbors), &maxAcceptableTileNeighbors, 3, 16, true);
@@ -55,7 +61,6 @@ namespace TP
     GuiValueBox(Rectangle{(float)guiPosX, guiPosY + 60, 80, 20}, VAR_NAME(maxPoints), &maxPoints, 3, 16, true);
   }
 
-  void foo() {}
   void DelaunayTestScene::StartToSimulateAll()
   {
     if (currentPoints > maxPoints)

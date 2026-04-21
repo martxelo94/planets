@@ -36,12 +36,11 @@ namespace TP
     return (int)(ComputeSphereArea(radius) / (float)tileArea);
   }
 
-  bool Generator ::FromFile(const char *path)
+  bool Generator::FromFile(const char *path)
   {
     json_object *jsonObject = JsonUtility::FromFile(path);
     if (jsonObject != NULL)
     {
-
       JsonUtility::Load(jsonObject, VAR_NAME(config), &config);
       JsonUtility::Load(jsonObject,
                         VAR_NAME(astroRelativeOrbitingMassRatioRanges),
