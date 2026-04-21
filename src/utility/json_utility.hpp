@@ -1,6 +1,7 @@
 #ifndef JSON_UTILITY_HPP
 #define JSON_UTILITY_HPP
 
+#include <raylib.h>
 #include <json-c/json.h>
 #include <string>
 #include <vector>
@@ -30,6 +31,7 @@
 
 namespace JsonUtility
 {
+#pragma region LOAD
   template <typename T>
   void Load(json_object *jsonObject, const char *key, T *object)
   {
@@ -40,7 +42,7 @@ namespace JsonUtility
   template <typename T>
   void Load(json_object *jsonObject, std::vector<T> *object)
   {
-    int arraySize = json_object_array_length(jsonObject);
+    size_t arraySize = json_object_array_length(jsonObject);
     object->reserve(arraySize);
     for (int i = 0; i < arraySize; ++i)
     {
@@ -53,24 +55,42 @@ namespace JsonUtility
   template <typename T, int N>
   void Load(json_object *jsonObject, std::array<T, N> *object)
   {
-    int arraySize = json_object_array_length(jsonObject);
+    size_t arraySize = json_object_array_length(jsonObject);
     assert(arraySize == N);
     for (int i = 0; i < arraySize; ++i)
     {
       json_object *jsonArrayElement = json_object_array_get_idx(jsonObject, i);
       T arrayElement;
       Load(jsonArrayElement, &arrayElement);
-      *(object + i) = std::move(arrayElement);
+      (*object)[i] = std::move(arrayElement);
     }
   }
+  void Load(json_object *jsonObject, short *object);
   void Load(json_object *jsonObject, int *object);
+  void Load(json_object *jsonObject, long int *object);
   void Load(json_object *jsonObject, float *object);
   void Load(json_object *jsonObject, std::string *string);
+  void Load(json_object *jsonObject, Vector2 *object);
+  void Load(json_object *jsonObject, Vector3 *object);
+#pragma endregion
 
+#pragma region SAVE
   template <typename T>
   void Save(json_object *jsonObject, const char *key, const T &object)
   {
     json_object *jsonEntry = Save(object);
+    json_object_object_add(jsonObject, key, jsonEntry);
+  }
+  template <typename T>
+  void Save(json_object *jsonObject, const char *key, const std::vector<T> &object)
+  {
+    json_object *jsonEntry = Save<T>(object);
+    json_object_object_add(jsonObject, key, jsonEntry);
+  }
+  template <typename T, int N>
+  void Save(json_object *jsonObject, const char *key, const std::array<T, N> &object)
+  {
+    json_object *jsonEntry = Save<T>(object);
     json_object_object_add(jsonObject, key, jsonEntry);
   }
   template <typename T>
@@ -84,14 +104,31 @@ namespace JsonUtility
     }
     return jsonObject;
   }
+  template <typename T, int N>
+  json_object *Save(const std::array<T, N> &object)
+  {
+    json_object *jsonObject = json_object_new_array();
+    for (int i = 0; i < object.size(); ++i)
+    {
+      json_object *jsonArrayElement = Save(object[i]);
+      json_object_array_add(jsonObject, jsonArrayElement);
+    }
+    return jsonObject;
+  }
+  json_object *Save(short object);
   json_object *Save(int object);
+  json_object *Save(long int object);
   json_object *Save(float object);
   json_object *Save(const std::string &object);
   json_object *Save(const char *object);
+  json_object *Save(const Vector2 &object);
+  json_object *Save(const Vector3 &object);
+#pragma endregion
 
+#pragma region FILE IO
   json_object *FromFile(const char *path);                // Load JSON from file
   bool ToFile(const char *path, json_object *jsonObject); // Save JSON to file
-
+#pragma endregion
 } // namespace JsonUtility
 
 #endif

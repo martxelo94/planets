@@ -12,7 +12,8 @@ SphericalDelaunay::SphericalDelaunay(const std::vector<Vector3> &points3D)
       Delaunay(StereographicsProjectionFromLastPoint(points3D)) {}
 #pragma endregion
 #pragma region TRIANGULATION
-bool SphericalDelaunay::Incremental() {
+bool SphericalDelaunay::Incremental()
+{
   if (!Delaunay::Incremental())
     return false;
   TriangulateLastPoint();
@@ -23,28 +24,35 @@ bool SphericalDelaunay::Incremental() {
 void SphericalDelaunay::ConnectTriangle(IndexType triangleCount,
                                         IndexType lastPointIdx,
                                         IndexType triIdx, IndexType currentIdx,
-                                        AdjacencyMap &edgeAdjacency) {
+                                        AdjacencyMap &edgeAdjacency)
+{
   IndexType idx1 = (currentIdx + 1) % 3;
   IndexType idx2 = (currentIdx + 2) % 3;
   AdjacencyMapKeyType key =
       AdjacencyKey(lastPointIdx, data.triangles[triIdx + idx1]);
   auto it = edgeAdjacency.find(key);
-  if (it != edgeAdjacency.cend()) {
+  if (it != edgeAdjacency.cend())
+  {
 #if !NDEBUG
     TraceLog(LOG_WARNING, "Key1 already exists. Key {%i,%i}", lastPointIdx,
              data.triangles[triIdx + idx1]);
 #endif
-  } else {
+  }
+  else
+  {
     edgeAdjacency[key] = triangleCount;
   }
   key = AdjacencyKey(data.triangles[triIdx + idx2], lastPointIdx);
   it = edgeAdjacency.find(key);
-  if (it != edgeAdjacency.cend()) {
+  if (it != edgeAdjacency.cend())
+  {
 #if !NDEBUG
     TraceLog(LOG_WARNING, "Key2 already exists. Key {%i,%i}",
              data.triangles[triIdx + idx2], lastPointIdx);
 #endif
-  } else {
+  }
+  else
+  {
     edgeAdjacency[key] = triangleCount;
   }
   data.triangleAdjacency[triIdx + currentIdx] = triangleCount;
@@ -59,18 +67,20 @@ void SphericalDelaunay::ConnectTriangle(IndexType triangleCount,
   AddEdge(lastPointIdx, data.triangles[triIdx + idx2]);
 }
 
-void SphericalDelaunay::TriangulateLastPoint() {
-  IndexType lastPointIdx = points3D.size() - 1;
+void SphericalDelaunay::TriangulateLastPoint()
+{
+  IndexType lastPointIdx = (IndexType)points3D.size() - 1;
   VectorIndexType openTriangles;
   openTriangles.reserve(9); // asume the maximum edges at polygon hull
-  for (int i = 0; i < data.triangleAdjacency.size(); i += 3) {
+  for (int i = 0; i < data.triangleAdjacency.size(); i += 3)
+  {
     if (data.triangleAdjacency[i + 0] != -1 &&
         data.triangleAdjacency[i + 1] != -1 &&
         data.triangleAdjacency[i + 2] != -1)
       continue;
     openTriangles.push_back(i);
   }
-  IndexType lastTriIdx = data.triangles.size();
+  IndexType lastTriIdx = (IndexType)data.triangles.size();
   IndexType triangleCount = lastTriIdx;
   // expand array
   data.triangles.resize(data.triangles.size() + openTriangles.size() * 3, -1);
@@ -78,17 +88,21 @@ void SphericalDelaunay::TriangulateLastPoint() {
   data.edges.push_back({});
 
   AdjacencyMap edgeTriangles;
-  for (int i = 0; i < openTriangles.size(); ++i) {
+  for (int i = 0; i < openTriangles.size(); ++i)
+  {
     int triIdx = openTriangles[i];
-    for (int j = 0; j < 3; ++j) {
+    for (int j = 0; j < 3; ++j)
+    {
       if (data.triangleAdjacency[triIdx + j] != -1)
         continue;
       ConnectTriangle(triangleCount, lastPointIdx, triIdx, j, edgeTriangles);
     }
     triangleCount += 3;
   }
-  for (int i = lastTriIdx; i < triangleCount; i += 3) {
-    for (int j = 0; j < 3; ++j) {
+  for (int i = lastTriIdx; i < triangleCount; i += 3)
+  {
+    for (int j = 0; j < 3; ++j)
+    {
       if (data.triangleAdjacency[i + j] != -1)
         continue;
       data.triangleAdjacency[i + j] =
@@ -96,13 +110,16 @@ void SphericalDelaunay::TriangulateLastPoint() {
     }
   }
 #if !NDEBUG
-  if (data.edges.back().size() != openTriangles.size()) {
+  if (data.edges.back().size() != openTriangles.size())
+  {
     TraceLog(LOG_ERROR,
              "Last point edges: %i does not match with open triangles %i",
              data.edges.back().size(), openTriangles.size());
   }
-  for (int i = 0; i < data.triangleAdjacency.size(); ++i) {
-    if (data.triangleAdjacency[i] == -1) {
+  for (int i = 0; i < data.triangleAdjacency.size(); ++i)
+  {
+    if (data.triangleAdjacency[i] == -1)
+    {
       TraceLog(LOG_ERROR, "Triangle %i missing adjacency!", i);
     }
   }
@@ -111,17 +128,19 @@ void SphericalDelaunay::TriangulateLastPoint() {
 #pragma endregion
 #pragma region UTILITY
 std::vector<Vector2> SphericalDelaunay::StereographicsProjectionFromLastPoint(
-    const std::vector<Vector3> &points3D) const {
+    const std::vector<Vector3> &points3D) const
+{
   std::vector<Vector2> points2D;
   points2D.reserve(points3D.size() - 1);
   const Vector3 polePoint = Vector3Normalize(points3D.back());
   Vector3 up = Vector3UnitY;
   Vector3 poleXdown = Vector3CrossProduct(polePoint, up);
-  if (FloatEquals(Vector3LengthSqr(poleXdown), 0.0f)) {
+  if (FloatEquals(Vector3LengthSqr(poleXdown), 0.0f))
+  {
     up = Vector3UnitZ;
     poleXdown = Vector3CrossProduct(polePoint, up);
   }
-  assert(!FloatEquals(Vector3LengthSqr(poleXdown, 0.0f)));
+  assert(!FloatEquals(Vector3LengthSqr(poleXdown), 0.0f));
   Quaternion rotProjection;
   rotProjection.x = poleXdown.x;
   rotProjection.y = poleXdown.y;
@@ -130,19 +149,22 @@ std::vector<Vector2> SphericalDelaunay::StereographicsProjectionFromLastPoint(
   rotProjection = QuaternionNormalize(rotProjection);
 
   float radius = Vector3Length(points3D.back());
-  for (int i = 0; i < points2D.size(); ++i) {
+  for (int i = 0; i < points2D.size(); ++i)
+  {
     Vector3 p = Vector3RotateByQuaternion(points3D[i], rotProjection);
     points2D.push_back({p.x / (radius - p.y), p.z / (radius - p.y)});
   }
   return points2D;
 }
 
-void SphericalDelaunay::OrderAllEdges() {
+void SphericalDelaunay::OrderAllEdges()
+{
   for (int i = 0; i < points3D.size(); ++i)
     OrderEdges(i);
 }
 
-void SphericalDelaunay::OrderEdges(IndexType pointIdx) {
+void SphericalDelaunay::OrderEdges(IndexType pointIdx)
+{
   Vector3 origin = points3D[pointIdx];
   Vector3 normal = Vector3Normalize(origin);
   std::vector<Vector3> projectedPoints =
@@ -161,10 +183,12 @@ void SphericalDelaunay::OrderEdges(IndexType pointIdx) {
 }
 
 std::vector<Vector3> SphericalDelaunay::ProjectPointsInPlaneFromPointIdx(
-    IndexType pointIdx, Vector3 origin, Vector3 normal) const {
+    IndexType pointIdx, Vector3 origin, Vector3 normal) const
+{
   std::vector<Vector3> projectedPoints;
   projectedPoints.reserve(data.edges[pointIdx].size());
-  for (int i = 0; i < projectedPoints.size(); ++i) {
+  for (int i = 0; i < projectedPoints.size(); ++i)
+  {
     Vector3 p = points3D[data.edges[pointIdx][i]];
     Vector3 pProj = ProjectPointToPlane(p, origin, normal);
     projectedPoints.push_back(pProj);
@@ -177,7 +201,8 @@ SphericalDelaunay::AngleComparator::AngleComparator(
     : points(points), p(p), lp(lp), axis(axis) {}
 
 bool SphericalDelaunay::AngleComparator::operator()(IndexType a,
-                                                    IndexType b) const {
+                                                    IndexType b) const
+{
   float angleA = Vector3Angle(points[a] - p, lp);
   float angleB = Vector3Angle(points[b] - p, lp);
   return angleA < angleB;

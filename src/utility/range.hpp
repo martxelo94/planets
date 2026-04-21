@@ -3,7 +3,6 @@
 
 #include <raylib.h>
 #include "json_utility.hpp"
-#include <json-c/json_object.h>
 #include "random.hpp"
 
 template <typename T>
@@ -30,7 +29,7 @@ namespace JsonUtility
   template <typename T>
   json_object *Save(const Range<T> &object)
   {
-    json_object *jsonObject = json_object_new_array();
+    json_object *jsonObject = json_object_new_array_ext(2);
     json_object *jsonStart = Save(object.start);
     json_object_array_add(jsonObject, jsonStart);
     json_object *jsonEnd = Save(object.end);
