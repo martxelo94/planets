@@ -19,6 +19,8 @@ namespace TP
         bool saveResults = true;
         bool repeatSimulationForFailedPoints = true;
 
+        
+
     public:
         virtual void Initialize();
         virtual void Free();
