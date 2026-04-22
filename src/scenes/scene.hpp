@@ -10,6 +10,7 @@ public:
   virtual void Update() = 0;
   virtual void Draw() = 0;
   virtual void DrawGui() = 0;
+  Scene() = default;
   virtual ~Scene() = default;
 };
 } // namespace TP

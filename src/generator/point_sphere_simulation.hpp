@@ -47,7 +47,6 @@ namespace TP
     void Initialize();
     void Update();
     void Draw() const;
-    void DrawGui();
 
     void StartSimulation();
     void StopSimulation();
@@ -66,7 +65,8 @@ namespace TP
     bool ToFile() const;
 
     JSON_FILE_IO_DECL(PointSphereSimulation)
+    JSON_PARSE_DECL(TP::PointSphereSimulation)
+
   };
 } // namespace TP
-
 #endif

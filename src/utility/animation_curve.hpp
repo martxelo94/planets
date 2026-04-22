@@ -8,8 +8,8 @@ class AnimationCurve {
 public:
   float Evaluate(float t) const;
 
+  JSON_PARSE_DECL(AnimationCurve)
 };
 } // namespace TP
-JSON_PARSE_DECL(TP::AnimationCurve)
 
 #endif

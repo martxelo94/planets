@@ -38,28 +38,28 @@ namespace TP
     return childAstroCountRanges[type].GetRandomValue();
   }
 
-} // namespace TP
-
-void JsonUtility ::Load(json_object *jsonObject,
-                        TP::StarSystemConfig *object)
-{
-  Load(jsonObject, VAR_NAME(massDistributionCurve), &object->massDistributionCurve);
-  Load(jsonObject, VAR_NAME(radiusDistMultiplier), &object->radiusDistMultiplier);
-  Load(jsonObject, VAR_NAME(astrosInOrbitRange), &object->astrosInOrbitRange);
-  Load(jsonObject, VAR_NAME(maxRecursionDepth), &object->maxRecursionDepth);
-  Load(jsonObject, VAR_NAME(childAstroCountRanges), &object->childAstroCountRanges);
-  Load(jsonObject, VAR_NAME(mainAstroMassRange), &object->mainAstroMassRange);
-  Load(jsonObject, VAR_NAME(seed), &object->seed);
-}
-json_object *JsonUtility ::Save(const TP::StarSystemConfig &object)
-{
-  json_object *jsonObject = json_object_new_object();
-  Save(jsonObject, VAR_NAME(massDistributionCurve), object.massDistributionCurve);
-  Save(jsonObject, VAR_NAME(radiusDistMultiplier), object.radiusDistMultiplier);
-  Save(jsonObject, VAR_NAME(astrosInOrbitRange), object.astrosInOrbitRange);
-  Save(jsonObject, VAR_NAME(maxRecursionDepth), object.maxRecursionDepth);
-  Save(jsonObject, VAR_NAME(childAstroCountRanges), object.childAstroCountRanges);
-  Save(jsonObject, VAR_NAME(mainAstroMassRange), object.mainAstroMassRange);
-  Save(jsonObject, VAR_NAME(seed), object.seed);
-  return jsonObject;
-}
+  
+  void StarSystemConfig::FromJson(json_object *jsonObject)
+    {
+      JsonUtility::FromJson(jsonObject, VAR_NAME(massDistributionCurve), &massDistributionCurve);
+      JsonUtility::FromJson(jsonObject, VAR_NAME(radiusDistMultiplier), &radiusDistMultiplier);
+      JsonUtility::FromJson(jsonObject, VAR_NAME(astrosInOrbitRange), &astrosInOrbitRange);
+      JsonUtility::FromJson(jsonObject, VAR_NAME(maxRecursionDepth), &maxRecursionDepth);
+      JsonUtility::FromJson<Range<int>, AstroType::Count>(jsonObject, VAR_NAME(childAstroCountRanges), &childAstroCountRanges);
+      JsonUtility::FromJson(jsonObject, VAR_NAME(mainAstroMassRange), &mainAstroMassRange);
+      JsonUtility::FromJson(jsonObject, VAR_NAME(seed), &seed);
+    }
+    json_object *StarSystemConfig::ToJson() const
+    {
+      json_object *jsonObject = json_object_new_object();
+      JsonUtility::ToJson(jsonObject, VAR_NAME(massDistributionCurve), massDistributionCurve);
+      JsonUtility::ToJson(jsonObject, VAR_NAME(radiusDistMultiplier), radiusDistMultiplier);
+      JsonUtility::ToJson(jsonObject, VAR_NAME(astrosInOrbitRange), astrosInOrbitRange);
+      JsonUtility::ToJson(jsonObject, VAR_NAME(maxRecursionDepth), maxRecursionDepth);
+      JsonUtility::ToJson<Range<int>, AstroType::Count>(jsonObject, VAR_NAME(childAstroCountRanges), childAstroCountRanges);
+      JsonUtility::ToJson(jsonObject, VAR_NAME(mainAstroMassRange), mainAstroMassRange);
+      JsonUtility::ToJson(jsonObject, VAR_NAME(seed), seed);
+      return jsonObject;
+    }
+    
+  } // namespace TP

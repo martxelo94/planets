@@ -4,12 +4,13 @@ namespace TP
 {
 
     float AnimationCurve::Evaluate(float t) const { return t; }
+    
+    void AnimationCurve::FromJson(json_object *jsonObject)
+    {
+        // TODO
+    }
+    json_object *AnimationCurve::ToJson() const
+    {
+        return json_object_new_object();
+    }
 } // namespace TP
-
-void JsonUtility ::Load(json_object *jsonObject, TP ::AnimationCurve *object)
-{
-}
-json_object *JsonUtility ::Save(const TP ::AnimationCurve &object)
-{
-    return json_object_new_object();
-}

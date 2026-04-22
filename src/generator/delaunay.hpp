@@ -24,6 +24,8 @@ public:
     AdjacencyArray edges;
     VectorIndexType triangles;
     VectorIndexType triangleAdjacency;
+
+    JSON_PARSE_DECL(Data)
   };
 
 private:
@@ -122,6 +124,5 @@ public:
 #pragma endregion
 };
 
-JSON_PARSE_DECL(Delaunay::Data)
 
 #endif

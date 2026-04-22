@@ -525,20 +525,20 @@ const Delaunay::Data &Delaunay::GetData() const { return data; }
 
 #pragma region SAVE/LOAD
 
-void JsonUtility ::Load(json_object *jsonObject, Delaunay ::Data *object)
+void Delaunay ::Data::FromJson(json_object *jsonObject)
 {
-  JsonUtility::Load(jsonObject, VAR_NAME(edges), &object->edges);
-  JsonUtility::Load(jsonObject, VAR_NAME(triangles), &object->triangles);
-  JsonUtility::Load(jsonObject, VAR_NAME(triangleAdjacency),
-                    &object->triangleAdjacency);
+  JsonUtility::FromJson(jsonObject, VAR_NAME(edges), &edges);
+  JsonUtility::FromJson(jsonObject, VAR_NAME(triangles), &triangles);
+  JsonUtility::FromJson(jsonObject, VAR_NAME(triangleAdjacency),
+                    &triangleAdjacency);
 }
-json_object *JsonUtility ::Save(const Delaunay ::Data &object)
+json_object *Delaunay ::Data::ToJson() const
 {
   json_object *jsonObject = json_object_new_object();
-  JsonUtility::Save(jsonObject, VAR_NAME(edges), object.edges);
-  JsonUtility::Save(jsonObject, VAR_NAME(triangles), object.triangles);
-  JsonUtility::Save(jsonObject, VAR_NAME(triangleAdjacency),
-                    object.triangleAdjacency);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(edges), edges);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(triangles), triangles);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(triangleAdjacency),
+                    triangleAdjacency);
   return jsonObject;
 }
 
@@ -551,13 +551,13 @@ bool Delaunay ::FromFile(const char *path)
 {
   json_object *jsonObject = JsonUtility::FromFile(path);
   if (jsonObject != NULL)
-    JsonUtility::Load(jsonObject, &data);
+    JsonUtility::FromJson(jsonObject, &data);
   json_object_put(jsonObject);
   return jsonObject != NULL;
 }
 bool Delaunay ::ToFile(const char *path) const
 {
-  json_object *jsonObject = JsonUtility::Save(data);
+  json_object *jsonObject = JsonUtility::ToJson(data);
   bool success = JsonUtility::ToFile(path, jsonObject);
   // Cleanup
   json_object_put(jsonObject);

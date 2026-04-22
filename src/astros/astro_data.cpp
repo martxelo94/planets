@@ -76,41 +76,39 @@ namespace TP
     startOffsetOrbitAngleRadians = GetRandomValue(0.0f, PI * 2);
   }
 
-} // namespace TP
-
-void JsonUtility ::Load(json_object *jsonObject, TP ::AstroData *object)
-{
-  Load(jsonObject, VAR_NAME(name), &object->name);
-  Load(jsonObject, VAR_NAME(nameAlias), &object->nameAlias);
-  Load(jsonObject, VAR_NAME(path), &object->path);
-  Load(jsonObject, VAR_NAME(type), (int *)&object->type);
-  Load(jsonObject, VAR_NAME(mass), &object->mass);
-  Load(jsonObject, VAR_NAME(density), &object->density);
-  Load(jsonObject, VAR_NAME(radius), &object->radius);
-  Load(jsonObject, VAR_NAME(orbitRadius), &object->orbitRadius);
-  Load(jsonObject, VAR_NAME(rocheRadius), &object->rocheRadius);
-  Load(jsonObject, VAR_NAME(gravityWellRadius), &object->gravityWellRadius);
-  Load(jsonObject, VAR_NAME(startOffsetOrbitAngleRadians),
-       &object->startOffsetOrbitAngleRadians);
-  Load(jsonObject, VAR_NAME(orbitSpeed), &object->orbitSpeed);
-  Load(jsonObject, VAR_NAME(rotationSpeed), &object->rotationSpeed);
-}
-json_object *JsonUtility ::Save(const TP ::AstroData &object)
+  
+  void AstroData::FromJson(json_object *jsonObject)
+  {
+    JsonUtility::FromJson(jsonObject, VAR_NAME(name), &name);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(nameAlias), &nameAlias);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(path), &path);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(type), (int *)&type);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(mass), &mass);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(density), &density);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(radius), &radius);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(orbitRadius), &orbitRadius);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(rocheRadius), &rocheRadius);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(gravityWellRadius), &gravityWellRadius);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(startOffsetOrbitAngleRadians),&startOffsetOrbitAngleRadians);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(orbitSpeed), &orbitSpeed);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(rotationSpeed), &rotationSpeed);
+  }
+  json_object *AstroData::ToJson() const
 {
   json_object *jsonObject = json_object_new_object();
-  Save(jsonObject, VAR_NAME(name), object.name);
-  Save(jsonObject, VAR_NAME(nameAlias), object.nameAlias);
-  Save(jsonObject, VAR_NAME(path), object.path);
-  Save(jsonObject, VAR_NAME(type), (int)object.type);
-  Save(jsonObject, VAR_NAME(mass), object.mass);
-  Save(jsonObject, VAR_NAME(density), object.density);
-  Save(jsonObject, VAR_NAME(radius), object.radius);
-  Save(jsonObject, VAR_NAME(orbitRadius), object.orbitRadius);
-  Save(jsonObject, VAR_NAME(rocheRadius), object.rocheRadius);
-  Save(jsonObject, VAR_NAME(gravityWellRadius), object.gravityWellRadius);
-  Save(jsonObject, VAR_NAME(startOffsetOrbitAngleRadians),
-       object.startOffsetOrbitAngleRadians);
-  Save(jsonObject, VAR_NAME(orbitSpeed), object.orbitSpeed);
-  Save(jsonObject, VAR_NAME(rotationSpeed), object.rotationSpeed);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(name), name);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(nameAlias), nameAlias);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(path), path);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(type), (int)type);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(mass), mass);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(density), density);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(radius), radius);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(orbitRadius), orbitRadius);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(rocheRadius), rocheRadius);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(gravityWellRadius), gravityWellRadius);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(startOffsetOrbitAngleRadians),startOffsetOrbitAngleRadians);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(orbitSpeed), orbitSpeed);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(rotationSpeed), rotationSpeed);
   return jsonObject;
 }
+} // namespace TP

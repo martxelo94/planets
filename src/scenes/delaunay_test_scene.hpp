@@ -1,41 +1,46 @@
 #ifndef DELAUNAY_TEST_SCENE_HPP
 #define DELAUNAY_TEST_SCENE_HPP
 
-#include "scene.hpp"
 #include "../generator/point_sphere_simulation.hpp"
-namespace TP
-{
+#include "scene.hpp"
+#include <string>
+namespace TP {
 
-    class DelaunayTestScene : public Scene
-    {
-        Camera3D camera;
-        PointSphereSimulation pointSphereSimulation;
-        int maxAcceptableTileNeighbors = 8;
-        int currentPoints = -1;
-        int minPoints;
-        int maxPoints;
-        int step = 1;
-        bool startOnPlay = false;
-        bool saveResults = true;
-        bool repeatSimulationForFailedPoints = true;
+class DelaunayTestScene : public Scene {
+  PointSphereSimulation pointSphereSimulation;
+  Camera3D camera;
+  int maxAcceptableTileNeighbors = 8;
+  int currentPoints = -1;
+  int minPoints;
+  int maxPoints;
+  int step = 1;
+  bool startOnPlay = false;
+  bool saveResults = true;
+  bool repeatSimulationForFailedPoints = true;
 
-        
+  const std::string jsonPath = "resources/json/scenes/delaunay_test_scene.json";
 
-    public:
-        virtual void Initialize();
-        virtual void Free();
-        virtual void Update();
-        virtual void Draw();
-        virtual void DrawGui();
+  #pragma region Scene
+public:
+  virtual void Initialize();
+  virtual void Free();
+  virtual void Update();
+  virtual void Draw();
+  virtual void DrawGui();
+#pragma endregion
 
-    private:
-        void StartToSimulateAll();
-        void OnSimulateAllStop();
-        void StartToSimulateCurrent();
-        void OnSimulateCurrentStop();
-        bool GeneratePlanetPointData();
-        void RemakeAllTriangulations();
-    };
-}
+#pragma region METHODS
+private:
+  void StartToSimulateAll();
+  void OnSimulateAllStop();
+  void StartToSimulateCurrent();
+  void OnSimulateCurrentStop();
+  bool GeneratePlanetPointData();
+  void RemakeAllTriangulations();
+#pragma endregion
+public:
+  JSON_FILE_IO_DECL(DelaunayTestScene)
+};
+} // namespace TP
 
 #endif

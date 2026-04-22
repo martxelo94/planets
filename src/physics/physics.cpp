@@ -16,16 +16,16 @@ float Physics::ComputeEscapeSpeed(float mass, float invRadius) {
 bool Physics ::FromFile(const char *path) {
   json_object *jsonObject = JsonUtility::FromFile(path);
   if (jsonObject != NULL) {
-    JsonUtility::Load(jsonObject, VAR_NAME(maxVelocity), &maxVelocity);
-    JsonUtility::Load(jsonObject, VAR_NAME(gravityConstant), &gravityConstant);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(maxVelocity), &maxVelocity);
+    JsonUtility::FromJson(jsonObject, VAR_NAME(gravityConstant), &gravityConstant);
   }
   json_object_put(jsonObject);
   return jsonObject != NULL;
 }
 bool Physics ::ToFile(const char *path) const {
   json_object *jsonObject = json_object_new_object();
-  JsonUtility::Save(jsonObject, VAR_NAME(maxVelocity), maxVelocity);
-  JsonUtility::Save(jsonObject, VAR_NAME(gravityConstant), gravityConstant);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(maxVelocity), maxVelocity);
+  JsonUtility::ToJson(jsonObject, VAR_NAME(gravityConstant), gravityConstant);
   bool success = JsonUtility::ToFile(path, jsonObject);
   json_object_put(jsonObject);
   return success;

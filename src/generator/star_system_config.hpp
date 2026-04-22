@@ -32,8 +32,9 @@ namespace TP
     float GetMassRatioFromMainAstroMassRange(float mass) const;
     std::vector<float> GetOrbitMassDistribution(int elementCount) const;
     int GetRandomAstroCountFromRange(AstroType type) const;
+
+    JSON_PARSE_DECL(StarSystemConfig)
   };
 } // namespace TP
-JSON_PARSE_DECL(TP::StarSystemConfig)
 
 #endif
