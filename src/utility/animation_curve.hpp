@@ -11,5 +11,5 @@ public:
   JSON_PARSE_DECL(AnimationCurve)
 };
 } // namespace TP
-
+JSON_PARSE_C_DECL(TP::AnimationCurve)
 #endif

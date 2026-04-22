@@ -158,3 +158,5 @@ void PointSphereSimulation::FromJson(json_object *jsonObject) {
   }
   json_object *PointSphereSimulation::ToJson() const {}
 } // namespace TP
+
+JSON_PARSE_C_IMPL(TP::PointSphereSimulation)

@@ -69,4 +69,6 @@ namespace TP
 
   };
 } // namespace TP
+
+JSON_PARSE_C_DECL(TP::PointSphereSimulation)
 #endif

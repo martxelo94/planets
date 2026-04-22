@@ -45,7 +45,7 @@ namespace TP
       JsonUtility::FromJson(jsonObject, VAR_NAME(radiusDistMultiplier), &radiusDistMultiplier);
       JsonUtility::FromJson(jsonObject, VAR_NAME(astrosInOrbitRange), &astrosInOrbitRange);
       JsonUtility::FromJson(jsonObject, VAR_NAME(maxRecursionDepth), &maxRecursionDepth);
-      JsonUtility::FromJson<Range<int>, AstroType::Count>(jsonObject, VAR_NAME(childAstroCountRanges), &childAstroCountRanges);
+      JsonUtility::FromJson(jsonObject, VAR_NAME(childAstroCountRanges), &childAstroCountRanges);
       JsonUtility::FromJson(jsonObject, VAR_NAME(mainAstroMassRange), &mainAstroMassRange);
       JsonUtility::FromJson(jsonObject, VAR_NAME(seed), &seed);
     }
@@ -56,10 +56,12 @@ namespace TP
       JsonUtility::ToJson(jsonObject, VAR_NAME(radiusDistMultiplier), radiusDistMultiplier);
       JsonUtility::ToJson(jsonObject, VAR_NAME(astrosInOrbitRange), astrosInOrbitRange);
       JsonUtility::ToJson(jsonObject, VAR_NAME(maxRecursionDepth), maxRecursionDepth);
-      JsonUtility::ToJson<Range<int>, AstroType::Count>(jsonObject, VAR_NAME(childAstroCountRanges), childAstroCountRanges);
+      JsonUtility::ToJson(jsonObject, VAR_NAME(childAstroCountRanges), childAstroCountRanges);
       JsonUtility::ToJson(jsonObject, VAR_NAME(mainAstroMassRange), mainAstroMassRange);
       JsonUtility::ToJson(jsonObject, VAR_NAME(seed), seed);
       return jsonObject;
     }
     
   } // namespace TP
+
+  JSON_PARSE_C_DECL(TP::StarSystemConfig)

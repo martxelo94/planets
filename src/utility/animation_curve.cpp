@@ -14,3 +14,5 @@ namespace TP
         return json_object_new_object();
     }
 } // namespace TP
+
+JSON_PARSE_C_IMPL(TP::AnimationCurve)

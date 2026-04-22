@@ -45,6 +45,6 @@ private:
   JSON_PARSE_DECL(AstroData)
 };
 } // namespace TP
-
+JSON_PARSE_C_DECL(TP::AstroData)
 
 #endif

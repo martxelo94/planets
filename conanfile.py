@@ -39,7 +39,7 @@ class planetasRecipe(ConanFile):
         cmake.install()
 
     def requirements(self):
-        self.requires("json-c/[>=0.18 <1]")
+        self.requires("jsoncpp/[>=1.9.6 <2]")
         self.requires("raylib/[>=5.5 <6]")
 
     def compatibility(self):

@@ -525,6 +525,8 @@ const Delaunay::Data &Delaunay::GetData() const { return data; }
 
 #pragma region SAVE/LOAD
 
+JSON_PARSE_C_IMPL(Delaunay::Data)
+
 void Delaunay ::Data::FromJson(json_object *jsonObject)
 {
   JsonUtility::FromJson(jsonObject, VAR_NAME(edges), &edges);

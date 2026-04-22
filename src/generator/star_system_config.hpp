@@ -37,4 +37,5 @@ namespace TP
   };
 } // namespace TP
 
+JSON_PARSE_C_DECL(TP::StarSystemConfig)
 #endif

@@ -3,8 +3,7 @@
 
 #include <array>
 #include <cassert>
-#include <json-c/json.h>
-#include <json-c/json_types.h>
+#include <jsoncpp.hpp>
 #include <raylib.h>
 #include <string>
 #include <utility>
@@ -19,6 +18,15 @@
 #define JSON_PARSE_IMPL(TYPE)                                                  \
   void TYPE::FromJson(json_object *jsonObject) {}                              \
   json_object *TYPE::ToJson() const {}
+
+#define JSON_PARSE_C_DECL(TYPE) \
+namespace JsonUtility {         \
+ void FromJson(json_object* jsonObject, TYPE * object); \
+ json_object* ToJson(const TYPE& object);\
+}
+#define JSON_PARSE_C_IMPL(TYPE)  \
+void JsonUtility::FromJson(json_object* jsonObject, TYPE * object) { object->FromJson(jsonObject);}\
+json_object* JsonUtility::ToJson(const TYPE& object){ return object.ToJson(); }
 
 #define JSON_FILE_IO_DECL(TYPE)                                                \
   bool FromFile(const char *path);                                             \
@@ -62,25 +70,22 @@ void FromJson(json_object *jsonObject, std::array<T, N> *object) {
     (*object)[i] = std::move(arrayElement);
   }
 }
-template <class T> void FromJson(json_object *jsonObject, T *object) {
-  object->FromJson(jsonObject);
-}
 template <typename T>
 void FromJson(json_object *jsonObject, const char *key, T *object) {
   json_object *jsonEntry = json_object_object_get(jsonObject, key);
   FromJson(jsonEntry, object);
 }
-template <typename T, typename A>
-void FromJson(json_object *jsonObject, const char *key, std::vector<T, A> *object) {
-  json_object *jsonEntry = json_object_object_get(jsonObject, key);
-  FromJson<T, A>(jsonEntry, object);
-}
+// template <typename T, typename A>
+// void FromJson(json_object *jsonObject, const char *key, std::vector<T, A> *object) {
+//   json_object *jsonEntry = json_object_object_get(jsonObject, key);
+//   FromJson<T, A>(jsonEntry, object);
+// }
 
-template <typename T, int N>
-void FromJson(json_object *jsonObject, const char *key, std::array<T, N> *object) {
-  json_object *jsonEntry = json_object_object_get(jsonObject, key);
-  FromJson<T, N>(jsonEntry, object);
-}
+// template <typename T, int N>
+// void FromJson(json_object *jsonObject, const char *key, std::array<T, N> *object) {
+//   json_object *jsonEntry = json_object_object_get(jsonObject, key);
+//   FromJson<T, N>(jsonEntry, object);
+// }
 
 #pragma endregion
 
@@ -96,9 +101,6 @@ json_object *ToJson(const Vector2 &object);
 json_object *ToJson(const Vector3 &object);
 json_object *ToJson(const Camera3D &object);
 
-template <class T> json_object *ToJson(const T &object) {
-  return object.ToJson();
-}
 template <typename T, typename A> json_object *ToJson(const std::vector<T, A> &object) {
   json_object *jsonObject = json_object_new_array();
   for (int i = 0; i < object.size(); ++i) {
@@ -116,18 +118,18 @@ json_object *ToJson(const std::array<T, N> &object) {
   }
   return jsonObject;
 }
-template <typename T, typename A>
-void ToJson(json_object *jsonObject, const char *key,
-            const std::vector<T, A> &object) {
-  json_object *jsonEntry = ToJson<T, A>(object);
-  json_object_object_add(jsonObject, key, jsonEntry);
-}
-template <typename T, int N>
-void ToJson(json_object *jsonObject, const char *key,
-            const std::array<T, N> &object) {
-  json_object *jsonEntry = ToJson<T, N>(object);
-  json_object_object_add(jsonObject, key, jsonEntry);
-}
+// template <typename T, typename A>
+// void ToJson(json_object *jsonObject, const char *key,
+//             const std::vector<T, A> &object) {
+//   json_object *jsonEntry = ToJson<T, A>(object);
+//   json_object_object_add(jsonObject, key, jsonEntry);
+// }
+// template <typename T, int N>
+// void ToJson(json_object *jsonObject, const char *key,
+//             const std::array<T, N> &object) {
+//   json_object *jsonEntry = ToJson<T, N>(object);
+//   json_object_object_add(jsonObject, key, jsonEntry);
+// }
 template <typename T>
 void ToJson(json_object *jsonObject, const char *key, const T &object) {
   json_object *jsonEntry = ToJson(object);

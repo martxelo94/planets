@@ -4,7 +4,7 @@ project(planetas)
 set(CMAKE_CXX_STANDARD 17)
 
 find_package(raylib REQUIRED)
-find_package(json-c REQUIRED)
+find_package(jsoncpp REQUIRED)
 
 file(GLOB_RECURSE SOURCES_C "src/*.c")
 file(GLOB_RECURSE SOURCES_CPP "src/*.cpp")
@@ -24,7 +24,7 @@ list(FILTER SOURCES EXCLUDE REGEX "~$")                 # Exclude backup files
 add_executable(planetas ${SOURCES})
 
 target_link_libraries(planetas PRIVATE raylib)
-target_link_libraries(planetas PRIVATE json-c::json-c)
+target_link_libraries(planetas PRIVATE JsonCpp::JsonCpp)
 
 install(TARGETS planetas DESTINATION "."
         RUNTIME DESTINATION bin

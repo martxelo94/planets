@@ -112,3 +112,5 @@ namespace TP
   return jsonObject;
 }
 } // namespace TP
+
+JSON_PARSE_C_IMPL(TP::AstroData)
