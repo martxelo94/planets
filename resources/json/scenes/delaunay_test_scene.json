@@ -1,0 +1,40 @@
+{
+	"camera" : 
+	{
+		"fovy" : 45.0,
+		"position" : 
+		[
+			0.0,
+			10.0,
+			10.0
+		],
+		"projection" : 0,
+		"target" : 
+		[
+			0.0,
+			0.0,
+			0.0
+		],
+		"up" : 
+		[
+			0.0,
+			1.0,
+			1.0
+		]
+	},
+	"maxAcceptableTileNeighbors" : 8,
+	"maxPoints" : 2000,
+	"minPoints" : 10,
+	"pointSphereSimulation" : 
+	{
+		"maxIterations" : 1000,
+		"maxNearPointCount" : 8,
+		"minimalDeltaSeparation" : 0.1,
+		"minimalSeparationForSorting" : 0.05,
+		"pointCount" : 0,
+		"repelForce" : 1.0
+	},
+	"repeatSimulationForFailedPoints" : true,
+	"saveResults" : true,
+	"step" : 5
+}

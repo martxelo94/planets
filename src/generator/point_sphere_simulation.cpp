@@ -3,6 +3,7 @@
 #include "../utility/random.hpp"
 #include "generator.hpp"
 #include <algorithm>
+#include <json/value.h>
 namespace TP {
 
 PointSphereSimulation::DistanceComparator::DistanceComparator(
@@ -139,24 +140,33 @@ bool PointSphereSimulation::ToFile() const {
 }
 
 bool PointSphereSimulation::FromFile(const char *path) {
-  json_object *jsonObject = JsonUtility::FromFile(path);
-  if (jsonObject != NULL)
-    JsonUtility::FromJson(jsonObject, &points);
-  json_object_put(jsonObject);
-  return jsonObject != NULL;
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull())
+    return false;
+  JsonUtility::FromJson(jsonObject, &points);
+  return true;
 }
 bool PointSphereSimulation::ToFile(const char *path) const {
-  json_object *jsonObject = JsonUtility::ToJson(points);
-  bool success = JsonUtility::ToFile(path, jsonObject);
-  json_object_put(jsonObject);
-  return success;
+  Json::Value jsonObject = JsonUtility::ToJson(points);
+  return JsonUtility::ToFile(path, jsonObject);
+}
+Json::Value PointSphereSimulation::ToJson() const {
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(pointCount)] = JsonUtility::ToJson(pointCount);
+  jsonObject[VAR_NAME(maxIterations)] = JsonUtility::ToJson(maxIterations);
+  jsonObject[VAR_NAME(minimalDeltaSeparation)] = JsonUtility::ToJson(minimalDeltaSeparation);
+  jsonObject[VAR_NAME(minimalSeparationForSorting)] = JsonUtility::ToJson(minimalSeparationForSorting);
+  jsonObject[VAR_NAME(maxNearPointCount)] = JsonUtility::ToJson(maxNearPointCount);
+  jsonObject[VAR_NAME(repelForce)] = JsonUtility::ToJson(repelForce);
+  return jsonObject;
+}
+void PointSphereSimulation::FromJson(const Json::Value& jsonObject) {
+  JsonUtility::FromJson(jsonObject[VAR_NAME(pointCount)], &pointCount);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(maxIterations)], &maxIterations);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(minimalDeltaSeparation)], &minimalDeltaSeparation);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(minimalSeparationForSorting)], &minimalSeparationForSorting);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(maxNearPointCount)], &maxNearPointCount);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(repelForce)], &repelForce);
 }
 
-void PointSphereSimulation::FromJson(json_object *jsonObject) {
-    JsonUtility::FromJson(jsonObject, VAR_NAME(pointCount), &pointCount);
-    JsonUtility::FromJson(jsonObject, VAR_NAME(maxIterations), &maxIterations);
-  }
-  json_object *PointSphereSimulation::ToJson() const {}
 } // namespace TP
-
-JSON_PARSE_C_IMPL(TP::PointSphereSimulation)

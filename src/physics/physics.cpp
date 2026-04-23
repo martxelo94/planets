@@ -2,6 +2,7 @@
 #include "../definitions.h"
 #include <json-c/json_object.h>
 #include <json-c/json_types.h>
+#include <json/value.h>
 #include <raymath.h>
 
 namespace TP {
@@ -14,22 +15,19 @@ float Physics::ComputeEscapeSpeed(float mass, float invRadius) {
   return sqrt(ComputeEscapeSpeed(mass, invRadius));
 }
 bool Physics ::FromFile(const char *path) {
-  json_object *jsonObject = JsonUtility::FromFile(path);
-  if (jsonObject != NULL) {
-    JsonUtility::FromJson(jsonObject, VAR_NAME(maxVelocity), &maxVelocity);
-    JsonUtility::FromJson(jsonObject, VAR_NAME(gravityConstant), &gravityConstant);
-  }
-  json_object_put(jsonObject);
-  return jsonObject != NULL;
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull())
+    return false;
+  JsonUtility::FromJson(jsonObject[VAR_NAME(maxVelocity)], &maxVelocity);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(gravityConstant)],
+                        &gravityConstant);
+  return true;
 }
 bool Physics ::ToFile(const char *path) const {
-  json_object *jsonObject = json_object_new_object();
-  JsonUtility::ToJson(jsonObject, VAR_NAME(maxVelocity), maxVelocity);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(gravityConstant), gravityConstant);
-  bool success = JsonUtility::ToFile(path, jsonObject);
-  json_object_put(jsonObject);
-  return success;
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(maxVelocity)] = JsonUtility::ToJson(maxVelocity);
+  jsonObject[VAR_NAME(gravityConstant)] = JsonUtility::ToJson(gravityConstant);
+  return JsonUtility::ToFile(path, jsonObject);
 }
-
 
 } // namespace TP

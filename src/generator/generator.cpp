@@ -1,6 +1,7 @@
 #include "generator.hpp"
 #include "../definitions.h"
 #include "../utility/geometry.h"
+#include <json/value.h>
 
 namespace TP {
 
@@ -30,50 +31,41 @@ int Generator::ComputeTileCountFromRadius(float radius) const {
 }
 
 bool Generator::FromFile(const char *path) {
-  json_object *jsonObject = JsonUtility::FromFile(path);
-  if (jsonObject != NULL) {
-    JsonUtility::FromJson(jsonObject, VAR_NAME(config), &config);
-    JsonUtility::FromJson<Range<float>, AstroType::Count>(jsonObject,
-                          VAR_NAME(astroRelativeOrbitingMassRatioRanges),
-                          &astroRelativeOrbitingMassRatioRanges);
-    JsonUtility::FromJson<Range<float>, AstroType::Count>(jsonObject, VAR_NAME(densityRanges), &densityRanges);
-    JsonUtility::FromJson<float, AstroType::Count>(jsonObject, VAR_NAME(astroMassThresholds),
-                          &astroMassThresholds);
-    JsonUtility::FromJson(jsonObject, VAR_NAME(minMassToHaveOrbits),
-                          &minMassToHaveOrbits);
-    JsonUtility::FromJson(jsonObject, VAR_NAME(lowOrbitRadiusMultiplier),
-                          &lowOrbitRadiusMultiplier);
-    JsonUtility::FromJson(jsonObject, VAR_NAME(minOrbitableOffsetDistance),
-                          &minOrbitableOffsetDistance);
-    JsonUtility::FromJson(jsonObject, VAR_NAME(orbitScale), &orbitScale);
-    JsonUtility::FromJson(jsonObject, VAR_NAME(orbitSpeedMultiplier),
-                          &orbitSpeedMultiplier);
-    JsonUtility::FromJson(jsonObject, VAR_NAME(tileArea), &tileArea);
-  }
-  json_object_put(jsonObject);
-  return jsonObject != NULL;
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull())
+    return false;
+
+  JsonUtility::FromJson(jsonObject[VAR_NAME(config)], &config);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(astroRelativeOrbitingMassRatioRanges)],
+                        &astroRelativeOrbitingMassRatioRanges);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(densityRanges)], &densityRanges);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(astroMassThresholds)],
+                        &astroMassThresholds);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(minMassToHaveOrbits)],
+                        &minMassToHaveOrbits);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(lowOrbitRadiusMultiplier)],
+                        &lowOrbitRadiusMultiplier);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(minOrbitableOffsetDistance)],
+                        &minOrbitableOffsetDistance);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(orbitScale)], &orbitScale);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(orbitSpeedMultiplier)],
+                        &orbitSpeedMultiplier);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(tileArea)],&tileArea);
+
+  return true;
 }
 bool Generator ::ToFile(const char *path) const {
-  json_object *jsonObject = json_object_new_object();
-  JsonUtility::ToJson(jsonObject, VAR_NAME(config), config);
-  JsonUtility::ToJson<Range<float>, AstroType::Count>(jsonObject,
-                      VAR_NAME(astroRelativeOrbitingMassRatioRanges),
-                      astroRelativeOrbitingMassRatioRanges);
-  JsonUtility::ToJson<Range<float>, AstroType::Count>(jsonObject, VAR_NAME(densityRanges), densityRanges);
-  JsonUtility::ToJson<float, AstroType::Count>(jsonObject, VAR_NAME(astroMassThresholds),
-                      astroMassThresholds);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(minMassToHaveOrbits),
-                      minMassToHaveOrbits);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(lowOrbitRadiusMultiplier),
-                      lowOrbitRadiusMultiplier);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(minOrbitableOffsetDistance),
-                      minOrbitableOffsetDistance);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(orbitScale), orbitScale);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(orbitSpeedMultiplier),
-                      orbitSpeedMultiplier);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(tileArea), tileArea);
-  bool success = JsonUtility::ToFile(path, jsonObject);
-  json_object_put(jsonObject);
-  return success;
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(config)] = JsonUtility::ToJson(config);
+  jsonObject[VAR_NAME(astroRelativeOrbitingMassRatioRanges)] = JsonUtility::ToJson(astroRelativeOrbitingMassRatioRanges);
+  jsonObject[VAR_NAME(densityRanges)] = JsonUtility::ToJson(densityRanges);
+  jsonObject[VAR_NAME(astroMassThresholds)] = JsonUtility::ToJson(astroMassThresholds);
+  jsonObject[VAR_NAME(minMassToHaveOrbits)] = JsonUtility::ToJson(minMassToHaveOrbits);
+  jsonObject[VAR_NAME(lowOrbitRadiusMultiplier)] = JsonUtility::ToJson(lowOrbitRadiusMultiplier);
+  jsonObject[VAR_NAME(minOrbitableOffsetDistance)] = JsonUtility::ToJson(minOrbitableOffsetDistance);
+  jsonObject[VAR_NAME(orbitScale)] = JsonUtility::ToJson(orbitScale);
+  jsonObject[VAR_NAME(orbitSpeedMultiplier)] = JsonUtility::ToJson(orbitSpeedMultiplier);
+  jsonObject[VAR_NAME(tileArea)] = JsonUtility::ToJson(tileArea);
+  return JsonUtility::ToFile(path, jsonObject);
 }
 } // namespace TP

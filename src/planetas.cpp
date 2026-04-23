@@ -2,13 +2,7 @@
 
 #include <cassert>
 #include <iostream>
-#include <json-c/json.h>
-#include <json-c/json_object.h>
-#include <json-c/json_tokener.h>
-#include <json-c/json_types.h>
 #include <raylib.h>
-// #include <json-c/json_object.h>
-// #include <json-c/json_tokener.h>
 
 void planetas() {
 
@@ -129,51 +123,10 @@ void planetas_print_vector(const std::vector<std::string> &strings) {
 }
 
 bool Planet::Save(const char *filename) {
-  // Create JSON
-  struct json_object *jsonObject = json_object_new_object();
-  // parse variables
-  struct json_object *jsonName = json_object_new_string("name");
-  json_object_set_string(jsonName, name.c_str());
-  json_object_object_add(jsonObject, "name", jsonName);
 
-  // Save to file
-  const char *str = json_object_to_json_string(jsonObject);
-  int dataSize = json_object_get_string_len(jsonObject);
-  char *fileData = (char *)str;
-  bool success = SaveFileText(filename, fileData);
-  TraceLog(LOG_INFO, "[Save Planet:%s]", success ? "SUCCESS" : "FAILED");
-  TraceLog(LOG_INFO, "[Save path] %s", filename);
-  TraceLog(LOG_INFO, "[JSON] %s", str);
-  // Cleanup
-  json_object_put(jsonObject);
-  // Esto demuestra que el ownership de la string la tiene y la borra el json_object
-  // TraceLog(LOG_INFO, "UNLOADING: %s",fileData); 
-  // UnloadFileText(fileData);
-  return success;
+  return false;
 }
 bool Planet::Load(const char *filename) {
-  // Load json string
-  int dataSize = 0;
-  char *fileData = LoadFileText(filename);
-  TraceLog(LOG_INFO, "[Load Planet:%s]",
-           fileData != NULL ? "SUCCESS" : "FAILED");
-  TraceLog(LOG_INFO, "[Load path] %s", filename);
-  TraceLog(LOG_INFO, "File exists %s", FileExists(filename)? "YES" : "NO");
 
-  if (fileData == NULL)
-    return false;
-  struct json_object *jsonObject = json_tokener_parse((const char *)fileData);
-  TraceLog(LOG_INFO, "[JSON] %s", json_object_to_json_string(jsonObject));
-
-  // parse variables
-  struct json_object **jsonName;
-  int result = json_object_object_get_ex(jsonObject, "name", jsonName);
-  if(result != 0)
-    name = json_object_get_string(*jsonName);
-
-  // Cleanup
-  json_object_put(jsonObject);
-  TraceLog(LOG_INFO, "UNLOADING: %s",fileData); 
-  UnloadFileText(fileData); // creo que tambien se borra al borrar json_object
-  return true;
+  return false;
 }

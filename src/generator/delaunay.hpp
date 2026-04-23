@@ -123,6 +123,4 @@ public:
   bool ToFile() const;
 #pragma endregion
 };
-
-JSON_PARSE_C_DECL(Delaunay::Data)
 #endif

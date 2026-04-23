@@ -4,15 +4,10 @@ namespace TP
 {
 
     float AnimationCurve::Evaluate(float t) const { return t; }
-    
-    void AnimationCurve::FromJson(json_object *jsonObject)
-    {
-        // TODO
-    }
-    json_object *AnimationCurve::ToJson() const
-    {
-        return json_object_new_object();
+
+    void AnimationCurve ::FromJson(const Json ::Value &jsonObject) {}
+    Json ::Value AnimationCurve ::ToJson() const {
+      Json ::Value jsonObject;
+      return jsonObject;
     }
 } // namespace TP
-
-JSON_PARSE_C_IMPL(TP::AnimationCurve)

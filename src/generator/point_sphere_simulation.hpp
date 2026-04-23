@@ -12,20 +12,20 @@ namespace TP
   class PointSphereSimulation
   {
   public:
-    float minimalDeltaSeparation;
-    int pointCount;
-    std::vector<Vector3> points;
-    std::function<void(void)> onSimulationStop = nullptr;
-
-    float radius;
-    // Simulation settings
-    bool isOptimalSeparation = false;
-
+  int pointCount;
+  std::vector<Vector3> points;
+  std::function<void(void)> onSimulationStop = nullptr;
+  
+  float radius;
+  // Simulation settings
+  bool isOptimalSeparation = false;
+  
   private:
-    bool enableUpdate = false;
-    int maxIterations = 10;
-    int currentIterations = 0;
-    // point simulation
+  bool enableUpdate = false;
+  int maxIterations = 10;
+  int currentIterations = 0;
+  // point simulation
+   float minimalDeltaSeparation;
     float minimalSeparationForSorting;
     int maxNearPointCount;
     float repelForce;
@@ -69,6 +69,4 @@ namespace TP
 
   };
 } // namespace TP
-
-JSON_PARSE_C_DECL(TP::PointSphereSimulation)
 #endif

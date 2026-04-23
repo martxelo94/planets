@@ -2,13 +2,12 @@
 #define STAR_SYSTEM_CONFIG_HPP
 
 #include "../astros/astro_type.hpp"
-#include "../utility/animation_curve.hpp"
-#include "../utility/range.hpp"
 #include "../utility/json_utility.hpp"
+#include "../utility/range.hpp"
+#include "../utility/animation_curve.hpp"
 #include <array>
 #include <raymath.h>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace TP
@@ -36,6 +35,4 @@ namespace TP
     JSON_PARSE_DECL(StarSystemConfig)
   };
 } // namespace TP
-
-JSON_PARSE_C_DECL(TP::StarSystemConfig)
 #endif

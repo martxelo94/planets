@@ -2,8 +2,8 @@
 #define GENERATOR_HPP
 
 #include "../astros/astro_type.hpp"
-#include "../utility/json_utility.hpp"
 #include "../utility/range.hpp"
+#include "../utility/json_utility.hpp"
 #include "star_system_config.hpp"
 #include <array>
 #include <string>

@@ -10,6 +10,7 @@
 #include <json-c/json.h>
 #include <json-c/json_object.h>
 #include <json-c/json_types.h>
+#include <json/value.h>
 #include <limits>
 #include <numeric>
 #include <raylib.h>
@@ -20,13 +21,11 @@
 
 Delaunay::ComparableTriangle::ComparableTriangle(IndexType index, IndexType a,
                                                  IndexType b, IndexType c)
-    : triangleIndex(index), orderedIndexTriangle({a, b, c})
-{
+    : triangleIndex(index), orderedIndexTriangle({a, b, c}) {
   std::sort(orderedIndexTriangle.begin(), orderedIndexTriangle.end());
 }
 bool Delaunay::ComparableTriangle::operator<(
-    const ComparableTriangle &other) const
-{
+    const ComparableTriangle &other) const {
   if (orderedIndexTriangle[0] != other.orderedIndexTriangle[0])
     return orderedIndexTriangle[0] < other.orderedIndexTriangle[0];
   else if (orderedIndexTriangle[1] != other.orderedIndexTriangle[1])
@@ -37,8 +36,7 @@ bool Delaunay::ComparableTriangle::operator<(
 Delaunay::DistanceComparator::DistanceComparator(
     const std::vector<Vector2> &points, IndexType refPointIdx)
     : points(points), p(points[refPointIdx]) {}
-bool Delaunay::DistanceComparator::operator()(IndexType a, IndexType b) const
-{
+bool Delaunay::DistanceComparator::operator()(IndexType a, IndexType b) const {
   float dist2a = Vector2DistanceSqr(p, points[a]);
   float dist2b = Vector2DistanceSqr(p, points[b]);
   return dist2a < dist2b;
@@ -47,14 +45,12 @@ bool Delaunay::DistanceComparator::operator()(IndexType a, IndexType b) const
 Delaunay::AngleComparator::AngleComparator(const std::vector<Vector2> &points,
                                            Vector2 p, Vector2 lp)
     : points(points), p(p), lp(lp) {}
-bool Delaunay::AngleComparator::operator()(IndexType a, IndexType b) const
-{
+bool Delaunay::AngleComparator::operator()(IndexType a, IndexType b) const {
   float angleA = Vector2Angle(points[a] - p, lp);
   float angleB = Vector2Angle(points[b] - p, lp);
   return angleA < angleB;
 }
-Delaunay::Delaunay(const std::vector<Vector2> &points)
-{
+Delaunay::Delaunay(const std::vector<Vector2> &points) {
   this->points = std::vector<Vector2>(points.size() + 4);
   std::copy(points.cbegin(), points.cend(), this->points.begin());
 }
@@ -63,8 +59,7 @@ Delaunay::Delaunay(const std::vector<Vector2> &points)
 
 #pragma region INCREMENTAL DELAUNAY
 
-bool Delaunay::Incremental()
-{
+bool Delaunay::Incremental() {
   if (!SanityChecks())
     return false;
   AddContentionPoints();
@@ -76,8 +71,7 @@ bool Delaunay::Incremental()
   AddEdge(3, 0);
   AddEdge(0, 2);
 
-  for (int i = 4; i < points.size(); ++i)
-  {
+  for (int i = 4; i < points.size(); ++i) {
     bool insertionSuccess = InsertPoint(i);
     if (!insertionSuccess)
       return false;
@@ -87,8 +81,7 @@ bool Delaunay::Incremental()
   return Triangulate();
 }
 
-void Delaunay::AddEdge(IndexType pointA, IndexType pointB)
-{
+void Delaunay::AddEdge(IndexType pointA, IndexType pointB) {
   VectorIndexType &adjacentPointsA = data.edges[pointA];
   if (std::find(adjacentPointsA.cbegin(), adjacentPointsA.cend(), pointB) !=
       adjacentPointsA.cend())
@@ -99,11 +92,9 @@ void Delaunay::AddEdge(IndexType pointA, IndexType pointB)
     adjacentPointsB.push_back(pointA);
 }
 
-bool Delaunay::InsertPoint(IndexType pointIdx)
-{
+bool Delaunay::InsertPoint(IndexType pointIdx) {
   VectorIndexType closestPoints = SortByDistance(pointIdx);
-  for (int i = 0; i < closestPoints.size(); ++i)
-  {
+  for (int i = 0; i < closestPoints.size(); ++i) {
     IndexType closestIdx = closestPoints[i];
     Triangle enclosingTriangle = GetEnclosingTriangle(pointIdx, closestIdx);
     if (enclosingTriangle[0] < 0)
@@ -125,11 +116,9 @@ bool Delaunay::InsertPoint(IndexType pointIdx)
 }
 
 void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
-                           IndexType pointB)
-{
+                           IndexType pointB) {
   VectorIndexType quadPoints;
-  for (int i = 0; i < data.edges[pointA].size(); ++i)
-  {
+  for (int i = 0; i < data.edges[pointA].size(); ++i) {
     if (data.edges[pointA][i] == pointIdx)
       continue;
     if (std::find(data.edges[pointB].cbegin(), data.edges[pointB].cend(),
@@ -156,8 +145,7 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
     return;
 
   IndexType conflictingPoint = -1;
-  for (int i = 0; i < quadPoints.size(); ++i)
-  {
+  for (int i = 0; i < quadPoints.size(); ++i) {
     if (IsPointInsideCircle(points[quadPoints[i]], circle))
       continue;
     conflictingPoint = quadPoints[i];
@@ -177,29 +165,25 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
   InspectEdge(pointIdx, conflictingPoint, pointB);
 }
 
-std::vector<Delaunay::IndexType> Delaunay::SortByDistance(IndexType pointIdx)
-{
+std::vector<Delaunay::IndexType> Delaunay::SortByDistance(IndexType pointIdx) {
   VectorIndexType range = VectorIndexType(pointIdx, 0);
   std::iota(range.begin(), range.end(), 0);
   std::sort(range.begin(), range.end(), DistanceComparator(points, pointIdx));
   return range;
 }
 Delaunay::Triangle Delaunay::GetEnclosingTriangle(IndexType pointIdx,
-                                                  IndexType closestIdx)
-{
+                                                  IndexType closestIdx) {
   VectorIndexType &closestEdges = data.edges[closestIdx];
   std::sort(closestEdges.begin(), closestEdges.end(),
             DistanceComparator(points, pointIdx));
   Vector2 p = points[pointIdx];
   Vector2 a = points[closestIdx];
-  for (int i = 0; i < closestEdges.size() - 1; ++i)
-  {
+  for (int i = 0; i < closestEdges.size() - 1; ++i) {
     Vector2 b = points[closestEdges[i]];
     VectorIndexType &closestEdges2 = data.edges[closestEdges[i]];
     std::sort(closestEdges2.begin(), closestEdges2.end(),
               DistanceComparator(points, pointIdx));
-    for (int j = i + 1; j < closestEdges.size(); ++j)
-    {
+    for (int j = i + 1; j < closestEdges.size(); ++j) {
       if (std::find(closestEdges2.cbegin(), closestEdges2.cend(),
                     closestEdges[j]) == closestEdges2.cend())
         continue;
@@ -213,15 +197,13 @@ Delaunay::Triangle Delaunay::GetEnclosingTriangle(IndexType pointIdx,
   return {-1, -1, -1};
 }
 
-void Delaunay::AddContentionPoints()
-{
+void Delaunay::AddContentionPoints() {
   points.reserve(points.size() + 4);
   Vector2 minBound = {std::numeric_limits<float>::max(),
                       std::numeric_limits<float>::max()};
   Vector2 maxBound = {std::numeric_limits<float>::lowest(),
                       std::numeric_limits<float>::lowest()};
-  for (int i = 0; i < points.size(); ++i)
-  {
+  for (int i = 0; i < points.size(); ++i) {
     Vector2 p = points[i];
     if (minBound.x > p.x)
       minBound.x = p.x;
@@ -237,13 +219,10 @@ void Delaunay::AddContentionPoints()
   points.push_back(maxBound + Vector2One());
   points.push_back({maxBound.x + 1, minBound.y - 1});
 }
-void Delaunay::RemoveContentionPoints()
-{
+void Delaunay::RemoveContentionPoints() {
   VectorIndexType potentialHull;
-  for (IndexType i = (IndexType)points.size() - 4; i < points.size(); ++i)
-  {
-    for (IndexType j = 0; j < (IndexType)data.edges[i].size(); ++j)
-    {
+  for (IndexType i = (IndexType)points.size() - 4; i < points.size(); ++i) {
+    for (IndexType j = 0; j < (IndexType)data.edges[i].size(); ++j) {
       IndexType idx = data.edges[i][j];
       if (idx >= points.size() - 4)
         continue;
@@ -255,23 +234,19 @@ void Delaunay::RemoveContentionPoints()
     }
   }
   // Brute force disconected points
-  for (int i = 0; i < potentialHull.size() - 2; ++i)
-  {
+  for (int i = 0; i < potentialHull.size() - 2; ++i) {
     IndexType idx_i = potentialHull[i];
     Vector2 a = points[idx_i];
-    for (int j = i + 1; j < potentialHull.size() - 1; ++j)
-    {
+    for (int j = i + 1; j < potentialHull.size() - 1; ++j) {
       IndexType idx_j = potentialHull[j];
       Vector2 b = points[idx_j];
-      for (int k = j + 1; k < potentialHull.size(); ++k)
-      {
+      for (int k = j + 1; k < potentialHull.size(); ++k) {
         IndexType idx_k = potentialHull[k];
         Vector2 c = points[idx_k];
         // circumcircle check
         Circle circle = GetCircumcircle(a, b, c);
         bool valid = false;
-        for (int l = 0; l < points.size() - 4; ++l)
-        {
+        for (int l = 0; l < points.size() - 4; ++l) {
           if (l == idx_i)
             continue;
           if (l == idx_j)
@@ -282,8 +257,7 @@ void Delaunay::RemoveContentionPoints()
           if (!valid)
             break;
         }
-        if (valid)
-        {
+        if (valid) {
           AddEdge(idx_i, idx_j);
           AddEdge(idx_j, idx_k);
           AddEdge(idx_k, idx_i);
@@ -291,8 +265,7 @@ void Delaunay::RemoveContentionPoints()
       }
     }
   }
-  for (int i = 0; i < 4; ++i)
-  {
+  for (int i = 0; i < 4; ++i) {
     points.pop_back();
     data.edges.pop_back();
   }
@@ -302,26 +275,24 @@ void Delaunay::RemoveContentionPoints()
 
 #pragma region TRIANGULATE
 
-bool Delaunay::Triangulate()
-{
+bool Delaunay::Triangulate() {
   for (IndexType i = 0; i < (IndexType)data.edges.size(); ++i)
     SortEdgesByAngle(i);
   AdjacencyMap edgeAdjacency = GetEdgeAdjacency(data.edges);
   if (edgeAdjacency.empty())
     return false;
-  data.triangles =
-      MakeTrianglesFromEdgeAdjacency((IndexType)data.edges.size(), edgeAdjacency);
+  data.triangles = MakeTrianglesFromEdgeAdjacency((IndexType)data.edges.size(),
+                                                  edgeAdjacency);
   data.triangleAdjacency = MakeTriangleAdjacencyFromTriangles(data.triangles);
   return true;
 }
 Delaunay::AdjacencyArray
-Delaunay::MakeEdgesFromTriangles(const VectorIndexType &triangles)
-{
+Delaunay::MakeEdgesFromTriangles(const VectorIndexType &triangles) {
   AdjacencyMap edgeAdjacency = GetEdgeAdjacency(triangles);
-  IndexType vertexCount = (IndexType)edgeAdjacency.size() / 2 - (IndexType)triangles.size() / 3 + 2;
+  IndexType vertexCount =
+      (IndexType)edgeAdjacency.size() / 2 - (IndexType)triangles.size() / 3 + 2;
   AdjacencyArray edges = AdjacencyArray(vertexCount, VectorIndexType());
-  for (int i = 0; i < triangles.size(); i += 3)
-  {
+  for (int i = 0; i < triangles.size(); i += 3) {
     IndexType i0 = triangles[i];
     IndexType i1 = triangles[i + 1];
     IndexType i2 = triangles[i + 2];
@@ -345,12 +316,10 @@ Delaunay::MakeEdgesFromTriangles(const VectorIndexType &triangles)
 }
 Delaunay::VectorIndexType
 Delaunay::MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
-                                         AdjacencyMap &edgeAdjacency)
-{
+                                         AdjacencyMap &edgeAdjacency) {
   VectorIndexType triangles;
   triangles.reserve((2 + edgeAdjacency.size() / 2 - vertexCount) * 2);
-  while (edgeAdjacency.size() > 0)
-  {
+  while (edgeAdjacency.size() > 0) {
     const std::pair<AdjacencyMapKeyType, IndexType> &kvp =
         *edgeAdjacency.begin();
     AdjacencyMapKeyType key = kvp.first;
@@ -375,11 +344,9 @@ Delaunay::MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
   return triangles;
 }
 Delaunay::VectorIndexType
-Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles)
-{
+Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles) {
   AdjacencyMap triangleAdjacency;
-  for (int i = 0; i < triangles.size(); i += 3)
-  {
+  for (int i = 0; i < triangles.size(); i += 3) {
     IndexType i0 = triangles[i];
     IndexType i1 = triangles[i + 1];
     IndexType i2 = triangles[i + 2];
@@ -390,8 +357,7 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles)
   }
   VectorIndexType adjacencyTriangles;
   adjacencyTriangles.reserve(triangles.size());
-  for (int i = 0; i < triangles.size(); i += 3)
-  {
+  for (int i = 0; i < triangles.size(); i += 3) {
     IndexType i0 = triangles[i];
     IndexType i1 = triangles[i + 1];
     IndexType i2 = triangles[i + 2];
@@ -412,11 +378,9 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles)
 }
 void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
                                Delaunay::IndexType i1,
-                               Delaunay::AdjacencyMap &edgeAdjacency)
-{
+                               Delaunay::AdjacencyMap &edgeAdjacency) {
   Delaunay::AdjacencyMapKeyType key = Delaunay::AdjacencyKey(i0, i1);
-  if (edgeAdjacency.find(key) != edgeAdjacency.cend())
-  {
+  if (edgeAdjacency.find(key) != edgeAdjacency.cend()) {
     Delaunay::IndexType containIdx = edgeAdjacency.at(key);
     std::cout << TextFormat(
         "Key (%i,%i) already exists with point %i. Can't add for point %i", i0,
@@ -424,17 +388,14 @@ void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
   }
   edgeAdjacency[key] = i;
 }
-Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges)
-{
+Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
   AdjacencyMap edgeAdjacency;
-  for (int i = 0; i < edges.size(); ++i)
-  {
+  for (int i = 0; i < edges.size(); ++i) {
     assert((edges[i].size() >= 2) &&
            TextFormat("Point %i should hace 2 edges at least!"));
     ::AddPointIdxToAdjacencyMap(i, edges[i].front(), edges[i].back(),
                                 edgeAdjacency);
-    for (int j = 0; j < edges[i].size() - 1; ++j)
-    {
+    for (int j = 0; j < edges[i].size() - 1; ++j) {
       ::AddPointIdxToAdjacencyMap(i, edges[i][j], edges[i][j + 1],
                                   edgeAdjacency);
     }
@@ -442,12 +403,10 @@ Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges)
   return edgeAdjacency;
 }
 Delaunay::AdjacencyMap
-Delaunay::GetEdgeAdjacency(const VectorIndexType &triangles)
-{
+Delaunay::GetEdgeAdjacency(const VectorIndexType &triangles) {
   assert((triangles.size() % 3) == 0);
   AdjacencyMap edgeAdjacency;
-  for (int i = 0; i < triangles.size(); i += 3)
-  {
+  for (int i = 0; i < triangles.size(); i += 3) {
     IndexType i0 = triangles[i];
     IndexType i1 = triangles[i + 1];
     IndexType i2 = triangles[i + 2];
@@ -464,24 +423,19 @@ Delaunay::GetEdgeAdjacency(const VectorIndexType &triangles)
 #pragma endregion
 
 #pragma region UTILITY
-void Delaunay::SortEdgesByAngle(IndexType pointIdx)
-{
+void Delaunay::SortEdgesByAngle(IndexType pointIdx) {
   Vector2 p = points[pointIdx];
   Vector2 lp = points[data.edges[pointIdx][0]] - p;
   std::sort(data.edges[pointIdx].begin(), data.edges[pointIdx].end(),
             AngleComparator(points, p, lp));
 }
-bool Delaunay::SanityChecks()
-{
-  if (points.size() < 3)
-  {
+bool Delaunay::SanityChecks() {
+  if (points.size() < 3) {
     TraceLog(LOG_ERROR, "Less than 3 points to triangulate");
     return false;
   }
-  for (int i = 0; i < points.size() - 1; ++i)
-  {
-    for (int j = i + 1; j < points.size(); ++j)
-    {
+  for (int i = 0; i < points.size() - 1; ++i) {
+    for (int j = i + 1; j < points.size(); ++j) {
       float distSqr = Vector2DistanceSqr(points[i], points[j]);
       if (!FloatEquals(distSqr, 0.0f))
         continue;
@@ -494,11 +448,9 @@ bool Delaunay::SanityChecks()
   return true;
 }
 bool Delaunay::IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,
-                                const VectorIndexType &subset) const
-{
+                                const VectorIndexType &subset) const {
   LineSegment ls = {points[a], points[b]};
-  for (int i = 0; i < subset.size(); ++i)
-  {
+  for (int i = 0; i < subset.size(); ++i) {
     if (subset[i] == exclude)
       continue;
     Vector2 p = points[subset[i]];
@@ -507,15 +459,13 @@ bool Delaunay::IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,
   }
   return true;
 }
-Delaunay::AdjacencyMapKeyType Delaunay::AdjacencyKey(IndexType a, IndexType b)
-{
+Delaunay::AdjacencyMapKeyType Delaunay::AdjacencyKey(IndexType a, IndexType b) {
   AdjacencyMapKeyType key =
       (((AdjacencyMapKeyType)a) << (sizeof(IndexType) * CHAR_BIT)) |
       ((AdjacencyMapKeyType)b);
   return key;
 }
-void Delaunay::SplitLong(AdjacencyMapKeyType l, IndexType *a, IndexType *b)
-{
+void Delaunay::SplitLong(AdjacencyMapKeyType l, IndexType *a, IndexType *b) {
   *a = (IndexType)(l >> (sizeof(IndexType) * CHAR_BIT));
   *b = (IndexType)l;
 }
@@ -525,53 +475,40 @@ const Delaunay::Data &Delaunay::GetData() const { return data; }
 
 #pragma region SAVE/LOAD
 
-JSON_PARSE_C_IMPL(Delaunay::Data)
-
-void Delaunay ::Data::FromJson(json_object *jsonObject)
-{
-  JsonUtility::FromJson(jsonObject, VAR_NAME(edges), &edges);
-  JsonUtility::FromJson(jsonObject, VAR_NAME(triangles), &triangles);
-  JsonUtility::FromJson(jsonObject, VAR_NAME(triangleAdjacency),
-                    &triangleAdjacency);
+void Delaunay ::Data::FromJson(const Json::Value &jsonObject) {
+  JsonUtility::FromJson(jsonObject[VAR_NAME(edges)], &edges);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(triangles)], &triangles);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(triangleAdjacency)],
+                        &triangleAdjacency);
 }
-json_object *Delaunay ::Data::ToJson() const
-{
-  json_object *jsonObject = json_object_new_object();
-  JsonUtility::ToJson(jsonObject, VAR_NAME(edges), edges);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(triangles), triangles);
-  JsonUtility::ToJson(jsonObject, VAR_NAME(triangleAdjacency),
-                    triangleAdjacency);
+Json::Value Delaunay ::Data::ToJson() const {
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(edges)] = JsonUtility::ToJson(edges);
+  jsonObject[VAR_NAME(triangles)] = JsonUtility::ToJson(triangles);
+  jsonObject[VAR_NAME(triangleAdjacency)] = JsonUtility::ToJson(triangleAdjacency);
   return jsonObject;
 }
 
-std::string Delaunay::GetDataPath(IndexType pointCount)
-{
+std::string Delaunay::GetDataPath(IndexType pointCount) {
   return TextFormat("resources/planet_data/%i_tiles/triangulation_%i.json",
                     pointCount, pointCount);
 }
-bool Delaunay ::FromFile(const char *path)
-{
-  json_object *jsonObject = JsonUtility::FromFile(path);
-  if (jsonObject != NULL)
-    JsonUtility::FromJson(jsonObject, &data);
-  json_object_put(jsonObject);
-  return jsonObject != NULL;
+bool Delaunay ::FromFile(const char *path) {
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull())
+    return false;
+  JsonUtility::FromJson(jsonObject, &data);
+  return true;
 }
-bool Delaunay ::ToFile(const char *path) const
-{
-  json_object *jsonObject = JsonUtility::ToJson(data);
-  bool success = JsonUtility::ToFile(path, jsonObject);
-  // Cleanup
-  json_object_put(jsonObject);
-  return success;
+bool Delaunay ::ToFile(const char *path) const {
+  Json::Value jsonObject = JsonUtility::ToJson(data);
+  return JsonUtility::ToFile(path, jsonObject);
 }
 
-bool Delaunay::FromFile(IndexType pointCount)
-{
+bool Delaunay::FromFile(IndexType pointCount) {
   return FromFile(GetDataPath(pointCount).c_str());
 }
-bool Delaunay::ToFile() const
-{
+bool Delaunay::ToFile() const {
   return ToFile(GetDataPath((IndexType)data.edges.size()).c_str());
 }
 
