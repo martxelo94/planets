@@ -2,8 +2,8 @@
 #define GENERATOR_HPP
 
 #include "../astros/astro_type.hpp"
-#include "../utility/range.hpp"
 #include "../utility/json_utility.hpp"
+#include "../utility/range.hpp"
 #include "star_system_config.hpp"
 #include <array>
 #include <string>
@@ -27,6 +27,9 @@ public:
   float orbitSpeedMultiplier = 1.0f; // multiplica la velocidad de orbita
 
   float tileArea = 1.0f; // el area que idealmente ocupa una casilla
+
+  Generator();
+  ~Generator();
 
   float GetRandomRelativeOrbitingMassRatio(AstroType type) const;
   float GetRandomDensity(AstroType type) const;

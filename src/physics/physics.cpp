@@ -8,6 +8,13 @@
 namespace TP {
 Physics physics;
 
+Physics::Physics() {
+  FromFile(RESOURCES_PATH"json/singleton/physics.json");
+}
+
+Physics::~Physics() {
+  ToFile(RESOURCES_PATH"json/singleton/physics.json");
+}
 float Physics::ComputeEscapeSpeedSq(float mass, float invRadius) {
   return 2.0f * gravityConstant * mass * invRadius;
 }

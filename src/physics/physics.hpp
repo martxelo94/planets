@@ -9,6 +9,9 @@ namespace TP{
         float maxVelocity = 300.0f;
         float gravityConstant = 1.0f;
 
+        Physics();
+        ~Physics();
+
         float ComputeEscapeSpeedSq(float mass, float invRadius); 
         float ComputeEscapeSpeed(float mass, float invRadius); 
 

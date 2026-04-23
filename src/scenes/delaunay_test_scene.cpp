@@ -1,6 +1,5 @@
 #include "delaunay_test_scene.hpp"
 #include "../definitions.h"
-#include "../generator/generator.hpp"
 #include "../generator/spherical_delaunay.hpp"
 #include <functional>
 #include <json/value.h>
@@ -12,11 +11,8 @@ namespace TP {
 
 #pragma region SCENE
 void DelaunayTestScene::Initialize() {
-  camera.position = {0.0f, 10.0f, 10.0f};
-  camera.target = Vector3Zeros;
-  camera.up = {0.0f, 1.0f, 0.0f};
-  camera.fovy = 45.0f;
-  camera.projection = CAMERA_PERSPECTIVE;
+
+  FromFile(jsonPath.c_str());
 
   currentPoints = minPoints;
 
@@ -27,7 +23,7 @@ void DelaunayTestScene::Initialize() {
 }
 
 void DelaunayTestScene::Free() {
-  // TODO: implement me
+  ToFile(jsonPath.c_str());
 }
 
 void DelaunayTestScene::Update() { pointSphereSimulation.Update(); }

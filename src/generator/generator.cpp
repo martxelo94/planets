@@ -7,6 +7,14 @@ namespace TP {
 
 Generator generator;
 
+
+Generator::Generator() {
+  FromFile(RESOURCES_PATH"json/singleton/generator.json");
+}
+
+Generator::~Generator() {
+  ToFile(RESOURCES_PATH"json/singleton/generator.json");
+}
 float Generator::GetRandomRelativeOrbitingMassRatio(AstroType type) const {
   return astroRelativeOrbitingMassRatioRanges[type].GetRandomValue();
 }

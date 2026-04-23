@@ -36,6 +36,7 @@ int main()
   //--------------------------------------------------------------------------------------
   TP::Scene *scene = nullptr;
   scene = new TP::DelaunayTestScene();
+  scene->Initialize();
 
   TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
   // Main game loop
