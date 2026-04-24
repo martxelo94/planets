@@ -8,7 +8,7 @@ CameraController::CameraController(Camera &camera) : camera(camera) {
 }
 
 void CameraController::Update() {
-  // TODO: implement me
+  
 }
 
 Json ::Value CameraController ::ToJson() const {
