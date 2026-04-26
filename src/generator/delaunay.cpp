@@ -51,7 +51,8 @@ bool Delaunay::AngleComparator::operator()(IndexType a, IndexType b) const {
   return angleA < angleB;
 }
 Delaunay::Delaunay(const std::vector<Vector2> &points) {
-  this->points = std::vector<Vector2>(points.size() + 4);
+  this->points.reserve(points.size() + 4);
+  this->points.resize(points.size());
   std::copy(points.cbegin(), points.cend(), this->points.begin());
 }
 

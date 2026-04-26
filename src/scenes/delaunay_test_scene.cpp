@@ -4,7 +4,6 @@
 #include <functional>
 #include <json/value.h>
 #include <raylib.h>
-#define RAYGUI_IMPLEMENTATION
 #include "../graphics/raygui.h"
 
 namespace TP {
@@ -26,7 +25,10 @@ void DelaunayTestScene::Free() {
   ToFile(jsonPath.c_str());
 }
 
-void DelaunayTestScene::Update() { pointSphereSimulation.Update(); }
+void DelaunayTestScene::Update() { 
+  pointSphereSimulation.Update();
+  cameraController.Update();
+}
 
 void DelaunayTestScene::Draw() {
   BeginMode3D(camera);
@@ -37,18 +39,29 @@ void DelaunayTestScene::Draw() {
   EndMode3D();
 }
 
-void DelaunayTestScene::DrawGui() {
-  const int guiWidth = 100;
-  const int guiHeight = GetScreenHeight();
-  const int guiPosX = GetScreenWidth() - guiWidth;
-  const int guiPosY = 0;
-
-  if (GuiButton(Rectangle{(float)guiPosX, guiPosY, 80, 20}, "Save JSON")) {
+void DelaunayTestScene::DrawGui(const Rectangle& rect) {
+  const float h = 20;
+  Rectangle r = {rect.x, rect.y, rect.width, h};
+  DrawRectangle(r.x, r.y, r.width, r.height * 4, BLUE);
+  if (GuiButton(r, "Save JSON")) {
     ToFile(jsonPath.c_str());
   }
-  if (GuiButton(Rectangle{(float)guiPosX, guiPosY + 30, 80, 20}, "Load JSON")) {
+  r.y += h;
+  if (GuiButton(r, "Load JSON")) {
     FromFile(jsonPath.c_str());
   }
+  r.y += h;
+  if (GuiButton(r, "Start Simulation")) {
+    pointSphereSimulation.enableUpdate = true;
+    StartToSimulateAll();
+  }
+  r.y += h;
+  GuiLabel(r, TextFormat("Current Points: %i", currentPoints));
+  r.y += h;
+  r.height = h * 4;
+  pointSphereSimulation.DrawGui(r);
+  r.y += h * 4;
+  r.height = h;
 }
 #pragma endregion
 
@@ -147,6 +160,7 @@ bool DelaunayTestScene ::FromFile(const char *path) {
   if (jsonObject.isNull()) return false;
   JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)], &pointSphereSimulation);
   JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], &camera);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)], &cameraController);
   JsonUtility::FromJson(jsonObject[VAR_NAME(maxAcceptableTileNeighbors)], &maxAcceptableTileNeighbors);
   JsonUtility::FromJson(jsonObject[VAR_NAME(minPoints)], &minPoints);
   JsonUtility::FromJson(jsonObject[VAR_NAME(maxPoints)], &maxPoints);
@@ -160,6 +174,7 @@ bool DelaunayTestScene ::ToFile(const char *path) const {
 
   jsonObject[VAR_NAME(pointSphereSimulation)]=JsonUtility::ToJson( pointSphereSimulation);
   jsonObject[VAR_NAME(camera)]=JsonUtility::ToJson( camera);
+  jsonObject[VAR_NAME(cameraController)]=JsonUtility::ToJson( cameraController);
   jsonObject[VAR_NAME(maxAcceptableTileNeighbors)]=JsonUtility::ToJson( maxAcceptableTileNeighbors);
   jsonObject[VAR_NAME(minPoints)]=JsonUtility::ToJson( minPoints);
   jsonObject[VAR_NAME(maxPoints)]=JsonUtility::ToJson( maxPoints);

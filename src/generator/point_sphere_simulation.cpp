@@ -4,6 +4,9 @@
 #include "generator.hpp"
 #include <algorithm>
 #include <json/value.h>
+#include <raylib.h>
+#include "../graphics/raygui.h"
+
 namespace TP {
 
 PointSphereSimulation::DistanceComparator::DistanceComparator(
@@ -35,16 +38,32 @@ void PointSphereSimulation::Update() {
 
 void PointSphereSimulation::Draw() const {
   DrawSphere(Vector3Zeros, radius, DARKGRAY);
-  for (int i = 0; i < pointCount; ++i) {
+  for (int i = 0; i < points.size(); ++i) {
     Color c = isOptimalSeparation ? GREEN : RED;
     DrawSphere(points[i], generator.tileArea, c);
   }
 }
+void PointSphereSimulation::DrawGui(const Rectangle &rect) {
+  const float h = 20;
+  Rectangle r = {rect.x, rect.y, rect.width, h};
+  DrawRectangle(r.x, r.y, r.width, h * 4, RED);
 
+  GuiLabel(r, typeid(PointSphereSimulation).name());
+  r.y += h;
+  GuiLabel(r, TextFormat("Max iterations: %i", maxIterations));
+  r.y += h;
+  float fmaxIterations = maxIterations;
+  GuiSliderBar(r, "min", "max", &fmaxIterations, 0, 10000);
+  maxIterations = (int)fmaxIterations;
+  r.y += h;
+  GuiLabel(r, TextFormat("Current iterations: %i", currentIterations));
+  r.y += h;
+  GuiLabel(r, TextFormat("Repel force: %f", repelForce));
+}
 void PointSphereSimulation::GenerateRandomPointsOverSphere() {
   radius = generator.ComputeRadiusFromTileCount(pointCount);
   points.clear();
-  points.resize(pointCount);
+  points.reserve(pointCount);
   repelForces.clear();
   repelForces.resize(pointCount, Vector3Zeros);
   for (int i = 0; i < pointCount; ++i) {
@@ -91,7 +110,7 @@ void PointSphereSimulation::SetNearPoints(int idx) {
   posAtNearPointSorting[idx] = points[idx];
 }
 
-void PointSphereSimulation::ComputeForces(float delta) {
+void PointSphereSimulation::ComputeForces() {
   for (int i = 0; i < points.size(); ++i) {
     Vector3 force = Vector3Zeros;
     for (int j = 0; j < nearPointsToCheck[i].size(); ++j) {
@@ -99,15 +118,15 @@ void PointSphereSimulation::ComputeForces(float delta) {
       float mag2 = Vector3LengthSqr(diff);
       force += Vector3Normalize(diff) / mag2;
     }
-    repelForces[i] = force * delta * repelForce;
+    repelForces[i] = force * repelForce;
   }
 }
 
-void PointSphereSimulation::ApplyRepelForces() {
+void PointSphereSimulation::ApplyRepelForces(float delta) {
   int minimalMove = 0;
   for (int i = 0; i < repelForces.size(); ++i) {
     Vector3 pos = points[i];
-    points[i] += repelForces[i];
+    points[i] += repelForces[i] * delta;
     points[i] = Vector3Normalize(points[i]) * radius;
     Vector3 deltaSeparation = points[i] - pos;
     float dist2 = Vector3LengthSqr(deltaSeparation);
@@ -122,8 +141,8 @@ void PointSphereSimulation::ApplyRepelForces() {
 }
 
 void PointSphereSimulation::RepelPointStep(float delta) {
-  ComputeForces(delta);
-  ApplyRepelForces();
+  ComputeForces();
+  ApplyRepelForces(delta);
 }
 
 std::string PointSphereSimulation::GetDataPath(int pointCount) {
@@ -168,5 +187,4 @@ void PointSphereSimulation::FromJson(const Json::Value& jsonObject) {
   JsonUtility::FromJson(jsonObject[VAR_NAME(maxNearPointCount)], &maxNearPointCount);
   JsonUtility::FromJson(jsonObject[VAR_NAME(repelForce)], &repelForce);
 }
-
 } // namespace TP

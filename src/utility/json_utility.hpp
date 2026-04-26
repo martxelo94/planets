@@ -5,10 +5,12 @@
 #include <array>
 #include <cassert>
 #include <cstdint>
+#include <json/config.h>
 #include <json/json.h>
 #include <json/value.h>
 #include <raylib.h>
 #include <string>
+#include <sys/types.h>
 #include <utility>
 #include <vector>
 
@@ -40,16 +42,23 @@
 namespace JsonUtility {
 #pragma region ToJson
 
-template <typename T> inline Json::Value ToJson(const T &object){
+template <typename T> inline Json::Value ToJson(const T &object) {
   return object.ToJson();
 }
-template <typename T, typename A>
+template <typename A, typename B>
+Json::Value ToJson(const std::pair<A, B> &object) {
+  Json::Value jsonObject = Json::Value(Json::arrayValue);
+  jsonObject.resize(2);
+  jsonObject[0] = Json::Value(ToJson(object.first));
+  jsonObject[1] = Json::Value(ToJson(object.second));
+  return jsonObject;
+}
+template <typename T, typename A = std::allocator<T>>
 Json::Value ToJson(const std::vector<T, A> &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.resize(object.size());
   for (int i = 0; i < object.size(); ++i) {
-    Json::Value jsonArrayElement = ToJson(object[i]);
-    jsonObject.append(jsonArrayElement);
+    jsonObject[i] = Json::Value(ToJson(object[i]));
   }
   return jsonObject;
 }
@@ -58,37 +67,54 @@ Json::Value ToJson(const std::array<T, N> &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.resize(object.size());
   for (int i = 0; i < object.size(); ++i) {
-    Json::Value jsonArrayElement = ToJson(object[i]);
-    jsonObject.append(jsonArrayElement);
+    jsonObject[i] = Json::Value(ToJson(object[i]));
   }
   return jsonObject;
 }
 
-template<>inline Json::Value ToJson(const bool &object) {
+template <> inline Json::Value ToJson(const bool &object) {
   return Json::Value(object);
 }
-template<>inline Json::Value ToJson(const short &object) {
+template <> inline Json::Value ToJson(const __int8_t &object) {
   return Json::Value(object);
 }
-template<>inline Json::Value ToJson(const int &object) {
+template <> inline Json::Value ToJson(const __uint8_t &object) {
   return Json::Value(object);
 }
-template<>inline Json::Value ToJson(const long int &object) {
+template <> inline Json::Value ToJson(const __int16_t &object) {
   return Json::Value(object);
 }
-template<>inline Json::Value ToJson(const float &object) {
+template <> inline Json::Value ToJson(const __uint16_t &object) {
   return Json::Value(object);
 }
-template<>inline Json::Value ToJson(const std::string &object) {
+template <> inline Json::Value ToJson(const __int32_t &object) {
   return Json::Value(object);
 }
-template<>inline Json::Value ToJson(const Vector2 &object) {
+template <> inline Json::Value ToJson(const __uint32_t &object) {
+  return Json::Value(object);
+}
+template <> inline Json::Value ToJson(const __int64_t &object) {
+  return Json::Value(object);
+}
+template <> inline Json::Value ToJson(const __uint64_t &object) {
+  return Json::Value(object);
+}
+template <> inline Json::Value ToJson(const float &object) {
+  return Json::Value(object);
+}
+template <> inline Json::Value ToJson(const double &object) {
+  return Json::Value(object);
+}
+template <> inline Json::Value ToJson(const std::string &object) {
+  return Json::Value(object);
+}
+template <> inline Json::Value ToJson(const Vector2 &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.append(Json::Value(object.x));
   jsonObject.append(Json::Value(object.y));
   return jsonObject;
 }
-template<>inline Json::Value ToJson(const Vector3 &object) {
+template <> inline Json::Value ToJson(const Vector3 &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.append(Json::Value(object.x));
   jsonObject.append(Json::Value(object.y));
@@ -96,7 +122,7 @@ template<>inline Json::Value ToJson(const Vector3 &object) {
   return jsonObject;
 }
 
-template<>inline Json::Value ToJson(const Camera3D &object) {
+template <> inline Json::Value ToJson(const Camera3D &object) {
   Json::Value jsonObject = Json::Value(Json::objectValue);
   jsonObject[VAR_NAME(position)] = ToJson(object.position);
   jsonObject[VAR_NAME(target)] = ToJson(object.target);
@@ -109,22 +135,27 @@ template<>inline Json::Value ToJson(const Camera3D &object) {
 
 #pragma endregion
 
-#pragma region 
+#pragma region FROM JSON
 
 template <typename T>
 inline void FromJson(const Json::Value &jsonObject, T *object) {
   object->FromJson(jsonObject);
 }
-
-template <typename T, typename A>
+template <typename A, typename B>
+void FromJson(const Json::Value &jsonObject, std::pair<A, B> *object) {
+  FromJson(jsonObject[0], &object->first);
+  FromJson(jsonObject[1], &object->second);
+}
+template <typename T, typename A = std::allocator<T>>
 void FromJson(const Json::Value &jsonObject, std::vector<T, A> *object) {
   size_t arraySize = jsonObject.size();
-  object->reserve(arraySize);
+  object->clear();
+  object->resize(arraySize);
   for (int i = 0; i < arraySize; ++i) {
     const Json::Value &jsonArrayElement = jsonObject[i];
     T arrayElement;
     FromJson(jsonArrayElement, &arrayElement);
-    object->push_back(arrayElement);
+    (*object)[i] = arrayElement;
   }
 }
 template <typename T, size_t N>
@@ -139,34 +170,58 @@ void FromJson(const Json::Value &jsonObject, std::array<T, N> *object) {
   }
 }
 
-template<>inline void FromJson(const Json::Value &jsonObject, bool *object) {
+template <> inline void FromJson(const Json::Value &jsonObject, bool *object) {
   *object = jsonObject.as<bool>();
 }
-template<>inline void FromJson(const Json::Value &jsonObject, short *object) {
-  *object = jsonObject.as<int>();
+template <> inline void FromJson(const Json::Value &jsonObject, __int8_t *object) {
+  *object = jsonObject.as<Json::Int>();
 }
-template<>inline void FromJson(const Json::Value &jsonObject, int *object) {
-  *object = jsonObject.as<int>();
+template <> inline void FromJson(const Json::Value &jsonObject, __uint8_t *object) {
+  *object = jsonObject.as<Json::UInt>();
 }
-template<>inline void FromJson(const Json::Value &jsonObject, int64_t *object) {
-  *object = jsonObject.as<int64_t>();
+template <> inline void FromJson(const Json::Value &jsonObject, __int16_t *object) {
+  *object = jsonObject.as<Json::Int>();
 }
-template<>inline void FromJson(const Json::Value &jsonObject, float *object) {
+template <> inline void FromJson(const Json::Value &jsonObject, __uint16_t *object) {
+  *object = jsonObject.as<Json::UInt>();
+}
+template <> inline void FromJson(const Json::Value &jsonObject, __int32_t *object) {
+  *object = jsonObject.as<Json::Int>();
+}
+template <> inline void FromJson(const Json::Value &jsonObject, __uint32_t *object) {
+  *object = jsonObject.as<Json::UInt>();
+}
+template <>
+inline void FromJson(const Json::Value &jsonObject, __int64_t *object) {
+  *object = jsonObject.as<Json::Int64>();
+}
+template <>
+inline void FromJson(const Json::Value &jsonObject, __uint64_t *object) {
+  *object = jsonObject.as<Json::UInt64>();
+}
+template <> inline void FromJson(const Json::Value &jsonObject, float *object) {
   *object = jsonObject.as<float>();
 }
-template<>inline void FromJson(const Json::Value &jsonObject, std::string *object) {
+template <> inline void FromJson(const Json::Value &jsonObject, double *object) {
+  *object = jsonObject.as<double>();
+}
+template <>
+inline void FromJson(const Json::Value &jsonObject, std::string *object) {
   *object = jsonObject.as<std::string>();
 }
-template<>inline void FromJson(const Json::Value &jsonObject, Vector2 *object) {
+template <>
+inline void FromJson(const Json::Value &jsonObject, Vector2 *object) {
   object->x = jsonObject[0].as<float>();
   object->y = jsonObject[1].as<float>();
 }
-template<>inline void FromJson(const Json::Value &jsonObject, Vector3 *object) {
+template <>
+inline void FromJson(const Json::Value &jsonObject, Vector3 *object) {
   object->x = jsonObject[0].as<float>();
   object->y = jsonObject[1].as<float>();
-  object->z = jsonObject[1].as<float>();
+  object->z = jsonObject[2].as<float>();
 }
-template<>inline void FromJson(const Json::Value &jsonObject, Camera3D *object) {
+template <>
+inline void FromJson(const Json::Value &jsonObject, Camera3D *object) {
   FromJson(jsonObject[VAR_NAME(position)], &object->position);
   FromJson(jsonObject[VAR_NAME(target)], &object->target);
   FromJson(jsonObject[VAR_NAME(up)], &object->up);

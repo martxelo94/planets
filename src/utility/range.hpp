@@ -20,8 +20,8 @@ template<typename T>
 Json ::Value Range<T>::ToJson() const {
   Json ::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.resize(2);
-  jsonObject.append(start);
-  jsonObject.append(end);
+  jsonObject[0] = start;
+  jsonObject[1] = end;
   return jsonObject;
 }
 template<typename T>

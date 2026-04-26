@@ -131,7 +131,7 @@ std::vector<Vector2> SphericalDelaunay::StereographicsProjectionFromLastPoint(
     const std::vector<Vector3> &points3D) const
 {
   std::vector<Vector2> points2D;
-  points2D.reserve(points3D.size() - 1);
+  points2D.resize(points3D.size() - 1);
   const Vector3 polePoint = Vector3Normalize(points3D.back());
   Vector3 up = Vector3UnitY;
   Vector3 poleXdown = Vector3CrossProduct(polePoint, up);
@@ -152,7 +152,7 @@ std::vector<Vector2> SphericalDelaunay::StereographicsProjectionFromLastPoint(
   for (int i = 0; i < points2D.size(); ++i)
   {
     Vector3 p = Vector3RotateByQuaternion(points3D[i], rotProjection);
-    points2D.push_back({p.x / (radius - p.y), p.z / (radius - p.y)});
+    points2D[i] = {p.x / (radius - p.y), p.z / (radius - p.y)};
   }
   return points2D;
 }

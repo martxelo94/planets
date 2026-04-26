@@ -7,6 +7,9 @@
 #include "definitions.h"
 #include <string>
 #include <vector>
+#define RAYGUI_IMPLEMENTATION
+#include "graphics/raygui.h"
+
 
 int main()
 {
@@ -50,7 +53,7 @@ int main()
     BeginDrawing();
     ClearBackground(RAYWHITE);
     scene->Draw();
-    scene->DrawGui();
+    scene->DrawGui({GetScreenWidth() - 200.0f, 0, 200, (float)GetScreenHeight()});
     DrawFPS(10, 10);
     EndDrawing();
     //----------------------------------------------------------------------------------

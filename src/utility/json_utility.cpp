@@ -8,6 +8,9 @@ namespace JsonUtility {
 
 // ToJson JSON to file
 bool ToFile(const char *path, const Json::Value &jsonObject) {
+  const char *dirPath = GetDirectoryPath(path);
+  if (!DirectoryExists(dirPath))
+    MakeDirectory(dirPath);
   std::string str = jsonObject.toStyledString();
   bool success = SaveFileText(path, (char *)str.c_str());
   TraceLog(success ? LOG_INFO : LOG_ERROR,

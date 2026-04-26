@@ -2,6 +2,7 @@
 #define DELAUNAY_TEST_SCENE_HPP
 
 #include "../generator/point_sphere_simulation.hpp"
+#include "../camera/camera_controller.hpp"
 #include "scene.hpp"
 #include <string>
 namespace TP {
@@ -9,6 +10,7 @@ namespace TP {
 class DelaunayTestScene : public Scene {
   PointSphereSimulation pointSphereSimulation;
   Camera3D camera;
+  CameraController cameraController = CameraController(camera);
   int maxAcceptableTileNeighbors = 8;
   int currentPoints = -1;
   int minPoints;
@@ -25,7 +27,7 @@ public:
   virtual void Free();
   virtual void Update();
   virtual void Draw();
-  virtual void DrawGui();
+  virtual void DrawGui(const Rectangle& rect);
 #pragma endregion
 
 #pragma region METHODS

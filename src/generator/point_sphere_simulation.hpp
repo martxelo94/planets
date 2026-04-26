@@ -20,15 +20,15 @@ namespace TP
   // Simulation settings
   bool isOptimalSeparation = false;
   
-  private:
   bool enableUpdate = false;
-  int maxIterations = 10;
+  private:
+  int maxIterations = 1000;
   int currentIterations = 0;
   // point simulation
-   float minimalDeltaSeparation;
-    float minimalSeparationForSorting;
-    int maxNearPointCount;
-    float repelForce;
+   float minimalDeltaSeparation = 0.01f;
+    float minimalSeparationForSorting = 0.1f;
+    int maxNearPointCount = 10;
+    float repelForce = 1.0f;
     std::vector<Vector3> repelForces;
     std::vector<Vector3> posAtNearPointSorting;
     std::vector<std::vector<int>> nearPointsToCheck;
@@ -47,6 +47,7 @@ namespace TP
     void Initialize();
     void Update();
     void Draw() const;
+    void DrawGui(const Rectangle& rect);
 
     void StartSimulation();
     void StopSimulation();
@@ -54,8 +55,8 @@ namespace TP
   private:
     void GenerateRandomPointsOverSphere();
     void SetNearPoints(int idx);
-    void ComputeForces(float delta);
-    void ApplyRepelForces();
+    void ComputeForces();
+    void ApplyRepelForces(float delta);
     void RepelPointStep(float delta);
 
   public:
