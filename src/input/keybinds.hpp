@@ -12,28 +12,36 @@
 
 #define FN_CALLBACK_COUNT 4
 
-class Keybinds {
-  public:
+class Keybinds
+{
+public:
   typedef int KeyType;
-  typedef __uint8_t DeviceType;
+  typedef uint8_t DeviceType;
   typedef std::pair<DeviceType, KeyType> DeviceKey;
   typedef std::vector<DeviceKey> KeyCombination;
   typedef std::vector<KeyCombination> KeyOptions;
   typedef bool (*CheckKeyFn)(KeyType);
   typedef std::map<std::string, KeyOptions> KeyMap;
-  
-  enum InputDevice : DeviceType{ KEYBOARD, MOUSE, Count };
-  
+
+  enum InputDevice : DeviceType
+  {
+    KEYBOARD,
+    MOUSE,
+    Count
+  };
+
 private:
   KeyMap keymap;
   const std::string jsonPath = RESOURCES_PATH "json/input/keybinds.json";
   const std::array<std::array<CheckKeyFn, FN_CALLBACK_COUNT>, InputDevice::Count> deviceCheckCallbacks;
+
 public:
   Keybinds();
   ~Keybinds();
 
 private:
   bool IsKey(const std::string &keyAction, int callbackIdx) const;
+
 public:
   bool IsKeyPressed(const std::string &keyAction) const;
   bool IsKeyDown(const std::string &keyAction) const;

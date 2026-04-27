@@ -7,10 +7,10 @@
 
 #define PRINT_SEPARATOR_STR "------------------------------------------------------"
 
-#if NDEBUG
+#if __unix__
 #define RESOURCES_PATH "resources/"
 #else
-#define RESOURCES_PATH "resources/"
+#define RESOURCES_PATH "../../resources/"
 #endif
 
 #endif

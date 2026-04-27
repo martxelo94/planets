@@ -5,15 +5,23 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "(Windows) Launch",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Debug/planetas.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${fileDirname}",
+            "environment": [],
+            "console": "externalTerminal"
+        },
+        {
             "type": "cmake",
             "request": "launch",
             "name": "CMake: Script debugging",
             "cmakeDebugType": "script",
             "scriptPath": "${workspaceFolder}/build/cmake_install.cmake"
         },
-
-
-        
         {
             "name": "C/C++ Debug (gdb Launch)",
             "type": "cppdbg",
@@ -32,6 +40,5 @@
                 }
             ]
         }
-
     ]
 }
