@@ -31,3 +31,4 @@ install(TARGETS planetas DESTINATION "."
         ARCHIVE DESTINATION lib
         LIBRARY DESTINATION lib
         )
+        

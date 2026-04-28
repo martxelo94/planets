@@ -186,12 +186,11 @@ std::vector<Vector3> SphericalDelaunay::ProjectPointsInPlaneFromPointIdx(
     IndexType pointIdx, Vector3 origin, Vector3 normal) const
 {
   std::vector<Vector3> projectedPoints;
-  projectedPoints.reserve(data.edges[pointIdx].size());
+  projectedPoints.resize(data.edges[pointIdx].size());
   for (int i = 0; i < projectedPoints.size(); ++i)
   {
     Vector3 p = points3D[data.edges[pointIdx][i]];
-    Vector3 pProj = ProjectPointToPlane(p, origin, normal);
-    projectedPoints.push_back(pProj);
+    projectedPoints[i] = ProjectPointToPlane(p, origin, normal);
   }
   return projectedPoints;
 }

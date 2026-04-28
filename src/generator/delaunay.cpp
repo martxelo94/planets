@@ -14,6 +14,8 @@
 #include <raymath.h>
 #include <vector>
 
+#define CONTENTION_POINT_COUNT 4
+
 #pragma region CONSTRUCTOR
 
 Delaunay::ComparableTriangle::ComparableTriangle(IndexType index, IndexType a,
@@ -69,17 +71,17 @@ bool Delaunay::Incremental()
   AddContentionPoints();
   data.edges = AdjacencyArray(points.size(), VectorIndexType());
 
-  int i0 = points.size() - 4;
-  int i1 = points.size() - 3;
-  int i2 = points.size() - 2;
-  int i3 = points.size() - 1;
+  IndexType i0 = (IndexType)points.size() - CONTENTION_POINT_COUNT;
+  IndexType i1 = (IndexType)points.size() - CONTENTION_POINT_COUNT + 1;
+  IndexType i2 = (IndexType)points.size() - CONTENTION_POINT_COUNT + 2;
+  IndexType i3 = (IndexType)points.size() - CONTENTION_POINT_COUNT + 3;
   AddEdge(i0, i1);
   AddEdge(i1, i2);
   AddEdge(i2, i3);
   AddEdge(i3, i0);
   AddEdge(i0, i2);
 
-  for (int i = points.size() - 4; i >= 0; --i)
+  for (int i = points.size() - CONTENTION_POINT_COUNT - 1; i >= 0; --i)
   {
     bool insertionSuccess = InsertPoint(i);
     if (!insertionSuccess)
@@ -93,11 +95,11 @@ bool Delaunay::Incremental()
 void Delaunay::AddEdge(IndexType pointA, IndexType pointB)
 {
   VectorIndexType &adjacentPointsA = data.edges[pointA];
-  if (std::find(adjacentPointsA.cbegin(), adjacentPointsA.cend(), pointB) !=
+  if (std::find(adjacentPointsA.cbegin(), adjacentPointsA.cend(), pointB) ==
       adjacentPointsA.cend())
     adjacentPointsA.push_back(pointB);
   VectorIndexType &adjacentPointsB = data.edges[pointB];
-  if (std::find(adjacentPointsB.cbegin(), adjacentPointsB.cend(), pointA) !=
+  if (std::find(adjacentPointsB.cbegin(), adjacentPointsB.cend(), pointA) ==
       adjacentPointsB.cend())
     adjacentPointsB.push_back(pointA);
 }
@@ -169,21 +171,23 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
   if (conflictingPoint == -1)
     return;
 
-  data.edges[pointA].erase(
-      std::find(data.edges[pointA].begin(), data.edges[pointA].end(), pointB));
-  data.edges[pointB].erase(
-      std::find(data.edges[pointB].begin(), data.edges[pointB].end(), pointA));
+  VectorIndexType::const_iterator itA = std::find(data.edges[pointA].cbegin(), data.edges[pointA].cend(), pointB);
+  if (itA != data.edges[pointA].cend())
+    data.edges[pointA].erase(itA);
+  VectorIndexType::const_iterator itB = std::find(data.edges[pointB].cbegin(), data.edges[pointB].cend(), pointA);
+  if (itB != data.edges[pointB].cend())
+    data.edges[pointB].erase(itB);
 
   AddEdge(pointIdx, conflictingPoint);
 
   InspectEdge(pointIdx, pointA, conflictingPoint);
   InspectEdge(pointIdx, conflictingPoint, pointB);
 }
-
+// Adding points from end to start (in reverse order)
 std::vector<Delaunay::IndexType> Delaunay::SortByDistance(IndexType pointIdx)
 {
-  VectorIndexType range = VectorIndexType(points.size() - pointIdx, pointIdx);
-  std::iota(range.begin(), range.end(), 0);
+  VectorIndexType range = VectorIndexType(points.size() - (pointIdx + 1), -1);
+  std::iota(range.begin(), range.end(), pointIdx + 1);
   std::sort(range.begin(), range.end(), DistanceComparator(points, pointIdx));
   return range;
 }
@@ -218,7 +222,7 @@ Delaunay::Triangle Delaunay::GetEnclosingTriangle(IndexType pointIdx,
 
 void Delaunay::AddContentionPoints()
 {
-  points.reserve(points.size() + 4);
+  points.reserve(points.size() + CONTENTION_POINT_COUNT);
   Vector2 minBound = {std::numeric_limits<float>::max(),
                       std::numeric_limits<float>::max()};
   Vector2 maxBound = {std::numeric_limits<float>::lowest(),
@@ -243,12 +247,12 @@ void Delaunay::AddContentionPoints()
 void Delaunay::RemoveContentionPoints()
 {
   VectorIndexType potentialHull;
-  for (IndexType i = (IndexType)points.size() - 4; i < points.size(); ++i)
+  for (IndexType i = (IndexType)points.size() - CONTENTION_POINT_COUNT; i < points.size(); ++i)
   {
     for (IndexType j = 0; j < (IndexType)data.edges[i].size(); ++j)
     {
       IndexType idx = data.edges[i][j];
-      if (idx >= points.size() - 4)
+      if (idx >= points.size() - CONTENTION_POINT_COUNT)
         continue;
       if (std::find(potentialHull.cbegin(), potentialHull.cend(), idx) ==
           potentialHull.cend())
@@ -273,7 +277,7 @@ void Delaunay::RemoveContentionPoints()
         // circumcircle check
         Circle circle = GetCircumcircle(a, b, c);
         bool valid = false;
-        for (int l = 0; l < points.size() - 4; ++l)
+        for (int l = 0; l < points.size() - CONTENTION_POINT_COUNT; ++l)
         {
           if (l == idx_i)
             continue;
@@ -294,7 +298,7 @@ void Delaunay::RemoveContentionPoints()
       }
     }
   }
-  for (int i = 0; i < 4; ++i)
+  for (int i = 0; i < CONTENTION_POINT_COUNT; ++i)
   {
     points.pop_back();
     data.edges.pop_back();
@@ -393,7 +397,7 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles)
     triangleAdjacency.insert({AdjacencyKey(i2, i0), i + 1});
   }
   VectorIndexType adjacencyTriangles;
-  adjacencyTriangles.reserve(triangles.size());
+  adjacencyTriangles.resize(triangles.size());
   for (int i = 0; i < triangles.size(); i += 3)
   {
     IndexType i0 = triangles[i];
@@ -402,11 +406,17 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles)
 
     IndexType a0 = -1, a1 = -1, a2 = -1;
     AdjacencyMapKeyType key = AdjacencyKey(i1, i0);
-    a2 = triangleAdjacency.at(key);
+    AdjacencyMap::const_iterator it = triangleAdjacency.find(key);
+    if (it != triangleAdjacency.cend())
+      a2 = it->second;
     key = AdjacencyKey(i2, i1);
-    a0 = triangleAdjacency.at(key);
+    it = triangleAdjacency.find(key);
+    if (it != triangleAdjacency.cend())
+      a0 = it->second;
     key = AdjacencyKey(i0, i2);
-    a1 = triangleAdjacency.at(key);
+    it = triangleAdjacency.find(key);
+    if (it != triangleAdjacency.cend())
+      a1 = it->second;
 
     adjacencyTriangles[i] = a0;
     adjacencyTriangles[i + 1] = a1;

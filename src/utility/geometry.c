@@ -46,7 +46,7 @@ float DistancePointToLine(Vector2 point, LineSegment lineSegment)
 }
 int IsAtLeftSide(Vector2 point, LineSegment lineSegment)
 {
-  return DistancePointToLine(point, lineSegment) > 0.0f;
+  return DistancePointToLine(point, lineSegment) >= 0.0f;
 }
 float ComputeVolume(float mass, float density)
 {
