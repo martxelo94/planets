@@ -73,7 +73,7 @@ public:
 
 protected:
   void AddEdge(IndexType pointA, IndexType pointB);
-
+  void RemoveEdge(IndexType pointA, IndexType pointB);
 private:
   bool InsertPoint(IndexType pointIdx);
   void InspectEdge(IndexType pointIdx, IndexType pointA, IndexType pointB);

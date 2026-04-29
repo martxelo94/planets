@@ -1,18 +1,24 @@
 #include "planetas.h"
 
-#include <raylib.h>
-#include <raymath.h>
+#include "definitions.h"
 #include "scenes/delaunay_test_scene.hpp"
 #include "scenes/scene.hpp"
-#include "definitions.h"
-#include <string>
-#include <vector>
+#include <raylib.h>
+#include <raymath.h>
 #define RAYGUI_IMPLEMENTATION
 #include "graphics/raygui.h"
+#if !NDEBUG
+#include <CppUTest/CommandLineTestRunner.h>
+#endif
 
-
-int main()
-{
+int main(int ac, char** av) {
+#if !NDEBUG
+  {
+    int result = CommandLineTestRunner::RunAllTests(ac, av);
+    if (result != 0)
+      return result;
+  }
+#endif
   TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
 
   planetas();
@@ -30,7 +36,8 @@ int main()
   InitWindow(screenWidth, screenHeight, screenTitle);
   SetWindowMinSize(10, 10);
   int currentMonitor = GetCurrentMonitor();
-  SetWindowMaxSize(GetMonitorWidth(currentMonitor), GetMonitorHeight(currentMonitor));
+  SetWindowMaxSize(GetMonitorWidth(currentMonitor),
+                   GetMonitorHeight(currentMonitor));
 
   SetWindowState(FLAG_WINDOW_RESIZABLE);
 
@@ -53,7 +60,8 @@ int main()
     BeginDrawing();
     ClearBackground(RAYWHITE);
     scene->Draw();
-    scene->DrawGui({GetScreenWidth() - 200.0f, 0, 200, (float)GetScreenHeight()});
+    scene->DrawGui(
+        {GetScreenWidth() - 200.0f, 0, 200, (float)GetScreenHeight()});
     DrawFPS(10, 10);
     EndDrawing();
     //----------------------------------------------------------------------------------
