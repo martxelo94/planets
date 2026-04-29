@@ -103,6 +103,7 @@ private:
 
 #pragma region UTILITY
 private:
+  bool IsEdgesSortedByAngle(IndexType pointIdx) const;
   void SortEdgesByAngle(IndexType pointIdx);
   bool SanityChecks();
   bool IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,

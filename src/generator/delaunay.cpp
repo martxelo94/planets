@@ -286,8 +286,10 @@ void Delaunay::RemoveContentionPoints() {
 #pragma region TRIANGULATE
 
 bool Delaunay::Triangulate() {
+  #if !NDEBUG
   for (IndexType i = 0; i < (IndexType)data.edges.size(); ++i)
-    SortEdgesByAngle(i);
+    assert(IsEdgesSortedByAngle(i) && TextFormat("Point %i has not edges sorted by angle", i));
+  #endif
   AdjacencyMap edgeAdjacency = GetEdgeAdjacency(data.edges);
   if (edgeAdjacency.empty())
     return false;
@@ -439,6 +441,12 @@ Delaunay::GetEdgeAdjacency(const VectorIndexType &triangles) {
 #pragma endregion
 
 #pragma region UTILITY
+bool Delaunay::IsEdgesSortedByAngle(IndexType pointIdx) const{
+  const VectorIndexType& edges = data.edges[pointIdx];
+  Vector2 p = points[pointIdx];
+  Vector2 lp = points[edges[0]] - p;
+  return std::is_sorted(edges.cbegin(), edges.cend(), AngleComparator(points, p, lp));
+}
 void Delaunay::SortEdgesByAngle(IndexType pointIdx) {
   Vector2 p = points[pointIdx];
   Vector2 lp = points[data.edges[pointIdx][0]] - p;
