@@ -25,6 +25,10 @@ extern "C"
     Circle GetCircumcircle(Vector2 a, Vector2 b, Vector2 c);
     int LineToLineIntersection(Vector2 p0, Vector2 d0, Vector2 p1, Vector2 d1, Vector2 *intersecionPoint);
     int IsPointInsideTriangle(Vector2 point, Vector2 a, Vector2 b, Vector2 c);
+    float TriangleArea(Vector2 a, Vector2 b, Vector2 c);
+    float TriangleDeterminant(Vector2 a, Vector2 b, Vector2 c);
+    int IsTriangleClockwise(Vector2 a, Vector2 b, Vector2 c);
+    int IsTriangleCounterClockwise(Vector2 a, Vector2 b, Vector2 c);
     float DistancePointToLine(Vector2 point, LineSegment lineSegment);
     int IsAtLeftSide(Vector2 point, LineSegment lineSegment);
 

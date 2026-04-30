@@ -47,8 +47,8 @@ private:
   };
   struct AngleComparator {
     const std::vector<Vector2> &points;
-    Vector2 p, lp;
-    AngleComparator(const std::vector<Vector2> &points, Vector2 p, Vector2 lp);
+    const Vector2 p;
+    AngleComparator(const std::vector<Vector2> &points, IndexType pointIdx);
     bool operator()(IndexType a, IndexType b) const;
   };
 
@@ -72,9 +72,11 @@ public:
   bool Incremental();
 
 protected:
-  void AddEdge(IndexType pointA, IndexType pointB);
+  bool AddEdge(IndexType pointA, IndexType pointB);
   void RemoveEdge(IndexType pointA, IndexType pointB);
+
 private:
+  bool HasEdge(IndexType pointA, IndexType pointB) const;
   bool InsertPoint(IndexType pointIdx);
   void InspectEdge(IndexType pointIdx, IndexType pointA, IndexType pointB);
   VectorIndexType SortByDistance(IndexType pointIdx);
@@ -88,17 +90,15 @@ private:
   bool Triangulate();
 
 public:
-  static AdjacencyArray
-  MakeEdgesFromTriangles(const VectorIndexType &triangles);
-  static VectorIndexType
-  MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
-                                 AdjacencyMap &edgeAdjacency);
-  static VectorIndexType
+  AdjacencyArray MakeEdgesFromTriangles(const VectorIndexType &triangles);
+  VectorIndexType MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
+                                                 AdjacencyMap &edgeAdjacency);
+  VectorIndexType
   MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles);
 
 private:
-  static AdjacencyMap GetEdgeAdjacency(const AdjacencyArray &edges);
-  static AdjacencyMap GetEdgeAdjacency(const VectorIndexType &triangles);
+  AdjacencyMap GetEdgeAdjacency(const AdjacencyArray &edges);
+  AdjacencyMap GetEdgeAdjacency(const VectorIndexType &triangles);
 #pragma endregion
 
 #pragma region UTILITY
