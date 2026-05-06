@@ -19,7 +19,7 @@ public:
   typedef std::map<AdjacencyMapKeyType, IndexType> AdjacencyMap;
   typedef std::vector<IndexType> VectorIndexType;
   typedef std::vector<VectorIndexType> AdjacencyArray;
-  typedef std::array<IndexType, 3> Triangle;
+  typedef std::array<IndexType, 3> TriangleIndexType;
   struct Data {
     AdjacencyArray edges;
     VectorIndexType triangles;
@@ -31,7 +31,7 @@ public:
 private:
   struct ComparableTriangle {
   private:
-    Triangle orderedIndexTriangle;
+    TriangleIndexType orderedIndexTriangle;
 
   public:
     IndexType triangleIndex;
@@ -80,7 +80,7 @@ private:
   bool InsertPoint(IndexType pointIdx);
   void InspectEdge(IndexType pointIdx, IndexType pointA, IndexType pointB);
   VectorIndexType SortByDistance(IndexType pointIdx);
-  Triangle GetEnclosingTriangle(IndexType pointIdx, IndexType closestIdx);
+  TriangleIndexType GetEnclosingTriangle(IndexType pointIdx, IndexType closestIdx);
   void AddContentionPoints();
   void RemoveContentionPoints();
 #pragma endregion

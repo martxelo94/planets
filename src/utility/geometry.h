@@ -3,48 +3,64 @@
 
 #include <raymath.h>
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
-    typedef struct Circle
-    {
-        Vector2 center;
-        float radius2;
-    } Circle;
-    typedef struct LineSegment
-    {
-        Vector2 start;
-        Vector2 end;
-    } LineSegment;
-    typedef struct Triangle
-    {
-        Vector2 a, b, c;
-    } Triangle;
+#pragma region Types
+typedef struct Circle {
+  Vector2 center;
+  float radius2;
+} Circle;
+typedef struct LineSegment {
+  Vector2 start;
+  Vector2 end;
+} LineSegment;
+typedef struct Triangle {
+  union {
+    struct {
+      Vector2 a, b, c;
+    };
+    Vector2 p[3];
+  };
+} Triangle;
+#pragma endregion
+#pragma region Circle
+int IsPointInsideCircle(const Vector2 point, const Circle circle);
+Circle GetCircumcircle(const Vector2 a, const Vector2 b, const Vector2 c);
+#pragma endregion
+#pragma region LineSegment
+int LineToLineIntersection(const Vector2 p0, const Vector2 d0, const Vector2 p1, const Vector2 d1,
+                           Vector2 *intersecionPoint);
+float DistancePointToLine(const Vector2 point, const LineSegment lineSegment);
+int IsAtLeftSide(const Vector2 point, const LineSegment lineSegment);
+#pragma endregion
+#pragma region Triangle
+void GetBarycentricCoordinates(const Vector2 point, const Triangle triangle, float* t, float* s);
+int IsPointInsideTriangle(const Vector2 point, const Triangle triangle);
+float TriangleArea(const Triangle triangle);
+float TriangleDeterminant(const Triangle triangle);
+int IsTriangleClockwise(const Triangle triangle);
+int IsTriangleCounterClockwise(const Triangle triangle);
+void SortTriangleCCW(Triangle *triangle);
+int IsTriangleDegenerate(const Triangle triangle);
+#pragma endregion
+#pragma region Plane3D
+Vector3 ProjectVector3ToPlane(const Vector3 v, const Vector3 n);
+Vector3 ProjectPointToPlane(const Vector3 p, const Vector3 origin, const Vector3 normal);
+#pragma endregion
+#pragma region Other
+Vector2 ComputeAveragePoint(const Vector2 *points, const int size);
+float ComputeVolume(const float mass, const float density);
+float ComputeDensity(const float mass, const float volume);
+float ComputeMass(const float density, const float volume);
+float ComputeSphereVolume(const float radius);
+float ComputeSphereRadiusFromVolume(const float volume);
+float ComputeSphereRadiusFromArea(const float area);
+float ComputeSphereArea(const float radius);
+float ComputeSphereRadiusFromMassAndDensity(const float mass, const float density);
+float ComputeMassFromSphereRadiusAndDensity(const float radius, const float density);
+float ComputeDensityFromSphereRadiusAndMass(const float radius, const float mass);
+#pragma endregion
 
-    int IsPointInsideCircle(Vector2 point, Circle circle);
-    Circle GetCircumcircle(Vector2 a, Vector2 b, Vector2 c);
-    int LineToLineIntersection(Vector2 p0, Vector2 d0, Vector2 p1, Vector2 d1, Vector2 *intersecionPoint);
-    int IsPointInsideTriangle(Vector2 point, Vector2 a, Vector2 b, Vector2 c);
-    float TriangleArea(Vector2 a, Vector2 b, Vector2 c);
-    float TriangleDeterminant(Vector2 a, Vector2 b, Vector2 c);
-    int IsTriangleClockwise(Vector2 a, Vector2 b, Vector2 c);
-    int IsTriangleCounterClockwise(Vector2 a, Vector2 b, Vector2 c);
-    float DistancePointToLine(Vector2 point, LineSegment lineSegment);
-    int IsAtLeftSide(Vector2 point, LineSegment lineSegment);
-
-    float ComputeVolume(float mass, float density);
-    float ComputeDensity(float mass, float volume);
-    float ComputeMass(float density, float volume);
-    float ComputeSphereVolume(float radius);
-    float ComputeSphereRadiusFromVolume(float volume);
-    float ComputeSphereRadiusFromArea(float area);
-    float ComputeSphereArea(float radius);
-    float ComputeSphereRadiusFromMassAndDensity(float mass, float density);
-    float ComputeMassFromSphereRadiusAndDensity(float radius, float density);
-    float ComputeDensityFromSphereRadiusAndMass(float radius, float mass);
-
-    Vector3 ProjectVector3ToPlane(Vector3 v, Vector3 n);
-    Vector3 ProjectPointToPlane(Vector3 p, Vector3 origin, Vector3 normal);
 #ifdef __cplusplus
 }
 #endif

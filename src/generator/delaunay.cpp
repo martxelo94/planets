@@ -152,7 +152,7 @@ bool Delaunay::InsertPoint(IndexType pointIdx) {
   VectorIndexType closestPoints = SortByDistance(pointIdx);
   for (int i = 0; i < closestPoints.size(); ++i) {
     IndexType closestIdx = closestPoints[i];
-    Triangle enclosingTriangle = GetEnclosingTriangle(pointIdx, closestIdx);
+    TriangleIndexType enclosingTriangle = GetEnclosingTriangle(pointIdx, closestIdx);
     if (enclosingTriangle[0] < 0) {
 #if !NDEBUG
       std::cout << TextFormat("Point %i is not enclosed by any triangle formed "
@@ -230,20 +230,29 @@ std::vector<Delaunay::IndexType> Delaunay::SortByDistance(IndexType pointIdx) {
   std::sort(range.begin(), range.end(), DistanceComparator(points, pointIdx));
   return range;
 }
+void SortTriangleCCW(std::array<Vector2, 3>& triangle){
+  Vector2 averagePoint = ComputeAveragePoint(triangle.data(), triangle.size());
+  auto comp = [averagePoint](const Vector2& a, const Vector2& b) -> bool{
+    return IsAtLeftSide(b, {averagePoint, a});
+  };
+  std::sort(triangle.begin(), triangle.end(), comp);
+}
 // TODO: assume edges sorted as a fan to improve triangle check
-Delaunay::Triangle Delaunay::GetEnclosingTriangle(IndexType pointIdx,
+Delaunay::TriangleIndexType Delaunay::GetEnclosingTriangle(IndexType pointIdx,
                                                   IndexType closestIdx) {
   const VectorIndexType &closestEdges = data.edges[closestIdx];
   Vector2 p = points[pointIdx];
-  Vector2 a = points[closestIdx];
+  Triangle triangle;
+  triangle.p[0] = points[closestIdx];
   for (int i = 0; i < closestEdges.size(); ++i) {
     IndexType bIdx = closestEdges[i];
     IndexType cIdx = closestEdges[(i + 1) % closestEdges.size()];
     if (!HasEdge(bIdx, cIdx))
       continue;
-    Vector2 b = points[bIdx];
-    Vector2 c = points[cIdx];
-    bool insideTriangle = IsPointInsideTriangle(p, a, b, c);
+    triangle.p[1] = points[bIdx];
+    triangle.p[2] = points[cIdx];
+    SortTriangleCCW(&triangle);
+    bool insideTriangle = IsPointInsideTriangle(p, triangle);
     if (!insideTriangle)
       continue;
     return {closestIdx, bIdx, cIdx};
