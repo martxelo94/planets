@@ -90,6 +90,9 @@ bool Delaunay::Incremental() {
   }
   RemoveContentionPoints();
 
+  if (!CheckEdgeCorrectness())
+    return false;
+
   return Triangulate();
 }
 
@@ -134,6 +137,12 @@ void Delaunay::RemoveEdge(IndexType pointA, IndexType pointB) {
   assert(itB != data.edges[pointB].cend());
   data.edges[pointB].erase(itB);
 }
+bool Delaunay::CheckEdgeCorrectness() const {
+  for (int i = 0; i < data.edges.size(); ++i)
+    if (data.edges[i].size() < 2)
+      return false;
+  return true;
+}
 bool Delaunay::HasEdge(IndexType pointA, IndexType pointB) const {
   const VectorIndexType &edgesA = data.edges[pointA];
   VectorIndexType::const_iterator itA =
@@ -152,7 +161,8 @@ bool Delaunay::InsertPoint(IndexType pointIdx) {
   VectorIndexType closestPoints = SortByDistance(pointIdx);
   for (int i = 0; i < closestPoints.size(); ++i) {
     IndexType closestIdx = closestPoints[i];
-    TriangleIndexType enclosingTriangle = GetEnclosingTriangle(pointIdx, closestIdx);
+    TriangleIndexType enclosingTriangle =
+        GetEnclosingTriangle(pointIdx, closestIdx);
     if (enclosingTriangle[0] < 0) {
 #if !NDEBUG
       std::cout << TextFormat("Point %i is not enclosed by any triangle formed "
@@ -230,16 +240,16 @@ std::vector<Delaunay::IndexType> Delaunay::SortByDistance(IndexType pointIdx) {
   std::sort(range.begin(), range.end(), DistanceComparator(points, pointIdx));
   return range;
 }
-void SortTriangleCCW(std::array<Vector2, 3>& triangle){
+void SortTriangleCCW(std::array<Vector2, 3> &triangle) {
   Vector2 averagePoint = ComputeAveragePoint(triangle.data(), triangle.size());
-  auto comp = [averagePoint](const Vector2& a, const Vector2& b) -> bool{
+  auto comp = [averagePoint](const Vector2 &a, const Vector2 &b) -> bool {
     return IsAtLeftSide(b, {averagePoint, a});
   };
   std::sort(triangle.begin(), triangle.end(), comp);
 }
 // TODO: assume edges sorted as a fan to improve triangle check
-Delaunay::TriangleIndexType Delaunay::GetEnclosingTriangle(IndexType pointIdx,
-                                                  IndexType closestIdx) {
+Delaunay::TriangleIndexType
+Delaunay::GetEnclosingTriangle(IndexType pointIdx, IndexType closestIdx) {
   const VectorIndexType &closestEdges = data.edges[closestIdx];
   Vector2 p = points[pointIdx];
   Triangle triangle;
@@ -456,9 +466,10 @@ void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
   if (edgeAdjacency.find(key) != edgeAdjacency.cend()) {
 #if !NDEBUG
     Delaunay::IndexType containIdx = edgeAdjacency.at(key);
-    std::cout << TextFormat(
-        "Key (%i,%i) already exists with point %i. Can't add for point %i", i0,
-        i1, containIdx, i);
+    std::cout << TextFormat("Key (%i,%i) already exists with point %i. Can't "
+                            "add for point %i",
+                            i0, i1, containIdx, i)
+              << std::endl;
 #endif
   } else
     edgeAdjacency[key] = i;
@@ -466,15 +477,26 @@ void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
 Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
   AdjacencyMap edgeAdjacency;
   for (int i = 0; i < edges.size(); ++i) {
-    const VectorIndexType& iEdges = edges[i];
-    assert((iEdges.size() >= 2) &&
-           TextFormat("Point %i should hace 2 edges at least!"));
-    if(IsAtLeftSide(points[i], {points[iEdges.back()], points[iEdges.front()]})){
+    const VectorIndexType &iEdges = edges[i];
+#if !NDEBUG
+    if (iEdges.size() < 2) {
+      std::cout << TextFormat("Failed %i point triangulation: Point %i should "
+                              "have 2 edges at least!",
+                              points.size(), i)
+                << std::endl;
+      assert(false);
+    }
+#else
+    assert((iEdges.size() >= 2));
+#endif
+    if (IsAtLeftSide(points[i],
+                     {points[iEdges.back()], points[iEdges.front()]})) {
       ::AddPointIdxToAdjacencyMap(i, edges[i].back(), edges[i].front(),
-      edgeAdjacency);
+                                  edgeAdjacency);
     }
     for (int j = 0; j < edges[i].size() - 1; ++j) {
-      if(!IsAtLeftSide(points[i], {points[iEdges[j]], points[iEdges[j + 1]]})) continue;
+      if (!IsAtLeftSide(points[i], {points[iEdges[j]], points[iEdges[j + 1]]}))
+        continue;
       ::AddPointIdxToAdjacencyMap(i, edges[i][j], edges[i][j + 1],
                                   edgeAdjacency);
     }
@@ -552,7 +574,7 @@ void Delaunay::SplitLong(AdjacencyMapKeyType l, IndexType *a, IndexType *b) {
   *b = (IndexType)l;
 }
 const Delaunay::Data &Delaunay::GetData() const { return data; }
-
+const std::vector<Vector2> &Delaunay::GetPoints() const { return points; }
 #pragma endregion
 
 #pragma region SAVE/LOAD

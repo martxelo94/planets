@@ -74,7 +74,7 @@ public:
 protected:
   bool AddEdge(IndexType pointA, IndexType pointB);
   void RemoveEdge(IndexType pointA, IndexType pointB);
-
+ bool CheckEdgeCorrectness() const;
 private:
   bool HasEdge(IndexType pointA, IndexType pointB) const;
   bool InsertPoint(IndexType pointIdx);
@@ -113,6 +113,7 @@ public:
   static AdjacencyMapKeyType AdjacencyKey(IndexType a, IndexType b);
   static void SplitLong(AdjacencyMapKeyType l, IndexType *a, IndexType *b);
   const Data &GetData() const;
+  const std::vector<Vector2>& GetPoints() const;
 #pragma endregion
 
 #pragma region SAVE/LOAD
