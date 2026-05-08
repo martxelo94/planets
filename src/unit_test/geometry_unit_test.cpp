@@ -105,7 +105,7 @@ TEST(GeometryTestGroup, CircumcircleBAD){
     Circle c = GetCircumcircle(t.a, t.b, t.c);
     CHECK(FloatEquals(-1, c.radius2));
 }
-TEST(GeometryTestGroup, LineToLineIntersectionPASS){
+TEST(GeometryTestGroup, LineToLineIntersectionPASS_1){
     Vector2 p0 = {-1, 0};
     Vector2 p1 = {1, 0};
     Vector2 d0 = {1, 1};
@@ -113,6 +113,18 @@ TEST(GeometryTestGroup, LineToLineIntersectionPASS){
     Vector2 intersection;
     bool result = LineToLineIntersection(p0, d0, p1, d1, &intersection);
     CHECK(result);
+}
+TEST(GeometryTestGroup, LineToLineIntersectionPASS_2){
+    Vector2 p0 = {-1, 0};
+    Vector2 d0 = {2, 0};
+    Vector2 p1 = {0, -1};
+    Vector2 d1 = {0, 2};
+    Vector2 intersection;
+    const Vector2 expectedIntersection = {0,0};
+    bool result = LineToLineIntersection(p0, d0, p1, d1, &intersection);
+    CHECK(result);
+    CHECK(FloatEquals(intersection.x, expectedIntersection.x));
+    CHECK(FloatEquals(intersection.y, expectedIntersection.y));
 }
 TEST(GeometryTestGroup, LineToLineIntersectionFAIL){
     Vector2 p0 = {-1, 0};
@@ -123,15 +135,24 @@ TEST(GeometryTestGroup, LineToLineIntersectionFAIL){
     CHECK_FALSE(result);
 }
 TEST(GeometryTestGroup, LineSegmentIntersectionPASS){
-    LineSegment l0 = {{-1, 0}, {1,1}};
-    LineSegment l1 = {{1, 0}, {-1,1}};
+    LineSegment l0 = {{-1, -1}, {1,1}};
+    LineSegment l1 = {{1, -1}, {-1,1}};
     Vector2 intersection;
     bool result = LineSegmentIntersection(l0, l1, &intersection);
     CHECK(result);
 }
-TEST(GeometryTestGroup, LineSegmentIntersectionFAIL_tooFar){
-    LineSegment l0 = {{-2, 0}, {-2,1}};
-    LineSegment l1 = {{1, 0}, {-1,1}};
+TEST(GeometryTestGroup, LineSegmentIntersectionFAIL_1){
+    // l1 extension intersects l0
+    LineSegment l0 = {{0, -1}, {0,1}};
+    LineSegment l1 = {{2, 0}, {1,0}};
+    Vector2 intersection;
+    bool result = LineSegmentIntersection(l0, l1, &intersection);
+    CHECK_FALSE(result);
+}
+TEST(GeometryTestGroup, LineSegmentIntersectionFAIL_2){
+    // l1 extension does not intersect l0
+    LineSegment l0 = {{0, -1}, {0,1}};
+    LineSegment l1 = {{2, 0}, {-1,10}};
     Vector2 intersection;
     bool result = LineSegmentIntersection(l0, l1, &intersection);
     CHECK_FALSE(result);

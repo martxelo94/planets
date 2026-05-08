@@ -164,12 +164,13 @@ bool Delaunay::InsertPoint(IndexType pointIdx) {
     TriangleIndexType enclosingTriangle =
         GetEnclosingTriangle(pointIdx, closestIdx);
     if (enclosingTriangle[0] < 0) {
-#if !NDEBUG
-      std::cout << TextFormat("Point %i is not enclosed by any triangle formed "
-                              "by edges in point %i",
-                              pointIdx, closestIdx)
-                << std::endl;
-#endif
+      // #if !NDEBUG
+      //       std::cout << TextFormat("Point %i is not enclosed by any triangle
+      //       formed "
+      //                               "by edges in point %i",
+      //                               pointIdx, closestIdx)
+      //                 << std::endl;
+      // #endif
       continue;
     }
 
@@ -214,6 +215,14 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
                             pointIdx, pointA, pointB)
               << std::endl;
 #endif
+    RemoveEdge(pointA, pointB);
+    AddEdge(pointIdx, pointA);
+    AddEdge(pointIdx, pointB);
+    for (int i = 0; i < quadPoints.size(); ++i) {
+      AddEdge(pointIdx, quadPoints[i]);
+      InspectEdge(pointIdx, pointA, quadPoints[i]);
+      InspectEdge(pointIdx, pointB, quadPoints[i]);
+    }
     return;
   }
 

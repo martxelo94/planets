@@ -35,13 +35,19 @@ int LineToLineIntersection(const Vector2 p0, const Vector2 d0, const Vector2 p1,
   return true;
 }
 int LineSegmentIntersection(const LineSegment l0, const LineSegment l1, Vector2 *intersectionPoint){
-  const Vector2 d0 = Vector2Subtract(l0.end, l0.start);
-  const Vector2 d1 = Vector2Subtract(l1.end, l1.start);
+  const Vector2 d0 = Vector2Subtract(l0.start, l0.end);
+  const Vector2 d1 = Vector2Subtract(l1.start, l1.end);
   const float det0 = d0.x * d1.y - d0.y * d1.x;
   if (FloatEquals(det0, 0.0f))
     return false;
-  const float t = ((l0.start.x - l1.start.x) * d1.y - (l0.start.y - l1.start.y) * d1.x) / det0;
+  const float invDet0 = 1.0f / det0;
+  const Vector2 sDiff = Vector2Subtract(l0.start, l1.start);
+  const float det1 = sDiff.x * d1.y - sDiff.y * d1.x;
+  const float t = det1 * invDet0;
   if(t > 1 || t < 0) return false;
+  const float det2 = d0.x * sDiff.y - d0.y * sDiff.x;
+  const float u = -det2 * invDet0;
+  if(u > 1 || u < 0) return false;
   const Vector2 result = Vector2Subtract(l0.start, Vector2Scale(d0, t));
   intersectionPoint->x = result.x;
   intersectionPoint->y = result.y;
