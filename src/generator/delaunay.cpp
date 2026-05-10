@@ -166,13 +166,6 @@ bool Delaunay::InsertPoint(IndexType pointIdx) {
     TriangleIndexType enclosingTriangle =
         GetEnclosingTriangle(pointIdx, closestIdx);
     if (enclosingTriangle[0] < 0) {
-      // #if !NDEBUG
-      //       std::cout << TextFormat("Point %i is not enclosed by any triangle
-      //       formed "
-      //                               "by edges in point %i",
-      //                               pointIdx, closestIdx)
-      //                 << std::endl;
-      // #endif
       continue;
     }
 
@@ -186,7 +179,7 @@ bool Delaunay::InsertPoint(IndexType pointIdx) {
     return true;
   }
 #ifndef NDEBUG
-  std::cout << "Failed to insert point " << pointIdx << std::endl;
+  TraceLog(LOG_ERROR, "Failed to insert point %i", pointIdx);
 #endif
   return false;
 }
@@ -212,10 +205,10 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
 
   if (circle.radius2 == -1) {
 #ifndef NDEBUG
-    std::cout << TextFormat("Failed to create circumcircle with point idexes "
-                            "{%i,%i,%i}. These points form a line.",
-                            pointIdx, pointA, pointB)
-              << std::endl;
+    TraceLog(LOG_WARNING,
+             "Failed to create circumcircle with point idexes "
+             "{%i,%i,%i}. These points form a line.",
+             pointIdx, pointA, pointB);
 #endif
     RemoveEdge(pointA, pointB);
     AddEdge(pointIdx, pointA);
@@ -476,10 +469,10 @@ void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
   if (edgeAdjacency.find(key) != edgeAdjacency.cend()) {
 #if !NDEBUG
     Delaunay::IndexType containIdx = edgeAdjacency.at(key);
-    std::cout << TextFormat("Key (%i,%i) already exists with point %i. Can't "
-                            "add for point %i",
-                            i0, i1, containIdx, i)
-              << std::endl;
+    TraceLog(LOG_WARNING,
+             "Key (%i,%i) already exists with point %i. Can't "
+             "add for point %i",
+             i0, i1, containIdx, i);
 #endif
   } else
     edgeAdjacency[key] = i;
@@ -490,10 +483,10 @@ Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
     const VectorIndexType &iEdges = edges[i];
 #if !NDEBUG
     if (iEdges.size() < 2) {
-      std::cout << TextFormat("Failed %i point triangulation: Point %i should "
-                              "have 2 edges at least!",
-                              points.size(), i)
-                << std::endl;
+      TraceLog(LOG_ERROR,
+               "Failed %i point triangulation: Point %i should "
+               "have 2 edges at least!",
+               points.size(), i);
       assert(false);
     }
 #else

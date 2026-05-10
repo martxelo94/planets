@@ -4,9 +4,9 @@
 		"fovy" : 45.0,
 		"position" : 
 		[
-			12.558110237121582,
-			5.9083251953125,
-			0.3486594557762146
+			1.4568420648574829,
+			-1.8219790458679199,
+			-21.114307403564453
 		],
 		"projection" : 0,
 		"target" : 
@@ -36,18 +36,18 @@
 		"zoomSpeed" : 1.0
 	},
 	"maxAcceptableTileNeighbors" : 8,
-	"maxPoints" : 12,
-	"minPoints" : 12,
+	"maxPoints" : 2000,
+	"minPoints" : 500,
 	"pointSphereSimulation" : 
 	{
 		"maxIterations" : 1000,
 		"maxNearPointCount" : 10,
 		"minimalDeltaSeparation" : 0.0099999997764825821,
 		"minimalSeparationForSorting" : 0.10000000149011612,
-		"pointCount" : 12,
+		"pointCount" : 1400,
 		"repelForce" : 1.0
 	},
 	"repeatSimulationForFailedPoints" : true,
 	"saveResults" : true,
-	"step" : 1
+	"step" : 100
 }

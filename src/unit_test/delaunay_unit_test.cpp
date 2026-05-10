@@ -8,10 +8,11 @@
 #include <algorithm>
 #include <iostream>
 #include <raylib.h>
+#include <raymath.h>
 #include <vector>
 
 #pragma region UTILITY
-#define TAKE_SCREENSHOT
+// #define TAKE_SCREENSHOT
 
 #ifdef TAKE_SCREENSHOT
 void StartWindow(Vector2 windowSize) {
@@ -33,7 +34,7 @@ void DrawLines(const std::vector<Delaunay::LongIndexType> &edges,
     Delaunay::SplitLongIndexType(edges[i], &i0, &i1);
     Vector2 p0 = points[i0] * scale;
     p0.x += windowSize.x * 0.5f;
-    p0.y = windowSize.y * 0.5f -p0.y;
+    p0.y = windowSize.y * 0.5f - p0.y;
     Vector2 p1 = points[i1] * scale;
     p1.x += windowSize.x * 0.5f;
     p1.y = windowSize.y * 0.5f - p1.y;
@@ -53,16 +54,17 @@ void DrawLines(const std::vector<Delaunay::LongIndexType> &edges,
 bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
                                const char *screenshotName) {
   const Delaunay::Data &data = delaunay.GetData();
-  const Delaunay::VectorLongIndexType& longIndexEdges = delaunay.GetLongIndexEdges();
-  std::vector<
-  std::pair<Delaunay::LongIndexType, Delaunay::LongIndexType>>
-  intersectingEdgePairs = delaunay.GetIntersectingEdgeIndexPairs(longIndexEdges);
+  const Delaunay::VectorLongIndexType &longIndexEdges =
+      delaunay.GetLongIndexEdges();
+  std::vector<std::pair<Delaunay::LongIndexType, Delaunay::LongIndexType>>
+      intersectingEdgePairs =
+          delaunay.GetIntersectingEdgeIndexPairs(longIndexEdges);
   Delaunay::VectorLongIndexType intersectingEdges;
   intersectingEdges.reserve(intersectingEdgePairs.size() * 2);
   // comprobar intersecciones
   for (int i = 0; i < intersectingEdgePairs.size(); ++i) {
-   intersectingEdges.push_back(intersectingEdgePairs[i].first);
-   intersectingEdges.push_back(intersectingEdgePairs[i].second);
+    intersectingEdges.push_back(intersectingEdgePairs[i].first);
+    intersectingEdges.push_back(intersectingEdgePairs[i].second);
   }
 #ifdef TAKE_SCREENSHOT
   // TAKE SCREENSHOT
@@ -86,8 +88,8 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
   }
 #endif
   if (!intersectingEdges.empty()) {
-    TraceLog(LOG_ERROR,
-             "Delaunay triangulation wrong for %i points:", delaunay.GetPoints().size());
+    TraceLog(LOG_ERROR, "Delaunay triangulation wrong for %i points:",
+             delaunay.GetPoints().size());
     for (int i = 0; i < intersectingEdgePairs.size(); ++i) {
       Delaunay::IndexType i0, i1, i2, i3;
       Delaunay::SplitLongIndexType(intersectingEdgePairs[i].first, &i0, &i1);
@@ -197,13 +199,94 @@ TEST(DelaunayTestGroup, TriangulateRandomPoints100) {
   CHECK(result);
 }
 
-TEST(DelaunayTestGroup, TriangulateRandomPoints1000) {}
+TEST(DelaunayTestGroup, TriangulateRandomPoints1000) {
+  const int pointCount = 1000;
+  const float minBound = -100;
+  const float maxBound = 100;
+  SetRandomSeed(pointCount);
+  std::vector<Vector2> points;
+  points.resize(pointCount);
+  for (int i = 0; i < points.size(); ++i)
+    points[i] = Vector2{GetRandomValue(minBound, maxBound),
+                        GetRandomValue(minBound, maxBound)};
+  Delaunay delaunay = Delaunay(points);
+  bool result = delaunay.Incremental();
+  CHECK(result);
+  result =
+      CheckEdgesNotIntersecting(delaunay, 5, "TriangulateRandomPoints1000.jpg");
+  CHECK(result);
+}
 
-TEST(DelaunayTestGroup, TriangulateRandomPoints10000) {}
+TEST(DelaunayTestGroup, TriangulateRandomPoints10000) {
+  const int pointCount = 10000;
+  const float minBound = -100;
+  const float maxBound = 100;
+  SetRandomSeed(pointCount);
+  std::vector<Vector2> points;
+  points.resize(pointCount);
+  for (int i = 0; i < points.size(); ++i)
+    points[i] = Vector2{GetRandomValue(minBound, maxBound),
+                        GetRandomValue(minBound, maxBound)};
+  Delaunay delaunay = Delaunay(points);
+  bool result = delaunay.Incremental();
+  CHECK(result);
+  // result = CheckEdgesNotIntersecting(delaunay,
+  // 5,"TriangulateRandomPoints10000.jpg");
+  // CHECK(result);
+}
 
-TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10) {}
-TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints1000) {}
-TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10000) {}
+TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10) {
+  const int pointCount = 10;
+  const float radius = 100;
+  SetRandomSeed(pointCount);
+  std::vector<Vector3> points;
+  points.resize(pointCount);
+  for (int i = 0; i < points.size(); ++i) {
+    Vector3 v =
+        Vector3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),
+                GetRandomValue(-1.0f, 1.0f)};
+    points[i] = Vector3Normalize(v);
+  }
+  SphericalDelaunay delaunay = SphericalDelaunay(points);
+  bool result = delaunay.Incremental();
+  CHECK(result);
+}
+TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints1000) {
+  const int pointCount = 1000;
+  const float radius = 100;
+  SetRandomSeed(pointCount);
+  std::vector<Vector3> points;
+  points.resize(pointCount);
+  for (int i = 0; i < points.size(); ++i) {
+    Vector3 v =
+        Vector3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),
+                GetRandomValue(-1.0f, 1.0f)};
+    points[i] = Vector3Normalize(v);
+  }
+  SphericalDelaunay delaunay = SphericalDelaunay(points);
+  bool result = delaunay.Incremental();
+  CHECK(result);
+}
+#if 0
+TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10000) {
+  // Invalidamos este test porque hay una alta probabilidad que 2 vectores
+  // aleatorios sean casi identicos, lo que invalida el set
+  const int pointCount = 10000;
+  const float radius = 1000;
+  SetRandomSeed(pointCount);
+  std::vector<Vector3> points;
+  points.resize(pointCount);
+  for (int i = 0; i < points.size(); ++i) {
+    Vector3 v =
+        Vector3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),
+                GetRandomValue(-1.0f, 1.0f)};
+    points[i] = Vector3Normalize(v);
+  }
+  SphericalDelaunay delaunay = SphericalDelaunay(points);
+  bool result = delaunay.Incremental();
+  CHECK(result);
+}
+#endif
 
 #pragma endregion
 
