@@ -15,8 +15,9 @@ class Delaunay {
 #pragma region DATA
 public:
   typedef short IndexType;
-  typedef long int AdjacencyMapKeyType;
-  typedef std::map<AdjacencyMapKeyType, IndexType> AdjacencyMap;
+  typedef int LongIndexType; // twice the bytes of IndexType
+  typedef std::vector<LongIndexType> VectorLongIndexType;
+  typedef std::map<LongIndexType, IndexType> AdjacencyMap;
   typedef std::vector<IndexType> VectorIndexType;
   typedef std::vector<VectorIndexType> AdjacencyArray;
   typedef std::array<IndexType, 3> TriangleIndexType;
@@ -72,15 +73,17 @@ public:
   bool Incremental();
 
 protected:
+bool HasEdge(IndexType pointA, IndexType pointB) const;
+private:
   bool AddEdge(IndexType pointA, IndexType pointB);
   void RemoveEdge(IndexType pointA, IndexType pointB);
- bool CheckEdgeCorrectness() const;
-private:
-  bool HasEdge(IndexType pointA, IndexType pointB) const;
+  bool CheckEdgeCorrectness() const;
+
   bool InsertPoint(IndexType pointIdx);
   void InspectEdge(IndexType pointIdx, IndexType pointA, IndexType pointB);
   VectorIndexType SortByDistance(IndexType pointIdx);
-  TriangleIndexType GetEnclosingTriangle(IndexType pointIdx, IndexType closestIdx);
+  TriangleIndexType GetEnclosingTriangle(IndexType pointIdx,
+                                         IndexType closestIdx);
   void AddContentionPoints();
   void RemoveContentionPoints();
 #pragma endregion
@@ -108,12 +111,24 @@ private:
   bool SanityChecks();
   bool IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,
                         const VectorIndexType &subset) const;
+  LongIndexType CheckLineOverlap(IndexType i0, IndexType i1, IndexType i2,
+                                       IndexType i3) const;
+  bool CheckCoCircularity(IndexType i0, IndexType i1, IndexType i2,
+                          IndexType i3) const;
+  void FixConflictingEdges(
+      const std::vector<std::pair<LongIndexType, LongIndexType>>
+          &intersectingEdges);
 
 public:
-  static AdjacencyMapKeyType AdjacencyKey(IndexType a, IndexType b);
-  static void SplitLong(AdjacencyMapKeyType l, IndexType *a, IndexType *b);
+  VectorLongIndexType GetLongIndexEdges() const;
+  std::vector<std::pair<LongIndexType, LongIndexType>>
+  GetIntersectingEdgeIndexPairs(const VectorLongIndexType& longIndexEdges) const;
+  std::vector<std::pair<LongIndexType, LongIndexType>>
+  GetIntersectingEdgeIndexPairs() const;
+  static LongIndexType MakeLongIndexType(IndexType a, IndexType b);
+  static void SplitLongIndexType(LongIndexType l, IndexType *a, IndexType *b);
   const Data &GetData() const;
-  const std::vector<Vector2>& GetPoints() const;
+  const std::vector<Vector2> &GetPoints() const;
 #pragma endregion
 
 #pragma region SAVE/LOAD

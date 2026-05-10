@@ -6,7 +6,7 @@
 
 #pragma region Circle
 int IsPointInsideCircle(const Vector2 point, const Circle circle) {
-  return Vector2DistanceSqr(circle.center, point) < circle.radius2;
+  return Vector2DistanceSqr(circle.center, point) <= circle.radius2;
 }
 Circle GetCircumcircle(const Vector2 a, const Vector2 b, const Vector2 c) {
   const Vector2 ab = Vector2Subtract(b, a);
@@ -28,13 +28,15 @@ int LineToLineIntersection(const Vector2 p0, const Vector2 d0, const Vector2 p1,
   const float det0 = d0.x * d1.y - d0.y * d1.x;
   if (FloatEquals(det0, 0.0f))
     return false;
-  const float t = ((p0.x - p1.x) * d1.y - (p0.y - p1.y) * d1.x) / det0;
+  const float invDet0 = 1.0f / det0;
+  const float t = ((p0.x - p1.x) * d1.y - (p0.y - p1.y) * d1.x) * invDet0;
   const Vector2 result = Vector2Subtract(p0, Vector2Scale(d0, t));
   intersectionPoint->x = result.x;
   intersectionPoint->y = result.y;
   return true;
 }
-int LineSegmentIntersection(const LineSegment l0, const LineSegment l1, Vector2 *intersectionPoint){
+int LineSegmentIntersection(const LineSegment l0, const LineSegment l1,
+                            Vector2 *intersectionPoint) {
   const Vector2 d0 = Vector2Subtract(l0.start, l0.end);
   const Vector2 d1 = Vector2Subtract(l1.start, l1.end);
   const float det0 = d0.x * d1.y - d0.y * d1.x;
@@ -44,10 +46,12 @@ int LineSegmentIntersection(const LineSegment l0, const LineSegment l1, Vector2 
   const Vector2 sDiff = Vector2Subtract(l0.start, l1.start);
   const float det1 = sDiff.x * d1.y - sDiff.y * d1.x;
   const float t = det1 * invDet0;
-  if(t > 1 || t < 0) return false;
+  if (t > 1 || t < 0)
+    return false;
   const float det2 = d0.x * sDiff.y - d0.y * sDiff.x;
   const float u = -det2 * invDet0;
-  if(u > 1 || u < 0) return false;
+  if (u > 1 || u < 0)
+    return false;
   const Vector2 result = Vector2Subtract(l0.start, Vector2Scale(d0, t));
   intersectionPoint->x = result.x;
   intersectionPoint->y = result.y;

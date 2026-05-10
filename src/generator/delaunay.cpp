@@ -90,6 +90,8 @@ bool Delaunay::Incremental() {
   }
   RemoveContentionPoints();
 
+  FixConflictingEdges(GetIntersectingEdgeIndexPairs());
+
   if (!CheckEdgeCorrectness())
     return false;
 
@@ -406,15 +408,14 @@ Delaunay::MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
   VectorIndexType triangles;
   triangles.reserve((2 + edgeAdjacency.size() / 2 - vertexCount) * 2);
   while (edgeAdjacency.size() > 0) {
-    const std::pair<AdjacencyMapKeyType, IndexType> &kvp =
-        *edgeAdjacency.begin();
-    AdjacencyMapKeyType key = kvp.first;
+    const std::pair<LongIndexType, IndexType> &kvp = *edgeAdjacency.begin();
+    LongIndexType key = kvp.first;
     IndexType i0 = -1, i1 = -1, i2 = -1;
 
     assert((edgeAdjacency.find(key) != edgeAdjacency.cend()) &&
            TextFormat("Edge %i,%i does not complete a triangle", i0, i1));
 
-    SplitLong(key, &i0, &i1);
+    SplitLongIndexType(key, &i0, &i1);
     i2 = kvp.second;
 
     triangles.push_back(i0);
@@ -422,9 +423,9 @@ Delaunay::MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
     triangles.push_back(i2);
 
     edgeAdjacency.erase(key);
-    key = AdjacencyKey(i1, i2);
+    key = MakeLongIndexType(i1, i2);
     edgeAdjacency.erase(key);
-    key = AdjacencyKey(i2, i0);
+    key = MakeLongIndexType(i2, i0);
     edgeAdjacency.erase(key);
   }
   return triangles;
@@ -437,9 +438,9 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles) {
     IndexType i1 = triangles[i + 1];
     IndexType i2 = triangles[i + 2];
 
-    triangleAdjacency.insert({AdjacencyKey(i0, i1), i + 2});
-    triangleAdjacency.insert({AdjacencyKey(i1, i2), i});
-    triangleAdjacency.insert({AdjacencyKey(i2, i0), i + 1});
+    triangleAdjacency.insert({MakeLongIndexType(i0, i1), i + 2});
+    triangleAdjacency.insert({MakeLongIndexType(i1, i2), i});
+    triangleAdjacency.insert({MakeLongIndexType(i2, i0), i + 1});
   }
   VectorIndexType adjacencyTriangles;
   adjacencyTriangles.resize(triangles.size());
@@ -449,15 +450,15 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles) {
     IndexType i2 = triangles[i + 2];
 
     IndexType a0 = -1, a1 = -1, a2 = -1;
-    AdjacencyMapKeyType key = AdjacencyKey(i1, i0);
+    LongIndexType key = MakeLongIndexType(i1, i0);
     AdjacencyMap::const_iterator it = triangleAdjacency.find(key);
     if (it != triangleAdjacency.cend())
       a2 = it->second;
-    key = AdjacencyKey(i2, i1);
+    key = MakeLongIndexType(i2, i1);
     it = triangleAdjacency.find(key);
     if (it != triangleAdjacency.cend())
       a0 = it->second;
-    key = AdjacencyKey(i0, i2);
+    key = MakeLongIndexType(i0, i2);
     it = triangleAdjacency.find(key);
     if (it != triangleAdjacency.cend())
       a1 = it->second;
@@ -471,7 +472,7 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles) {
 void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
                                Delaunay::IndexType i1,
                                Delaunay::AdjacencyMap &edgeAdjacency) {
-  Delaunay::AdjacencyMapKeyType key = Delaunay::AdjacencyKey(i0, i1);
+  Delaunay::LongIndexType key = Delaunay::MakeLongIndexType(i0, i1);
   if (edgeAdjacency.find(key) != edgeAdjacency.cend()) {
 #if !NDEBUG
     Delaunay::IndexType containIdx = edgeAdjacency.at(key);
@@ -520,11 +521,11 @@ Delaunay::GetEdgeAdjacency(const VectorIndexType &triangles) {
     IndexType i0 = triangles[i];
     IndexType i1 = triangles[i + 1];
     IndexType i2 = triangles[i + 2];
-    AdjacencyMapKeyType key = AdjacencyKey(i0, i1);
+    LongIndexType key = MakeLongIndexType(i0, i1);
     edgeAdjacency[key] = i2;
-    key = AdjacencyKey(i1, i2);
+    key = MakeLongIndexType(i1, i2);
     edgeAdjacency[key] = i0;
-    key = AdjacencyKey(i2, i0);
+    key = MakeLongIndexType(i2, i0);
     edgeAdjacency[key] = i1;
   }
   return edgeAdjacency;
@@ -572,13 +573,173 @@ bool Delaunay::IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,
   }
   return true;
 }
-Delaunay::AdjacencyMapKeyType Delaunay::AdjacencyKey(IndexType a, IndexType b) {
-  AdjacencyMapKeyType key =
-      (((AdjacencyMapKeyType)a) << (sizeof(IndexType) * CHAR_BIT)) |
-      ((AdjacencyMapKeyType)b);
+Delaunay::LongIndexType Delaunay::CheckLineOverlap(IndexType i0, IndexType i1,
+                                                   IndexType i2,
+                                                   IndexType i3) const {
+  const LineSegment l0 = {points[i0], points[i1]};
+  const LineSegment l1 = {points[i2], points[i3]};
+  const float l0Dist2 = Vector2DistanceSqr(l0.start, l0.end);
+  const float l1Dist2 = Vector2DistanceSqr(l1.start, l1.end);
+  const LineSegment *longSegment = &l0;
+  const LineSegment *shortSegment = &l1;
+  IndexType longIdx0 = i0, longIdx1 = i1;
+  if (l0Dist2 < l1Dist2) {
+    longSegment = &l1;
+    shortSegment = &l0;
+    longIdx0 = i2;
+    longIdx1 = i3;
+  }
+  const Vector2 segmentDiff =
+      Vector2Subtract(longSegment->end, longSegment->start);
+  const float dist2 = Vector2LengthSqr(segmentDiff);
+  assert(!FloatEquals(dist2, 0.0f));
+  const float invDist2 = 1.0f / dist2;
+  const float t = Vector2DotProduct(
+                      Vector2Subtract(shortSegment->start, longSegment->start),
+                      segmentDiff) *
+                  invDist2;
+  const float u =
+      Vector2DotProduct(Vector2Subtract(shortSegment->end, longSegment->start),
+                        segmentDiff) *
+      invDist2;
+  if (t > 1 && u > 1)
+    return -1;
+  if (t < 0 && u < 0)
+    return -1;
+  return MakeLongIndexType(longIdx0, longIdx1);
+}
+bool Delaunay::CheckCoCircularity(IndexType i0, IndexType i1, IndexType i2,
+                                  IndexType i3) const {
+  Circle circle = GetCircumcircle(points[i0], points[i1], points[i2]);
+  if (circle.radius2 != -1) {
+    // at this assume it is cocircular
+    const float dist2 = Vector2DistanceSqr(circle.center, points[i3]);
+    if (FloatEquals(dist2, circle.radius2))
+      return false;
+    return true;
+  }
+  circle = GetCircumcircle(points[i0], points[i1], points[i3]);
+  if (circle.radius2 != -1) {
+    // at this assume it is cocircular
+    const float dist2 = Vector2DistanceSqr(circle.center, points[i2]);
+    if (FloatEquals(dist2, circle.radius2))
+      return false;
+    return true;
+  }
+  return false;
+}
+void Delaunay::FixConflictingEdges(
+    const std::vector<std::pair<LongIndexType, LongIndexType>>
+        &intersectingEdges) {
+  for (int i = 0; i < intersectingEdges.size(); ++i) {
+    IndexType i0, i1, i2, i3;
+    SplitLongIndexType(intersectingEdges[i].first, &i0, &i1);
+    if (!HasEdge(i0, i1))
+      continue;
+    SplitLongIndexType(intersectingEdges[i].second, &i2, &i3);
+    if (!HasEdge(i2, i3))
+      continue;
+
+    bool isCoCircular = CheckCoCircularity(i0, i1, i2, i3);
+    if (isCoCircular) {
+      RemoveEdge(i2, i3);
+      continue;
+    }
+    LongIndexType longestCoLinearEdge = CheckLineOverlap(i0, i1, i2, i3);
+    if (longestCoLinearEdge != -1) {
+      SplitLongIndexType(longestCoLinearEdge, &i2, &i3);
+      RemoveEdge(i2, i3);
+      continue;
+    }
+    // no deberia llegar aqui,
+    // las aristas conflictivas deberian surgir
+    // por co-circularidad o co-linearidad
+    assert(false);
+  }
+}
+Delaunay::VectorLongIndexType Delaunay::GetLongIndexEdges() const {
+  VectorLongIndexType edges;
+  edges.reserve(data.edges.size() * 3); // mas o menos este size
+  for (int i = 0; i < data.edges.size(); ++i) {
+    IndexType i0 = i;
+    for (int j = 0; j < data.edges[i].size(); ++j) {
+      IndexType i1 = data.edges[i][j];
+      LongIndexType i0i1 = MakeLongIndexType(i0, i1);
+      LongIndexType i1i0 = MakeLongIndexType(i1, i0);
+      if (std::find(edges.cbegin(), edges.cend(), i0i1) != edges.cend())
+        continue;
+      if (std::find(edges.cbegin(), edges.cend(), i1i0) != edges.cend())
+        continue;
+      edges.push_back(i0i1);
+    }
+  }
+  return edges;
+}
+std::vector<std::pair<Delaunay::LongIndexType, Delaunay::LongIndexType>>
+Delaunay::GetIntersectingEdgeIndexPairs(
+    const VectorLongIndexType &longIndexEdges) const {
+  std::vector<std::pair<LongIndexType, LongIndexType>> intersectingEdgePairs;
+  // comprobar intersecciones
+  for (int i = 0; i < longIndexEdges.size() - 1; ++i) {
+    for (int j = i + 1; j < longIndexEdges.size(); ++j) {
+      IndexType i0, i1, i2, i3;
+      SplitLongIndexType(longIndexEdges[i], &i0, &i1);
+      SplitLongIndexType(longIndexEdges[j], &i2, &i3);
+      if (i0 == i2)
+        continue;
+      if (i0 == i3)
+        continue;
+      if (i1 == i2)
+        continue;
+      if (i1 == i3)
+        continue;
+      LineSegment l0 = {points[i0], points[i1]};
+      LineSegment l1 = {points[i2], points[i3]};
+      Vector2 intersection;
+      bool result = LineSegmentIntersection(l0, l1, &intersection);
+      if (!result)
+        continue;
+      intersectingEdgePairs.push_back({longIndexEdges[i], longIndexEdges[j]});
+    }
+  }
+  return intersectingEdgePairs;
+}
+std::vector<std::pair<Delaunay::LongIndexType, Delaunay::LongIndexType>>
+Delaunay::GetIntersectingEdgeIndexPairs() const {
+  VectorLongIndexType longIndexEdges = GetLongIndexEdges();
+  std::vector<std::pair<LongIndexType, LongIndexType>> intersectingEdgePairs;
+
+  // comprobar intersecciones
+  for (int i = 0; i < longIndexEdges.size() - 1; ++i) {
+    for (int j = i + 1; j < longIndexEdges.size(); ++j) {
+      IndexType i0, i1, i2, i3;
+      SplitLongIndexType(longIndexEdges[i], &i0, &i1);
+      SplitLongIndexType(longIndexEdges[j], &i2, &i3);
+      if (i0 == i2)
+        continue;
+      if (i0 == i3)
+        continue;
+      if (i1 == i2)
+        continue;
+      if (i1 == i3)
+        continue;
+      LineSegment l0 = {points[i0], points[i1]};
+      LineSegment l1 = {points[i2], points[i3]};
+      Vector2 intersection;
+      bool result = LineSegmentIntersection(l0, l1, &intersection);
+      if (!result)
+        continue;
+      intersectingEdgePairs.push_back({longIndexEdges[i], longIndexEdges[j]});
+    }
+  }
+  return intersectingEdgePairs;
+}
+Delaunay::LongIndexType Delaunay::MakeLongIndexType(IndexType a, IndexType b) {
+  LongIndexType key = (((LongIndexType)a) << (sizeof(IndexType) * CHAR_BIT)) |
+                      ((LongIndexType)b);
   return key;
 }
-void Delaunay::SplitLong(AdjacencyMapKeyType l, IndexType *a, IndexType *b) {
+void Delaunay::SplitLongIndexType(LongIndexType l, IndexType *a, IndexType *b) {
   *a = (IndexType)(l >> (sizeof(IndexType) * CHAR_BIT));
   *b = (IndexType)l;
 }

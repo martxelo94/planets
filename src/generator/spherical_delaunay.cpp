@@ -20,7 +20,35 @@ bool SphericalDelaunay::Incremental()
   OrderAllEdges();
   return true;
 }
+bool SphericalDelaunay::AddEdge(IndexType pointA, IndexType pointB) {
+  if (HasEdge(pointA, pointB))
+    return false;
+  { // Insert Point B into A
 
+    VectorIndexType &adjacentPoints = data.edges[pointA];
+    if (adjacentPoints.empty())
+      adjacentPoints.push_back(pointB);
+    else {
+      assert(std::find(adjacentPoints.cbegin(), adjacentPoints.cend(),
+                       pointB) == adjacentPoints.cend());
+      adjacentPoints.push_back(pointB);
+      OrderEdges(pointA);
+    }
+  }
+  { // Insert Point A into B
+
+    VectorIndexType &adjacentPoints = data.edges[pointB];
+    if (adjacentPoints.empty())
+      adjacentPoints.push_back(pointA);
+    else {
+      assert(std::find(adjacentPoints.cbegin(), adjacentPoints.cend(),
+                       pointA) == adjacentPoints.cend());
+      adjacentPoints.push_back(pointA);
+      OrderEdges(pointB);
+    }
+  }
+  return true;
+}
 void SphericalDelaunay::ConnectTriangle(IndexType triangleCount,
                                         IndexType lastPointIdx,
                                         IndexType triIdx, IndexType currentIdx,
@@ -28,8 +56,8 @@ void SphericalDelaunay::ConnectTriangle(IndexType triangleCount,
 {
   IndexType idx1 = (currentIdx + 1) % 3;
   IndexType idx2 = (currentIdx + 2) % 3;
-  AdjacencyMapKeyType key =
-      AdjacencyKey(lastPointIdx, data.triangles[triIdx + idx1]);
+  LongIndexType key =
+      MakeLongIndexType(lastPointIdx, data.triangles[triIdx + idx1]);
   auto it = edgeAdjacency.find(key);
   if (it != edgeAdjacency.cend())
   {
@@ -42,7 +70,7 @@ void SphericalDelaunay::ConnectTriangle(IndexType triangleCount,
   {
     edgeAdjacency[key] = triangleCount;
   }
-  key = AdjacencyKey(data.triangles[triIdx + idx2], lastPointIdx);
+  key = MakeLongIndexType(data.triangles[triIdx + idx2], lastPointIdx);
   it = edgeAdjacency.find(key);
   if (it != edgeAdjacency.cend())
   {
@@ -106,7 +134,7 @@ void SphericalDelaunay::TriangulateLastPoint()
       if (data.triangleAdjacency[i + j] != -1)
         continue;
       data.triangleAdjacency[i + j] =
-          edgeTriangles[AdjacencyKey(lastPointIdx, data.triangles[i + j])];
+          edgeTriangles[MakeLongIndexType(lastPointIdx, data.triangles[i + j])];
     }
   }
 #if !NDEBUG

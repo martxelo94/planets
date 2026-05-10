@@ -25,12 +25,12 @@ void EndWindow() {
   CloseWindow();
   SetTraceLogLevel(LOG_ALL);
 }
-void DrawLines(const std::vector<Delaunay::AdjacencyMapKeyType> &edges,
+void DrawLines(const std::vector<Delaunay::LongIndexType> &edges,
                const std::vector<Vector2> &points, float scale,
                Vector2 windowSize, Color color) {
   for (int i = 0; i < edges.size(); ++i) {
     Delaunay::IndexType i0, i1;
-    Delaunay::SplitLong(edges[i], &i0, &i1);
+    Delaunay::SplitLongIndexType(edges[i], &i0, &i1);
     Vector2 p0 = points[i0] * scale;
     p0.x += windowSize.x * 0.5f;
     p0.y = windowSize.y * 0.5f -p0.y;
@@ -53,60 +53,16 @@ void DrawLines(const std::vector<Delaunay::AdjacencyMapKeyType> &edges,
 bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
                                const char *screenshotName) {
   const Delaunay::Data &data = delaunay.GetData();
-  std::vector<Delaunay::AdjacencyMapKeyType> edges;
-  edges.reserve(data.edges.size() * 3); // mas o menos este size
-  for (int i = 0; i < data.edges.size(); ++i) {
-    Delaunay::IndexType i0 = i;
-    for (int j = 0; j < data.edges[i].size(); ++j) {
-      Delaunay::IndexType i1 = data.edges[i][j];
-      Delaunay::AdjacencyMapKeyType i0i1 = Delaunay::AdjacencyKey(i0, i1);
-      Delaunay::AdjacencyMapKeyType i1i0 = Delaunay::AdjacencyKey(i1, i0);
-      if (std::find(edges.cbegin(), edges.cend(), i0i1) != edges.cend())
-        continue;
-      if (std::find(edges.cbegin(), edges.cend(), i1i0) != edges.cend())
-        continue;
-      edges.push_back(i0i1);
-    }
-  }
-  std::vector<Delaunay::AdjacencyMapKeyType> intersectingEdges;
+  const Delaunay::VectorLongIndexType& longIndexEdges = delaunay.GetLongIndexEdges();
   std::vector<
-      std::pair<Delaunay::AdjacencyMapKeyType, Delaunay::AdjacencyMapKeyType>>
-      intersectingEdgePairs;
-  const std::vector<Vector2> &points = delaunay.GetPoints();
+  std::pair<Delaunay::LongIndexType, Delaunay::LongIndexType>>
+  intersectingEdgePairs = delaunay.GetIntersectingEdgeIndexPairs(longIndexEdges);
+  Delaunay::VectorLongIndexType intersectingEdges;
+  intersectingEdges.reserve(intersectingEdgePairs.size() * 2);
   // comprobar intersecciones
-  for (int i = 0; i < edges.size() - 1; ++i) {
-    for (int j = i + 1; j < edges.size(); ++j) {
-      Delaunay::IndexType i0, i1, i2, i3;
-      Delaunay::SplitLong(edges[i], &i0, &i1);
-      Delaunay::SplitLong(edges[j], &i2, &i3);
-      if (i0 == i2)
-        continue;
-      if (i0 == i3)
-        continue;
-      if (i1 == i2)
-        continue;
-      if (i1 == i3)
-        continue;
-      LineSegment l0 = {points[i0], points[i1]};
-      LineSegment l1 = {points[i2], points[i3]};
-      Vector2 intersection;
-      bool result = LineSegmentIntersection(l0, l1, &intersection);
-      if (result) {
-        bool added = false;
-        if (std::find(intersectingEdges.cbegin(), intersectingEdges.cend(),
-                      edges[i]) == intersectingEdges.cend())
-          intersectingEdges.push_back(edges[i]);
-        else
-          added = true;
-        if (std::find(intersectingEdges.cbegin(), intersectingEdges.cend(),
-                      edges[j]) == intersectingEdges.cend())
-          intersectingEdges.push_back(edges[j]);
-        else
-          added = true;
-        if (!added)
-          intersectingEdgePairs.push_back({edges[i], edges[j]});
-      }
-    }
+  for (int i = 0; i < intersectingEdgePairs.size(); ++i) {
+   intersectingEdges.push_back(intersectingEdgePairs[i].first);
+   intersectingEdges.push_back(intersectingEdgePairs[i].second);
   }
 #ifdef TAKE_SCREENSHOT
   // TAKE SCREENSHOT
@@ -119,7 +75,7 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
       // }
       BeginDrawing();
       ClearBackground(RAYWHITE);
-      DrawLines(edges, delaunay.GetPoints(), scale, windowSize, BLACK);
+      DrawLines(longIndexEdges, delaunay.GetPoints(), scale, windowSize, BLACK);
       DrawLines(intersectingEdges, delaunay.GetPoints(), scale, windowSize,
                 RED);
       // DrawText("Press key 's' to take a screenshot..", 200, 200, 20, GRAY);
@@ -131,11 +87,11 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
 #endif
   if (!intersectingEdges.empty()) {
     TraceLog(LOG_ERROR,
-             "Delaunay triangulation wrong for %i points:", points.size());
+             "Delaunay triangulation wrong for %i points:", delaunay.GetPoints().size());
     for (int i = 0; i < intersectingEdgePairs.size(); ++i) {
       Delaunay::IndexType i0, i1, i2, i3;
-      Delaunay::SplitLong(intersectingEdgePairs[i].first, &i0, &i1);
-      Delaunay::SplitLong(intersectingEdgePairs[i].second, &i2, &i3);
+      Delaunay::SplitLongIndexType(intersectingEdgePairs[i].first, &i0, &i1);
+      Delaunay::SplitLongIndexType(intersectingEdgePairs[i].second, &i2, &i3);
 
       std::cout << TextFormat("Edge {%i,%i} intersects with {%i,%i}", i0, i1,
                               i2, i3)
