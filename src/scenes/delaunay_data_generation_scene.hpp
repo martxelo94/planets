@@ -1,5 +1,5 @@
-#ifndef DELAUNAY_TEST_SCENE_HPP
-#define DELAUNAY_TEST_SCENE_HPP
+#ifndef DELAUNAY_DATA_GENERATION_SCENE_HPP
+#define DELAUNAY_DATA_GENERATION_SCENE_HPP
 
 #include "../generator/point_sphere_simulation.hpp"
 #include "../camera/camera_controller.hpp"
@@ -7,7 +7,7 @@
 #include <string>
 namespace TP {
 
-class DelaunayTestScene : public Scene {
+class DelaunayDataGenerationScene : public Scene {
   PointSphereSimulation pointSphereSimulation;
   Camera3D camera;
   CameraController cameraController = CameraController(camera);
@@ -40,7 +40,7 @@ private:
   void RemakeAllTriangulations();
 #pragma endregion
 public:
-  JSON_FILE_IO_DECL(DelaunayTestScene)
+  JSON_FILE_IO_DECL(DelaunayDataGenerationScene)
 };
 } // namespace TP
 

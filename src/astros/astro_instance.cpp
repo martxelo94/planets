@@ -1,13 +1,10 @@
 #include "astro_instance.hpp"
 
-namespace TP{
+namespace TP {
 
-    void AstroInstance::Generate(AstroData *data) {
-        this->data = data;
-        SetAstroVisuals();
-    }
+AstroInstance::AstroInstance(const AstroData &data) : data(data) {}
 
-    void AstroInstance::Draw() const {
-      // TODO
-    }
-    } // namespace TP
+void AstroInstance::Draw() const {
+  // TODO
+}
+} // namespace TP

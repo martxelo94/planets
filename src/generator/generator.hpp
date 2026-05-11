@@ -7,6 +7,7 @@
 #include "star_system_config.hpp"
 #include <array>
 #include <string>
+#include "../astros/astro_instance.hpp"
 
 namespace TP {
 class Generator {
@@ -37,6 +38,8 @@ public:
 
   float ComputeRadiusFromTileCount(int tileCount) const;
   int ComputeTileCountFromRadius(float radius) const;
+
+  AstroInstance* CreateAstroInstance(AstroType type, const AstroData& data) const;
 
   JSON_FILE_IO_DECL(Generator)
 };

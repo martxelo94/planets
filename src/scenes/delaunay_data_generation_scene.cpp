@@ -1,4 +1,4 @@
-#include "delaunay_test_scene.hpp"
+#include "delaunay_data_generation_scene.hpp"
 #include "../definitions.h"
 #include "../generator/spherical_delaunay.hpp"
 #include <functional>
@@ -9,7 +9,7 @@
 namespace TP {
 
 #pragma region SCENE
-void DelaunayTestScene::Initialize() {
+void DelaunayDataGenerationScene::Initialize() {
 
   FromFile(jsonPath.c_str());
 
@@ -21,16 +21,16 @@ void DelaunayTestScene::Initialize() {
     StartToSimulateAll();
 }
 
-void DelaunayTestScene::Free() {
+void DelaunayDataGenerationScene::Free() {
   ToFile(jsonPath.c_str());
 }
 
-void DelaunayTestScene::Update() { 
+void DelaunayDataGenerationScene::Update() { 
   pointSphereSimulation.Update();
   cameraController.Update();
 }
 
-void DelaunayTestScene::Draw() {
+void DelaunayDataGenerationScene::Draw() {
   BeginMode3D(camera);
   {
     pointSphereSimulation.Draw();
@@ -39,7 +39,7 @@ void DelaunayTestScene::Draw() {
   EndMode3D();
 }
 
-void DelaunayTestScene::DrawGui(const Rectangle& rect) {
+void DelaunayDataGenerationScene::DrawGui(const Rectangle& rect) {
   const float h = 20;
   Rectangle r = {rect.x, rect.y, rect.width, h};
   DrawRectangle(r.x, r.y, r.width, r.height * 4, BLUE);
@@ -66,17 +66,17 @@ void DelaunayTestScene::DrawGui(const Rectangle& rect) {
 #pragma endregion
 
 #pragma region METHODS
-void DelaunayTestScene::StartToSimulateAll() {
+void DelaunayDataGenerationScene::StartToSimulateAll() {
   if (currentPoints > maxPoints) {
     TraceLog(LOG_INFO, "Simulation set (%i,%i) FINISHED", minPoints, maxPoints);
     return;
   }
   pointSphereSimulation.pointCount = currentPoints;
   pointSphereSimulation.onSimulationStop =
-      std::bind(&DelaunayTestScene::OnSimulateAllStop, this);
+      std::bind(&DelaunayDataGenerationScene::OnSimulateAllStop, this);
   pointSphereSimulation.StartSimulation();
 }
-void DelaunayTestScene::OnSimulateAllStop() {
+void DelaunayDataGenerationScene::OnSimulateAllStop() {
   pointSphereSimulation.onSimulationStop = nullptr;
   bool success = GeneratePlanetPointData();
   TraceLog(LOG_INFO, "Sphere triangulation with %i points finished. %s",
@@ -86,14 +86,14 @@ void DelaunayTestScene::OnSimulateAllStop() {
   StartToSimulateAll();
 }
 
-void DelaunayTestScene::StartToSimulateCurrent() {
+void DelaunayDataGenerationScene::StartToSimulateCurrent() {
   pointSphereSimulation.pointCount = currentPoints;
   pointSphereSimulation.onSimulationStop =
-      std::bind(&DelaunayTestScene::OnSimulateCurrentStop, this);
+      std::bind(&DelaunayDataGenerationScene::OnSimulateCurrentStop, this);
   pointSphereSimulation.StartSimulation();
 }
 
-void DelaunayTestScene::OnSimulateCurrentStop() {
+void DelaunayDataGenerationScene::OnSimulateCurrentStop() {
   pointSphereSimulation.onSimulationStop = nullptr;
   bool success = GeneratePlanetPointData();
   TraceLog(LOG_INFO, "Sphere triangulation with %i points finished. %s",
@@ -102,7 +102,7 @@ void DelaunayTestScene::OnSimulateCurrentStop() {
     StartToSimulateCurrent();
 }
 
-bool DelaunayTestScene::GeneratePlanetPointData() {
+bool DelaunayDataGenerationScene::GeneratePlanetPointData() {
   if (saveResults)
     pointSphereSimulation.ToFile();
   SphericalDelaunay delaunay = SphericalDelaunay(pointSphereSimulation.points);
@@ -127,7 +127,7 @@ bool DelaunayTestScene::GeneratePlanetPointData() {
   return true;
 }
 
-void DelaunayTestScene::RemakeAllTriangulations() {
+void DelaunayDataGenerationScene::RemakeAllTriangulations() {
   for (int i = minPoints; i <= maxPoints; i += step) {
     bool success = pointSphereSimulation.FromFile(i);
     if (success)
@@ -155,7 +155,7 @@ void DelaunayTestScene::RemakeAllTriangulations() {
 #pragma endregion
 
 #pragma region FILE IO
-bool DelaunayTestScene ::FromFile(const char *path) {
+bool DelaunayDataGenerationScene ::FromFile(const char *path) {
   Json::Value jsonObject = JsonUtility::FromFile(path);
   if (jsonObject.isNull()) return false;
   JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)], &pointSphereSimulation);
@@ -169,7 +169,7 @@ bool DelaunayTestScene ::FromFile(const char *path) {
   JsonUtility::FromJson(jsonObject[VAR_NAME(repeatSimulationForFailedPoints)], &repeatSimulationForFailedPoints);
   return true;
 }
-bool DelaunayTestScene ::ToFile(const char *path) const {
+bool DelaunayDataGenerationScene ::ToFile(const char *path) const {
   Json::Value jsonObject = Json::Value(Json::objectValue);
 
   jsonObject[VAR_NAME(pointSphereSimulation)]=JsonUtility::ToJson( pointSphereSimulation);

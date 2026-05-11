@@ -210,14 +210,14 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
              "{%i,%i,%i}. These points form a line.",
              pointIdx, pointA, pointB);
 #endif
-    RemoveEdge(pointA, pointB);
-    AddEdge(pointIdx, pointA);
-    AddEdge(pointIdx, pointB);
-    for (int i = 0; i < quadPoints.size(); ++i) {
-      AddEdge(pointIdx, quadPoints[i]);
-      InspectEdge(pointIdx, pointA, quadPoints[i]);
-      InspectEdge(pointIdx, pointB, quadPoints[i]);
-    }
+    // RemoveEdge(pointA, pointB);
+    // AddEdge(pointIdx, pointA);
+    // AddEdge(pointIdx, pointB);
+    // for (int i = 0; i < quadPoints.size(); ++i) {
+    //   AddEdge(pointIdx, quadPoints[i]);
+    //   InspectEdge(pointIdx, pointA, quadPoints[i]);
+    //   InspectEdge(pointIdx, pointB, quadPoints[i]);
+    // }
     return;
   }
 

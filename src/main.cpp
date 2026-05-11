@@ -45,7 +45,7 @@ int main(int ac, char** av) {
 
   //--------------------------------------------------------------------------------------
   TP::Scene *scene = nullptr;
-  scene = new TP::DelaunayTestScene();
+  scene = new TP::DelaunayDataGenerationScene();
   scene->Initialize();
 
   TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);

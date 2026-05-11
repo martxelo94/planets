@@ -1,22 +1,24 @@
 #ifndef ASTRO_INSTANCE_HPP
 #define ASTRO_INSTANCE_HPP
 
-#include <raylib.h>
 #include "astro_data.hpp"
+#include <raylib.h>
 
-namespace TP{
+namespace TP {
 
-    class AstroInstance{
-        public:
-        Transform transform;
-        Model model;
-        AstroData* data;
-protected:
-        virtual void SetAstroVisuals() = 0;
+class AstroInstance {
 public:
-        void Generate(AstroData* data);
-        virtual void Draw() const;
-    };
-}
+  Transform transform;
+  Model model;
+  const AstroData &data;
+
+public:
+  AstroInstance(const AstroData &data);
+
+public:
+  virtual void Generate() = 0;
+  virtual void Draw() const;
+};
+} // namespace TP
 
 #endif

@@ -11,10 +11,12 @@
 #include <raymath.h>
 #include <vector>
 
-#pragma region UTILITY
-// #define TAKE_SCREENSHOT
+#define MAX_POINTS_TEST 100
+#define TAKE_SCREENSHOT 0
 
-#ifdef TAKE_SCREENSHOT
+#pragma region UTILITY
+
+#if TAKE_SCREENSHOT
 void StartWindow(Vector2 windowSize) {
   SetTraceLogLevel(LOG_NONE);
   InitWindow(windowSize.x, windowSize.y, "Screenshot");
@@ -66,7 +68,7 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
     intersectingEdges.push_back(intersectingEdgePairs[i].first);
     intersectingEdges.push_back(intersectingEdgePairs[i].second);
   }
-#ifdef TAKE_SCREENSHOT
+#if TAKE_SCREENSHOT
   // TAKE SCREENSHOT
   {
     const Vector2 windowSize = {1080, 1080};
@@ -164,129 +166,105 @@ TEST(DelaunayTestGroup, PointsInALine) {
   CHECK(result);
 }
 
-TEST(DelaunayTestGroup, TriangulateRandomPoints10) {
-  const int pointCount = 10;
-  const float minBound = -100;
-  const float maxBound = 100;
-  SetRandomSeed(pointCount);
-  std::vector<Vector2> points;
-  points.resize(pointCount);
-  for (int i = 0; i < points.size(); ++i)
-    points[i] = Vector2{GetRandomValue(minBound, maxBound),
-                        GetRandomValue(minBound, maxBound)};
-  Delaunay delaunay = Delaunay(points);
-  bool result = delaunay.Incremental();
-  CHECK(result);
-  result =
-      CheckEdgesNotIntersecting(delaunay, 5, "TriangulateRandomPoints10.jpg");
-  CHECK(result);
-}
-TEST(DelaunayTestGroup, TriangulateRandomPoints100) {
-  const int pointCount = 100;
-  const float minBound = -100;
-  const float maxBound = 100;
-  SetRandomSeed(pointCount);
-  std::vector<Vector2> points;
-  points.resize(pointCount);
-  for (int i = 0; i < points.size(); ++i)
-    points[i] = Vector2{GetRandomValue(minBound, maxBound),
-                        GetRandomValue(minBound, maxBound)};
-  Delaunay delaunay = Delaunay(points);
-  bool result = delaunay.Incremental();
-  CHECK(result);
-  result =
-      CheckEdgesNotIntersecting(delaunay, 5, "TriangulateRandomPoints100.jpg");
-  CHECK(result);
-}
-
-TEST(DelaunayTestGroup, TriangulateRandomPoints1000) {
-  const int pointCount = 1000;
-  const float minBound = -100;
-  const float maxBound = 100;
-  SetRandomSeed(pointCount);
-  std::vector<Vector2> points;
-  points.resize(pointCount);
-  for (int i = 0; i < points.size(); ++i)
-    points[i] = Vector2{GetRandomValue(minBound, maxBound),
-                        GetRandomValue(minBound, maxBound)};
-  Delaunay delaunay = Delaunay(points);
-  bool result = delaunay.Incremental();
-  CHECK(result);
-  result =
-      CheckEdgesNotIntersecting(delaunay, 5, "TriangulateRandomPoints1000.jpg");
-  CHECK(result);
-}
-
-TEST(DelaunayTestGroup, TriangulateRandomPoints10000) {
-  const int pointCount = 10000;
-  const float minBound = -100;
-  const float maxBound = 100;
-  SetRandomSeed(pointCount);
-  std::vector<Vector2> points;
-  points.resize(pointCount);
-  for (int i = 0; i < points.size(); ++i)
-    points[i] = Vector2{GetRandomValue(minBound, maxBound),
-                        GetRandomValue(minBound, maxBound)};
-  Delaunay delaunay = Delaunay(points);
-  bool result = delaunay.Incremental();
-  CHECK(result);
-  // result = CheckEdgesNotIntersecting(delaunay,
-  // 5,"TriangulateRandomPoints10000.jpg");
-  // CHECK(result);
-}
-
-TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10) {
-  const int pointCount = 10;
-  const float radius = 100;
-  SetRandomSeed(pointCount);
-  std::vector<Vector3> points;
-  points.resize(pointCount);
-  for (int i = 0; i < points.size(); ++i) {
-    Vector3 v =
-        Vector3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),
-                GetRandomValue(-1.0f, 1.0f)};
-    points[i] = Vector3Normalize(v);
+#define TRIANGULATE_RANDOM_POINTS_BODY(point_count, bounds, scale)             \
+  {                                                                            \
+    const int pointCount = point_count;                                        \
+    const float minBound = -bounds;                                            \
+    const float maxBound = bounds;                                             \
+    SetRandomSeed(pointCount);                                                 \
+    std::vector<Vector2> points;                                               \
+    points.resize(pointCount);                                                 \
+    for (int i = 0; i < points.size(); ++i)                                    \
+      points[i] = Vector2{GetRandomValue(minBound, maxBound),                  \
+                          GetRandomValue(minBound, maxBound)};                 \
+    Delaunay delaunay = Delaunay(points);                                      \
+    bool result = delaunay.Incremental();                                      \
+    CHECK(result);                                                             \
+    result = CheckEdgesNotIntersecting(                                        \
+        delaunay, scale, "TriangulateRandomPoints" #point_count ".jpg");       \
+    CHECK(result);                                                             \
   }
-  SphericalDelaunay delaunay = SphericalDelaunay(points);
-  bool result = delaunay.Incremental();
-  CHECK(result);
-}
-TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints1000) {
-  const int pointCount = 1000;
-  const float radius = 100;
-  SetRandomSeed(pointCount);
-  std::vector<Vector3> points;
-  points.resize(pointCount);
-  for (int i = 0; i < points.size(); ++i) {
-    Vector3 v =
-        Vector3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),
-                GetRandomValue(-1.0f, 1.0f)};
-    points[i] = Vector3Normalize(v);
-  }
-  SphericalDelaunay delaunay = SphericalDelaunay(points);
-  bool result = delaunay.Incremental();
-  CHECK(result);
-}
-#if 0
-TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10000) {
-  // Invalidamos este test porque hay una alta probabilidad que 2 vectores
-  // aleatorios sean casi identicos, lo que invalida el set
-  const int pointCount = 10000;
-  const float radius = 1000;
-  SetRandomSeed(pointCount);
-  std::vector<Vector3> points;
-  points.resize(pointCount);
-  for (int i = 0; i < points.size(); ++i) {
-    Vector3 v =
-        Vector3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),
-                GetRandomValue(-1.0f, 1.0f)};
-    points[i] = Vector3Normalize(v);
-  }
-  SphericalDelaunay delaunay = SphericalDelaunay(points);
-  bool result = delaunay.Incremental();
-  CHECK(result);
-}
+  
+#if MAX_POINTS_TEST >= 10
+TEST(DelaunayTestGroup, TriangulateRandomPoints10)
+#else
+IGNORE_TEST(DelaunayTestGroup, TriangulateRandomPoints10)
 #endif
+TRIANGULATE_RANDOM_POINTS_BODY(10, 100, 5)
+
+#if MAX_POINTS_TEST >= 100
+TEST(DelaunayTestGroup, TriangulateRandomPoints100)
+#else
+IGNORE_TEST(DelaunayTestGroup, TriangulateRandomPoints100)
+#endif
+TRIANGULATE_RANDOM_POINTS_BODY(100, 100, 5)
+
+#if MAX_POINTS_TEST >= 1000
+TEST(DelaunayTestGroup, TriangulateRandomPoints1000)
+#else
+IGNORE_TEST(DelaunayTestGroup, TriangulateRandomPoints1000)
+#endif
+TRIANGULATE_RANDOM_POINTS_BODY(1000, 100, 5)
+
+#if MAX_POINTS_TEST >= 10000
+TEST(DelaunayTestGroup, TriangulateRandomPoints10000)
+#else
+IGNORE_TEST(DelaunayTestGroup, TriangulateRandomPoints10000)
+#endif
+TRIANGULATE_RANDOM_POINTS_BODY(10000, 100, 5)
+
+#define TRIANGULARE_SPHERICAL_RANDOM_POINTS_BODY(point_count)                  \
+  {                                                                            \
+    const int pointCount = point_count;                                        \
+    const float radius = 100;                                                  \
+    std::vector<Vector3> points;                                               \
+    Json::Value json = JsonUtility::FromFile(                                  \
+        RESOURCES_PATH "planet_data/" #point_count                             \
+                       "_tiles/points_" #point_count ".json");                 \
+    if (!json.isNull())                                                        \
+      JsonUtility::FromJson(json, &points);                                    \
+    else {                                                                     \
+      SetRandomSeed(pointCount);                                               \
+      points.resize(pointCount);                                               \
+      for (int i = 0; i < points.size(); ++i) {                                \
+        Vector3 v =                                                            \
+            Vector3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),  \
+                    GetRandomValue(-1.0f, 1.0f)};                              \
+        points[i] = Vector3Normalize(v) * radius;                              \
+      }                                                                        \
+    }                                                                          \
+    SphericalDelaunay delaunay = SphericalDelaunay(points);                    \
+    bool result = delaunay.Incremental();                                      \
+    CHECK(result);                                                             \
+  }
+
+#if MAX_POINTS_TEST >= 10
+TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10)
+#else
+IGNORE_TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10)
+#endif
+TRIANGULARE_SPHERICAL_RANDOM_POINTS_BODY(10)
+
+#if MAX_POINTS_TEST >= 100
+TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints100)
+#else
+IGNORE_TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints100)
+#endif
+TRIANGULARE_SPHERICAL_RANDOM_POINTS_BODY(100)
+
+#if MAX_POINTS_TEST >= 1000
+TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints1000)
+#else
+IGNORE_TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints1000)
+#endif
+TRIANGULARE_SPHERICAL_RANDOM_POINTS_BODY(1000)
+
+#if MAX_POINTS_TEST >= 10000
+TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10000)
+#else
+IGNORE_TEST(DelaunayTestGroup, TriangulateSphericalRandomPoints10000)
+#endif
+TRIANGULARE_SPHERICAL_RANDOM_POINTS_BODY(10000)
 
 #pragma endregion
 
