@@ -7,13 +7,13 @@ struct Rectangle;
 namespace TP {
 class Scene {
 public:
+  Scene() = default;
+  virtual ~Scene() = default;
   virtual void Initialize() = 0;
   virtual void Free() = 0;
   virtual void Update() = 0;
   virtual void Draw() = 0;
-  virtual void DrawGui(const Rectangle& rect) = 0;
-  Scene() = default;
-  virtual ~Scene() = default;
+  virtual void DrawGui(const Rectangle &rect) = 0;
 };
 } // namespace TP
 

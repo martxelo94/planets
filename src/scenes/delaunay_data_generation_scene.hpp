@@ -23,11 +23,11 @@ class DelaunayDataGenerationScene : public Scene {
   const std::string jsonPath = RESOURCES_PATH"json/scenes/delaunay_test_scene.json";
   #pragma region Scene
 public:
-  virtual void Initialize();
-  virtual void Free();
-  virtual void Update();
-  virtual void Draw();
-  virtual void DrawGui(const Rectangle& rect);
+  void Initialize() override;
+  void Free() override;
+  void Update() override;
+  void Draw() override;
+  void DrawGui(const Rectangle& rect) override;
 #pragma endregion
 
 #pragma region METHODS
