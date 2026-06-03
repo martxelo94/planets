@@ -45,6 +45,7 @@ namespace TP
   void PointSphereSimulation::Draw() const
   {
     DrawSphere(Vector3Zeros, radius, DARKGRAY);
+    DrawSphereWires(Vector3Zeros, radius, 24, 24, BLACK);
     for (int i = 0; i < points.size(); ++i)
     {
       Color c = isOptimalSeparation ? GREEN : RED;

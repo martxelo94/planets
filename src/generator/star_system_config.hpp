@@ -17,7 +17,7 @@ namespace TP
   public:
     AnimationCurve massDistributionCurve;
     float radiusDistMultiplier = 1.0f; // minimal distance for next orbit
-    Range<int> astrosInOrbitRange;     // Max additional astros sharing orbit
+    // Range<int> astrosInOrbitRange;     // Max additional astros sharing orbit
 
     int maxRecursionDepth = 0; // Depth of spawned sub systems (moons)
     std::array<Range<int>, AstroType::Count>

@@ -36,8 +36,8 @@ void StarSystemConfig::FromJson(const Json::Value &jsonObject) {
                         &massDistributionCurve);
   JsonUtility::FromJson(jsonObject[VAR_NAME(radiusDistMultiplier)],
                         &radiusDistMultiplier);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(astrosInOrbitRange)],
-                        &astrosInOrbitRange);
+  // JsonUtility::FromJson(jsonObject[VAR_NAME(astrosInOrbitRange)],
+  //                       &astrosInOrbitRange);
   JsonUtility::FromJson(jsonObject[VAR_NAME(maxRecursionDepth)],
                         &maxRecursionDepth);
   JsonUtility::FromJson(jsonObject[VAR_NAME(childAstroCountRanges)],
@@ -52,8 +52,8 @@ Json::Value StarSystemConfig::ToJson() const {
       JsonUtility::ToJson(massDistributionCurve);
   jsonObject[VAR_NAME(radiusDistMultiplier)] =
       JsonUtility::ToJson(radiusDistMultiplier);
-  jsonObject[VAR_NAME(astrosInOrbitRange)] =
-      JsonUtility::ToJson(astrosInOrbitRange);
+  // jsonObject[VAR_NAME(astrosInOrbitRange)] =
+  //     JsonUtility::ToJson(astrosInOrbitRange);
   jsonObject[VAR_NAME(maxRecursionDepth)] =
       JsonUtility::ToJson(maxRecursionDepth);
   jsonObject[VAR_NAME(childAstroCountRanges)] =

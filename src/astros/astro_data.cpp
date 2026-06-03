@@ -2,6 +2,7 @@
 #include "../definitions.h"
 #include "../generator/generator.hpp"
 #include "../physics/physics.hpp"
+#include "../utility/geometry.h"
 #include "../utility/random.hpp"
 #include "astro_type.hpp"
 #include <cassert>
@@ -10,16 +11,9 @@
 
 namespace TP {
 
-AstroData AstroData::Generate(float mass, int orbitDepth,
-                              AstroData *parentAstroData, int childIndex) {
+AstroData AstroData::Generate(float mass, int orbitDepth) {
   AstroData astroData;
   astroData.SetProperties(mass);
-  if (childIndex >= 0)
-    astroData.name += (char)('A' + childIndex);
-  astroData.path = parentAstroData == nullptr
-                       ? astroData.name
-                       : TextFormat("%s/%s", parentAstroData->path.c_str(),
-                                    astroData.name.c_str());
 
   if (orbitDepth > 0 && mass > generator.minMassToHaveOrbits) {
     int orbitCount =
@@ -33,8 +27,7 @@ AstroData AstroData::Generate(float mass, int orbitDepth,
     float orbitRadiusAcc = astroData.rocheRadius;
     for (int i = 0; i < orbitCount; ++i) {
       float massInOrbit = orbitMassRatios[i] * massInAllOrbits;
-      AstroData orbitAstroData =
-          Generate(massInOrbit, orbitDepth - 1, &astroData, i);
+      AstroData orbitAstroData = Generate(massInOrbit, orbitDepth - 1);
       float lastChildOrbitRadius =
           orbitAstroData.children.empty()
               ? orbitAstroData.gravityWellRadius + orbitAstroData.orbitRadius
@@ -42,8 +35,9 @@ AstroData AstroData::Generate(float mass, int orbitDepth,
                     orbitAstroData.children.back().orbitRadius;
       orbitRadiusAcc += lastChildOrbitRadius;
       orbitAstroData.orbitRadius = orbitRadiusAcc;
+      orbitAstroData.orbitSpeed = physics.ComputeEscapeSpeed(astroData.mass, 1.0f/ orbitAstroData.orbitRadius);
       orbitRadiusAcc += lastChildOrbitRadius;
-      astroData.children.push_back(std::move(orbitAstroData));
+      astroData.AddChild(std::move(orbitAstroData));
     }
     assert(astroData.gravityWellRadius >= astroData.rocheRadius);
     astroData.gravityWellRadius = orbitRadiusAcc;
@@ -51,20 +45,66 @@ AstroData AstroData::Generate(float mass, int orbitDepth,
   return astroData;
 }
 
-void AstroData::TreeComputeOrbitSpeed() {
-  for (int i = 0; i < children.size(); ++i) {
-    AstroData &child = children[i];
-    child.orbitSpeed =
-        physics.ComputeEscapeSpeed(mass, 1.0f / child.orbitRadius);
-    child.TreeComputeOrbitSpeed();
+// void AstroData::TreeComputeOrbitSpeed() {
+//   for (int i = 0; i < children.size(); ++i) {
+//     AstroData &child = children[i];
+//     child.orbitSpeed =
+//         physics.ComputeEscapeSpeed(mass, 1.0f / child.orbitRadius);
+//     child.TreeComputeOrbitSpeed();
+//   }
+// }
+
+void AstroData::AddChild(AstroData &&astroData) {
+  astroData.name = astroData.GetChildName(children.size());
+  astroData.path = TextFormat("%s/%s", path.c_str(), astroData.name.c_str());
+  children.push_back(std::move(astroData));
+}
+
+void AstroData::AddChild(const AstroData &astroData) {
+  AstroData copy = astroData;
+  AddChild(std::move(copy));
+}
+
+const AstroData *AstroData::FindByPath(const std::string &path,
+                                       size_t pathSearchPos) const {
+  size_t foundPos = path.find_first_of('/', pathSearchPos);
+  size_t pathLength = path.size() - pathSearchPos;
+  if (foundPos == std::string::npos) {
+    if (pathLength == name.size() &&
+        path.find(name, pathSearchPos) != std::string::npos)
+      return this;
+    else
+      return nullptr;
   }
+  pathLength = foundPos - pathSearchPos;
+  if (pathLength != name.size())
+    return nullptr;
+  if (path.find(name.c_str(), pathSearchPos, foundPos - pathSearchPos) ==
+      std::string::npos)
+    return nullptr;
+  foundPos += 1;
+  const AstroData *ad = nullptr;
+  for (int i = 0; i < children.size(); ++i) {
+    const AstroData *found = children[i].FindByPath(path, foundPos);
+    if (found == nullptr)
+      continue;
+    ad = found;
+    break;
+  }
+  return ad;
+}
+
+const std::string AstroData::GetChildName(int childIndex) const{
+  return name + (char)('A' + childIndex);
 }
 
 void AstroData::SetProperties(float mass) {
   this->mass = mass;
   type = generator.GetAstroTypeFromMass(mass);
   name = nameAstroType[type];
+  path = name;
   density = generator.GetRandomDensity(type);
+  radius = ComputeSphereRadiusFromMassAndDensity(mass, density);
   rocheRadius = radius * (1 + generator.config.radiusDistMultiplier);
   gravityWellRadius = rocheRadius * (1 + generator.config.radiusDistMultiplier);
   startOffsetOrbitAngleRadians = GetRandomValue(0.0f, PI * 2);
@@ -86,6 +126,7 @@ void AstroData::FromJson(const Json::Value &jsonObject) {
                         &startOffsetOrbitAngleRadians);
   JsonUtility::FromJson(jsonObject[VAR_NAME(orbitSpeed)], &orbitSpeed);
   JsonUtility::FromJson(jsonObject[VAR_NAME(rotationSpeed)], &rotationSpeed);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(children)], &children);
 }
 Json::Value AstroData::ToJson() const {
   Json::Value jsonObject = Json::Value(Json::objectValue);
@@ -104,6 +145,7 @@ Json::Value AstroData::ToJson() const {
       JsonUtility::ToJson(startOffsetOrbitAngleRadians);
   jsonObject[VAR_NAME(orbitSpeed)] = JsonUtility::ToJson(orbitSpeed);
   jsonObject[VAR_NAME(rotationSpeed)] = JsonUtility::ToJson(rotationSpeed);
+  jsonObject[VAR_NAME(children)] = JsonUtility::ToJson(children);
   return jsonObject;
 }
 } // namespace TP

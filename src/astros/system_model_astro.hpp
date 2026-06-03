@@ -12,8 +12,8 @@ class SystemModelAstro {
   std::vector<SystemModelAstro *> children;
 
   Transform& transform;
-  Transform* parentTransform;
-  std::vector<Transform*> childrenTransform;
+  // Transform* parentTransform;
+  // std::vector<Transform*> childrenTransform;
 
   // position relative to parent
   float orbitRadius;
@@ -31,7 +31,7 @@ public:
 
   void UpdateOrbitPosition(float time);
   void AddChild(SystemModelAstro *childSystemModelAstro);
-  void SetTransformParent(SystemModelAstro* parentTransform);
+  // void SetTransformParent(SystemModelAstro* parentTransform);
   void CreateOrbitLine();
   void SetModelOrbitRadius(float orbitRadius);
   void SetModelBodySize(float size);
@@ -41,14 +41,14 @@ public:
   Color GetOrbitColor(float orbitRadius);
 
   SystemModelAstro* GetChildWithSmallestModelBodySize() const;
-  void MakeCenterOfSystem();
-  void RepositionOrbits(float time);
-  bool CheckEveryAstroParentingCorrect();
+  // void MakeCenterOfSystem();
+  // void RepositionOrbits(float time);
+  // bool CheckEveryAstroParentingCorrect();
   Vector2 GetOrbitWorldPosition2D(float time) const;
   Vector3 GetOrbitWorldPosition3D(float time) const;
   std::string GetTreePath() const;
-  SystemModelAstro* FindByPath(const std::string &path) const;
-  SystemModelAstro* FindChildByName(const std::string &name) const;
+  const SystemModelAstro* FindByPath(const std::string &path, size_t pathSearchPos = 0) const;
+  const SystemModelAstro* FindChildByName(const std::string &name) const;
 };
 } // namespace TP
 

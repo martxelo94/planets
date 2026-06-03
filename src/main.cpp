@@ -1,7 +1,7 @@
 #include "planetas.h"
 
 #include "definitions.h"
-#include "scenes/delaunay_test_scene.hpp"
+#include "scenes/delaunay_data_generation_scene.hpp"
 #include "scenes/scene.hpp"
 #include <raylib.h>
 #include <raymath.h>

@@ -22,7 +22,7 @@ namespace TP
   }
   float Physics::ComputeEscapeSpeed(float mass, float invRadius)
   {
-    return sqrt(ComputeEscapeSpeed(mass, invRadius));
+    return sqrt(ComputeEscapeSpeedSq(mass, invRadius));
   }
   bool Physics ::FromFile(const char *path)
   {

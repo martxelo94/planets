@@ -1,14 +1,13 @@
 #include "system_model_astro.hpp"
-#include <algorithm>
 #include <cmath>
 #include <raymath.h>
 
 namespace TP {
 
-SystemModelAstro::SystemModelAstro(AstroInstance& instance)
+SystemModelAstro::SystemModelAstro(AstroInstance &instance)
     : instance(instance), transform(instance.transform) {
   children.reserve(instance.data.children.size());
-  childrenTransform.reserve(instance.data.children.size());
+  // childrenTransform.reserve(instance.data.children.size());
 }
 
 SystemModelAstro::~SystemModelAstro() {
@@ -16,8 +15,9 @@ SystemModelAstro::~SystemModelAstro() {
     delete children[i];
 }
 
-Vector2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians, float orbitSpeedRadians, float radius){
-  Vector2 p = {0,0};
+Vector2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians,
+                                     float orbitSpeedRadians, float radius) {
+  Vector2 p = {0, 0};
   float radians = angleOffsetRadians + time * orbitSpeedRadians;
   p.x += radius * cosf(radians);
   p.y += radius * sinf(radians);
@@ -25,10 +25,12 @@ Vector2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians, float
 }
 
 void SystemModelAstro::UpdateOrbitPosition(float time) {
-  if(parent == nullptr) return;
+  if (parent == nullptr)
+    return;
   float orbitSpeedRadians = instance.data.orbitSpeed;
   float offsetRadians = instance.data.startOffsetOrbitAngleRadians;
-  Vector2 localPos = ComputeCircularOrbitPosition(time, offsetRadians, orbitSpeedRadians, modelOrbitRadius);
+  Vector2 localPos = ComputeCircularOrbitPosition(
+      time, offsetRadians, orbitSpeedRadians, modelOrbitRadius);
   instance.transform.translation = {localPos.x, 0.0f, localPos.y};
   // TODO: rotate orbitLine
 }
@@ -37,14 +39,14 @@ void SystemModelAstro::AddChild(SystemModelAstro *childSystemModelAstro) {
   childSystemModelAstro->parent = this;
   children.push_back(childSystemModelAstro);
 
-  childSystemModelAstro->parentTransform = &transform;
-  childrenTransform.push_back(&childSystemModelAstro->transform);
+  // childSystemModelAstro->parentTransform = &transform;
+  // childrenTransform.push_back(&childSystemModelAstro->transform);
 }
-void SystemModelAstro::SetTransformParent(SystemModelAstro* parentTransform){
-  if(this->parentTransform != nullptr){
-    std::find(this->parentTransform->childrenTransform.cbegin(), )
-  }
-}
+// void SystemModelAstro::SetTransformParent(SystemModelAstro* parentTransform){
+//   if(this->parentTransform != nullptr){
+//     std::find(this->parentTransform->childrenTransform.cbegin(), )
+//   }
+// }
 
 void SystemModelAstro::CreateOrbitLine() {
   // TODO: implement me
@@ -54,9 +56,7 @@ void SystemModelAstro::SetModelOrbitRadius(float orbitRadius) {
   modelOrbitRadius = orbitRadius;
 }
 
-void SystemModelAstro::SetModelBodySize(float size) {
-  modelBodySize = size;
-}
+void SystemModelAstro::SetModelBodySize(float size) { modelBodySize = size; }
 
 void SystemModelAstro::SetModelBodySizeMiniaturized(float size) {
   modelBodySizeMiniaturized = size;
@@ -68,7 +68,8 @@ void SystemModelAstro::SetBodySize() {
 
 void SystemModelAstro::SetMiniaturized(bool isMiniaturized) {
   this->isMiniaturized = isMiniaturized;
-  currentModelBodySize = isMiniaturized? modelBodySizeMiniaturized : modelBodySize;
+  currentModelBodySize =
+      isMiniaturized ? modelBodySizeMiniaturized : modelBodySize;
   SetBodySize();
 }
 
@@ -76,47 +77,86 @@ Color SystemModelAstro::GetOrbitColor(float orbitRadius) {
   return WHITE; // TODO
 }
 SystemModelAstro *SystemModelAstro::GetChildWithSmallestModelBodySize() const {
-  if(children.empty()) return nullptr;
-  SystemModelAstro* smallestChild = children[0];
-  for(int i = 1; i < children.size(); ++i){
-    if(smallestChild->modelBodySize < children[i]->modelBodySize) continue;
+  if (children.empty())
+    return nullptr;
+  SystemModelAstro *smallestChild = children[0];
+  for (int i = 1; i < children.size(); ++i) {
+    if (smallestChild->modelBodySize < children[i]->modelBodySize)
+      continue;
     smallestChild = children[i];
   }
   return smallestChild;
 }
-void SystemModelAstro::MakeCenterOfSystem() {
-  if(parent == nullptr) return;
-  parent->MakeCenterOfSystem();
-}
+// void SystemModelAstro::MakeCenterOfSystem() {
+//   if(parent == nullptr) return;
+//   parent->MakeCenterOfSystem();
+// }
 
-void SystemModelAstro::RepositionOrbits(float time) {
-  // TODO: implement me
-}
+// void SystemModelAstro::RepositionOrbits(float time) {
+//   // TODO: implement me
+// }
 
-bool SystemModelAstro::CheckEveryAstroParentingCorrect() {
-  // TODO: implement me
-}
+// bool SystemModelAstro::CheckEveryAstroParentingCorrect() {
+//   // TODO: implement me
+// }
 
 Vector2 SystemModelAstro::GetOrbitWorldPosition2D(float time) const {
-  // TODO: implement me
+  Vector2 parentPos = Vector2Zero();
+  if (parent != nullptr)
+    parentPos = parent->GetOrbitWorldPosition2D(time);
+  return parentPos + ComputeCircularOrbitPosition(
+                         time, instance.data.startOffsetOrbitAngleRadians,
+                         instance.data.orbitSpeed, instance.data.radius);
 }
 
 Vector3 SystemModelAstro::GetOrbitWorldPosition3D(float time) const {
   // TODO: implement me
+  return Vector3Zero();
 }
 
 std::string SystemModelAstro::GetTreePath() const {
-  // TODO: implement me
+  std::string path = instance.data.name;
+  if (parent != nullptr)
+    path = parent->GetTreePath() + "/" + path;
+  return path;
 }
 
-SystemModelAstro *SystemModelAstro::FindByPath(const std::string &path) const {
-  // TODO: implement me
+const SystemModelAstro *
+SystemModelAstro::FindByPath(const std::string &path,
+                             size_t pathSearchPos) const {
+  size_t foundPos = path.find_first_of('/', pathSearchPos);
+  size_t pathLength = path.size() - pathSearchPos;
+  if (foundPos == std::string::npos) {
+    if (pathLength == instance.data.name.size() &&
+        path.find(instance.data.name, pathSearchPos) != std::string::npos)
+      return this;
+    else
+      return nullptr;
+  }
+  pathLength = foundPos - pathSearchPos;
+  if (pathLength != instance.data.name.size())
+    return nullptr;
+  if (path.find(instance.data.name.c_str(), pathSearchPos,
+                foundPos - pathSearchPos) == std::string::npos)
+    return nullptr;
+  foundPos += 1;
+  const SystemModelAstro *sma = nullptr;
+  for (int i = 0; i < children.size(); ++i) {
+    const SystemModelAstro *found = children[i]->FindByPath(path, foundPos);
+    if (found == nullptr)
+      continue;
+    sma = found;
+    break;
+  }
+  return sma;
 }
 
-SystemModelAstro *
+const SystemModelAstro *
 SystemModelAstro::FindChildByName(const std::string &name) const {
-  // TODO: implement me
+  for (int i = 0; i < children.size(); ++i)
+    if (children[i]->instance.data.name == name)
+      return children[i];
+  return nullptr;
 }
-
 
 } // namespace TP

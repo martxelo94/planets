@@ -34,7 +34,7 @@ void DelaunayDataGenerationScene::Draw() {
   BeginMode3D(camera);
   {
     pointSphereSimulation.Draw();
-    DrawGrid(10, 1);
+    DrawGrid(100, 1);
   }
   EndMode3D();
 }
