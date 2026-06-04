@@ -4,15 +4,15 @@
 
 namespace TP {
 
-SystemModelAstro::SystemModelAstro(AstroInstance &instance)
-    : instance(instance), transform(instance.transform) {
+SystemModelAstro::SystemModelAstro(UntiledAstroInstance &instance)
+    : instance(instance) {
   children.reserve(instance.data.children.size());
   // childrenTransform.reserve(instance.data.children.size());
 }
 
 SystemModelAstro::~SystemModelAstro() {
-  for (int i = 0; i < children.size(); ++i)
-    delete children[i];
+  // for (int i = 0; i < children.size(); ++i)
+  //   delete children[i];
 }
 
 Vector2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians,
@@ -31,7 +31,7 @@ void SystemModelAstro::UpdateOrbitPosition(float time) {
   float offsetRadians = instance.data.startOffsetOrbitAngleRadians;
   Vector2 localPos = ComputeCircularOrbitPosition(
       time, offsetRadians, orbitSpeedRadians, modelOrbitRadius);
-  instance.transform.translation = {localPos.x, 0.0f, localPos.y};
+  instance.position = {localPos.x, 0.0f, localPos.y};
   // TODO: rotate orbitLine
 }
 
@@ -62,9 +62,7 @@ void SystemModelAstro::SetModelBodySizeMiniaturized(float size) {
   modelBodySizeMiniaturized = size;
 }
 
-void SystemModelAstro::SetBodySize() {
-  instance.transform.scale = Vector3Ones * currentModelBodySize;
-}
+void SystemModelAstro::SetBodySize() { instance.size = currentModelBodySize; }
 
 void SystemModelAstro::SetMiniaturized(bool isMiniaturized) {
   this->isMiniaturized = isMiniaturized;
@@ -159,4 +157,11 @@ SystemModelAstro::FindChildByName(const std::string &name) const {
   return nullptr;
 }
 
+void SystemModelAstro::Draw(int treeDepth) const {
+  if (treeDepth < 0)
+    return;
+  instance.Draw();
+  for (int i = 0; i < children.size(); ++i)
+    children[i]->Draw(treeDepth - 1);
+}
 } // namespace TP

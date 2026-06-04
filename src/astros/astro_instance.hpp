@@ -7,17 +7,22 @@
 namespace TP {
 
 class AstroInstance {
+
 public:
-  Transform transform;
-  Model model;
+  Vector3 position;
+  Vector3 upAxis;
+  float rotation; // current angle rotation in radians
+
   const AstroData &data;
 
 public:
   AstroInstance(const AstroData &data);
 
+  Matrix GetTransform() const;
+
 public:
   virtual void Generate() = 0;
-  virtual void Draw() const;
+  virtual void Draw() const = 0;
 };
 } // namespace TP
 

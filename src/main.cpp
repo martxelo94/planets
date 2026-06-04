@@ -1,8 +1,8 @@
 #include "planetas.h"
 
 #include "definitions.h"
-#include "scenes/delaunay_data_generation_scene.hpp"
-#include "scenes/scene.hpp"
+#include "assets/asset_library.hpp"
+#include "scenes/scene_manager.hpp"
 #include <raylib.h>
 #include <raymath.h>
 #define RAYGUI_IMPLEMENTATION
@@ -11,7 +11,7 @@
 #include <CppUTest/CommandLineTestRunner.h>
 #endif
 
-int main(int ac, char** av) {
+int main(int ac, char **av) {
 #if !NDEBUG
   {
     int result = CommandLineTestRunner::RunAllTests(ac, av);
@@ -44,9 +44,10 @@ int main(int ac, char** av) {
   SetTargetFPS(60); // Set our game to run at 60 frames-per-second
 
   //--------------------------------------------------------------------------------------
-  TP::Scene *scene = nullptr;
-  scene = new TP::DelaunayDataGenerationScene();
-  scene->Initialize();
+  TP::assets.Initialize();
+
+  TP::SceneManager sceneManager;
+  sceneManager.Initialize();
 
   TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
   // Main game loop
@@ -54,13 +55,13 @@ int main(int ac, char** av) {
   {
     // Update
     //----------------------------------------------------------------------------------
-    scene->Update();
+    sceneManager.Update();
     // Draw
     //----------------------------------------------------------------------------------
     BeginDrawing();
     ClearBackground(RAYWHITE);
-    scene->Draw();
-    scene->DrawGui(
+    sceneManager.Draw();
+    sceneManager.DrawGui(
         {GetScreenWidth() - 200.0f, 0, 200, (float)GetScreenHeight()});
     DrawFPS(10, 10);
     EndDrawing();
@@ -75,9 +76,8 @@ int main(int ac, char** av) {
 
   // De-Initialization
   //--------------------------------------------------------------------------------------
-  scene->Free();
-  delete scene;
-
+  sceneManager.Free();
+  TP::assets.Free();
   CloseWindow(); // Close window and OpenGL context
 
   TraceLog(LOG_INFO, "Closing program");

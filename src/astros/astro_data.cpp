@@ -35,7 +35,8 @@ AstroData AstroData::Generate(float mass, int orbitDepth) {
                     orbitAstroData.children.back().orbitRadius;
       orbitRadiusAcc += lastChildOrbitRadius;
       orbitAstroData.orbitRadius = orbitRadiusAcc;
-      orbitAstroData.orbitSpeed = physics.ComputeEscapeSpeed(astroData.mass, 1.0f/ orbitAstroData.orbitRadius);
+      orbitAstroData.orbitSpeed = physics.ComputeEscapeSpeed(
+          astroData.mass, 1.0f / orbitAstroData.orbitRadius);
       orbitRadiusAcc += lastChildOrbitRadius;
       astroData.AddChild(std::move(orbitAstroData));
     }
@@ -94,7 +95,7 @@ const AstroData *AstroData::FindByPath(const std::string &path,
   return ad;
 }
 
-const std::string AstroData::GetChildName(int childIndex) const{
+const std::string AstroData::GetChildName(int childIndex) const {
   return name + (char)('A' + childIndex);
 }
 
@@ -109,7 +110,12 @@ void AstroData::SetProperties(float mass) {
   gravityWellRadius = rocheRadius * (1 + generator.config.radiusDistMultiplier);
   startOffsetOrbitAngleRadians = GetRandomValue(0.0f, PI * 2);
 }
-
+int AstroData::GetTreeAstroCount() const {
+  int count = 1; // itself
+  for (int i = 0; i < children.size(); ++i)
+    count += children[i].GetTreeAstroCount();
+  return count;
+}
 void AstroData::FromJson(const Json::Value &jsonObject) {
   JsonUtility::FromJson(jsonObject[VAR_NAME(name)], &name);
   JsonUtility::FromJson(jsonObject[VAR_NAME(nameAlias)], &nameAlias);

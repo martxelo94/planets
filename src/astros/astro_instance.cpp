@@ -1,10 +1,12 @@
 #include "astro_instance.hpp"
+#include <raymath.h>
 
 namespace TP {
 
 AstroInstance::AstroInstance(const AstroData &data) : data(data) {}
 
-void AstroInstance::Draw() const {
-  // TODO
+Matrix AstroInstance::GetTransform() const {
+  return MatrixMultiply(MatrixRotate(upAxis, rotation),
+                        MatrixTranslate(position.x, position.y, position.z));
 }
 } // namespace TP

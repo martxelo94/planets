@@ -6,6 +6,7 @@
 namespace TP {
 class TiledAstroInstance : public AstroInstance {
 public:
+  using AstroInstance::AstroInstance;
   void Generate() override;
 };
 } // namespace TP

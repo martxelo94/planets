@@ -39,6 +39,7 @@ public:
   void AddChild(const AstroData &astroData);
   const AstroData* FindByPath(const std::string &path, size_t pathSearchPos = 0) const;
   const std::string GetChildName(int childIndex) const;
+  int GetTreeAstroCount() const;
 
 private:
   void SetProperties(float mass);

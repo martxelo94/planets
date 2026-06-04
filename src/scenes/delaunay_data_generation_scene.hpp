@@ -20,7 +20,7 @@ class DelaunayDataGenerationScene : public Scene {
   bool saveResults = true;
   bool repeatSimulationForFailedPoints = true;
 
-  const std::string jsonPath = RESOURCES_PATH"json/scenes/delaunay_test_scene.json";
+  const std::string jsonPath = RESOURCES_PATH"json/scenes/delaunay_data_generation_scene.json";
   #pragma region Scene
 public:
   void Initialize() override;

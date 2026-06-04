@@ -155,20 +155,6 @@ void DelaunayDataGenerationScene::RemakeAllTriangulations() {
 #pragma endregion
 
 #pragma region FILE IO
-bool DelaunayDataGenerationScene ::FromFile(const char *path) {
-  Json::Value jsonObject = JsonUtility::FromFile(path);
-  if (jsonObject.isNull()) return false;
-  JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)], &pointSphereSimulation);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], &camera);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)], &cameraController);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(maxAcceptableTileNeighbors)], &maxAcceptableTileNeighbors);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(minPoints)], &minPoints);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(maxPoints)], &maxPoints);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(step)], &step);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(saveResults)], &saveResults);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(repeatSimulationForFailedPoints)], &repeatSimulationForFailedPoints);
-  return true;
-}
 bool DelaunayDataGenerationScene ::ToFile(const char *path) const {
   Json::Value jsonObject = Json::Value(Json::objectValue);
 
@@ -183,6 +169,21 @@ bool DelaunayDataGenerationScene ::ToFile(const char *path) const {
   jsonObject[VAR_NAME(repeatSimulationForFailedPoints)]=JsonUtility::ToJson( repeatSimulationForFailedPoints);
   return JsonUtility::ToFile(path, jsonObject);
 }
+bool DelaunayDataGenerationScene ::FromFile(const char *path) {
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull()) return false;
+  JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)], &pointSphereSimulation);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], &camera);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)], &cameraController);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(maxAcceptableTileNeighbors)], &maxAcceptableTileNeighbors);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(minPoints)], &minPoints);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(maxPoints)], &maxPoints);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(step)], &step);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(saveResults)], &saveResults);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(repeatSimulationForFailedPoints)], &repeatSimulationForFailedPoints);
+  return true;
+}
+
 #pragma endregion
 
 } // namespace TP

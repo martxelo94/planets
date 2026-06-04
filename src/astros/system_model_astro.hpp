@@ -1,17 +1,16 @@
 #ifndef SYSTEM_MODEL_ASTRO_HPP
 #define SYSTEM_MODEL_ASTRO_HPP
 
-#include "astro_instance.hpp"
+#include "untiled_astro_instance.hpp"
 #include <vector>
 
 namespace TP {
 class SystemModelAstro {
-  AstroInstance &instance;
+  UntiledAstroInstance &instance;
 
   SystemModelAstro *parent = nullptr;
-  std::vector<SystemModelAstro *> children;
+  std::vector<SystemModelAstro *> children; // DO NOT HAVE OWNERSHIP!
 
-  Transform& transform;
   // Transform* parentTransform;
   // std::vector<Transform*> childrenTransform;
 
@@ -26,7 +25,7 @@ class SystemModelAstro {
   bool isMiniaturized = false;
 
 public:
-  SystemModelAstro(AstroInstance &instance);
+  SystemModelAstro(UntiledAstroInstance &instance);
   ~SystemModelAstro();
 
   void UpdateOrbitPosition(float time);
@@ -49,6 +48,8 @@ public:
   std::string GetTreePath() const;
   const SystemModelAstro* FindByPath(const std::string &path, size_t pathSearchPos = 0) const;
   const SystemModelAstro* FindChildByName(const std::string &name) const;
+
+  void Draw(int treeDepth) const;
 };
 } // namespace TP
 

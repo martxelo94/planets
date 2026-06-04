@@ -10,6 +10,15 @@ using namespace TP;
 
 TEST_GROUP(AstroTestGroup){};
 
+TEST(AstroTestGroup, TreeAstroCount) {
+  Json::Value loadJson =
+      JsonUtility::FromFile(RESOURCES_TESTS_PATH "json/AstroData.json");
+  AstroData loadData;
+  loadData.FromJson(loadJson);
+  int astroCount = loadData.GetTreeAstroCount();
+  CHECK_EQUAL(astroCount, 28);  // contado "a mano" del json
+}
+
 TEST(AstroTestGroup, FindByPathAstroData) {
   SetRandomSeed(0);
   float mass = generator.astroMassThresholds[AstroType::STAR];
@@ -22,12 +31,10 @@ TEST(AstroTestGroup, FindByPathAstroData) {
   starData.AddChild(gasGiantData);
 
   std::string starPath = nameAstroType[AstroType::STAR];
-  std::string gasGiantPath = TextFormat(
-      "%s/%s", starPath.c_str(),
-      gasGiantData.GetChildName(0).c_str());
-  std::string planetPath = TextFormat(
-      "%s/%s", gasGiantPath.c_str(),
-      rockPlanetData.GetChildName(0).c_str());
+  std::string gasGiantPath = TextFormat("%s/%s", starPath.c_str(),
+                                        gasGiantData.GetChildName(0).c_str());
+  std::string planetPath = TextFormat("%s/%s", gasGiantPath.c_str(),
+                                      rockPlanetData.GetChildName(0).c_str());
 
   const AstroData *foundStarData = starData.FindByPath(starPath);
   const AstroData *foundGasGiantData = starData.FindByPath(gasGiantPath);
@@ -55,19 +62,21 @@ TEST(AstroTestGroup, CreateRandomAstroData) {
   AstroData rockPlanetData = AstroData::Generate(mass, 0);
   CHECK_EQUAL(rockPlanetData.type, AstroType::ROCKY_PLANET);
 }
-TEST(AstroTestGroup, SaveLoadAstroDataJson){
-    SetRandomSeed(0);
-    float mass = generator.config.mainAstroMassRange.end;   // max mass
-    AstroData saveData = AstroData::Generate(mass, generator.config.maxRecursionDepth);
-    Json::Value saveJson = saveData.ToJson();
-    JsonUtility::ToFile(RESOURCES_TESTS_PATH "json/AstroData.json", saveJson);
-    Json::Value loadJson = JsonUtility::FromFile(RESOURCES_TESTS_PATH "json/AstroData.json");
-    AstroData loadData;
-    loadData.FromJson(loadJson);
+TEST(AstroTestGroup, SaveLoadAstroDataJson) {
+  SetRandomSeed(0);
+  float mass = generator.config.mainAstroMassRange.end; // max mass
+  AstroData saveData =
+      AstroData::Generate(mass, generator.config.maxRecursionDepth);
+  Json::Value saveJson = saveData.ToJson();
+  JsonUtility::ToFile(RESOURCES_TESTS_PATH "json/AstroData.json", saveJson);
+  Json::Value loadJson =
+      JsonUtility::FromFile(RESOURCES_TESTS_PATH "json/AstroData.json");
+  AstroData loadData;
+  loadData.FromJson(loadJson);
 
-    CHECK_EQUAL(saveData.type, loadData.type);
-    CHECK_EQUAL(saveData.name, loadData.name);
-    CHECK_EQUAL(saveData.children.size(), loadData.children.size());
-    CHECK_EQUAL(saveData.radius, loadData.radius);
+  CHECK_EQUAL(saveData.type, loadData.type);
+  CHECK_EQUAL(saveData.name, loadData.name);
+  CHECK_EQUAL(saveData.children.size(), loadData.children.size());
+  CHECK_EQUAL(saveData.radius, loadData.radius);
 }
 #endif

@@ -1,8 +1,19 @@
 #include "untiled_astro_instance.hpp"
+#include "../assets/asset_library.hpp"
+#include <raylib.h>
+#include <raymath.h>
 
-namespace TP{
+namespace TP {
 
 void UntiledAstroInstance::Generate() {
-  // TODO: implement me
+  mesh = *assets.GetMesh(MESH_SPHERE_LOW_RES);
+  material = *assets.GetMaterial(MATERIAL_DEFAULT);
+}
+
+void UntiledAstroInstance::Draw() const {
+  float scale = data.radius * size;
+  Matrix transform =
+      MatrixMultiply(MatrixScale(scale, scale, scale), GetTransform());
+  DrawMesh(mesh, material, transform);
 }
 } // namespace TP

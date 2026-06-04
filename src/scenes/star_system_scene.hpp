@@ -2,14 +2,18 @@
 #define STAR_SYSTEM_SCENE_HPP
 
 #include "../astros/astro_data.hpp"
-#include "../astros/astro_instance.hpp"
+#include "../astros/system_model_astro.hpp"
+#include "../astros/untiled_astro_instance.hpp"
 #include "../camera/camera_controller.hpp"
 #include "scene.hpp"
+#include <vector>
 
 namespace TP {
 class StarSystemScene : public Scene {
   AstroData astroData;
-  AstroInstance *astroInstance;
+  std::vector<UntiledAstroInstance> astroInstances;
+  std::vector<SystemModelAstro> systemModelAstros;
+  SystemModelAstro *mainAstro;
   Camera camera;
   CameraController cameraController = CameraController(camera);
   float sizeLogaritmicScale = 10;
@@ -21,7 +25,10 @@ class StarSystemScene : public Scene {
   float modelMiniatureSizeRatio = 0.1f;
   int showOrbitDepth = 1;
   const static int SEED_MAX_LENGTH = 16;
-  char seed[SEED_MAX_LENGTH];
+  char seedBuffer[SEED_MAX_LENGTH];
+std::string seed;
+
+  const std::string jsonPath = RESOURCES_PATH"json/scenes/star_system_scene.json";
 
 public:
   void Initialize() override;
@@ -32,7 +39,9 @@ public:
 
 private:
   void Generate();
+  SystemModelAstro* GenerateAstroTree(const AstroData& data);
   void Clear();
+  // void DrawAstroTree(const SystemModelAstro& astroModel) const;
 
 public:
   JSON_FILE_IO_DECL(StarSystemScene)
