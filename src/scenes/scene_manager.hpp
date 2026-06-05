@@ -4,6 +4,8 @@
 #include "scene.hpp"
 #include <string>
 #include <vector>
+#include "../utility/json_utility.hpp"
+#include "../definitions.h"
 
 namespace TP {
 class SceneManager : public Scene {
@@ -29,6 +31,8 @@ class SceneManager : public Scene {
   int dropdownIndex = 0;
   bool dropdownEditMode = false;
 
+  const std::string jsonPath = RESOURCES_PATH "json/scenes/scene_manager.json";
+
 #pragma region Scene
 public:
   SceneManager();
@@ -40,8 +44,11 @@ public:
   void DrawGui(const Rectangle &rect) override;
 #pragma endregion
 private:
+void FreeScene();
   void SelectScene();
   SceneType GetNextAvailableSceneIndex() const;
+
+  JSON_FILE_IO_DECL(SceneManager);
 };
 } // namespace TP
 

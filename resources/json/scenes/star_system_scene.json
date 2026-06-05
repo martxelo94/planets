@@ -4,9 +4,9 @@
 		"fovy" : 45.0,
 		"position" : 
 		[
-			7.5225110054016113,
-			5.9171323776245117,
-			-2.2169039249420166
+			-24.88420295715332,
+			29.172046661376953,
+			85.459556579589844
 		],
 		"projection" : 0,
 		"target" : 
@@ -33,12 +33,12 @@
 			1.0,
 			1.0
 		],
-		"zoomSpeed" : 1.0
+		"zoomSpeed" : 10.0
 	},
 	"distanceLogaritmicScale" : 10.0,
 	"modelMiniatureSizeRatio" : 0.10000000149011612,
 	"modelOrbitRadiusMultiplier" : 1.0,
 	"seed" : "",
-	"showOrbitDepth" : 1,
+	"showOrbitDepth" : -1,
 	"sizeLogaritmicScale" : 10.0
 }

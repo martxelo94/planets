@@ -13,7 +13,10 @@ class StarSystemScene : public Scene {
   AstroData astroData;
   std::vector<UntiledAstroInstance> astroInstances;
   std::vector<SystemModelAstro> systemModelAstros;
-  SystemModelAstro *mainAstro;
+  SystemModelAstro *mainAstro = nullptr;
+  Vector3 focusedAstroMovement = {0,0,0};
+  const SystemModelAstro *prevFocusedAstro = nullptr;
+  const SystemModelAstro *focusedAstro = nullptr;
   Camera camera;
   CameraController cameraController = CameraController(camera);
   float sizeLogaritmicScale = 10;
@@ -38,6 +41,9 @@ public:
   void DrawGui(const Rectangle &rect) override;
 
 private:
+void UpdateCameraOrbit();
+void SelectFocusAstro();
+void FocusAstro(const SystemModelAstro* systemModelAstro);
   void Generate();
   SystemModelAstro* GenerateAstroTree(const AstroData& data);
   void Clear();

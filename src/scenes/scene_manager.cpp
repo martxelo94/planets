@@ -1,7 +1,7 @@
 #include "scene_manager.hpp"
 #include "../definitions.h"
 #include "../graphics/raygui.h"
-
+#include <algorithm>
 // SCENES
 #include "delaunay_data_generation_scene.hpp"
 #include "star_system_scene.hpp"
@@ -15,14 +15,14 @@ SceneManager::SceneManager() {
                 VAR_NAME(GALAXY),      VAR_NAME(DELAUNAY_DATA_GENERATION)};
 }
 
-void SceneManager::Initialize() { SelectScene(); }
+void SceneManager::Initialize() {
+  FromFile(jsonPath.c_str());
+  SelectScene();
+}
 
 void SceneManager::Free() {
-  if (currentScene == nullptr)
-    return;
-  currentScene->Free();
-  delete currentScene;
-  currentScene = nullptr;
+  FreeScene();
+  ToFile(jsonPath.c_str());
 }
 
 void SceneManager::Update() {
@@ -46,18 +46,26 @@ void SceneManager::DrawGui(const Rectangle &rect) {
                      &dropdownIndex, dropdownEditMode)) {
     dropdownEditMode = !dropdownEditMode;
     if (!dropdownEditMode) {
-      currentSceneType = (SceneType)(dropdownIndex - 1);
+
       SelectScene();
-    //   dropdownIndex = currentSceneType + 1;
+      //   dropdownIndex = currentSceneType + 1;
     }
   }
 }
-
+void SceneManager::FreeScene() {
+  if (currentScene == nullptr)
+    return;
+  currentScene->Free();
+  delete currentScene;
+  currentScene = nullptr;
+}
 void SceneManager::SelectScene() {
-//   currentSceneType = GetNextAvailableSceneIndex();
+  dropdownIndex = std::clamp(dropdownIndex, 0, (int)SceneType::COUNT);
+  currentSceneType = (SceneType)(dropdownIndex - 1);
+  //   currentSceneType = GetNextAvailableSceneIndex();
   if (currentSceneType == prevSceneType)
     return;
-  Free();
+  FreeScene();
   switch (currentSceneType) {
   case MAIN_MENU:
 
@@ -89,5 +97,17 @@ SceneManager::SceneType SceneManager::GetNextAvailableSceneIndex() const {
       return (SceneType)(index - 1);
   }
   return SceneType::NONE;
+}
+bool SceneManager::ToFile(const char *path) const {
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(dropdownIndex)] = JsonUtility::ToJson(dropdownIndex);
+  return JsonUtility::ToFile(path, jsonObject);
+}
+bool SceneManager::FromFile(const char *path) {
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull())
+    return false;
+  JsonUtility::FromJson(jsonObject[VAR_NAME(dropdownIndex)], &dropdownIndex);
+  return true;
 }
 } // namespace TP

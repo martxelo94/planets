@@ -9,8 +9,8 @@ namespace TP {
 class AstroInstance {
 
 public:
-  Vector3 position;
-  Vector3 upAxis;
+  Vector3 position = {0, 0, 0};
+  Vector3 upAxis = {0, 1, 0};
   float rotation; // current angle rotation in radians
 
   const AstroData &data;

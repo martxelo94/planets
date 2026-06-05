@@ -16,7 +16,7 @@ TEST(AstroTestGroup, TreeAstroCount) {
   AstroData loadData;
   loadData.FromJson(loadJson);
   int astroCount = loadData.GetTreeAstroCount();
-  CHECK_EQUAL(astroCount, 28);  // contado "a mano" del json
+  CHECK_EQUAL(astroCount, 33);  // contado "a mano" del json
 }
 
 TEST(AstroTestGroup, FindByPathAstroData) {

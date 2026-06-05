@@ -10,7 +10,7 @@ class UntiledAstroInstance : public AstroInstance {
   Material material;
 
 public:
-  float size;
+  float size = 1.0f;
 
 public:
   using AstroInstance::AstroInstance;

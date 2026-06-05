@@ -11,16 +11,13 @@
 
 Keybinds keybinds;
 
-Keybinds::Keybinds() 
-: deviceCheckCallbacks(
-  {{
-{ ::IsKeyPressed, ::IsKeyDown,::IsKeyReleased,::IsKeyUp},
-{ ::IsMouseButtonPressed, ::IsMouseButtonDown,::IsMouseButtonReleased,::IsMouseButtonUp }
-}}
-)
-{ 
+Keybinds::Keybinds()
+    : deviceCheckCallbacks(
+          {{{::IsKeyPressed, ::IsKeyDown, ::IsKeyReleased, ::IsKeyUp},
+            {::IsMouseButtonPressed, ::IsMouseButtonDown,
+             ::IsMouseButtonReleased, ::IsMouseButtonUp}}}) {
   FromFile(jsonPath.c_str());
- }
+}
 
 Keybinds::~Keybinds() { ToFile(jsonPath.c_str()); }
 
@@ -32,12 +29,14 @@ bool Keybinds::IsKey(const std::string &keyAction, int callbackIdx) const {
       bool allPass = true;
       const KeyCombination &keyCombos = keyOptions[i];
       for (int j = 0; j < keyCombos.size() - 1; ++j) {
-        const DeviceKey& dk = keyCombos[j];
-        allPass &= deviceCheckCallbacks[dk.first][PRESSED_CALLBACK_IDX](dk.second);
+        const DeviceKey &dk = keyCombos[j];
+        allPass &=
+            deviceCheckCallbacks[dk.first][PRESSED_CALLBACK_IDX](dk.second);
         if (!allPass)
           break;
       }
-      allPass &= deviceCheckCallbacks[keyCombos.back().first][callbackIdx](keyCombos.back().second);
+      allPass &= deviceCheckCallbacks[keyCombos.back().first][callbackIdx](
+          keyCombos.back().second);
       anyPass |= allPass;
       if (anyPass)
         break;
@@ -96,18 +95,25 @@ bool Keybinds::AddKeyCombination(const std::string &keyAction,
   keyOptions.push_back(keyCombination);
   return true;
 }
-
+bool Keybinds::RemoveKeyAction(const std::string &keyAction) {
+  try {
+    size_t removedCount = keymap.erase(keyAction);
+    return removedCount > 0;
+  } catch (const std::out_of_range &ex) {
+    return false;
+  }
+}
 bool Keybinds::HasAction(const std::string &keyAction) const {
   return keymap.find(keyAction) != keymap.cend();
 }
-bool Keybinds ::ToFile(const char *path) const {
+bool Keybinds::ToFile(const char *path) const {
   Json::Value jsonObject = Json::Value(Json::objectValue);
   for (KeyMap::const_iterator it = keymap.cbegin(); it != keymap.cend(); ++it) {
     jsonObject[it->first] = JsonUtility::ToJson(it->second);
   }
   return JsonUtility::ToFile(path, jsonObject);
 }
-bool Keybinds ::FromFile(const char *path) {
+bool Keybinds::FromFile(const char *path) {
   Json::Value jsonObject = JsonUtility::FromFile(path);
   if (jsonObject.isNull())
     return false;

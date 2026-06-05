@@ -15,5 +15,6 @@ void UntiledAstroInstance::Draw() const {
   Matrix transform =
       MatrixMultiply(MatrixScale(scale, scale, scale), GetTransform());
   DrawMesh(mesh, material, transform);
+  DrawSphereWires(position, scale, 12, 20, BLACK);
 }
 } // namespace TP

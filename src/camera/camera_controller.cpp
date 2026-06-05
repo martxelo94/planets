@@ -83,8 +83,10 @@ void CameraController::MoveOrbit() {
   if (move.x != 0.0f) {
     hQuaternion = QuaternionFromAxisAngle(camera.up, moveDelta.x);
   }
-  camera.position = Vector3RotateByQuaternion(
-      camera.position, QuaternionMultiply(hQuaternion, vQuaternion));
+  Vector3 localPos = camera.position - camera.target;
+  localPos = Vector3RotateByQuaternion(
+      localPos, QuaternionMultiply(hQuaternion, vQuaternion));
+  camera.position = localPos + camera.target;
   /*alternativa:*/ // camera.position =
                    // Vector3RotateByQuaternion(camera.position,
                    // QuaternionFromEuler(move.y, move.x, 0.0f));

@@ -24,16 +24,16 @@ Vector2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians,
   return p;
 }
 
-void SystemModelAstro::UpdateOrbitPosition(float time) {
-  if (parent == nullptr)
-    return;
-  float orbitSpeedRadians = instance.data.orbitSpeed;
-  float offsetRadians = instance.data.startOffsetOrbitAngleRadians;
-  Vector2 localPos = ComputeCircularOrbitPosition(
-      time, offsetRadians, orbitSpeedRadians, modelOrbitRadius);
-  instance.position = {localPos.x, 0.0f, localPos.y};
-  // TODO: rotate orbitLine
-}
+// Vector3 SystemModelAstro::GetLocalOrbitPosition(float time) const {
+//   if (parent == nullptr)
+//     return Vector3{0,0,0};
+//   float orbitSpeedRadians = instance.data.orbitSpeed;
+//   float offsetRadians = instance.data.startOffsetOrbitAngleRadians;
+//   Vector2 localPos = ComputeCircularOrbitPosition(
+//       time, offsetRadians, orbitSpeedRadians, modelOrbitRadius);
+//   return {localPos.x, 0.0f, localPos.y};
+//   // TODO: rotate orbitLine
+// }
 
 void SystemModelAstro::AddChild(SystemModelAstro *childSystemModelAstro) {
   childSystemModelAstro->parent = this;
@@ -156,12 +156,23 @@ SystemModelAstro::FindChildByName(const std::string &name) const {
       return children[i];
   return nullptr;
 }
-
+// treeDepth = -1 -> NO DEPTH LIMIT
 void SystemModelAstro::Draw(int treeDepth) const {
-  if (treeDepth < 0)
+  if (treeDepth == 0)
     return;
   instance.Draw();
   for (int i = 0; i < children.size(); ++i)
     children[i]->Draw(treeDepth - 1);
+}
+// treeDepth = -1 -> NO DEPTH LIMIT
+void SystemModelAstro::UpdateOrbitPosition(int treeDepth, float time, Vector3 parentPos) {
+  if (treeDepth == 0)
+    return;
+  Vector2 localPos = ComputeCircularOrbitPosition(
+                         time, instance.data.startOffsetOrbitAngleRadians,
+                         instance.data.orbitSpeed, instance.data.radius);
+  instance.position = parentPos + Vector3{localPos.x, 0, localPos.y};
+  for (int i = 0; i < children.size(); ++i)
+    children[i]->UpdateOrbitPosition(treeDepth - 1, time, instance.position);
 }
 } // namespace TP

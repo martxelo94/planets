@@ -6,11 +6,12 @@
 
 namespace TP {
 class SystemModelAstro {
+  public:
   UntiledAstroInstance &instance;
 
   SystemModelAstro *parent = nullptr;
   std::vector<SystemModelAstro *> children; // DO NOT HAVE OWNERSHIP!
-
+private:
   // Transform* parentTransform;
   // std::vector<Transform*> childrenTransform;
 
@@ -28,7 +29,6 @@ public:
   SystemModelAstro(UntiledAstroInstance &instance);
   ~SystemModelAstro();
 
-  void UpdateOrbitPosition(float time);
   void AddChild(SystemModelAstro *childSystemModelAstro);
   // void SetTransformParent(SystemModelAstro* parentTransform);
   void CreateOrbitLine();
@@ -38,11 +38,12 @@ public:
   void SetBodySize();
   void SetMiniaturized(bool isMiniaturized);
   Color GetOrbitColor(float orbitRadius);
-
+  
   SystemModelAstro* GetChildWithSmallestModelBodySize() const;
   // void MakeCenterOfSystem();
   // void RepositionOrbits(float time);
   // bool CheckEveryAstroParentingCorrect();
+  // Vector3 GetLocalOrbitPosition(float time) const;
   Vector2 GetOrbitWorldPosition2D(float time) const;
   Vector3 GetOrbitWorldPosition3D(float time) const;
   std::string GetTreePath() const;
@@ -50,6 +51,7 @@ public:
   const SystemModelAstro* FindChildByName(const std::string &name) const;
 
   void Draw(int treeDepth) const;
+  void UpdateOrbitPosition(int treeDepth, float time, Vector3 parentPos);
 };
 } // namespace TP
 

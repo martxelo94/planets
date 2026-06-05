@@ -3,17 +3,16 @@
 
 #include "../definitions.h"
 #include "../utility/json_utility.hpp"
+#include <array>
 #include <map>
 #include <raylib.h>
 #include <string>
 #include <sys/types.h>
 #include <vector>
-#include <array>
 
 #define FN_CALLBACK_COUNT 4
 
-class Keybinds
-{
+class Keybinds {
 public:
   typedef int KeyType;
   typedef uint8_t DeviceType;
@@ -23,17 +22,14 @@ public:
   typedef bool (*CheckKeyFn)(KeyType);
   typedef std::map<std::string, KeyOptions> KeyMap;
 
-  enum InputDevice : DeviceType
-  {
-    KEYBOARD,
-    MOUSE,
-    Count
-  };
+  enum InputDevice : DeviceType { KEYBOARD, MOUSE, Count };
 
 private:
   KeyMap keymap;
   const std::string jsonPath = RESOURCES_PATH "json/input/keybinds.json";
-  const std::array<std::array<CheckKeyFn, FN_CALLBACK_COUNT>, InputDevice::Count> deviceCheckCallbacks;
+  const std::array<std::array<CheckKeyFn, FN_CALLBACK_COUNT>,
+                   InputDevice::Count>
+      deviceCheckCallbacks;
 
 public:
   Keybinds();
@@ -50,6 +46,7 @@ public:
 
   bool AddKeyCombination(const std::string &keyAction,
                          const KeyCombination &keyCombination);
+  bool RemoveKeyAction(const std::string &keyAction);
   bool HasAction(const std::string &keyAction) const;
 
   JSON_FILE_IO_DECL(Keybinds)

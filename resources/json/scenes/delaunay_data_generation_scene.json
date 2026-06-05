@@ -4,9 +4,9 @@
 		"fovy" : 45.0,
 		"position" : 
 		[
-			7.5225110054016113,
-			5.9171323776245117,
-			-2.2169039249420166
+			-7.9302244186401367,
+			5.964998722076416,
+			-10.077466011047363
 		],
 		"projection" : 0,
 		"target" : 
@@ -25,7 +25,7 @@
 	"cameraController" : 
 	{
 		"fastModeMultiplier" : 2.0,
-		"maxZoom" : 50.0,
+		"maxZoom" : 100.0,
 		"minZoom" : 1.0,
 		"orbitAxisSpeed" : 
 		[
@@ -36,18 +36,18 @@
 		"zoomSpeed" : 1.0
 	},
 	"maxAcceptableTileNeighbors" : 8,
-	"maxPoints" : 2000,
-	"minPoints" : 500,
+	"maxPoints" : 0,
+	"minPoints" : 0,
 	"pointSphereSimulation" : 
 	{
 		"maxIterations" : 1000,
 		"maxNearPointCount" : 10,
 		"minimalDeltaSeparation" : 0.0099999997764825821,
 		"minimalSeparationForSorting" : 0.10000000149011612,
-		"pointCount" : 1400,
+		"pointCount" : 0,
 		"repelForce" : 1.0
 	},
 	"repeatSimulationForFailedPoints" : true,
 	"saveResults" : true,
-	"step" : 100
+	"step" : 1
 }

@@ -11,10 +11,16 @@ AssetLibrary assets;
 
 void AssetLibrary::Initialize() {
   // DEFAULT MESHES
-  Add(MESH_SPHERE_LOW_RES,
-      GenMeshSphere(1.0f, SPHERE_LOW_RES_RINGS, SPHERE_LOW_RES_SLICES));
-  Add(MESH_SPHERE_HIGH_RES,
-      GenMeshSphere(1.0f, SPHERE_HIGH_RES_RINGS, SPHERE_HIGH_RES_SLICES));
+  if (Add(MESH_SPHERE_LOW_RES,
+          GenMeshSphere(1.0f, SPHERE_LOW_RES_RINGS, SPHERE_LOW_RES_SLICES))) {
+    Mesh *m = GetMesh(MESH_SPHERE_LOW_RES);
+    UploadMesh(m, false);
+  }
+  if (Add(MESH_SPHERE_HIGH_RES,
+          GenMeshSphere(1.0f, SPHERE_HIGH_RES_RINGS, SPHERE_HIGH_RES_SLICES))) {
+    Mesh *m = GetMesh(MESH_SPHERE_HIGH_RES);
+    UploadMesh(m, false);
+  }
 
   // DEFAULT
   Add(MATERIAL_DEFAULT, LoadMaterialDefault());
@@ -31,7 +37,7 @@ bool AssetLibrary::Add(const std::string &key, const Mesh &mesh) {
 bool AssetLibrary::RemoveMesh(const std::string &key) {
   return Remove(key, meshes, UnloadMesh);
 }
-const Mesh *AssetLibrary::GetMesh(const std::string &key) const {
+Mesh *AssetLibrary::GetMesh(const std::string &key) {
   return Get(key, meshes);
 }
 // MATERIAL
@@ -41,7 +47,7 @@ bool AssetLibrary::Add(const std::string &key, const Material &material) {
 bool AssetLibrary::RemoveMaterial(const std::string &key) {
   return Remove(key, materials, UnloadMaterial);
 }
-const Material *AssetLibrary::GetMaterial(const std::string &key) const {
+Material *AssetLibrary::GetMaterial(const std::string &key) {
   return Get(key, materials);
 }
 // MODEL
@@ -51,7 +57,7 @@ bool AssetLibrary::Add(const std::string &key, const Model &model) {
 bool AssetLibrary::RemoveModel(const std::string &key) {
   return Remove(key, models, UnloadModel);
 }
-const Model *AssetLibrary::GetModel(const std::string &key) const {
+Model *AssetLibrary::GetModel(const std::string &key) {
   return Get(key, models);
 }
 

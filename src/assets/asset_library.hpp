@@ -23,15 +23,15 @@ public:
   // MESH
   bool Add(const std::string &key, const Mesh &mesh);
   bool RemoveMesh(const std::string &key);
-  const Mesh *GetMesh(const std::string &key) const;
+  Mesh *GetMesh(const std::string &key);
   // MATERIAL
   bool Add(const std::string &key, const Material &material);
   bool RemoveMaterial(const std::string &key);
-  const Material *GetMaterial(const std::string &key) const;
+  Material *GetMaterial(const std::string &key);
   // MODEL
   bool Add(const std::string &key, const Model &model);
   bool RemoveModel(const std::string &key);
-  const Model *GetModel(const std::string &key) const;
+  Model *GetModel(const std::string &key);
 
 private:
   template <typename T>
@@ -58,7 +58,7 @@ private:
     }
   }
   template <typename T>
-  const T *Get(const std::string &key, const AssetMap<T> &assetMap) const {
+  T *Get(const std::string &key, AssetMap<T> &assetMap) {
     try {
       return &assetMap.at(key);
     } catch (const std::out_of_range &ex) {

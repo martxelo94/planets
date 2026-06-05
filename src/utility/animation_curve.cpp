@@ -3,7 +3,7 @@
 namespace TP
 {
 
-    float AnimationCurve::Evaluate(float t) const { return t; }
+    float AnimationCurve::Evaluate(float t) const { return 1; }
 
     void AnimationCurve ::FromJson(const Json ::Value &jsonObject) {}
     Json ::Value AnimationCurve ::ToJson() const {
