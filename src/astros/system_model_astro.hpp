@@ -16,7 +16,7 @@ private:
   // std::vector<Transform*> childrenTransform;
 
   // position relative to parent
-  float orbitRadius;
+  // float orbitRadius;
 
   // model attributes
   float modelOrbitRadius = 0;
@@ -43,7 +43,8 @@ public:
   // void MakeCenterOfSystem();
   // void RepositionOrbits(float time);
   // bool CheckEveryAstroParentingCorrect();
-  // Vector3 GetLocalOrbitPosition(float time) const;
+  Vector2 GetOrbitLocalPosition2D(float time) const;
+  Vector3 GetOrbitLocalPosition3D(float time) const;
   Vector2 GetOrbitWorldPosition2D(float time) const;
   Vector3 GetOrbitWorldPosition3D(float time) const;
   std::string GetTreePath() const;
@@ -52,6 +53,9 @@ public:
 
   void Draw(int treeDepth) const;
   void UpdateOrbitPosition(int treeDepth, float time, Vector3 parentPos);
+  void DrawOrbitLine(int treeDepth) const;
+  private:
+  void DrawOrbitLine(const SystemModelAstro& astro) const;
 };
 } // namespace TP
 

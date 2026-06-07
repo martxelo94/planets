@@ -97,19 +97,27 @@ SystemModelAstro *SystemModelAstro::GetChildWithSmallestModelBodySize() const {
 // bool SystemModelAstro::CheckEveryAstroParentingCorrect() {
 //   // TODO: implement me
 // }
-
+Vector2 SystemModelAstro::GetOrbitLocalPosition2D(float time) const {
+  return ComputeCircularOrbitPosition(
+      time, instance.data.startOffsetOrbitAngleRadians,
+      instance.data.orbitSpeed, modelOrbitRadius);
+}
+Vector3 SystemModelAstro::GetOrbitLocalPosition3D(float time) const {
+  // TODO: apply orbit inclination
+  Vector2 localPos = GetOrbitLocalPosition2D(time);
+  return {localPos.x, 0, localPos.y};
+}
 Vector2 SystemModelAstro::GetOrbitWorldPosition2D(float time) const {
   Vector2 parentPos = Vector2Zero();
   if (parent != nullptr)
     parentPos = parent->GetOrbitWorldPosition2D(time);
-  return parentPos + ComputeCircularOrbitPosition(
-                         time, instance.data.startOffsetOrbitAngleRadians,
-                         instance.data.orbitSpeed, instance.data.radius);
+  return parentPos + GetOrbitLocalPosition2D(time);
 }
 
 Vector3 SystemModelAstro::GetOrbitWorldPosition3D(float time) const {
-  // TODO: implement me
-  return Vector3Zero();
+  // TODO: apply orbit inclination
+  Vector2 worldPos = GetOrbitWorldPosition2D(time);
+  return {worldPos.x, 0, worldPos.y};
 }
 
 std::string SystemModelAstro::GetTreePath() const {
@@ -161,18 +169,42 @@ void SystemModelAstro::Draw(int treeDepth) const {
   if (treeDepth == 0)
     return;
   instance.Draw();
-  for (int i = 0; i < children.size(); ++i)
+  for (int i = 0; i < children.size(); ++i) {
     children[i]->Draw(treeDepth - 1);
+    // DrawOrbitLine(*children[i]);
+  }
 }
 // treeDepth = -1 -> NO DEPTH LIMIT
-void SystemModelAstro::UpdateOrbitPosition(int treeDepth, float time, Vector3 parentPos) {
+void SystemModelAstro::UpdateOrbitPosition(int treeDepth, float time,
+                                           Vector3 parentPos) {
   if (treeDepth == 0)
     return;
-  Vector2 localPos = ComputeCircularOrbitPosition(
-                         time, instance.data.startOffsetOrbitAngleRadians,
-                         instance.data.orbitSpeed, instance.data.radius);
+  Vector2 localPos = GetOrbitLocalPosition2D(time);
   instance.position = parentPos + Vector3{localPos.x, 0, localPos.y};
   for (int i = 0; i < children.size(); ++i)
     children[i]->UpdateOrbitPosition(treeDepth - 1, time, instance.position);
+}
+void SystemModelAstro::DrawOrbitLine(int treeDepth) const {
+  if (treeDepth == 0)
+    return;
+  for (int i = 0; i < children.size(); ++i) {
+    DrawOrbitLine(*children[i]);
+    children[i]->DrawOrbitLine(treeDepth - 1);
+  }
+}
+void SystemModelAstro::DrawOrbitLine(const SystemModelAstro &astro) const {
+  Vector3 center = instance.position;
+  int sections = std::max((int)astro.modelOrbitRadius, 12);
+  float step = 2.0f * PI / sections;
+  float currentStep = astro.instance.data.startOffsetOrbitAngleRadians;
+  Vector3 startPos = center + Vector3{cosf(currentStep), 0, sinf(currentStep)} *
+                                  astro.modelOrbitRadius;
+  for (int i = 0; i <= sections; ++i) {
+    currentStep += step;
+    Vector3 endPos = center + Vector3{cosf(currentStep), 0, sinf(currentStep)} *
+                                  astro.modelOrbitRadius;
+    DrawLine3D(startPos, endPos, WHITE);
+    startPos = endPos;
+  }
 }
 } // namespace TP

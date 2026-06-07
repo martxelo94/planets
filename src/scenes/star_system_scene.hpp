@@ -5,6 +5,7 @@
 #include "../astros/system_model_astro.hpp"
 #include "../astros/untiled_astro_instance.hpp"
 #include "../camera/camera_controller.hpp"
+#include "../graphics/rlights.h"
 #include "scene.hpp"
 #include <vector>
 
@@ -14,7 +15,7 @@ class StarSystemScene : public Scene {
   std::vector<UntiledAstroInstance> astroInstances;
   std::vector<SystemModelAstro> systemModelAstros;
   SystemModelAstro *mainAstro = nullptr;
-  Vector3 focusedAstroMovement = {0,0,0};
+  Vector3 focusedAstroMovement = {0, 0, 0};
   const SystemModelAstro *prevFocusedAstro = nullptr;
   const SystemModelAstro *focusedAstro = nullptr;
   Camera camera;
@@ -22,16 +23,21 @@ class StarSystemScene : public Scene {
   float sizeLogaritmicScale = 10;
   float distanceLogaritmicScale = 10;
 
-
+  Color backgroundColor;
+  Color ambientColor;
+  Shader lightingShader;
+  std::vector<const UntiledAstroInstance *> lightSourceAstros;
+  std::vector<Light> lights;
 
   float modelOrbitRadiusMultiplier = 1;
   float modelMiniatureSizeRatio = 0.1f;
   int showOrbitDepth = 1;
   const static int SEED_MAX_LENGTH = 16;
   char seedBuffer[SEED_MAX_LENGTH];
-std::string seed;
+  std::string seed;
 
-  const std::string jsonPath = RESOURCES_PATH"json/scenes/star_system_scene.json";
+  const std::string jsonPath =
+      RESOURCES_PATH "json/scenes/star_system_scene.json";
 
 public:
   void Initialize() override;
@@ -41,11 +47,13 @@ public:
   void DrawGui(const Rectangle &rect) override;
 
 private:
-void UpdateCameraOrbit();
-void SelectFocusAstro();
-void FocusAstro(const SystemModelAstro* systemModelAstro);
+  void CreateLights(const SystemModelAstro &astro);
+  void UpdateLights(); // update on shader
+  void UpdateCameraOrbit();
+  void SelectFocusAstro();
+  void FocusAstro(const SystemModelAstro *systemModelAstro);
   void Generate();
-  SystemModelAstro* GenerateAstroTree(const AstroData& data);
+  SystemModelAstro *GenerateAstroTree(const AstroData &data);
   void Clear();
   // void DrawAstroTree(const SystemModelAstro& astroModel) const;
 

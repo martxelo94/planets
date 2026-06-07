@@ -9,12 +9,16 @@
 #define MESH_SPHERE_HIGH_RES "sphere_high_res"
 #define MESH_SPHERE_LOW_RES "sphere_low_res"
 #define MATERIAL_DEFAULT "default"
+#define SHADER_STAR_SYSTEM_LIGHTING "sslight"
+#define SHADER_PLANET_LIGHTING "plight"
+
 namespace TP {
 class AssetLibrary {
   template <typename T> using AssetMap = std::map<std::string, T>;
   AssetMap<Mesh> meshes;
   AssetMap<Material> materials;
   AssetMap<Model> models;
+  AssetMap<Shader> shaders;
 
 public:
   void Initialize();
@@ -32,6 +36,10 @@ public:
   bool Add(const std::string &key, const Model &model);
   bool RemoveModel(const std::string &key);
   Model *GetModel(const std::string &key);
+  // SHADER
+  bool Add(const std::string &key, const Shader &shader);
+  bool RemoveShader(const std::string &key);
+  Shader *GetShader(const std::string &key);
 
 private:
   template <typename T>
@@ -57,8 +65,7 @@ private:
       return false;
     }
   }
-  template <typename T>
-  T *Get(const std::string &key, AssetMap<T> &assetMap) {
+  template <typename T> T *Get(const std::string &key, AssetMap<T> &assetMap) {
     try {
       return &assetMap.at(key);
     } catch (const std::out_of_range &ex) {

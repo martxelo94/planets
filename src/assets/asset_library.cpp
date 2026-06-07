@@ -29,6 +29,7 @@ void AssetLibrary::Free() {
   FreeMap(meshes, UnloadMesh);
   FreeMap(materials, UnloadMaterial);
   FreeMap(models, UnloadModel);
+  FreeMap(shaders, UnloadShader);
 }
 // MESH
 bool AssetLibrary::Add(const std::string &key, const Mesh &mesh) {
@@ -37,9 +38,7 @@ bool AssetLibrary::Add(const std::string &key, const Mesh &mesh) {
 bool AssetLibrary::RemoveMesh(const std::string &key) {
   return Remove(key, meshes, UnloadMesh);
 }
-Mesh *AssetLibrary::GetMesh(const std::string &key) {
-  return Get(key, meshes);
-}
+Mesh *AssetLibrary::GetMesh(const std::string &key) { return Get(key, meshes); }
 // MATERIAL
 bool AssetLibrary::Add(const std::string &key, const Material &material) {
   return Add(key, material, materials);
@@ -59,6 +58,16 @@ bool AssetLibrary::RemoveModel(const std::string &key) {
 }
 Model *AssetLibrary::GetModel(const std::string &key) {
   return Get(key, models);
+}
+// SHADER
+bool AssetLibrary::Add(const std::string &key, const Shader &shader) {
+  return Add(key, shader, shaders);
+}
+bool AssetLibrary::RemoveShader(const std::string &key) {
+  return Remove(key, shaders, UnloadShader);
+}
+Shader *AssetLibrary::GetShader(const std::string &key) {
+  return Get(key, shaders);
 }
 
 } // namespace TP

@@ -1,4 +1,6 @@
 #include "star_system_scene.hpp"
+#include "../assets/asset_library.hpp"
+#include "../definitions.h"
 #include "../generator/generator.hpp"
 #include "../input/keybinds.hpp"
 #include <algorithm>
@@ -14,6 +16,7 @@ namespace TP {
 #pragma region SCENE
 void StarSystemScene::Initialize() {
 
+  // KEYBINDS
   if (!keybinds.HasAction(SELECT_PARENT_ASTRO)) {
     keybinds.AddKeyCombination(
         SELECT_PARENT_ASTRO,
@@ -47,6 +50,18 @@ void StarSystemScene::Initialize() {
                                {{Keybinds::InputDevice::KEYBOARD, KEY_J}});
   }
 
+  // SHADER
+  {
+    lightingShader = LoadShader(RESOURCES_PATH "shaders/glsl330/lighting.vs",
+                                RESOURCES_PATH "shaders/glsl330/lighting.fs");
+    lightingShader.locs[SHADER_LOC_VECTOR_VIEW] =
+        GetShaderLocation(lightingShader, "viewPos");
+    int ambientLoc = GetShaderLocation(lightingShader, "ambient");
+    float ambientRGBA[4] = {(float)ambientColor.r, (float)ambientColor.g,
+                            (float)ambientColor.b, (float)ambientColor.a};
+    SetShaderValue(lightingShader, ambientLoc, ambientRGBA,
+                   SHADER_UNIFORM_VEC4);
+  }
   // DEFAULT CAMERA
   camera.fovy = 45;
   camera.position = {0, 10, -10};
@@ -65,11 +80,15 @@ void StarSystemScene::Free() {
   keybinds.RemoveKeyAction(SELECT_NEXT_SIBLING);
   keybinds.RemoveKeyAction(SELECT_PREV_SIBLING);
 
+  UnloadShader(lightingShader);
+
   Clear();
   ToFile(jsonPath.c_str());
+#if !NDEBUG
   JsonUtility::ToFile(RESOURCES_TESTS_PATH
                       "json/star_system_scene_astoData.json",
                       astroData.ToJson());
+#endif
 }
 
 void StarSystemScene::Update() {
@@ -78,19 +97,29 @@ void StarSystemScene::Update() {
   Vector3 currentFocusedPos;
   if (focusedAstro != nullptr)
     currentFocusedPos = focusedAstro->instance.position;
-  if (mainAstro != nullptr)
-    mainAstro->UpdateOrbitPosition(showOrbitDepth, GetTime() * GetFrameTime(),
-                                   Vector3Zero());
+  if (mainAstro != nullptr) {
+    mainAstro->UpdateOrbitPosition(showOrbitDepth, GetTime(), Vector3Zero());
+  }
   if (focusedAstro != nullptr)
     focusedAstroMovement = focusedAstro->instance.position - currentFocusedPos;
   UpdateCameraOrbit();
+
+  UpdateLights();
+  // update shader camera values
+  SetShaderValue(lightingShader, lightingShader.locs[SHADER_LOC_VECTOR_VIEW],
+                 (float *)&camera.position, SHADER_UNIFORM_VEC3);
 }
 
 void StarSystemScene::Draw() {
+  ClearBackground(backgroundColor);
   BeginMode3D(camera);
   {
-    if (mainAstro != nullptr)
+    if (mainAstro != nullptr) {
+      BeginShaderMode(lightingShader);
       mainAstro->Draw(showOrbitDepth);
+      EndShaderMode();
+      mainAstro->DrawOrbitLine(showOrbitDepth);
+    }
     // DrawAstroTree(*mainAstro);
     DrawGrid(100, 1);
   }
@@ -103,6 +132,26 @@ void StarSystemScene::DrawGui(const Rectangle &rect) {
 #pragma endregion
 
 #pragma region UTILITY
+void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
+  if (astro.instance.data.type == AstroType::STAR) {
+    Light l = CreateLight(LIGHT_POINT, Vector3Zero(), Vector3Zero(), WHITE,
+                          lightingShader);
+    lights.push_back(l);
+    lightSourceAstros.push_back(&astro.instance);
+  }
+  for (int i = 0; i < astro.children.size(); ++i)
+    CreateLights(*astro.children[i]);
+}
+// update on shader
+void StarSystemScene::UpdateLights() {
+  assert(lights.size() == lightSourceAstros.size());
+  for (int i = 0; i < lights.size(); ++i) {
+    lights[i].position = lightSourceAstros[i]->position;
+    // UpdateLightValues(lightingShader, lights[i]);
+    SetShaderValue(lightingShader, lights[i].positionLoc, &lights[i].position,
+                   SHADER_UNIFORM_VEC3);
+  }
+}
 
 void StarSystemScene::UpdateCameraOrbit() {
   if (focusedAstro == nullptr)
@@ -111,12 +160,14 @@ void StarSystemScene::UpdateCameraOrbit() {
   camera.position += focusedAstroMovement;
 }
 void StarSystemScene::SelectFocusAstro() {
-  const SystemModelAstro* currentFocusedAstro = focusedAstro;
+  const SystemModelAstro *currentFocusedAstro = focusedAstro;
   if (keybinds.IsKeyPressed(SELECT_PARENT_ASTRO)) {
     if (currentFocusedAstro == nullptr) {
       currentFocusedAstro = mainAstro;
     } else {
-      currentFocusedAstro = currentFocusedAstro->parent ? currentFocusedAstro->parent : currentFocusedAstro;
+      currentFocusedAstro = currentFocusedAstro->parent
+                                ? currentFocusedAstro->parent
+                                : currentFocusedAstro;
     }
   }
   if (keybinds.IsKeyPressed(SELECT_CHILD_ASTRO)) {
@@ -124,8 +175,8 @@ void StarSystemScene::SelectFocusAstro() {
       currentFocusedAstro = mainAstro;
     } else {
       currentFocusedAstro = currentFocusedAstro->children.empty()
-                         ? currentFocusedAstro
-                         : currentFocusedAstro->children.front();
+                                ? currentFocusedAstro
+                                : currentFocusedAstro->children.front();
     }
   }
   if (keybinds.IsKeyPressed(SELECT_NEXT_SIBLING)) {
@@ -133,9 +184,9 @@ void StarSystemScene::SelectFocusAstro() {
       currentFocusedAstro = mainAstro;
     } else {
       if (currentFocusedAstro->parent) {
-        auto it =
-            std::find(currentFocusedAstro->parent->children.cbegin(),
-                      currentFocusedAstro->parent->children.cend(), currentFocusedAstro);
+        auto it = std::find(currentFocusedAstro->parent->children.cbegin(),
+                            currentFocusedAstro->parent->children.cend(),
+                            currentFocusedAstro);
         it = std::next(it) < currentFocusedAstro->parent->children.cend()
                  ? std::next(it)
                  : currentFocusedAstro->parent->children.cbegin();
@@ -148,9 +199,9 @@ void StarSystemScene::SelectFocusAstro() {
       currentFocusedAstro = mainAstro;
     } else {
       if (currentFocusedAstro->parent) {
-        auto it =
-            std::find(currentFocusedAstro->parent->children.cbegin(),
-                      currentFocusedAstro->parent->children.cend(), currentFocusedAstro);
+        auto it = std::find(currentFocusedAstro->parent->children.cbegin(),
+                            currentFocusedAstro->parent->children.cend(),
+                            currentFocusedAstro);
         it = std::prev(it) >= currentFocusedAstro->parent->children.cbegin()
                  ? std::prev(it)
                  : std::prev(currentFocusedAstro->parent->children.cend());
@@ -162,10 +213,11 @@ void StarSystemScene::SelectFocusAstro() {
     return;
 
 #if !NDEBUG
-  TraceLog(LOG_INFO, TextFormat("Astro %s selected",
-                                currentFocusedAstro != nullptr
-                                    ? currentFocusedAstro->instance.data.name.c_str()
-                                    : "NULL"));
+  TraceLog(LOG_INFO,
+           TextFormat("Astro %s selected",
+                      currentFocusedAstro != nullptr
+                          ? currentFocusedAstro->instance.data.name.c_str()
+                          : "NULL"));
 #endif
   FocusAstro(currentFocusedAstro);
 }
@@ -195,6 +247,10 @@ void StarSystemScene::Generate() {
   astroInstances.reserve(astroCount);
   systemModelAstros.reserve(astroCount);
   mainAstro = GenerateAstroTree(astroData);
+
+  lights.clear();
+  lightSourceAstros.clear();
+  CreateLights(*mainAstro);
 }
 SystemModelAstro *StarSystemScene::GenerateAstroTree(const AstroData &data) {
   astroInstances.push_back(UntiledAstroInstance(data));
@@ -202,10 +258,10 @@ SystemModelAstro *StarSystemScene::GenerateAstroTree(const AstroData &data) {
   instance->Generate();
   systemModelAstros.push_back(SystemModelAstro(*instance));
   SystemModelAstro *systemModel = &systemModelAstros.back();
+  systemModel->SetModelOrbitRadius(data.orbitRadius);
   for (int i = 0; i < data.children.size(); ++i) {
     SystemModelAstro *childModel = GenerateAstroTree(data.children[i]);
     // childModel->SetModelOrbitRadius(data.radius + data.children[i].radius);
-    childModel->SetModelOrbitRadius(data.orbitRadius);
     systemModel->AddChild(childModel);
   }
   return systemModel;
@@ -214,6 +270,9 @@ void StarSystemScene::Clear() {
   astroInstances.clear();
   systemModelAstros.clear();
   mainAstro = nullptr;
+  focusedAstro = nullptr;
+  lights.clear();
+  lightSourceAstros.clear();
 }
 // void StarSystemScene::DrawAstroTree(const SystemModelAstro &astroModel) const
 // {}
@@ -235,6 +294,8 @@ bool StarSystemScene::ToFile(const char *path) const {
       JsonUtility::ToJson(modelMiniatureSizeRatio);
   jsonObject[VAR_NAME(showOrbitDepth)] = JsonUtility::ToJson(showOrbitDepth);
   jsonObject[VAR_NAME(seed)] = JsonUtility::ToJson(seed);
+  jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(backgroundColor);
+  jsonObject[VAR_NAME(ambientColor)] = JsonUtility::ToJson(ambientColor);
   return JsonUtility::ToFile(path, jsonObject);
 }
 bool StarSystemScene::FromFile(const char *path) {
@@ -254,6 +315,8 @@ bool StarSystemScene::FromFile(const char *path) {
                         &modelMiniatureSizeRatio);
   JsonUtility::FromJson(jsonObject[VAR_NAME(showOrbitDepth)], &showOrbitDepth);
   JsonUtility::FromJson(jsonObject[VAR_NAME(seed)], &seed);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)], &backgroundColor);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(ambientColor)], &ambientColor);
   return true;
 }
 #pragma endregion
