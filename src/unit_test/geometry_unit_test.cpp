@@ -2,7 +2,7 @@
 #include <raymath.h>
 #include <CppUTest/UtestMacros.h>
 #include <CppUTest/TestHarness.h>
-#include "../utility/geometry.h"
+#include "engine/core/geometry.h"
 
 TEST_GROUP(GeometryTestGroup){};
 

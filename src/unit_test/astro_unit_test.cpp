@@ -1,7 +1,8 @@
 #if !NDEBUG
-#include "../astros/astro_data.hpp"
-#include "../astros/system_model_astro.hpp"
-#include "../generator/generator.hpp"
+
+#include "game/astros/astro_data.hpp"
+#include "game/astros/system_model_astro.hpp"
+#include "game/generator/generator.hpp"
 #include <CppUTest/TestHarness.h>
 #include <CppUTest/UtestMacros.h>
 #include <raylib.h>

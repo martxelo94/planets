@@ -1,12 +1,12 @@
 #include "planetas.h"
 
-#include "definitions.h"
+#include "engine/core/definitions.h"
 #include "assets/asset_library.hpp"
-#include "scenes/scene_manager.hpp"
+#include "game/scenes/scene_manager.hpp"
 #include <raylib.h>
 #include <raymath.h>
 #define RAYGUI_IMPLEMENTATION
-#include "graphics/raygui.h"
+#include "engine/graphics/raygui.h"
 #if !NDEBUG
 #include <CppUTest/CommandLineTestRunner.h>
 #endif

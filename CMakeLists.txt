@@ -7,7 +7,7 @@ find_package(raylib REQUIRED)
 find_package(jsoncpp REQUIRED)
 find_package(CppUTest REQUIRED)
 
-include_directories("CUnit")
+include_directories("CUnit" "src")
 
 file(GLOB_RECURSE SOURCES_C "src/*.c")
 file(GLOB_RECURSE SOURCES_CPP "src/*.cpp")

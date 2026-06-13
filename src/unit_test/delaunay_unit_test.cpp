@@ -1,9 +1,9 @@
 #if !NDEBUG
 
-#include "../generator/delaunay.hpp"
-#include "../generator/spherical_delaunay.hpp"
-#include "../utility/geometry.h"
-#include "../utility/random.hpp"
+#include "game/generator/delaunay.hpp"
+#include "game/generator/spherical_delaunay.hpp"
+#include "engine/core/geometry.h"
+#include "engine/core/random.hpp"
 #include <CppUTest/TestHarness.h>
 #include <algorithm>
 #include <iostream>
