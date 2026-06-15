@@ -8,8 +8,8 @@
 #include <map>
 #include <raylib.h>
 
-#include "../definitions.h"
-#include "../json_utility.hpp"
+#include "engine/defines.hpp"
+#include "engine/core/json_utility.hpp"
 
 #define FN_CALLBACK_COUNT 4
 

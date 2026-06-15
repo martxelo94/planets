@@ -1,6 +1,6 @@
 #include "planetas.h"
 
-#include "engine/core/definitions.h"
+#include "engine/defines.hpp"
 #include "assets/asset_library.hpp"
 #include "game/scenes/scene_manager.hpp"
 #include <raylib.h>

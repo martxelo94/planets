@@ -1,5 +1,5 @@
-#ifndef DEFINITIONS_H
-#define DEFINITIONS_H
+#ifndef DEFINES_HPP
+#define DEFINES_HPP
 
 #define DEBUG_MODE !NDEBUG
 
@@ -13,7 +13,7 @@
 #define RESOURCES_PATH "../../resources/"
 #endif
 
-#if !NDEBUG
+#if DEBUG_MODE
 #if __unix__
 #define RESOURCES_TESTS_PATH "resources_tests/"
 #else

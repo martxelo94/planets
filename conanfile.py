@@ -1,5 +1,7 @@
+import os
 from conan import ConanFile
 from conan.tools.cmake import CMakeToolchain, CMake, cmake_layout, CMakeDeps
+from conan.tools.files import copy
 
 
 class planetasRecipe(ConanFile):
@@ -24,6 +26,10 @@ class planetasRecipe(ConanFile):
         cmake_layout(self)
 
     def generate(self):
+        # make imgui/res copy in project
+        copy(self, "*glfw*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings"), os.path.join(self.source_folder, "bindings"))
+        copy(self, "*opengl3*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings"), os.path.join(self.source_folder, "bindings"))
+
         deps = CMakeDeps(self)
         deps.generate()
         tc = CMakeToolchain(self)
@@ -39,9 +45,15 @@ class planetasRecipe(ConanFile):
         cmake.install()
 
     def requirements(self):
+        self.requires("raylib/[>=6.0 <7]")
         self.requires("cpputest/[>=4.0 <5]")
         self.requires("jsoncpp/[>=1.9.6 <2]")
-        self.requires("raylib/[>=5.5 <6]")
+        self.requires("glm/[>=1.0.1 <2]")
+        self.requires("glfw/[>=3.4 <4]")
+        self.requires("glad/[>=2.0.8 <3]")
+        self.requires("imguizmo/[>=1.83 <2]")
+        self.requires("imgui/[>=1.90.5 <2]")
+
 
     def compatibility(self):
         if self.settings.compiler == "gcc" and self.settings.compiler.version == "15":

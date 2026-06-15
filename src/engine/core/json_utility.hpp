@@ -1,7 +1,8 @@
 #ifndef JSON_UTILITY_HPP
 #define JSON_UTILITY_HPP
 
-#include "definitions.h"
+#include "engine/defines.hpp"
+#include "engine/math/types.hpp"
 #include <array>
 #include <cassert>
 #include <cstdint>
@@ -39,7 +40,7 @@
   bool TYPE::ToFile(const char *path) const {}                                 \
   bool TYPE::FromFile(const char *path) {}
 
-namespace JsonUtility {
+namespace Engine::Core::JsonUtility {
 #pragma region ToJson
 
 template <typename T> inline Json::Value ToJson(const T &object) {
@@ -57,7 +58,7 @@ template <typename T, typename A = std::allocator<T>>
 Json::Value ToJson(const std::vector<T, A> &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.resize(object.size());
-  for (int i = 0; i < object.size(); ++i) {
+  for (int i = 0; i < (int)object.size(); ++i) {
     jsonObject[i] = Json::Value(ToJson(object[i]));
   }
   return jsonObject;
@@ -66,7 +67,7 @@ template <typename T, size_t N>
 Json::Value ToJson(const std::array<T, N> &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.resize(object.size());
-  for (int i = 0; i < object.size(); ++i) {
+  for (int i = 0; i < (int)object.size(); ++i) {
     jsonObject[i] = Json::Value(ToJson(object[i]));
   }
   return jsonObject;
@@ -108,13 +109,13 @@ template <> inline Json::Value ToJson(const double &object) {
 template <> inline Json::Value ToJson(const std::string &object) {
   return Json::Value(object);
 }
-template <> inline Json::Value ToJson(const Vector2 &object) {
+template <> inline Json::Value ToJson(const Math::vec2 &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.append(Json::Value(object.x));
   jsonObject.append(Json::Value(object.y));
   return jsonObject;
 }
-template <> inline Json::Value ToJson(const Vector3 &object) {
+template <> inline Json::Value ToJson(const Math::vec3 &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.append(Json::Value(object.x));
   jsonObject.append(Json::Value(object.y));
