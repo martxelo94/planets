@@ -1,7 +1,7 @@
 #include "color.hpp"
 #include <glad/gl.h>
 
-namespace Engine::Graphics {
+namespace Engine {
 #pragma region COLOR32
 Color32::Color32(uint32_t hexCode)
     : glm::vec<4, uint8_t>({uint8_t((hexCode & 0xFF000000) >> 24),
@@ -26,6 +26,21 @@ void Color32::SetUniformRGB(int location) const {
 void Color32::SetUniformRGBA(int location) const {
   glUniform4f(location, (GLfloat)r, (GLfloat)g, (GLfloat)b, (GLfloat)a);
 }
+
+Json::Value Color32::ToJson() const {
+  Json::Value jsonObject = Json::Value(Json::arrayValue);
+  jsonObject.append(Json::Value((uint32_t)r));
+  jsonObject.append(Json::Value((uint32_t)g));
+  jsonObject.append(Json::Value((uint32_t)b));
+  jsonObject.append(Json::Value((uint32_t)a));
+  return jsonObject;
+}
+void Color32::FromJson(const Json::Value &jsonObject) {
+  r = jsonObject[0].as<Json::UInt>();
+  g = jsonObject[1].as<Json::UInt>();
+  b = jsonObject[2].as<Json::UInt>();
+  a = jsonObject[3].as<Json::UInt>();
+}
 #pragma endregion
 
 #pragma region COLOR Floating
@@ -38,7 +53,7 @@ Color::Color(uint32_t hexCode)
           float(hexCode & 0x000000FF) / float(0x000000FF)) {}
 
 void Color::SetUniformR(int location) const {
-   glUniform1f(location, (GLfloat)r);
+  glUniform1f(location, (GLfloat)r);
 }
 
 void Color::SetUniformRG(int location) const {
@@ -52,5 +67,19 @@ void Color::SetUniformRGB(int location) const {
 void Color::SetUniformRGBA(int location) const {
   glUniform4f(location, (GLfloat)r, (GLfloat)g, (GLfloat)b, (GLfloat)a);
 }
+Json::Value Color::ToJson() const {
+  Json::Value jsonObject = Json::Value(Json::arrayValue);
+  jsonObject.append(Json::Value(r));
+  jsonObject.append(Json::Value(g));
+  jsonObject.append(Json::Value(b));
+  jsonObject.append(Json::Value(a));
+  return jsonObject;
+}
+void Color::FromJson(const Json::Value &jsonObject) {
+  r = jsonObject[0].as<float>();
+  g = jsonObject[1].as<float>();
+  b = jsonObject[2].as<float>();
+  a = jsonObject[3].as<float>();
+}
 #pragma endregion
-} // namespace Engine::Graphics
+} // namespace Engine

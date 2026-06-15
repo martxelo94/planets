@@ -42,6 +42,9 @@ public:
       return true;
     return false;
   }
+  bool Up(unsigned keycode) const{
+    return !Pressed(keycode);
+  }
   bool Released(unsigned keycode) const {
     assert(keycode >= LOW_BOUND);
     assert(keycode <= HIGH_BOUND);

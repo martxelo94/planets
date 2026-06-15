@@ -1,7 +1,9 @@
 #include "keybinds.hpp"
+#include "engine/core/log.hpp"
+#include "keyboard_device.hpp"
+#include "mouse_device.hpp"
 #include <algorithm>
 #include <json/value.h>
-#include <raylib.h>
 #include <stdexcept>
 
 #define PRESSED_CALLBACK_IDX 0
@@ -9,13 +11,19 @@
 #define RELEASED_CALLBACK_IDX 2
 #define UP_CALLBACK_IDX 3
 
-Keybinds keybinds;
-
+namespace Engine {
+  Keybinds keybinds;
+  
 Keybinds::Keybinds()
     : deviceCheckCallbacks(
-          {{{::IsKeyPressed, ::IsKeyDown, ::IsKeyReleased, ::IsKeyUp},
-            {::IsMouseButtonPressed, ::IsMouseButtonDown,
-             ::IsMouseButtonReleased, ::IsMouseButtonUp}}}) {
+          {{{std::bind(&KeyboardDevice::Pressed, &keyboard, std::placeholders::_1),
+             std::bind(&KeyboardDevice::Triggered, &keyboard, std::placeholders::_1),
+             std::bind(&KeyboardDevice::Released, &keyboard, std::placeholders::_1),
+             std::bind(&KeyboardDevice::Up, &keyboard, std::placeholders::_1)},
+            {std::bind(&MouseDevice::Pressed, &mouse, std::placeholders::_1),
+             std::bind(&MouseDevice::Triggered, &mouse, std::placeholders::_1),
+             std::bind(&MouseDevice::Released, &mouse, std::placeholders::_1),
+             std::bind(&MouseDevice::Up, &mouse, std::placeholders::_1)}}}) {
   FromFile(jsonPath.c_str());
 }
 
@@ -43,8 +51,7 @@ bool Keybinds::IsKey(const std::string &keyAction, int callbackIdx) const {
     }
     return anyPass;
   } catch (const std::out_of_range &ex) {
-    TraceLog(LOG_ERROR,
-             TextFormat("'%s' keyAction not defined!", keyAction.c_str()));
+    Log(LOG_ERROR, "'%s' keyAction not defined!", keyAction.c_str());
     return false;
   }
 }
@@ -70,8 +77,8 @@ bool CheckKeyCombinationDuplicates(const std::string &keyAction,
   for (int i = 0; i < keyOptions.size(); ++i) {
     if (keyOptions[i] != keyCombo)
       continue;
-    TraceLog(LOG_ERROR, "KeyCombination already exist for keyAction '%s'",
-             keyAction.c_str());
+    Log(LOG_ERROR, "KeyCombination already exist for keyAction '%s'",
+        keyAction.c_str());
     return false;
   }
   return true;
@@ -83,7 +90,7 @@ bool Keybinds::AddKeyCombination(const std::string &keyAction,
     std::sort(keyComboCopy.begin(), keyComboCopy.end());
     if (std::adjacent_find(keyComboCopy.begin(), keyComboCopy.end()) !=
         keyComboCopy.end()) {
-      TraceLog(LOG_ERROR, "Duplicated Keys found in input KeyCombination");
+      Log(LOG_ERROR, "Duplicated Keys found in input KeyCombination");
       return false;
     }
   }
@@ -124,3 +131,5 @@ bool Keybinds::FromFile(const char *path) {
   }
   return true;
 }
+
+} // namespace Engine

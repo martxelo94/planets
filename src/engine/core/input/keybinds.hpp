@@ -1,35 +1,36 @@
 #ifndef KEYBINDS_HPP
 #define KEYBINDS_HPP
 
-#include <sys/types.h>
-#include <vector>
-#include <string>
 #include <array>
 #include <map>
-#include <raylib.h>
-
-#include "engine/defines.hpp"
+#include <string>
+#include <sys/types.h>
+#include <vector>
+#include <functional>
 #include "engine/core/json_utility.hpp"
+#include "engine/defines.hpp"
 
 #define FN_CALLBACK_COUNT 4
 
+namespace Engine {
+
 class Keybinds {
 public:
-  typedef int KeyType;
+  typedef unsigned KeyType;
   typedef uint8_t DeviceType;
   typedef std::pair<DeviceType, KeyType> DeviceKey;
   typedef std::vector<DeviceKey> KeyCombination;
   typedef std::vector<KeyCombination> KeyOptions;
-  typedef bool (*CheckKeyFn)(KeyType);
+  typedef std::function<bool (KeyType)> CheckKeyFn;
   typedef std::map<std::string, KeyOptions> KeyMap;
 
-  enum InputDevice : DeviceType { KEYBOARD, MOUSE, Count };
+  enum InputDeviceType : DeviceType { KEYBOARD, MOUSE, Count };
 
 private:
   KeyMap keymap;
   const std::string jsonPath = RESOURCES_PATH "json/input/keybinds.json";
   const std::array<std::array<CheckKeyFn, FN_CALLBACK_COUNT>,
-                   InputDevice::Count>
+                   InputDeviceType::Count>
       deviceCheckCallbacks;
 
 public:
@@ -54,6 +55,8 @@ public:
 };
 
 extern Keybinds keybinds;
+
+} // namespace Engine
 
 #undef FN_CALLBACK_COUNT
 
