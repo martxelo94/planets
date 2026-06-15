@@ -81,14 +81,14 @@ public:
 struct MouseDevice
     : public InputDevice<GLFW_MOUSE_BUTTON_1, GLFW_MOUSE_BUTTON_LAST> {
 private:
-  vec2 scrollOffset;     // scroll current offset
-  vec2 prevScrollOffset; // scroll previous offset
-  vec2 scroll;           // Specifies scroll motion respect to previous frame
-  vec2 pos;     // Specifies the mouse position in top-left window coordinates.
-  vec2 prevPos; // Mouse position the previous frame. Used to calculate "move".
-  vec2 move;    // Specifies the mouse movement from the previous frame to the
+  vec2 _scrollOffset;     // scroll current offset
+  vec2 _prevScrollOffset; // scroll previous offset
+  vec2 _scroll;           // Specifies scroll motion respect to previous frame
+  vec2 _pos;     // Specifies the mouse position in top-left window coordinates.
+  vec2 _prevPosition; // Mouse position the previous frame. Used to calculate "move".
+  vec2 _deltaPosition;    // Specifies the mouse movement from the previous frame to the
                 // current frame.
-  bool overWindow =
+  bool _isOverWindow =
       false; // Specifies whether the mouse is inside the window or not.
 public:
   void init();
@@ -98,7 +98,7 @@ public:
   inline const vec2 &getPos() const { return pos; }
   inline const vec2 &getMove() const { return move; }
   inline const vec2 &getScroll() const { return scroll; }
-  inline bool isOverWindow() const { return overWindow; }
+  inline bool isOverWindow() const { return _isOverWindow; }
   // return ray in NDC space
   Ray ray_cast() const;
 
@@ -123,13 +123,13 @@ extern MouseDevice mouse;       // TODO: make singleton
 // CALLBACK functions
 void keyboard_callback(GLFWwindow *window, int key, int scancode, int action,
                        int mods);
-void mouse_callback(GLFWwindow *window, int button, int action, int mods);
+void ButtonsCallback(GLFWwindow *window, int button, int action, int mods);
 // handle mouse position; top-left coordinate relative
-void mouse_move_callback(GLFWwindow *window, double xpos, double ypos);
+void MoveCallback(GLFWwindow *window, double xpos, double ypos);
 // handle mouse enter/leave window area
-void mouse_over_callback(GLFWwindow *window, int entered);
+void WindowHoveredCallback(GLFWwindow *window, int entered);
 // handle mouse scroll wheel
-void mouse_scroll_callback(GLFWwindow *window, double xoffset, double yoffset);
+void ScrollCallback(GLFWwindow *window, double xoffset, double yoffset);
 // handle move window event
 void window_move_callback(GLFWwindow *window, int xoffset, int yoffset);
 

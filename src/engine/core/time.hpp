@@ -1,36 +1,48 @@
 #ifndef TIME_HPP
 #define TIME_HPP
 
-struct Time
-{
-	//public set
-	u32 fps = DEFAULT_FPS;					// desired frames per second
-	float time_scale = 1.f;					// time scale of the app
-	bool is_controlled_frame_rate = true;	// cap frame rate
+#include <cstdint>
+
+#define DEFAULT_FPS 60
+
+namespace Engine {
+struct Time {
+  // public set
+  float timeScale = 1.f;             // time scale of the app
+  bool isControlledFrameRate = true; // cap frame rate
 
 private:
-	float m_delta_time = 0.f;			// frame_time * time_scale
-	double m_frame_rate = 0.0;			// application's frame rate
-	double m_frame_time = 0.0;			// times took the last frame
-	double m_frame_start_time = 0.0;	// time at the start of the frame
-	double m_time_count = 0.0;			// time since launch
-	u64 m_frame_count = 0;				// frames since launch
+  float _deltaTime = 0.f; // frame_time * time_scale
+  uint32_t _targetFrameRate = DEFAULT_FPS; // desired frames per second
+  double _targetFrameTime;
+  double _frameRate = 0.0;                 // application's frame rate
+  double _frameTime = 0.0;                 // times took the last frame
+  double _frameStartTime = 0.0;            // time at the start of the frame
+  double _time = 0.0;                      // time since launch
+  double _realTime = 0.0;					// unscaled time since launch
+  uint64_t _frames = 0;                    // frames since launch
 
 public:
-	void reset();			// reset every time data (except settable variables)
-	void start_frame();
-	void end_frame();
+  void Reset(); // reset every time data (except settable variables)
+  void StartFrame();
+  void EndFrame();
 
-	// gettors 
-	const float & delta_time = m_delta_time;
-	const double & frame_rate = m_frame_rate;
-	const double & frame_time = m_frame_time;
-	const double & time_count = m_time_count;
-	const u64 & frame_count = m_frame_count;	// (is this good practice?)
+  void SetTargetFrameRate(uint32_t frameRate);
 
+  // gettors
+  const float &deltaTime = _deltaTime; // delta time in seconds
+  const uint32_t &targetFrameRate = _targetFrameRate; // desired frames per second
+  const double &targetFrameTime = _targetFrameTime;
+  const double &frameRate = _frameRate;
+  const double &frameTime = _frameTime;
+  const double &time = _time;                   // time in seconds
+  const double & realTime = _realTime;					// unscaled time since launch in seconds
+  const uint64_t &frames = _frames;             // (is this good practice?)
 };
 
 // Frame Rate Controller
-extern Time frc;		// TODO: make singleton
+extern Time time; // TODO: make singleton
+
+} // namespace Engine
 
 #endif

@@ -4,11 +4,12 @@
 #include <bitset>
 #include <cassert>
 
-namespace Engine{
-    template <unsigned LOW_BOUND, unsigned HIGH_BOUND> struct InputDevice {
-protected:
-enum class KeyState : bool { up = false, triggered = true };
+namespace Engine {
+template <unsigned LOW_BOUND, unsigned HIGH_BOUND> class InputDevice {
+public:
+  enum KeyState : bool { up = false, triggered = true };
 
+protected:
   std::bitset<HIGH_BOUND - LOW_BOUND> devicePrev;
   std::bitset<HIGH_BOUND - LOW_BOUND> deviceCurr;
   inline void set(unsigned vr_keycode, KeyState val) {
@@ -49,11 +50,8 @@ public:
       return true;
     return false;
   }
-
-  friend void keyboard_callback(GLFWwindow *window, int key, int scancode,
-                                int action, int mods);
 };
 
-}
+} // namespace Engine
 
 #endif

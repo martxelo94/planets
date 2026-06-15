@@ -1,6 +1,6 @@
 #include "ray_2d.hpp"
 
-namespace Engine::Math {
+namespace Engine {
 
 bool Ray2D::Intersection(const Ray2D &other, vec2 *intersectionPoint) const {
   const float det0 =
