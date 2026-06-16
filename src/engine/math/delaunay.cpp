@@ -2,20 +2,20 @@
 #include "engine/core/json_utility.hpp"
 #include "engine/core/log.hpp"
 #include "engine/defines.hpp"
-#include "engine/math/circle.hpp"
-#include "engine/math/geometry.hpp"
-#include "engine/math/line_segment_2d.hpp"
-#include "engine/math/triangle_2d.hpp"
+#include "circle.hpp"
+#include "geometry.hpp"
+#include "line_segment_2d.hpp"
+#include "triangle_2d.hpp"
 #include <algorithm>
-// #include <bits/types/error_t.h>
 #include <cassert>
 #include <climits>
-#include <iostream>
 #include <limits>
 #include <numeric>
 #include <vector>
 
 #define CONTENTION_POINT_COUNT 4
+
+namespace Engine::Math{
 
 #pragma region CONSTRUCTOR
 
@@ -201,7 +201,7 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
 
   std::sort(quadPoints.begin(), quadPoints.end(),
             DistanceComparator(points, pointIdx));
-  Math::Circle circle = Math::Circle::Circumcircle(
+  Circle circle = Circle::Circumcircle(
       points[pointIdx], points[pointA], points[pointB]);
 
   if (circle.radius2 == -1) {
@@ -247,9 +247,9 @@ std::vector<Delaunay::IndexType> Delaunay::SortByDistance(IndexType pointIdx) {
 }
 void SortTriangleCCW(std::array<vec2, 3> &triangle) {
   vec2 averagePoint =
-      Math::ComputeAveragePoint(triangle.data(), triangle.size());
+      ComputeAveragePoint(triangle.data(), triangle.size());
   auto comp = [averagePoint](const vec2 &a, const vec2 &b) -> bool {
-    Math::LineSegment2D line{averagePoint, a};
+    LineSegment2D line{averagePoint, a};
     return line.IsAtLeftSide(b);
   };
   std::sort(triangle.begin(), triangle.end(), comp);
@@ -259,7 +259,7 @@ Delaunay::TriangleIndexType
 Delaunay::GetEnclosingTriangle(IndexType pointIdx, IndexType closestIdx) {
   const VectorIndexType &closestEdges = data.edges[closestIdx];
   vec2 p = points[pointIdx];
-  Math::Triangle2D triangle;
+  Triangle2D triangle;
   triangle.p[0] = points[closestIdx];
   for (int i = 0; i < closestEdges.size(); ++i) {
     IndexType bIdx = closestEdges[i];
@@ -325,7 +325,7 @@ void Delaunay::RemoveContentionPoints() {
         IndexType idx_k = potentialHull[k];
         vec2 c = points[idx_k];
         // circumcircle check
-        Math::Circle circle = Math::Circle::Circumcircle(a, b, c);
+        Circle circle = Circle::Circumcircle(a, b, c);
         bool valid = false;
         for (int l = 0; l < points.size() - CONTENTION_POINT_COUNT; ++l) {
           if (l == idx_i)
@@ -495,16 +495,16 @@ Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
 #else
     assert((iEdges.size() >= 2));
 #endif
-    Math::LineSegment2D line{points[iEdges.back()], points[iEdges.front()]};
+    LineSegment2D line{points[iEdges.back()], points[iEdges.front()]};
     if (line.IsAtLeftSide(points[i])) {
-      ::AddPointIdxToAdjacencyMap(i, edges[i].back(), edges[i].front(),
+      AddPointIdxToAdjacencyMap(i, edges[i].back(), edges[i].front(),
                                   edgeAdjacency);
     }
     for (int j = 0; j < edges[i].size() - 1; ++j) {
       line = {points[iEdges[j]], points[iEdges[j + 1]]};
       if (!line.IsAtLeftSide(points[i]))
         continue;
-      ::AddPointIdxToAdjacencyMap(i, edges[i][j], edges[i][j + 1],
+      AddPointIdxToAdjacencyMap(i, edges[i][j], edges[i][j + 1],
                                   edgeAdjacency);
     }
   }
@@ -560,7 +560,7 @@ bool Delaunay::SanityChecks() {
 }
 bool Delaunay::IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,
                                 const VectorIndexType &subset) const {
-  Math::LineSegment2D line = {points[a], points[b]};
+  LineSegment2D line = {points[a], points[b]};
   for (int i = 0; i < subset.size(); ++i) {
     if (subset[i] == exclude)
       continue;
@@ -573,12 +573,12 @@ bool Delaunay::IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,
 Delaunay::LongIndexType Delaunay::CheckLineOverlap(IndexType i0, IndexType i1,
                                                    IndexType i2,
                                                    IndexType i3) const {
-  const Math::LineSegment2D l0 = {points[i0], points[i1]};
-  const Math::LineSegment2D l1 = {points[i2], points[i3]};
+  const LineSegment2D l0 = {points[i0], points[i1]};
+  const LineSegment2D l1 = {points[i2], points[i3]};
   const float l0Dist2 = glm::distance2(l0.start, l0.end);
   const float l1Dist2 = glm::distance2(l1.start, l1.end);
-  const Math::LineSegment2D *longSegment = &l0;
-  const Math::LineSegment2D *shortSegment = &l1;
+  const LineSegment2D *longSegment = &l0;
+  const LineSegment2D *shortSegment = &l1;
   IndexType longIdx0 = i0, longIdx1 = i1;
   if (l0Dist2 < l1Dist2) {
     longSegment = &l1;
@@ -605,7 +605,7 @@ Delaunay::LongIndexType Delaunay::CheckLineOverlap(IndexType i0, IndexType i1,
 }
 bool Delaunay::CheckCoCircularity(IndexType i0, IndexType i1, IndexType i2,
                                   IndexType i3) const {
-  Math::Circle circle = Math::Circle::Circumcircle(points[i0], points[i1], points[i2]);
+  Circle circle = Circle::Circumcircle(points[i0], points[i1], points[i2]);
   if (circle.radius2 != -1) {
     // at this assume it is cocircular
     const float dist2 = glm::distance2(circle.center, points[i3]);
@@ -613,7 +613,7 @@ bool Delaunay::CheckCoCircularity(IndexType i0, IndexType i1, IndexType i2,
       return false;
     return true;
   }
-  circle = Math::Circle::Circumcircle(points[i0], points[i1], points[i3]);
+  circle = Circle::Circumcircle(points[i0], points[i1], points[i3]);
   if (circle.radius2 != -1) {
     // at this assume it is cocircular
     const float dist2 = glm::distance2(circle.center, points[i2]);
@@ -688,8 +688,8 @@ Delaunay::GetIntersectingEdgeIndexPairs(
         continue;
       if (i1 == i3)
         continue;
-      Math::LineSegment2D l0 = {points[i0], points[i1]};
-      Math::LineSegment2D l1 = {points[i2], points[i3]};
+      LineSegment2D l0 = {points[i0], points[i1]};
+      LineSegment2D l1 = {points[i2], points[i3]};
       vec2 intersection;
       bool result = l0.Intersection(l1, &intersection);
       if (!result)
@@ -718,8 +718,8 @@ Delaunay::GetIntersectingEdgeIndexPairs() const {
         continue;
       if (i1 == i3)
         continue;
-      Math::LineSegment2D l0 = {points[i0], points[i1]};
-      Math::LineSegment2D l1 = {points[i2], points[i3]};
+      LineSegment2D l0 = {points[i0], points[i1]};
+      LineSegment2D l1 = {points[i2], points[i3]};
       vec2 intersection;
       bool result = l0.Intersection(l1, &intersection);
       if (!result)
@@ -783,3 +783,4 @@ bool Delaunay::ToFile() const {
 }
 
 #pragma endregion
+}

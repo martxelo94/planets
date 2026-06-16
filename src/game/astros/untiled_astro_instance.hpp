@@ -2,12 +2,11 @@
 #define UNTILED_ASTRO_INSTANCE_HPP
 
 #include "astro_instance.hpp"
-#include <raylib.h>
 
-namespace TP {
+namespace Game {
 class UntiledAstroInstance : public AstroInstance {
-  Mesh mesh;
-  Material material;
+  // Mesh mesh;
+  // Material material;
 
 public:
   float size = 1.0f;

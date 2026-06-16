@@ -4,7 +4,7 @@
 #include "engine/core/json_utility.hpp"
 #include "engine/core/range.hpp"
 #include "engine/core/animation_curve.hpp"
-#include "../astros/astro_type.hpp"
+#include "game/astros/astro_type.hpp"
 
 #include <array>
 #include <string>
@@ -12,7 +12,7 @@
 
 using namespace Engine;
 
-namespace TP
+namespace Game
 {
   class StarSystemConfig
   {

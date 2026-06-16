@@ -6,10 +6,10 @@
 #include <string>
 #include <vector>
 
-#include "engine/math/types.hpp"
 #include "engine/core/json_utility.hpp"
+#include "types.hpp"
 
-using namespace Engine;
+namespace Engine::Math {
 
 class Delaunay {
 #pragma region DATA
@@ -42,8 +42,7 @@ private:
   struct DistanceComparator {
     const std::vector<vec2> &points;
     const vec2 p;
-    DistanceComparator(const std::vector<vec2> &points,
-                       IndexType refPointIdx);
+    DistanceComparator(const std::vector<vec2> &points, IndexType refPointIdx);
     bool operator()(IndexType a, IndexType b) const;
   };
   struct AngleComparator {
@@ -73,7 +72,8 @@ public:
   bool Incremental();
 
 protected:
-bool HasEdge(IndexType pointA, IndexType pointB) const;
+  bool HasEdge(IndexType pointA, IndexType pointB) const;
+
 private:
   bool AddEdge(IndexType pointA, IndexType pointB);
   void RemoveEdge(IndexType pointA, IndexType pointB);
@@ -112,17 +112,18 @@ private:
   bool IsConvexHullEdge(IndexType a, IndexType b, IndexType exclude,
                         const VectorIndexType &subset) const;
   LongIndexType CheckLineOverlap(IndexType i0, IndexType i1, IndexType i2,
-                                       IndexType i3) const;
+                                 IndexType i3) const;
   bool CheckCoCircularity(IndexType i0, IndexType i1, IndexType i2,
                           IndexType i3) const;
-  void FixConflictingEdges(
-      const std::vector<std::pair<LongIndexType, LongIndexType>>
-          &intersectingEdges);
+  void
+  FixConflictingEdges(const std::vector<std::pair<LongIndexType, LongIndexType>>
+                          &intersectingEdges);
 
 public:
   VectorLongIndexType GetLongIndexEdges() const;
   std::vector<std::pair<LongIndexType, LongIndexType>>
-  GetIntersectingEdgeIndexPairs(const VectorLongIndexType& longIndexEdges) const;
+  GetIntersectingEdgeIndexPairs(
+      const VectorLongIndexType &longIndexEdges) const;
   std::vector<std::pair<LongIndexType, LongIndexType>>
   GetIntersectingEdgeIndexPairs() const;
   static LongIndexType MakeLongIndexType(IndexType a, IndexType b);
@@ -140,4 +141,6 @@ public:
   bool ToFile() const;
 #pragma endregion
 };
+
+} // namespace Engine
 #endif

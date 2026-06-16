@@ -1,7 +1,7 @@
 #include "star_system_config.hpp"
 #include "engine/defines.hpp"
 
-namespace TP {
+namespace Game {
 
 float StarSystemConfig::GetRandomMainAstroMassFromRange() const {
   return mainAstroMassRange.GetRandomValue();

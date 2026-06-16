@@ -1,24 +1,25 @@
 #ifndef STAR_SYSTEM_SCENE_HPP
 #define STAR_SYSTEM_SCENE_HPP
 
-#include "../astros/astro_data.hpp"
-#include "../astros/system_model_astro.hpp"
-#include "../astros/untiled_astro_instance.hpp"
-#include "../camera/camera_controller.hpp"
+#include "game/astros/astro_data.hpp"
+#include "game/astros/system_model_astro.hpp"
+#include "game/astros/untiled_astro_instance.hpp"
+#include "game/camera/camera_controller.hpp"
 #include "scene.hpp"
-#include "engine/graphics/rlights.h"
+#include "engine/defines.hpp"
+#include "engine/math/types.hpp"
 #include <vector>
 
-namespace TP {
+namespace Game {
 class StarSystemScene : public Scene {
   AstroData astroData;
   std::vector<UntiledAstroInstance> astroInstances;
   std::vector<SystemModelAstro> systemModelAstros;
   SystemModelAstro *mainAstro = nullptr;
-  Vector3 focusedAstroMovement = {0, 0, 0};
+  vec3 focusedAstroMovement = {0, 0, 0};
   const SystemModelAstro *prevFocusedAstro = nullptr;
   const SystemModelAstro *focusedAstro = nullptr;
-  Camera camera;
+  Camera3D camera;
   CameraController cameraController = CameraController(camera);
   float sizeLogaritmicScale = 10;
   float distanceLogaritmicScale = 10;

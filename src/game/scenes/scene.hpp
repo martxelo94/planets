@@ -4,7 +4,7 @@
 
 struct Rectangle;
 
-namespace TP {
+namespace Game {
 class Scene {
 public:
   Scene() = default;
@@ -15,6 +15,6 @@ public:
   virtual void Draw() = 0;
   virtual void DrawGui(const Rectangle &rect) = 0;
 };
-} // namespace TP
+} // namespace Game
 
 #endif

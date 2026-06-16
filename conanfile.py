@@ -45,7 +45,6 @@ class planetasRecipe(ConanFile):
         cmake.install()
 
     def requirements(self):
-        self.requires("raylib/[>=6.0 <7]")
         self.requires("cpputest/[>=4.0 <5]")
         self.requires("jsoncpp/[>=1.9.6 <2]")
         self.requires("glm/[>=1.0.1 <2]")

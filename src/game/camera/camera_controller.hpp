@@ -2,10 +2,8 @@
 #define CAMERA_CONTROLLER_HPP
 
 #include "engine/core/json_utility.hpp"
-
-#include <raylib.h>
-#include <raymath.h>
-#include <sys/types.h>
+#include "engine/math/types.hpp"
+#include "engine/graphics/camera_3d.hpp"
 
 #define CAM_UP "cam.w"
 #define CAM_DOWN "cam.s"
@@ -15,7 +13,9 @@
 #define CAM_ZOOM_OUT "cam.zout"
 #define CAM_FAST_MODE "cam.fast"
 
-namespace TP
+using namespace Engine;
+
+namespace Game
 {
   class CameraController
   {
@@ -31,7 +31,7 @@ namespace TP
     Mode mode;
 
     // Orbit speed
-    Vector3 orbitAxisSpeed = Vector3Ones;
+    vec3 orbitAxisSpeed = {1,1,1};
     // Zoom
     float zoomSpeed = 1.0f;
     float minZoom = 1.0f, maxZoom = 100.0f;
@@ -40,7 +40,7 @@ namespace TP
     bool fastMode = false;
 
   public:
-    CameraController(Camera &camera);
+    CameraController(Camera3D &camera);
     void Update();
     static void SetDefaultKeybinds();
 

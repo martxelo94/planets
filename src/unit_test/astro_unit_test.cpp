@@ -1,13 +1,14 @@
 #if !NDEBUG
 
 #include "game/astros/astro_data.hpp"
-#include "game/astros/system_model_astro.hpp"
 #include "game/generator/generator.hpp"
+#include "engine/defines.hpp"
+#include "engine/core/log.hpp"
 #include <CppUTest/TestHarness.h>
 #include <CppUTest/UtestMacros.h>
-#include <raylib.h>
 
-using namespace TP;
+using namespace Engine;
+using namespace Game;
 
 TEST_GROUP(AstroTestGroup){};
 

@@ -1,6 +1,6 @@
 #include "astro_type.hpp"
 
-namespace TP
+namespace Game
 {
     const char *const nameAstroType[AstroType::Count] = {
         "ROCKY_PLANET",

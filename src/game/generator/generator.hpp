@@ -12,7 +12,7 @@
 
 using namespace Engine;
 
-namespace TP {
+namespace Game {
 class Generator {
 public:
   StarSystemConfig config;

@@ -1,23 +1,24 @@
 #if !NDEBUG
 
-#include "game/generator/delaunay.hpp"
-#include "game/generator/spherical_delaunay.hpp"
-#include "engine/core/geometry.h"
+#include "engine/core/log.hpp"
 #include "engine/core/random.hpp"
+#include "engine/defines.hpp"
+#include "engine/math/delaunay.hpp"
+#include "engine/math/spherical_delaunay.hpp"
 #include <CppUTest/TestHarness.h>
-#include <algorithm>
 #include <iostream>
-#include <raylib.h>
-#include <raymath.h>
 #include <vector>
 
 #define MAX_POINTS_TEST 100
 #define TAKE_SCREENSHOT 0
 
+using namespace Engine;
+using namespace Engine::Math;
+
 #pragma region UTILITY
 
 #if TAKE_SCREENSHOT
-void StartWindow(Vector2 windowSize) {
+void StartWindow(vec2 windowSize) {
   SetTraceLogLevel(LOG_NONE);
   InitWindow(windowSize.x, windowSize.y, "Screenshot");
   SetTargetFPS(60);
@@ -29,23 +30,23 @@ void EndWindow() {
   SetTraceLogLevel(LOG_ALL);
 }
 void DrawLines(const std::vector<Delaunay::LongIndexType> &edges,
-               const std::vector<Vector2> &points, float scale,
-               Vector2 windowSize, Color color) {
+               const std::vector<vec2> &points, float scale, vec2 windowSize,
+               Color color) {
   for (int i = 0; i < edges.size(); ++i) {
     Delaunay::IndexType i0, i1;
     Delaunay::SplitLongIndexType(edges[i], &i0, &i1);
-    Vector2 p0 = points[i0] * scale;
+    vec2 p0 = points[i0] * scale;
     p0.x += windowSize.x * 0.5f;
     p0.y = windowSize.y * 0.5f - p0.y;
-    Vector2 p1 = points[i1] * scale;
+    vec2 p1 = points[i1] * scale;
     p1.x += windowSize.x * 0.5f;
     p1.y = windowSize.y * 0.5f - p1.y;
     DrawLine(p0.x, p0.y, p1.x, p1.y, color);
-    Vector2 mid = Vector2Lerp(p0, p1, 0.5f);
+    vec2 mid = vec2Lerp(p0, p1, 0.5f);
     DrawText(TextFormat("(%i,%i)", i0, i1), mid.x, mid.y, 10, DARKBLUE);
   }
   for (int i = 0; i < points.size(); ++i) {
-    Vector2 p0 = points[i] * scale;
+    vec2 p0 = points[i] * scale;
     p0.x += windowSize.x * 0.5f;
     p0.y = windowSize.y * 0.5f - p0.y;
     DrawCircle(p0.x, p0.y, 5, BLUE);
@@ -71,7 +72,7 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
 #if TAKE_SCREENSHOT
   // TAKE SCREENSHOT
   {
-    const Vector2 windowSize = {1080, 1080};
+    const vec2 windowSize = {1080, 1080};
     StartWindow(windowSize);
     while (!WindowShouldClose()) {
       // if (IsKeyPressed(KEY_S)){
@@ -90,8 +91,8 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
   }
 #endif
   if (!intersectingEdges.empty()) {
-    TraceLog(LOG_ERROR, "Delaunay triangulation wrong for %i points:",
-             delaunay.GetPoints().size());
+    Engine::log(Log::ERROR, "Delaunay triangulation wrong for %i points:",
+                delaunay.GetPoints().size());
     for (int i = 0; i < intersectingEdgePairs.size(); ++i) {
       Delaunay::IndexType i0, i1, i2, i3;
       Delaunay::SplitLongIndexType(intersectingEdgePairs[i].first, &i0, &i1);
@@ -112,14 +113,14 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
 TEST_GROUP(DelaunayTestGroup){};
 
 TEST(DelaunayTestGroup, FailTooFewPoints) {
-  std::vector<Vector2> points = {{0, 0}, {1, 1}};
+  std::vector<vec2> points = {{0, 0}, {1, 1}};
   Delaunay delaunay = Delaunay(points);
   // must fail
   bool result = delaunay.Incremental();
   CHECK(!result);
 }
 TEST(DelaunayTestGroup, FailDegenerateTriangle) {
-  std::vector<Vector2> points = {{-1, 0}, {0, 0}, {1, 0}};
+  std::vector<vec2> points = {{-1, 0}, {0, 0}, {1, 0}};
   Delaunay delaunay = Delaunay(points);
   // must fail
   bool result = delaunay.Incremental();
@@ -127,7 +128,7 @@ TEST(DelaunayTestGroup, FailDegenerateTriangle) {
 }
 
 TEST(DelaunayTestGroup, TriangulateOneTriangle) {
-  std::vector<Vector2> points = {{-1, 0}, {1, 0}, {0, sqrt(4.0f - 1)}};
+  std::vector<vec2> points = {{-1, 0}, {1, 0}, {0, sqrt(4.0f - 1)}};
   Delaunay delaunay = Delaunay(points);
   bool result = delaunay.Incremental();
   CHECK(result);
@@ -137,7 +138,7 @@ TEST(DelaunayTestGroup, TriangulateOneTriangle) {
 }
 
 TEST(DelaunayTestGroup, TriangulateSquare) {
-  std::vector<Vector2> points = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+  std::vector<vec2> points = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
   Delaunay delaunay = Delaunay(points);
   bool result = delaunay.Incremental();
   CHECK(result);
@@ -147,7 +148,7 @@ TEST(DelaunayTestGroup, TriangulateSquare) {
 
 TEST(DelaunayTestGroup, InsertPointOnEdge) {
 
-  std::vector<Vector2> points = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+  std::vector<vec2> points = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
   points.push_back({0, 1});
   Delaunay delaunay = Delaunay(points);
   bool result = delaunay.Incremental();
@@ -157,8 +158,8 @@ TEST(DelaunayTestGroup, InsertPointOnEdge) {
 }
 TEST(DelaunayTestGroup, PointsInALine) {
 
-  std::vector<Vector2> points = {{0, -1}, {-2, 0}, {-1, 0},
-                                 {0, 0},  {1, 0},  {2, 0}};
+  std::vector<vec2> points = {{0, -1}, {-2, 0}, {-1, 0},
+                              {0, 0},  {1, 0},  {2, 0}};
   Delaunay delaunay = Delaunay(points);
   bool result = delaunay.Incremental();
   CHECK(result);
@@ -172,11 +173,11 @@ TEST(DelaunayTestGroup, PointsInALine) {
     const float minBound = -bounds;                                            \
     const float maxBound = bounds;                                             \
     SetRandomSeed(pointCount);                                                 \
-    std::vector<Vector2> points;                                               \
+    std::vector<vec2> points;                                                  \
     points.resize(pointCount);                                                 \
     for (int i = 0; i < points.size(); ++i)                                    \
-      points[i] = Vector2{GetRandomValue(minBound, maxBound),                  \
-                          GetRandomValue(minBound, maxBound)};                 \
+      points[i] = vec2{GetRandomValue(minBound, maxBound),                     \
+                       GetRandomValue(minBound, maxBound)};                    \
     Delaunay delaunay = Delaunay(points);                                      \
     bool result = delaunay.Incremental();                                      \
     CHECK(result);                                                             \
@@ -184,7 +185,7 @@ TEST(DelaunayTestGroup, PointsInALine) {
         delaunay, scale, "TriangulateRandomPoints" #point_count ".jpg");       \
     CHECK(result);                                                             \
   }
-  
+
 #if MAX_POINTS_TEST >= 10
 TEST(DelaunayTestGroup, TriangulateRandomPoints10)
 #else
@@ -217,7 +218,7 @@ TRIANGULATE_RANDOM_POINTS_BODY(10000, 100, 5)
   {                                                                            \
     const int pointCount = point_count;                                        \
     const float radius = 100;                                                  \
-    std::vector<Vector3> points;                                               \
+    std::vector<vec3> points;                                                  \
     Json::Value json = JsonUtility::FromFile(                                  \
         RESOURCES_PATH "planet_data/" #point_count                             \
                        "_tiles/points_" #point_count ".json");                 \
@@ -227,10 +228,10 @@ TRIANGULATE_RANDOM_POINTS_BODY(10000, 100, 5)
       SetRandomSeed(pointCount);                                               \
       points.resize(pointCount);                                               \
       for (int i = 0; i < points.size(); ++i) {                                \
-        Vector3 v =                                                            \
-            Vector3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),  \
-                    GetRandomValue(-1.0f, 1.0f)};                              \
-        points[i] = Vector3Normalize(v) * radius;                              \
+        vec3 v =                                                               \
+            vec3{GetRandomValue(-1.0f, 1.0f), GetRandomValue(-1.0f, 1.0f),     \
+                 GetRandomValue(-1.0f, 1.0f)};                                 \
+        points[i] = glm::normalize(v) * radius;                                \
       }                                                                        \
     }                                                                          \
     SphericalDelaunay delaunay = SphericalDelaunay(points);                    \

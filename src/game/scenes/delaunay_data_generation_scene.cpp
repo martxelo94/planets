@@ -1,12 +1,9 @@
 #include "delaunay_data_generation_scene.hpp"
-#include "engine/core/definitions.h"
-#include "game/generator/spherical_delaunay.hpp"
-#include "engine/graphics/raygui.h"
+#include "engine/defines.hpp"
+#include "engine/math/spherical_delaunay.hpp"
 #include <functional>
-#include <json/value.h>
-#include <raylib.h>
 
-namespace TP {
+namespace Game {
 
 #pragma region SCENE
 void DelaunayDataGenerationScene::Initialize() {

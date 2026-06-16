@@ -3,7 +3,7 @@
 
 #include "astro_instance.hpp"
 
-namespace TP {
+namespace Game {
 class TiledAstroInstance : public AstroInstance {
 public:
   using AstroInstance::AstroInstance;

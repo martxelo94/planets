@@ -1,6 +1,6 @@
 #include "tiled_astro_instance.hpp"
 
-namespace TP{
+namespace Game{
 
 void TiledAstroInstance::Generate() {
   // TODO: implement me

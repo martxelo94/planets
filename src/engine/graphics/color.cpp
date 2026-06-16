@@ -9,7 +9,9 @@ Color32::Color32(uint32_t hexCode)
                             uint8_t((hexCode & 0x0000FF00) >> 8),
                             uint8_t(hexCode & 0x000000FF)}) {}
 
-Color32::Color32(const Color &c) : glm::vec<4, uint8_t>(c * (float)0xFF) {}
+Color32::Color32(const Color &c)
+    : glm::vec<4, uint8_t>(c * (float)std::numeric_limits<uint8_t>::max()) {}
+Color32::Color32(const glm::vec<4, uint8_t> &v) : glm::vec<4, uint8_t>(v) {}
 
 void Color32::SetUniformR(int location) const {
   glUniform1f(location, (GLfloat)r);
@@ -41,6 +43,14 @@ void Color32::FromJson(const Json::Value &jsonObject) {
   b = jsonObject[2].as<Json::UInt>();
   a = jsonObject[3].as<Json::UInt>();
 }
+
+  const Color32 Color32::white ({255, 255,255,255});
+  const Color32 Color32::black ({0, 0,0,255});
+  const Color32 Color32::grey ({100, 100,100,255});
+  const Color32 Color32::red ({255, 0,0,255});
+  const Color32 Color32::green ({0, 255,0,255});
+  const Color32 Color32::blue ({0, 0,255,255});
+
 #pragma endregion
 
 #pragma region COLOR Floating
@@ -51,7 +61,12 @@ Color::Color(uint32_t hexCode)
           float((hexCode & 0x00FF0000) >> 16) / float(0x000000FF),
           float((hexCode & 0x0000FF00) >> 8) / float(0x000000FF),
           float(hexCode & 0x000000FF) / float(0x000000FF)) {}
-
+Color::Color(const Color32 &c)
+    : glm::vec<4, float>(float(c.r) / std::numeric_limits<uint8_t>::max(),
+                         float(c.g) / std::numeric_limits<uint8_t>::max(),
+                         float(c.b) / std::numeric_limits<uint8_t>::max(),
+                         float(c.a) / std::numeric_limits<uint8_t>::max()) {}
+Color::Color(const vec4 &v) : glm::vec<4, float>(v) {}
 void Color::SetUniformR(int location) const {
   glUniform1f(location, (GLfloat)r);
 }

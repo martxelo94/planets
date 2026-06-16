@@ -5,6 +5,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtx/norm.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <glm/gtx/quaternion.hpp>
+#include <glm/gtx/transform.hpp>
 
 namespace Engine {
 
@@ -29,6 +31,11 @@ using mat2 = glm::mat2;
 using mat3 = glm::mat3;
 using mat4 = glm::mat4;
 using quat = glm::quat;
+
+const vec2 vec2_zero = {0, 0};
+const vec2 vec2_ones = {1, 1};
+const vec3 vec3_zero = {0,0,0};
+const vec3 vec3_ones = {1,1,1};
 
 } // namespace Engine::Math
 

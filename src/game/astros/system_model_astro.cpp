@@ -1,8 +1,6 @@
 #include "system_model_astro.hpp"
-#include <cmath>
-#include <raymath.h>
 
-namespace TP {
+namespace Game {
 
 SystemModelAstro::SystemModelAstro(UntiledAstroInstance &instance)
     : instance(instance) {
@@ -15,21 +13,21 @@ SystemModelAstro::~SystemModelAstro() {
   //   delete children[i];
 }
 
-Vector2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians,
+vec2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians,
                                      float orbitSpeedRadians, float radius) {
-  Vector2 p = {0, 0};
+  vec2 p = {0, 0};
   float radians = angleOffsetRadians + time * orbitSpeedRadians;
   p.x += radius * cosf(radians);
   p.y += radius * sinf(radians);
   return p;
 }
 
-// Vector3 SystemModelAstro::GetLocalOrbitPosition(float time) const {
+// vec3 SystemModelAstro::GetLocalOrbitPosition(float time) const {
 //   if (parent == nullptr)
-//     return Vector3{0,0,0};
+//     return vec3{0,0,0};
 //   float orbitSpeedRadians = instance.data.orbitSpeed;
 //   float offsetRadians = instance.data.startOffsetOrbitAngleRadians;
-//   Vector2 localPos = ComputeCircularOrbitPosition(
+//   vec2 localPos = ComputeCircularOrbitPosition(
 //       time, offsetRadians, orbitSpeedRadians, modelOrbitRadius);
 //   return {localPos.x, 0.0f, localPos.y};
 //   // TODO: rotate orbitLine
@@ -71,8 +69,8 @@ void SystemModelAstro::SetMiniaturized(bool isMiniaturized) {
   SetBodySize();
 }
 
-Color SystemModelAstro::GetOrbitColor(float orbitRadius) {
-  return WHITE; // TODO
+Color32 SystemModelAstro::GetOrbitColor(float orbitRadius) {
+  return Color32::white; // TODO
 }
 SystemModelAstro *SystemModelAstro::GetChildWithSmallestModelBodySize() const {
   if (children.empty())
@@ -97,26 +95,26 @@ SystemModelAstro *SystemModelAstro::GetChildWithSmallestModelBodySize() const {
 // bool SystemModelAstro::CheckEveryAstroParentingCorrect() {
 //   // TODO: implement me
 // }
-Vector2 SystemModelAstro::GetOrbitLocalPosition2D(float time) const {
+vec2 SystemModelAstro::GetOrbitLocalPosition2D(float time) const {
   return ComputeCircularOrbitPosition(
       time, instance.data.startOffsetOrbitAngleRadians,
       instance.data.orbitSpeed, modelOrbitRadius);
 }
-Vector3 SystemModelAstro::GetOrbitLocalPosition3D(float time) const {
+vec3 SystemModelAstro::GetOrbitLocalPosition3D(float time) const {
   // TODO: apply orbit inclination
-  Vector2 localPos = GetOrbitLocalPosition2D(time);
+  vec2 localPos = GetOrbitLocalPosition2D(time);
   return {localPos.x, 0, localPos.y};
 }
-Vector2 SystemModelAstro::GetOrbitWorldPosition2D(float time) const {
-  Vector2 parentPos = Vector2Zero();
+vec2 SystemModelAstro::GetOrbitWorldPosition2D(float time) const {
+  vec2 parentPos = {0,0};
   if (parent != nullptr)
     parentPos = parent->GetOrbitWorldPosition2D(time);
   return parentPos + GetOrbitLocalPosition2D(time);
 }
 
-Vector3 SystemModelAstro::GetOrbitWorldPosition3D(float time) const {
+vec3 SystemModelAstro::GetOrbitWorldPosition3D(float time) const {
   // TODO: apply orbit inclination
-  Vector2 worldPos = GetOrbitWorldPosition2D(time);
+  vec2 worldPos = GetOrbitWorldPosition2D(time);
   return {worldPos.x, 0, worldPos.y};
 }
 
@@ -176,11 +174,11 @@ void SystemModelAstro::Draw(int treeDepth) const {
 }
 // treeDepth = -1 -> NO DEPTH LIMIT
 void SystemModelAstro::UpdateOrbitPosition(int treeDepth, float time,
-                                           Vector3 parentPos) {
+                                           vec3 parentPos) {
   if (treeDepth == 0)
     return;
-  Vector2 localPos = GetOrbitLocalPosition2D(time);
-  instance.position = parentPos + Vector3{localPos.x, 0, localPos.y};
+  vec2 localPos = GetOrbitLocalPosition2D(time);
+  instance.position = parentPos + vec3{localPos.x, 0, localPos.y};
   for (int i = 0; i < children.size(); ++i)
     children[i]->UpdateOrbitPosition(treeDepth - 1, time, instance.position);
 }
@@ -193,17 +191,17 @@ void SystemModelAstro::DrawOrbitLine(int treeDepth) const {
   }
 }
 void SystemModelAstro::DrawOrbitLine(const SystemModelAstro &astro) const {
-  Vector3 center = instance.position;
+  vec3 center = instance.position;
   int sections = std::max((int)astro.modelOrbitRadius, 12);
-  float step = 2.0f * PI / sections;
+  float step = 2.0f * M_PI / sections;
   float currentStep = astro.instance.data.startOffsetOrbitAngleRadians;
-  Vector3 startPos = center + Vector3{cosf(currentStep), 0, sinf(currentStep)} *
+  vec3 startPos = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
                                   astro.modelOrbitRadius;
   for (int i = 0; i <= sections; ++i) {
     currentStep += step;
-    Vector3 endPos = center + Vector3{cosf(currentStep), 0, sinf(currentStep)} *
+    vec3 endPos = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
                                   astro.modelOrbitRadius;
-    DrawLine3D(startPos, endPos, WHITE);
+    DrawLine3D(startPos, endPos, Color32::white);
     startPos = endPos;
   }
 }

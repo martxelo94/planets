@@ -1,11 +1,12 @@
 #include "spherical_delaunay.hpp"
-#include "delaunay.hpp"
 #include "engine/core/log.hpp"
 #include "engine/defines.hpp"
-#include "engine/math/plane.hpp"
+#include "plane.hpp"
 #include <algorithm>
 #include <numeric>
 #include <glm/gtx/vector_angle.hpp>
+
+namespace Engine::Math{
 
 #pragma region CONSTRUCTOR
 SphericalDelaunay::SphericalDelaunay(const std::vector<vec3> &points3D)
@@ -160,7 +161,7 @@ std::vector<vec2> SphericalDelaunay::StereographicsProjectionFromLastPoint(
 
   float radius = glm::length(points3D.back());
   for (int i = 0; i < points2D.size(); ++i) {
-    vec3 p = points3D[i] * rotProjection;
+    vec3 p = rotProjection * points3D[i];
     // vec3 p = rotProjection * points3D[i]; // TODO: COMPROBAR ORDEN DE ROTACION CORRECTO!!!
     points2D[i] = {p.x / (radius - p.y), p.z / (radius - p.y)};
   }
@@ -192,7 +193,7 @@ void SphericalDelaunay::OrderEdges(IndexType pointIdx) {
 
 std::vector<vec3> SphericalDelaunay::ProjectPointsInPlaneFromPointIdx(
     IndexType pointIdx, vec3 origin, vec3 normal) const {
-  Math::Plane plane(normal, origin);
+  Plane plane(normal, origin);
   std::vector<vec3> projectedPoints;
   projectedPoints.resize(data.edges[pointIdx].size());
   for (int i = 0; i < projectedPoints.size(); ++i) {
@@ -213,3 +214,4 @@ bool SphericalDelaunay::AngleComparator::operator()(IndexType a,
   return angleA < angleB;
 }
 #pragma endregion
+}

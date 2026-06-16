@@ -3,6 +3,8 @@
 
 #include "delaunay.hpp"
 
+namespace Engine::Math {
+
 class SphericalDelaunay : public Delaunay {
 #pragma region DATA
   std::vector<vec3> points3D;
@@ -30,8 +32,8 @@ private:
   void OrderAllEdges();
   void OrderEdges(IndexType pointIdx);
   std::vector<vec3> ProjectPointsInPlaneFromPointIdx(IndexType pointIdx,
-                                                        vec3 origin,
-                                                        vec3 normal) const;
+                                                     vec3 origin,
+                                                     vec3 normal) const;
 
   struct AngleComparator {
     const std::vector<vec3> &points;
@@ -43,5 +45,7 @@ private:
 
 #pragma endregion
 };
+
+} // namespace Engine::Math
 
 #endif

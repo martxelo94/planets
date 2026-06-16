@@ -1,9 +1,8 @@
 #include "generator.hpp"
-#include "engine/core/definitions.h"
-#include "engine/core/geometry.h"
-#include <json/value.h>
+#include "engine/defines.hpp"
+#include "engine/math/geometry.hpp"
 
-namespace TP {
+namespace Game {
 
 Generator generator;
 
@@ -31,10 +30,10 @@ AstroType Generator::GetAstroTypeFromMass(float mass) const {
 }
 
 float Generator::ComputeRadiusFromTileCount(int tileCount) const {
-  return ComputeSphereRadiusFromArea(tileCount * tileArea);
+  return Math::ComputeSphereRadiusFromArea(tileCount * tileArea);
 }
 int Generator::ComputeTileCountFromRadius(float radius) const {
-  return (int)(ComputeSphereArea(radius) / (float)tileArea);
+  return (int)(Math::ComputeSphereArea(radius) / (float)tileArea);
 }
 AstroInstance *Generator::CreateAstroInstance(AstroType type,
                                               const AstroData &data) const {

@@ -1,10 +1,14 @@
 #include "point_sphere_simulation.hpp"
 #include "engine/core/random.hpp"
+#include "engine/core/time.hpp"
+#include "engine/core/input/keyboard_device.hpp"
+#include "engine/core/log.hpp"
+#include "engine/graphics/color.hpp"
 #include "generator.hpp"
 #include <algorithm>
 
 
-namespace TP
+namespace Game
 {
 
   PointSphereSimulation::DistanceComparator::DistanceComparator(
@@ -30,10 +34,10 @@ namespace TP
       return;
     if (points.empty())
       return;
-    if (IsKeyPressed(KEY_SPACE))
+    if (keyboard.Triggered(GLFW_KEY_SPACE))
       isOptimalSeparation = true;
 
-    RepelPointStep(GetFrameTime());
+    RepelPointStep(Engine::time.deltaTime);
     if (isOptimalSeparation || currentIterations >= maxIterations)
       StopSimulation();
     ++currentIterations;
@@ -41,11 +45,11 @@ namespace TP
 
   void PointSphereSimulation::Draw() const
   {
-    DrawSphere(vec3Zeros, radius, DARKGRAY);
-    DrawSphereWires(vec3Zeros, radius, 24, 24, BLACK);
+    DrawSphere(vec3_zero, radius, Color32::grey);
+    DrawSphereWires(vec3_zero, radius, 24, 24, Color32::black);
     for (int i = 0; i < points.size(); ++i)
     {
-      Color c = isOptimalSeparation ? GREEN : RED;
+      Color c = isOptimalSeparation ? Color32::green : Color32::red;
       DrawSphere(points[i], generator.tileArea, c);
     }
   }
@@ -72,10 +76,10 @@ namespace TP
     points.clear();
     points.reserve(pointCount);
     repelForces.clear();
-    repelForces.resize(pointCount, vec3Zeros);
+    repelForces.resize(pointCount, vec3_zero);
     for (int i = 0; i < pointCount; ++i)
     {
-      vec3 p = vec3Normalize({GetRandomValue(-1.0f, 1.0f),
+      vec3 p = glm::normalize(vec3{GetRandomValue(-1.0f, 1.0f),
                                     GetRandomValue(-1.0f, 1.0f),
                                     GetRandomValue(-1.0f, 1.0f)});
       points.push_back(p * radius);
@@ -126,12 +130,12 @@ namespace TP
   {
     for (int i = 0; i < points.size(); ++i)
     {
-      vec3 force = vec3Zeros;
+      vec3 force = vec3_zero;
       for (int j = 0; j < nearPointsToCheck[i].size(); ++j)
       {
         vec3 diff = points[i] - points[nearPointsToCheck[i][j]];
-        float mag2 = vec3LengthSqr(diff);
-        force += vec3Normalize(diff) / mag2;
+        float mag2 = glm::length2(diff);
+        force += glm::normalize(diff) / mag2;
       }
       repelForces[i] = force * repelForce;
     }
@@ -144,13 +148,13 @@ namespace TP
     {
       vec3 pos = points[i];
       points[i] += repelForces[i] * delta;
-      points[i] = vec3Normalize(points[i]) * radius;
+      points[i] = glm::normalize(points[i]) * radius;
       vec3 deltaSeparation = points[i] - pos;
-      float dist2 = vec3LengthSqr(deltaSeparation);
+      float dist2 = glm::length2(deltaSeparation);
       if (dist2 < minimalDeltaSeparation * minimalDeltaSeparation)
         ++minimalMove;
       deltaSeparation = posAtNearPointSorting[i] - points[i];
-      dist2 = vec3LengthSqr(deltaSeparation);
+      dist2 = glm::length2(deltaSeparation);
       if (dist2 > minimalSeparationForSorting * minimalSeparationForSorting)
         SetNearPoints(i);
     }

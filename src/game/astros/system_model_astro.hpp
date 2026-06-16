@@ -1,10 +1,13 @@
 #ifndef SYSTEM_MODEL_ASTRO_HPP
 #define SYSTEM_MODEL_ASTRO_HPP
 
+#include "engine/math/types.hpp"
+#include "engine/graphics/color.hpp"
 #include "untiled_astro_instance.hpp"
 #include <vector>
 
-namespace TP {
+
+namespace Game {
 class SystemModelAstro {
   public:
   UntiledAstroInstance &instance;
@@ -37,22 +40,22 @@ public:
   void SetModelBodySizeMiniaturized(float size);
   void SetBodySize();
   void SetMiniaturized(bool isMiniaturized);
-  Color GetOrbitColor(float orbitRadius);
+  Color32 GetOrbitColor(float orbitRadius);
   
   SystemModelAstro* GetChildWithSmallestModelBodySize() const;
   // void MakeCenterOfSystem();
   // void RepositionOrbits(float time);
   // bool CheckEveryAstroParentingCorrect();
-  Vector2 GetOrbitLocalPosition2D(float time) const;
-  Vector3 GetOrbitLocalPosition3D(float time) const;
-  Vector2 GetOrbitWorldPosition2D(float time) const;
-  Vector3 GetOrbitWorldPosition3D(float time) const;
+  vec2 GetOrbitLocalPosition2D(float time) const;
+  vec3 GetOrbitLocalPosition3D(float time) const;
+  vec2 GetOrbitWorldPosition2D(float time) const;
+  vec3 GetOrbitWorldPosition3D(float time) const;
   std::string GetTreePath() const;
   const SystemModelAstro* FindByPath(const std::string &path, size_t pathSearchPos = 0) const;
   const SystemModelAstro* FindChildByName(const std::string &name) const;
 
   void Draw(int treeDepth) const;
-  void UpdateOrbitPosition(int treeDepth, float time, Vector3 parentPos);
+  void UpdateOrbitPosition(int treeDepth, float time, vec3 parentPos);
   void DrawOrbitLine(int treeDepth) const;
   private:
   void DrawOrbitLine(const SystemModelAstro& astro) const;

@@ -1,9 +1,9 @@
 #include "physics.hpp"
-#include "engine/core/definitions.h"
-#include <json/value.h>
-#include <raymath.h>
+#include "engine/defines.hpp"
 
-namespace TP
+using namespace Engine;
+
+namespace Game
 {
   Physics physics;
 

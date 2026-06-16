@@ -1,13 +1,13 @@
 #ifndef SCENE_MANAGER_HPP
 #define SCENE_MANAGER_HPP
 
+#include "engine/core/json_utility.hpp"
+#include "engine/defines.hpp"
 #include "scene.hpp"
 #include <string>
 #include <vector>
 
-#include "engine/core/json_utility.hpp"
-
-namespace TP {
+namespace Game {
 class SceneManager : public Scene {
 
   enum {
@@ -44,12 +44,12 @@ public:
   void DrawGui(const Rectangle &rect) override;
 #pragma endregion
 private:
-void FreeScene();
+  void FreeScene();
   void SelectScene();
   SceneType GetNextAvailableSceneIndex() const;
 
   JSON_FILE_IO_DECL(SceneManager);
 };
-} // namespace TP
+} // namespace Game
 
 #endif

@@ -2,7 +2,6 @@
 #define ASSET_LIBRARY_HPP
 
 #include <map>
-#include <raylib.h>
 #include <stdexcept>
 #include <string>
 

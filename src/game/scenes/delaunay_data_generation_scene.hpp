@@ -6,7 +6,8 @@
 #include "game/camera/camera_controller.hpp"
 #include "scene.hpp"
 #include <string>
-namespace TP {
+
+namespace Game {
 
 class DelaunayDataGenerationScene : public Scene {
   PointSphereSimulation pointSphereSimulation;

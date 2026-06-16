@@ -1,17 +1,18 @@
 #include "star_system_scene.hpp"
 #include "assets/asset_library.hpp"
-#include "engine/core/definitions.h"
 #include "game/generator/generator.hpp"
 #include "engine/core/input/keybinds.hpp"
+#include "engine/core/input/keyboard_device.hpp"
+#include "engine/core/time.hpp"
+#include "engine/core/log.hpp"
 #include <algorithm>
-#include <raymath.h>
 
 #define SELECT_PARENT_ASTRO "sel.up"
 #define SELECT_CHILD_ASTRO "sel.down"
 #define SELECT_NEXT_SIBLING "sel.right"
 #define SELECT_PREV_SIBLING "sel.left"
 
-namespace TP {
+namespace Game {
 
 #pragma region SCENE
 void StarSystemScene::Initialize() {
@@ -20,34 +21,34 @@ void StarSystemScene::Initialize() {
   if (!keybinds.HasAction(SELECT_PARENT_ASTRO)) {
     keybinds.AddKeyCombination(
         SELECT_PARENT_ASTRO,
-        {{Keybinds::InputDevice::KEYBOARD, KEY_LEFT_CONTROL},
-         {Keybinds::InputDevice::KEYBOARD, KEY_UP}});
+        {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
+         {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_UP}});
     keybinds.AddKeyCombination(SELECT_PARENT_ASTRO,
-                               {{Keybinds::InputDevice::KEYBOARD, KEY_I}});
+                               {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_I}});
   }
   if (!keybinds.HasAction(SELECT_CHILD_ASTRO)) {
     keybinds.AddKeyCombination(
         SELECT_CHILD_ASTRO,
-        {{Keybinds::InputDevice::KEYBOARD, KEY_LEFT_CONTROL},
-         {Keybinds::InputDevice::KEYBOARD, KEY_DOWN}});
+        {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
+         {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_DOWN}});
     keybinds.AddKeyCombination(SELECT_CHILD_ASTRO,
-                               {{Keybinds::InputDevice::KEYBOARD, KEY_K}});
+                               {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_K}});
   }
   if (!keybinds.HasAction(SELECT_NEXT_SIBLING)) {
     keybinds.AddKeyCombination(
         SELECT_NEXT_SIBLING,
-        {{Keybinds::InputDevice::KEYBOARD, KEY_LEFT_CONTROL},
-         {Keybinds::InputDevice::KEYBOARD, KEY_RIGHT}});
+        {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
+         {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_RIGHT}});
     keybinds.AddKeyCombination(SELECT_NEXT_SIBLING,
-                               {{Keybinds::InputDevice::KEYBOARD, KEY_L}});
+                               {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_L}});
   }
   if (!keybinds.HasAction(SELECT_PREV_SIBLING)) {
     keybinds.AddKeyCombination(
         SELECT_PREV_SIBLING,
-        {{Keybinds::InputDevice::KEYBOARD, KEY_LEFT_CONTROL},
-         {Keybinds::InputDevice::KEYBOARD, KEY_LEFT}});
+        {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
+         {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT}});
     keybinds.AddKeyCombination(SELECT_PREV_SIBLING,
-                               {{Keybinds::InputDevice::KEYBOARD, KEY_J}});
+                               {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_J}});
   }
 
   // SHADER
@@ -84,7 +85,7 @@ void StarSystemScene::Free() {
 
   Clear();
   ToFile(jsonPath.c_str());
-#if !NDEBUG
+#if DEBUG_MODE
   JsonUtility::ToFile(RESOURCES_TESTS_PATH
                       "json/star_system_scene_astoData.json",
                       astroData.ToJson());
@@ -94,11 +95,11 @@ void StarSystemScene::Free() {
 void StarSystemScene::Update() {
   SelectFocusAstro();
   cameraController.Update();
-  Vector3 currentFocusedPos;
+  vec3 currentFocusedPos;
   if (focusedAstro != nullptr)
     currentFocusedPos = focusedAstro->instance.position;
   if (mainAstro != nullptr) {
-    mainAstro->UpdateOrbitPosition(showOrbitDepth, GetTime(), Vector3Zero());
+    mainAstro->UpdateOrbitPosition(showOrbitDepth, Engine::time.time, vec3_zero);
   }
   if (focusedAstro != nullptr)
     focusedAstroMovement = focusedAstro->instance.position - currentFocusedPos;
@@ -134,7 +135,7 @@ void StarSystemScene::DrawGui(const Rectangle &rect) {
 #pragma region UTILITY
 void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
   if (astro.instance.data.type == AstroType::STAR) {
-    Light l = CreateLight(LIGHT_POINT, Vector3Zero(), Vector3Zero(), WHITE,
+    Light l = CreateLight(LIGHT_POINT, vec3Zero(), vec3Zero(), WHITE,
                           lightingShader);
     lights.push_back(l);
     lightSourceAstros.push_back(&astro.instance);
@@ -212,8 +213,8 @@ void StarSystemScene::SelectFocusAstro() {
   if (focusedAstro == currentFocusedAstro)
     return;
 
-#if !NDEBUG
-  TraceLog(LOG_INFO,
+#if DEBUG_MODE
+  Engine::log(Log::INFO,
            TextFormat("Astro %s selected",
                       currentFocusedAstro != nullptr
                           ? currentFocusedAstro->instance.data.name.c_str()
@@ -226,13 +227,13 @@ void StarSystemScene::FocusAstro(const SystemModelAstro *systemModelAstro) {
   focusedAstro = systemModelAstro;
   if (focusedAstro == nullptr)
     return;
-  Vector3 astroPos = systemModelAstro->instance.position;
-  Vector3 direction = Vector3Normalize(astroPos);
+  vec3 astroPos = systemModelAstro->instance.position;
+  vec3 direction = glm::normalize(astroPos);
   if (focusedAstro->parent == nullptr)
     direction = {0, 0, 1};
   float dist = systemModelAstro->instance.size *
                systemModelAstro->instance.data.radius * 2;
-  Vector3 pos = astroPos + direction * dist;
+  vec3 pos = astroPos + direction * dist;
   camera.position = pos;
   camera.target = astroPos;
 }

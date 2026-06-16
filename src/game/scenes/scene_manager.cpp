@@ -1,12 +1,10 @@
 #include "scene_manager.hpp"
-#include "engine/core/definitions.h"
-#include "engine/graphics/raygui.h"
 #include <algorithm>
 // SCENES
 #include "delaunay_data_generation_scene.hpp"
 #include "star_system_scene.hpp"
 
-namespace TP {
+namespace Game {
 
 SceneManager::SceneManager() {
   availableScenes = {false, false, true, false, false, true};

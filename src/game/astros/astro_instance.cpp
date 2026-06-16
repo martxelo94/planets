@@ -1,11 +1,10 @@
 #include "astro_instance.hpp"
 
-namespace TP {
+namespace Game {
 
 AstroInstance::AstroInstance(const AstroData &data) : data(data) {}
 
 mat4 AstroInstance::GetTransform() const {
-  return MatrixMultiply(mat4::rot(upAxis, rotation),
-                        MatrixTranslate(position.x, position.y, position.z));
+  return glm::translate(position) * glm::rotate(rotation, upAxis);
 }
 } // namespace TP

@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace TP {
+namespace Game {
 class AstroData {
 public:
   std::string name;

@@ -6,7 +6,7 @@
 
 using namespace Engine;
 
-namespace TP {
+namespace Game {
 
 class AstroInstance {
 

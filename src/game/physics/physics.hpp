@@ -3,7 +3,7 @@
 
 #include "engine/core/json_utility.hpp"
 
-namespace TP{
+namespace Game{
     class Physics{
         public:
         float maxVelocity = 300.0f;

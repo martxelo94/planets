@@ -2,13 +2,14 @@
 #include "engine/defines.hpp"
 #include "engine/math/geometry.hpp"
 #include "engine/core/random.hpp"
+#include "engine/core/log.hpp"
 #include "game/generator/generator.hpp"
 #include "game/physics/physics.hpp"
 #include "astro_type.hpp"
 #include <cassert>
 #include <json/value.h>
 
-namespace TP {
+namespace Game {
 
 AstroData AstroData::Generate(float mass, int orbitDepth) {
   AstroData astroData;
@@ -104,10 +105,10 @@ void AstroData::SetProperties(float mass) {
   name = nameAstroType[type];
   path = name;
   density = generator.GetRandomDensity(type);
-  radius = ComputeSphereRadiusFromMassAndDensity(mass, density);
+  radius = Math::ComputeSphereRadiusFromMassAndDensity(mass, density);
   rocheRadius = radius * (1 + generator.config.radiusDistMultiplier);
   gravityWellRadius = rocheRadius * (1 + generator.config.radiusDistMultiplier);
-  startOffsetOrbitAngleRadians = GetRandomValue(0.0f, PI * 2);
+  startOffsetOrbitAngleRadians = GetRandomValue(0.0f, M_PI * 2);
 }
 int AstroData::GetTreeAstroCount() const {
   int count = 1; // itself

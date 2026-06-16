@@ -1,7 +1,7 @@
 #ifndef ASTRO_TYPE_HPP
 #define ASTRO_TYPE_HPP
 
-namespace TP{
+namespace Game{
 
     enum AstroType : unsigned char {
         ROCKY_PLANET = 0,

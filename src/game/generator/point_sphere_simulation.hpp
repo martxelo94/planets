@@ -9,7 +9,7 @@
 
 using namespace Engine;
 
-namespace TP
+namespace Game
 {
   class PointSphereSimulation
   {
@@ -68,7 +68,8 @@ namespace TP
     bool ToFile() const;
 
     JSON_FILE_IO_DECL(PointSphereSimulation)
-    JSON_PARSE_DECL(TP::PointSphereSimulation)
+    
+    JSON_PARSE_DECL(PointSphereSimulation)
 
   };
 } // namespace TP
