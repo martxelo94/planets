@@ -1,15 +1,15 @@
 #ifndef DELAUNAY_H
 #define DELAUNAY_H
 
-#include <raylib.h>
-
 #include <array>
 #include <map>
-#include <raymath.h>
 #include <string>
 #include <vector>
 
+#include "engine/math/types.hpp"
 #include "engine/core/json_utility.hpp"
+
+using namespace Engine;
 
 class Delaunay {
 #pragma region DATA
@@ -40,16 +40,16 @@ private:
     bool operator<(const ComparableTriangle &other) const;
   };
   struct DistanceComparator {
-    const std::vector<Vector2> &points;
-    const Vector2 p;
-    DistanceComparator(const std::vector<Vector2> &points,
+    const std::vector<vec2> &points;
+    const vec2 p;
+    DistanceComparator(const std::vector<vec2> &points,
                        IndexType refPointIdx);
     bool operator()(IndexType a, IndexType b) const;
   };
   struct AngleComparator {
-    const std::vector<Vector2> &points;
-    const Vector2 p;
-    AngleComparator(const std::vector<Vector2> &points, IndexType pointIdx);
+    const std::vector<vec2> &points;
+    const vec2 p;
+    AngleComparator(const std::vector<vec2> &points, IndexType pointIdx);
     bool operator()(IndexType a, IndexType b) const;
   };
 
@@ -57,13 +57,13 @@ protected:
   Data data;
 
 private:
-  std::vector<Vector2> points;
+  std::vector<vec2> points;
 #pragma endregion
 
 #pragma region CONSTRUCTOR
 
 public:
-  Delaunay(const std::vector<Vector2> &points);
+  Delaunay(const std::vector<vec2> &points);
 
 #pragma endregion
 
@@ -128,7 +128,7 @@ public:
   static LongIndexType MakeLongIndexType(IndexType a, IndexType b);
   static void SplitLongIndexType(LongIndexType l, IndexType *a, IndexType *b);
   const Data &GetData() const;
-  const std::vector<Vector2> &GetPoints() const;
+  const std::vector<vec2> &GetPoints() const;
 #pragma endregion
 
 #pragma region SAVE/LOAD

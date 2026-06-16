@@ -24,7 +24,7 @@ struct Triangle2D {
   int IsClockwise() const;
   int IsCounterClockwise()const;
   int IsDegenerate() const;
-  void SortTriangleCCW();
+  void SortPointsCCW();
 };
 } // namespace Engine::Math
 

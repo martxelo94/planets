@@ -23,23 +23,26 @@ Json::Value ToJson(const double &object) { return Json::Value(object); }
 Json::Value ToJson(const std::string &object) { return Json::Value(object); }
 Json::Value ToJson(const vec2 &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
-  jsonObject.append(Json::Value(object.x));
-  jsonObject.append(Json::Value(object.y));
+  jsonObject.resize(2);
+  jsonObject[0] = Json::Value(object.x);
+  jsonObject[1] = Json::Value(object.y);
   return jsonObject;
 }
 Json::Value ToJson(const vec3 &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
-  jsonObject.append(Json::Value(object.x));
-  jsonObject.append(Json::Value(object.y));
-  jsonObject.append(Json::Value(object.z));
+  jsonObject.resize(3);
+  jsonObject[0] = Json::Value(object.x);
+  jsonObject[1] = Json::Value(object.y);
+  jsonObject[2] = Json::Value(object.z);
   return jsonObject;
 }
 Json::Value ToJson(const vec4 &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
-  jsonObject.append(Json::Value(object.x));
-  jsonObject.append(Json::Value(object.y));
-  jsonObject.append(Json::Value(object.z));
-  jsonObject.append(Json::Value(object.w));
+  jsonObject.resize(4);
+  jsonObject[0] = Json::Value(object.x);
+  jsonObject[1] = Json::Value(object.y);
+  jsonObject[2] = Json::Value(object.z);
+  jsonObject[3] = Json::Value(object.w);
   return jsonObject;
 }
 
@@ -97,12 +100,6 @@ void FromJson(const Json::Value &jsonObject, vec4 *object) {
   object->z = jsonObject[2].as<float>();
   object->w = jsonObject[3].as<float>();
 }
-void FromJson(const Json::Value &jsonObject, Color *object) {
-  object->r = jsonObject[0].as<Json::UInt>();
-  object->g = jsonObject[1].as<Json::UInt>();
-  object->b = jsonObject[2].as<Json::UInt>();
-  object->a = jsonObject[3].as<Json::UInt>();
-}
 #pragma endregion
 
 #pragma region FILE IO
@@ -118,10 +115,10 @@ bool ToFile(const char *path, const Json::Value &jsonObject) {
   if (file.is_open()) {
     file << str;
     file.close();
-    Log(LOG_ERROR, "[JsonUtility::ToFile] path: '%s' - SUCCESS", path);
+    log(Log::ERROR, "[JsonUtility::ToFile] path: '%s' - SUCCESS", path);
     return true;
   } else
-    Log(LOG_ERROR, "[JsonUtility::ToFile] path: '%s' - FAIL", path);
+    log(Log::ERROR, "[JsonUtility::ToFile] path: '%s' - FAIL", path);
 
   return false;
 }
@@ -132,7 +129,7 @@ Json::Value FromFile(const char *path) {
   const fs::path filePath = path;
   std::ifstream file(path, std::ios::in);
   if (!file.is_open()) {
-    Log(LOG_ERROR, "[JsonUtility::FromFile] path: '%s' - FAIL", path);
+    log(Log::ERROR, "[JsonUtility::FromFile] path: '%s' - FAIL", path);
     return Json::Value(Json::nullValue);
   }
   std::string fileData, line;
@@ -145,7 +142,7 @@ Json::Value FromFile(const char *path) {
   Json::Reader jsonReader;
   bool success = jsonReader.parse(fileData, jsonObject, true);
   if (!success) {
-    Log(LOG_ERROR, "[JsonUtility::FromFile] path: '%s' - %s", path,
+    log(Log::ERROR, "[JsonUtility::FromFile] path: '%s' - %s", path,
         jsonReader.getFormattedErrorMessages().c_str());
     return Json::Value(Json::nullValue);
   }

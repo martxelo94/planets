@@ -4,11 +4,13 @@
 #include "engine/core/json_utility.hpp"
 #include "engine/core/range.hpp"
 
-#include "../astros/astro_type.hpp"
+#include "game/astros/astro_type.hpp"
 #include "star_system_config.hpp"
 #include <array>
 #include <string>
-#include "../astros/astro_instance.hpp"
+#include "game/astros/astro_instance.hpp"
+
+using namespace Engine;
 
 namespace TP {
 class Generator {

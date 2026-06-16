@@ -2,10 +2,12 @@
 #define POINT_SPHERE_SIMULATION_HPP
 
 #include "engine/core/json_utility.hpp"
-#include <raylib.h>
+#include "engine/math/types.hpp"
 #include <string>
 #include <vector>
 #include <functional>
+
+using namespace Engine;
 
 namespace TP
 {
@@ -13,7 +15,7 @@ namespace TP
   {
   public:
   int pointCount;
-  std::vector<Vector3> points;
+  std::vector<vec3> points;
   std::function<void(void)> onSimulationStop = nullptr;
   
   float radius;
@@ -29,17 +31,17 @@ namespace TP
     float minimalSeparationForSorting = 0.1f;
     int maxNearPointCount = 10;
     float repelForce = 1.0f;
-    std::vector<Vector3> repelForces;
-    std::vector<Vector3> posAtNearPointSorting;
+    std::vector<vec3> repelForces;
+    std::vector<vec3> posAtNearPointSorting;
     std::vector<std::vector<int>> nearPointsToCheck;
 
     class DistanceComparator
     {
-      const std::vector<Vector3> &points;
-      Vector3 p;
+      const std::vector<vec3> &points;
+      vec3 p;
 
     public:
-      DistanceComparator(const std::vector<Vector3> &points, int pointIdx);
+      DistanceComparator(const std::vector<vec3> &points, int pointIdx);
       bool operator()(int a, int b) const;
     };
 
@@ -47,7 +49,7 @@ namespace TP
     void Initialize();
     void Update();
     void Draw() const;
-    void DrawGui(const Rectangle& rect);
+    void DrawGui();
 
     void StartSimulation();
     void StopSimulation();

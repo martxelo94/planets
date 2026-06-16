@@ -56,7 +56,7 @@ int Triangle2D::IsDegenerate() const {
   return det == 0;
 }
 
-void Triangle2D::SortTriangleCCW() {
+void Triangle2D::SortPointsCCW() {
   const float invScale = 1.0f / 3;
   const vec2 averagePoint = (a + b + c) * invScale;
   LineSegment2D ls = {averagePoint, a};

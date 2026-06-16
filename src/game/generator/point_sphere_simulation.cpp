@@ -1,23 +1,20 @@
 #include "point_sphere_simulation.hpp"
-#include "engine/core/definitions.h"
 #include "engine/core/random.hpp"
 #include "generator.hpp"
-#include "engine/graphics/raygui.h"
 #include <algorithm>
-#include <json/value.h>
-#include <raylib.h>
+
 
 namespace TP
 {
 
   PointSphereSimulation::DistanceComparator::DistanceComparator(
-      const std::vector<Vector3> &points, int pointIdx)
+      const std::vector<vec3> &points, int pointIdx)
       : points(points), p(points[pointIdx]) {}
 
   bool PointSphereSimulation::DistanceComparator::operator()(int a, int b) const
   {
-    float dist2A = Vector3LengthSqr(p - points[a]);
-    float dist2B = Vector3LengthSqr(p - points[b]);
+    float dist2A = glm::length2(p - points[a]);
+    float dist2B = glm::length2(p - points[b]);
     return dist2A < dist2B;
   }
 
@@ -44,31 +41,30 @@ namespace TP
 
   void PointSphereSimulation::Draw() const
   {
-    DrawSphere(Vector3Zeros, radius, DARKGRAY);
-    DrawSphereWires(Vector3Zeros, radius, 24, 24, BLACK);
+    DrawSphere(vec3Zeros, radius, DARKGRAY);
+    DrawSphereWires(vec3Zeros, radius, 24, 24, BLACK);
     for (int i = 0; i < points.size(); ++i)
     {
       Color c = isOptimalSeparation ? GREEN : RED;
       DrawSphere(points[i], generator.tileArea, c);
     }
   }
-  void PointSphereSimulation::DrawGui(const Rectangle &rect)
+  void PointSphereSimulation::DrawGui()
   {
-    const float h = 20;
-    Rectangle r = {rect.x, rect.y, rect.width, h};
-    DrawRectangle(r.x, r.y, r.width, h * 4, RED);
-
-    GuiLabel(r, typeid(PointSphereSimulation).name());
-    r.y += h;
-    GuiLabel(r, TextFormat("Max iterations: %i", maxIterations));
-    r.y += h;
-    float fmaxIterations = maxIterations;
-    GuiSliderBar(r, "min", "max", &fmaxIterations, 0, 10000);
-    maxIterations = (int)fmaxIterations;
-    r.y += h;
-    GuiLabel(r, TextFormat("Current iterations: %i", currentIterations));
-    r.y += h;
-    GuiLabel(r, TextFormat("Repel force: %f", repelForce));
+    // const float h = 20;
+    // Rectangle r = {rect.x, rect.y, rect.width, h};
+    // DrawRectangle(r.x, r.y, r.width, h * 4, RED);
+    // GuiLabel(r, typeid(PointSphereSimulation).name());
+    // r.y += h;
+    // GuiLabel(r, TextFormat("Max iterations: %i", maxIterations));
+    // r.y += h;
+    // float fmaxIterations = maxIterations;
+    // GuiSliderBar(r, "min", "max", &fmaxIterations, 0, 10000);
+    // maxIterations = (int)fmaxIterations;
+    // r.y += h;
+    // GuiLabel(r, TextFormat("Current iterations: %i", currentIterations));
+    // r.y += h;
+    // GuiLabel(r, TextFormat("Repel force: %f", repelForce));
   }
   void PointSphereSimulation::GenerateRandomPointsOverSphere()
   {
@@ -76,10 +72,10 @@ namespace TP
     points.clear();
     points.reserve(pointCount);
     repelForces.clear();
-    repelForces.resize(pointCount, Vector3Zeros);
+    repelForces.resize(pointCount, vec3Zeros);
     for (int i = 0; i < pointCount; ++i)
     {
-      Vector3 p = Vector3Normalize({GetRandomValue(-1.0f, 1.0f),
+      vec3 p = vec3Normalize({GetRandomValue(-1.0f, 1.0f),
                                     GetRandomValue(-1.0f, 1.0f),
                                     GetRandomValue(-1.0f, 1.0f)});
       points.push_back(p * radius);
@@ -130,12 +126,12 @@ namespace TP
   {
     for (int i = 0; i < points.size(); ++i)
     {
-      Vector3 force = Vector3Zeros;
+      vec3 force = vec3Zeros;
       for (int j = 0; j < nearPointsToCheck[i].size(); ++j)
       {
-        Vector3 diff = points[i] - points[nearPointsToCheck[i][j]];
-        float mag2 = Vector3LengthSqr(diff);
-        force += Vector3Normalize(diff) / mag2;
+        vec3 diff = points[i] - points[nearPointsToCheck[i][j]];
+        float mag2 = vec3LengthSqr(diff);
+        force += vec3Normalize(diff) / mag2;
       }
       repelForces[i] = force * repelForce;
     }
@@ -146,15 +142,15 @@ namespace TP
     int minimalMove = 0;
     for (int i = 0; i < repelForces.size(); ++i)
     {
-      Vector3 pos = points[i];
+      vec3 pos = points[i];
       points[i] += repelForces[i] * delta;
-      points[i] = Vector3Normalize(points[i]) * radius;
-      Vector3 deltaSeparation = points[i] - pos;
-      float dist2 = Vector3LengthSqr(deltaSeparation);
+      points[i] = vec3Normalize(points[i]) * radius;
+      vec3 deltaSeparation = points[i] - pos;
+      float dist2 = vec3LengthSqr(deltaSeparation);
       if (dist2 < minimalDeltaSeparation * minimalDeltaSeparation)
         ++minimalMove;
       deltaSeparation = posAtNearPointSorting[i] - points[i];
-      dist2 = Vector3LengthSqr(deltaSeparation);
+      dist2 = vec3LengthSqr(deltaSeparation);
       if (dist2 > minimalSeparationForSorting * minimalSeparationForSorting)
         SetNearPoints(i);
     }

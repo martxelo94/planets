@@ -1,0 +1,76 @@
+#include "log.hpp"
+#include <cstdarg>
+#include <cstdio>
+#include <iostream>
+
+namespace Engine {
+Log log;
+
+Log::Log() {
+  FromFile(jsonPath.c_str());
+  _buffer = new char[_bufferSize];
+  _outputFile.open(_outputPath,
+                   std::ios::trunc | std::ios::out | std::ios::app);
+}
+
+Log::~Log() {
+  _outputFile.close();
+  delete[] _buffer;
+  ToFile(jsonPath.c_str());
+}
+void Log::operator()(Level level, const char *msg, ...) {
+  if (level >= NONE)
+    return;
+  if (level < _currentLogLevel)
+    return;
+  va_list args;
+  va_start(args, msg);
+  snprintf(_buffer, _bufferSize, msg, args);
+  va_end(args);
+  SetConsoleColor(level);
+  std::cout << _buffer << std::endl;
+  _outputFile << _buffer << std::endl;
+}
+void Log::SetLogLevel(Level level) { _currentLogLevel = level; }
+void Log::SetConsoleColor(Level level) const {
+  std::cout << "\033[" << _levelColorAnsiCodes[level] << "m";
+}
+bool Log::ToFile(const char *path) const {
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(_outputPath)] = JsonUtility::ToJson(_outputPath);
+  jsonObject[VAR_NAME(_bufferSize)] = JsonUtility::ToJson(_bufferSize);
+  jsonObject[VAR_NAME(_currentLogLevel)] =
+      JsonUtility::ToJson((int)_currentLogLevel);
+  jsonObject[VAR_NAME(_levelColorAnsiCodes)] =
+      JsonUtility::ToJson(_levelColorAnsiCodes);
+  return JsonUtility::ToFile(path, jsonObject);
+}
+bool Log::FromFile(const char *path) {
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull())
+    return false;
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_outputPath)], &_outputPath);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_bufferSize)], &_bufferSize);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_currentLogLevel)],
+                        (int *)&_currentLogLevel);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_levelColorAnsiCodes)],
+                        &_levelColorAnsiCodes);
+  return true;
+}
+void TextFormat(char *buffer, size_t bufferSize, const char *fmt, ...) {
+  va_list args;
+  va_start(args, fmt);
+  snprintf(buffer, bufferSize, fmt, args);
+  va_end(args);
+}
+const char *TextFormat(const char *fmt, ...) {
+  const size_t SIZE = 256;
+  static char buffer[SIZE];
+  memset(buffer, 0, SIZE);
+  va_list args;
+  va_start(args, fmt);
+  TextFormat(buffer, SIZE, fmt, args);
+  va_end(args);
+  return buffer;
+}
+} // namespace Engine

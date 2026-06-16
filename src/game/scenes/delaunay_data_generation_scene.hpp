@@ -1,6 +1,7 @@
 #ifndef DELAUNAY_DATA_GENERATION_SCENE_HPP
 #define DELAUNAY_DATA_GENERATION_SCENE_HPP
 
+#include "engine/defines.hpp"
 #include "game/generator/point_sphere_simulation.hpp"
 #include "game/camera/camera_controller.hpp"
 #include "scene.hpp"

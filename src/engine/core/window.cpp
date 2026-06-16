@@ -5,6 +5,15 @@ namespace Engine {
 
 Window window;
 
+void WindowSizeCallback(GLFWwindow* handle, int xSize, int ySize)
+{
+	window._size = {xSize, ySize};
+}
+void WindowPosCallback(GLFWwindow* handle, int xoffset, int yoffset)
+{
+	window._position = {xoffset, yoffset};
+}
+
 void WindowFocusCallback(GLFWwindow *handle, int focus) {
   window._isFocus = focus == 1;
 }
@@ -23,6 +32,8 @@ void Window::Initialize(const ivec2 &size, const char *title) {
   _window = glfwCreateWindow(_size.x, _size.y, _name.c_str(), NULL, NULL);
   glfwGetWindowPos(_window, &_position.x, &_position.y);
 
+  glfwSetWindowSizeCallback(_window, WindowSizeCallback);
+  glfwSetWindowPosCallback(_window, WindowPosCallback);
   glfwSetWindowFocusCallback(_window, WindowFocusCallback);
 }
 void Window::Update() { glfwPollEvents(); }

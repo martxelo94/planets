@@ -3,11 +3,11 @@
 
 namespace Engine::Math {
 
-bool Circle::IsPointInside(const glm::vec2 &point) const {
+bool Circle::IsPointInside(const vec2 &point) const {
   return glm::distance2(point, center) <= radius2;
 }
-Circle Circle::Circumcircle(const glm::vec2 &a, const glm::vec2 &b,
-                            const glm::vec2 &c) {
+Circle Circle::Circumcircle(const vec2 &a, const vec2 &b,
+                            const vec2 &c) {
 
   const vec2 ab = b - a;
   const vec2 ac = c - a;

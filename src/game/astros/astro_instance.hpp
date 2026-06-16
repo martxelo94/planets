@@ -2,15 +2,17 @@
 #define ASTRO_INSTANCE_HPP
 
 #include "astro_data.hpp"
-#include <raylib.h>
+#include "engine/math/types.hpp"
+
+using namespace Engine;
 
 namespace TP {
 
 class AstroInstance {
 
 public:
-  Vector3 position = {0, 0, 0};
-  Vector3 upAxis = {0, 1, 0};
+  vec3 position = {0, 0, 0};
+  vec3 upAxis = {0, 1, 0};
   float rotation; // current angle rotation in radians
 
   const AstroData &data;
@@ -18,7 +20,7 @@ public:
 public:
   AstroInstance(const AstroData &data);
 
-  Matrix GetTransform() const;
+  mat4 GetTransform() const;
 
 public:
   virtual void Generate() = 0;

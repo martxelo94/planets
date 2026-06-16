@@ -7,9 +7,10 @@
 #include "../astros/astro_type.hpp"
 
 #include <array>
-#include <raymath.h>
 #include <string>
 #include <vector>
+
+using namespace Engine;
 
 namespace TP
 {

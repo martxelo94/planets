@@ -2,15 +2,14 @@
 #define SPHERICAL_DELAUNAY_HPP
 
 #include "delaunay.hpp"
-#include <raymath.h>
 
 class SphericalDelaunay : public Delaunay {
 #pragma region DATA
-  std::vector<Vector3> points3D;
+  std::vector<vec3> points3D;
 #pragma endregion
 #pragma region CONSTRUCTOR
 public:
-  SphericalDelaunay(const std::vector<Vector3> &points3D);
+  SphericalDelaunay(const std::vector<vec3> &points3D);
 #pragma endregion
 #pragma region TRIANGULATION
 public:
@@ -26,19 +25,19 @@ private:
 
 #pragma region UTILITY
 private:
-  std::vector<Vector2> StereographicsProjectionFromLastPoint(
-      const std::vector<Vector3> &points3D) const;
+  std::vector<vec2> StereographicsProjectionFromLastPoint(
+      const std::vector<vec3> &points3D) const;
   void OrderAllEdges();
   void OrderEdges(IndexType pointIdx);
-  std::vector<Vector3> ProjectPointsInPlaneFromPointIdx(IndexType pointIdx,
-                                                        Vector3 origin,
-                                                        Vector3 normal) const;
+  std::vector<vec3> ProjectPointsInPlaneFromPointIdx(IndexType pointIdx,
+                                                        vec3 origin,
+                                                        vec3 normal) const;
 
   struct AngleComparator {
-    const std::vector<Vector3> &points;
-    Vector3 p, lp, axis;
-    AngleComparator(const std::vector<Vector3> &points, Vector3 p, Vector3 lp,
-                    Vector3 axis);
+    const std::vector<vec3> &points;
+    vec3 p, lp, axis;
+    AngleComparator(const std::vector<vec3> &points, vec3 p, vec3 lp,
+                    vec3 axis);
     bool operator()(IndexType a, IndexType b) const;
   };
 

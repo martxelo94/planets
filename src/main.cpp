@@ -3,10 +3,6 @@
 #include "engine/defines.hpp"
 #include "assets/asset_library.hpp"
 #include "game/scenes/scene_manager.hpp"
-#include <raylib.h>
-#include <raymath.h>
-#define RAYGUI_IMPLEMENTATION
-#include "engine/graphics/raygui.h"
 #if !NDEBUG
 #include <CppUTest/CommandLineTestRunner.h>
 #endif

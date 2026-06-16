@@ -3,12 +3,12 @@
 
 #include "json_utility.hpp"
 
-namespace TP {
+namespace Engine {
 class AnimationCurve {
 public:
   float Evaluate(float t) const;
 
   JSON_PARSE_DECL(AnimationCurve)
 };
-} // namespace TP
+} // namespace Engine
 #endif

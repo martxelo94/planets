@@ -1,9 +1,44 @@
 #ifndef LOG_HPP
 #define LOG_HPP
 
-namespace Engine{
-    enum {LOG_ALL = 0, LOG_INFO, LOG_WARNING, LOG_ERROR, LOG_FATAL, LOG_NONE};
-    void Log(int type, const char* msg, ...);
-}
+#include "engine/defines.hpp"
+#include "json_utility.hpp"
+#include <fstream>
+#include <string>
+#include <array>
+
+namespace Engine {
+class Log {
+public:
+  enum Level { ALL = 0, INFO, WARNING, ERROR, FATAL, NONE };
+
+private:
+  std::string _outputPath;
+  size_t _bufferSize;
+  Level _currentLogLevel = ALL;
+  //https://www.geeksforgeeks.org/cpp/how-to-change-console-color-in-cpp/
+  std::array<uint8_t, NONE> _levelColorAnsiCodes;
+  char *_buffer = nullptr;
+  std::ofstream _outputFile;
+
+  const std::string jsonPath = RESOURCES_PATH "json/singleton/log.json";
+
+public:
+  Log();
+  ~Log();
+
+  void operator()(Level level, const char *msg, ...);
+
+  void SetLogLevel(Level level);
+  inline Level GetLogLevel() const {return _currentLogLevel;}
+private:
+    void SetConsoleColor(Level level) const;
+
+  JSON_FILE_IO_DECL(Log)
+};
+extern Log log;
+void TextFormat(char* buffer, size_t bufferSize, const char* fmt, ...);
+const char* TextFormat(const char* fmt, ...);
+} // namespace Engine
 
 #endif

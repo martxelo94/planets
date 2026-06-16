@@ -35,41 +35,20 @@
   bool FromFile(const char *path);
 
 #define JSON_FILE_IO_IMPL(TYPE)                                                \
-  bool TYPE::ToFile(const char *path) const {}                                 \
-  bool TYPE::FromFile(const char *path) {}
+  bool TYPE::ToFile(const char *path) const {                                  \
+    Json::Value jsonObject = Json::Value(Json::objectValue);                   \
+    /*TODO: implement me*/                                                     \
+    return JsonUtility::ToFile(path, jsonObject);                              \
+  }                                                                            \
+  bool TYPE::FromFile(const char *path) {                                      \
+    Json::Value jsonObject = JsonUtility::FromFile(path);                      \
+    if (jsonObject.isNull())                                                   \
+      return false; /*TODO: implement me*/                                     \
+    return true;                                                               \
+  }
 
 namespace Engine::JsonUtility {
 #pragma region TO JSON
-
-template <typename T> inline Json::Value ToJson(const T &object) {
-  return object.ToJson();
-}
-template <typename A, typename B>
-Json::Value ToJson(const std::pair<A, B> &object) {
-  Json::Value jsonObject = Json::Value(Json::arrayValue);
-  jsonObject.resize(2);
-  jsonObject[0] = Json::Value(ToJson(object.first));
-  jsonObject[1] = Json::Value(ToJson(object.second));
-  return jsonObject;
-}
-template <typename T, typename A = std::allocator<T>>
-Json::Value ToJson(const std::vector<T, A> &object) {
-  Json::Value jsonObject = Json::Value(Json::arrayValue);
-  jsonObject.resize(object.size());
-  for (int i = 0; i < (int)object.size(); ++i) {
-    jsonObject[i] = Json::Value(ToJson(object[i]));
-  }
-  return jsonObject;
-}
-template <typename T, size_t N>
-Json::Value ToJson(const std::array<T, N> &object) {
-  Json::Value jsonObject = Json::Value(Json::arrayValue);
-  jsonObject.resize(object.size());
-  for (int i = 0; i < (int)object.size(); ++i) {
-    jsonObject[i] = Json::Value(ToJson(object[i]));
-  }
-  return jsonObject;
-}
 
 Json::Value ToJson(const bool &object);
 Json::Value ToJson(const int8_t &object);
@@ -87,9 +66,55 @@ Json::Value ToJson(const vec2 &object);
 Json::Value ToJson(const vec3 &object);
 Json::Value ToJson(const vec4 &object);
 
+template <typename T> inline Json::Value ToJson(const T &object) {
+  return object.ToJson();
+}
+template <typename A, typename B>
+Json::Value ToJson(const std::pair<A, B> &object) {
+  Json::Value jsonObject = Json::Value(Json::arrayValue);
+  jsonObject.resize(2);
+  jsonObject[0] = ToJson(object.first);
+  jsonObject[1] = ToJson(object.second);
+  return jsonObject;
+}
+template <typename T, typename A = std::allocator<T>>
+Json::Value ToJson(const std::vector<T, A> &object) {
+  Json::Value jsonObject = Json::Value(Json::arrayValue);
+  jsonObject.resize(object.size());
+  for (int i = 0; i < (int)object.size(); ++i) {
+    jsonObject[i] = ToJson(object[i]);
+  }
+  return jsonObject;
+}
+template <typename T, size_t N>
+Json::Value ToJson(const std::array<T, N> &object) {
+  Json::Value jsonObject = Json::Value(Json::arrayValue);
+  jsonObject.resize(object.size());
+  for (int i = 0; i < (int)object.size(); ++i) {
+    jsonObject[i] = ToJson(object[i]);
+  }
+  return jsonObject;
+}
+
 #pragma endregion
 
 #pragma region FROM JSON
+
+void FromJson(const Json::Value &jsonObject, bool *object);
+void FromJson(const Json::Value &jsonObject, int8_t *object);
+void FromJson(const Json::Value &jsonObject, uint8_t *object);
+void FromJson(const Json::Value &jsonObject, int16_t *object);
+void FromJson(const Json::Value &jsonObject, uint16_t *object);
+void FromJson(const Json::Value &jsonObject, int32_t *object);
+void FromJson(const Json::Value &jsonObject, uint32_t *object);
+void FromJson(const Json::Value &jsonObject, int64_t *object);
+void FromJson(const Json::Value &jsonObject, uint64_t *object);
+void FromJson(const Json::Value &jsonObject, float *object);
+void FromJson(const Json::Value &jsonObject, double *object);
+void FromJson(const Json::Value &jsonObject, std::string *object);
+void FromJson(const Json::Value &jsonObject, vec2 *object);
+void FromJson(const Json::Value &jsonObject, vec3 *object);
+void FromJson(const Json::Value &jsonObject, vec4 *object);
 
 template <typename T>
 inline void FromJson(const Json::Value &jsonObject, T *object) {
@@ -123,22 +148,6 @@ void FromJson(const Json::Value &jsonObject, std::array<T, N> *object) {
     (*object)[i] = std::move(arrayElement);
   }
 }
-void FromJson(const Json::Value &jsonObject, bool *object);
-void FromJson(const Json::Value &jsonObject, int8_t *object);
-void FromJson(const Json::Value &jsonObject, uint8_t *object);
-void FromJson(const Json::Value &jsonObject, int16_t *object);
-void FromJson(const Json::Value &jsonObject, uint16_t *object);
-void FromJson(const Json::Value &jsonObject, int32_t *object);
-void FromJson(const Json::Value &jsonObject, uint32_t *object);
-void FromJson(const Json::Value &jsonObject, int64_t *object);
-void FromJson(const Json::Value &jsonObject, uint64_t *object);
-void FromJson(const Json::Value &jsonObject, float *object);
-void FromJson(const Json::Value &jsonObject, double *object);
-void FromJson(const Json::Value &jsonObject, std::string *object);
-void FromJson(const Json::Value &jsonObject, vec2 *object);
-void FromJson(const Json::Value &jsonObject, vec3 *object);
-void FromJson(const Json::Value &jsonObject, vec4 *object);
-
 #pragma endregion
 
 #pragma region FILE IO

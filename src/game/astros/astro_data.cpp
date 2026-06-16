@@ -1,13 +1,12 @@
 #include "astro_data.hpp"
-#include "engine/core/definitions.h"
-#include "engine/core/geometry.h"
+#include "engine/defines.hpp"
+#include "engine/math/geometry.hpp"
 #include "engine/core/random.hpp"
-#include "../generator/generator.hpp"
-#include "../physics/physics.hpp"
+#include "game/generator/generator.hpp"
+#include "game/physics/physics.hpp"
 #include "astro_type.hpp"
 #include <cassert>
 #include <json/value.h>
-#include <raylib.h>
 
 namespace TP {
 

@@ -1,13 +1,15 @@
 #include "animation_curve.hpp"
 
-namespace TP
-{
+namespace Engine {
 
-    float AnimationCurve::Evaluate(float t) const { return 1; }
+float AnimationCurve::Evaluate(float t) const { return 1; }
 
-    void AnimationCurve ::FromJson(const Json ::Value &jsonObject) {}
-    Json ::Value AnimationCurve ::ToJson() const {
-      Json ::Value jsonObject;
-      return jsonObject;
-    }
-} // namespace TP
+void AnimationCurve::FromJson(const Json::Value &jsonObject) {
+  // TODO: Imprement me
+}
+Json::Value AnimationCurve::ToJson() const {
+  Json::Value jsonObject;
+  // TODO: Imprement me
+  return jsonObject;
+}
+} // namespace Engine

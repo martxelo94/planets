@@ -1,6 +1,5 @@
 #include "star_system_config.hpp"
-#include "engine/core/definitions.h"
-#include <raylib.h>
+#include "engine/defines.hpp"
 
 namespace TP {
 
