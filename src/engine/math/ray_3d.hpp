@@ -3,11 +3,11 @@
 
 #include "types.hpp"
 
-namespace Engine {
+namespace Engine::Math {
 struct Ray3D {
   vec3 position;
   vec3 direction;
 };
-} // namespace Engine
+} // namespace Engine::Math
 
 #endif

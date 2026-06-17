@@ -1,10 +1,10 @@
-#ifndef TYPES_HPP
-#define TYPES_HPP
+#ifndef MATH_TYPES_HPP
+#define MATH_TYPES_HPP
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
-#include <glm/gtx/norm.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <glm/gtx/norm.hpp>
 #include <glm/gtx/quaternion.hpp>
 #include <glm/gtx/transform.hpp>
 
@@ -34,10 +34,10 @@ using quat = glm::quat;
 
 const vec2 vec2_zero = {0, 0};
 const vec2 vec2_ones = {1, 1};
-const vec3 vec3_zero = {0,0,0};
-const vec3 vec3_ones = {1,1,1};
+const vec3 vec3_zero = {0, 0, 0};
+const vec3 vec3_ones = {1, 1, 1};
 
-} // namespace Engine::Math
+} // namespace Engine
 
 #ifndef M_PI
 #define M_PI glm::pi<float>() /* 3.14159265358979323846264338327950288  */

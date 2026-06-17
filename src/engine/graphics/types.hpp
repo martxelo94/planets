@@ -1,0 +1,18 @@
+#ifndef GRAPHICS_TYPES_HPP
+#define GRAPHICS_TYPES_HPP
+
+#include <cstdint>
+
+namespace Engine {
+#define MESH_IDX_TYPE GL_UNSIGNED_INT
+#if MESH_IDX_TYPE == GL_UNSIGNED_INT
+using TriangleIndexType = uint32_t;
+#elif MESH_IDX_TYPE == GL_UNSIGNED_SHORT
+using TriangleIndexType = uint16_t;
+#elif MESH_IDX_TYPE == GL_UNSIGNED_BYTE
+using TriangleIndexType = uint8_t;
+#endif
+
+} // namespace Engine
+
+#endif

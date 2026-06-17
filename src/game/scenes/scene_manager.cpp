@@ -35,20 +35,20 @@ void SceneManager::Draw() {
   currentScene->Draw();
 }
 
-void SceneManager::DrawGui(const Rectangle &rect) {
+void SceneManager::DrawGui() {
   if (currentScene != nullptr)
-    currentScene->DrawGui(rect);
+    currentScene->DrawGui();
 
-  if (GuiDropdownBox(Rectangle{10, 10, 140, 24},
-                     TextJoin(sceneNames.data(), sceneNames.size(), ";"),
-                     &dropdownIndex, dropdownEditMode)) {
-    dropdownEditMode = !dropdownEditMode;
-    if (!dropdownEditMode) {
+  // if (GuiDropdownBox(Rectangle{10, 10, 140, 24},
+  //                    TextJoin(sceneNames.data(), sceneNames.size(), ";"),
+  //                    &dropdownIndex, dropdownEditMode)) {
+  //   dropdownEditMode = !dropdownEditMode;
+  //   if (!dropdownEditMode) {
 
-      SelectScene();
-      //   dropdownIndex = currentSceneType + 1;
-    }
-  }
+  //     SelectScene();
+  //     //   dropdownIndex = currentSceneType + 1;
+  //   }
+  // }
 }
 void SceneManager::FreeScene() {
   if (currentScene == nullptr)

@@ -1,0 +1,41 @@
+#include "mesh.hpp"
+#include "engine/defines.hpp"
+
+namespace Engine {
+Json::Value Mesh::ToJson() const {
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(positions)] = JsonUtility::ToJson(positions);
+  jsonObject[VAR_NAME(normals)] = JsonUtility::ToJson(normals);
+  jsonObject[VAR_NAME(tangents)] = JsonUtility::ToJson(tangents);
+  jsonObject[VAR_NAME(bitangents)] = JsonUtility::ToJson(bitangents);
+  jsonObject[VAR_NAME(uvs)] = JsonUtility::ToJson(uvs);
+  jsonObject[VAR_NAME(colors)] = JsonUtility::ToJson(colors);
+  jsonObject[VAR_NAME(boneWeights)] = JsonUtility::ToJson(boneWeights);
+  jsonObject[VAR_NAME(boneIndices)] = JsonUtility::ToJson(boneIndices);
+  jsonObject[VAR_NAME(indices)] = JsonUtility::ToJson(indices);
+  return jsonObject;
+}
+void Mesh::FromJson(const Json::Value &jsonObject) {
+  JsonUtility::FromJson(jsonObject[VAR_NAME(positions)], &positions);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(normals)], &normals);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(tangents)], &tangents);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(bitangents)], &bitangents);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(uvs)], &uvs);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(colors)], &colors);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(boneWeights)], &boneWeights);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(boneIndices)], &boneIndices);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(indices)], &indices);
+}
+
+bool Mesh::ToFile(const char *path) const {
+  Json::Value jsonObject = ToJson();
+  return JsonUtility::ToFile(path, jsonObject);
+}
+bool Mesh::FromFile(const char *path) {
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull())
+    return false;
+  FromJson(jsonObject);
+  return true;
+}
+} // namespace Engine

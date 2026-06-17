@@ -3,7 +3,7 @@
 
 #include "types.hpp"
 
-namespace Engine {
+namespace Engine::Math {
 struct Ray2D {
   vec2 origin;
   vec2 direction;

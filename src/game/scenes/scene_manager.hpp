@@ -41,7 +41,7 @@ public:
   void Free() override;
   void Update() override;
   void Draw() override;
-  void DrawGui(const Rectangle &rect) override;
+  void DrawGui() override;
 #pragma endregion
 private:
   void FreeScene();

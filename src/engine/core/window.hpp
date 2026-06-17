@@ -6,7 +6,9 @@
 #include <string>
 
 namespace Engine {
-  struct Ray3D;
+namespace Math {
+struct Ray3D;
+}
 
 class Window {
   GLFWwindow *_window = nullptr;
@@ -26,12 +28,12 @@ public:
   mat3 NdcToWindow() const;
   bool ShouldClose() const;
   inline GLFWwindow *GetHandle() const { return _window; }
-  inline bool IsFocus() const {return _isFocus;}
-  Ray3D RayCast(const vec2& screenPosition) const;
+  inline bool IsFocus() const { return _isFocus; }
+  Math::Ray3D RayCast(const vec2 &screenPosition) const;
 
-  friend void WindowSizeCallback(GLFWwindow* handle, int xSize, int ySize);
-  friend void WindowPosCallback(GLFWwindow* handle, int xoffset, int yoffset);
-  friend void WindowFocusCallback(GLFWwindow* handle, int focus);
+  friend void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize);
+  friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);
+  friend void WindowFocusCallback(GLFWwindow *handle, int focus);
 };
 extern Window window;
 } // namespace Engine

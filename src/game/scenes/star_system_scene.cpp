@@ -127,7 +127,7 @@ void StarSystemScene::Draw() {
   EndMode3D();
 }
 
-void StarSystemScene::DrawGui(const Rectangle &rect) {
+void StarSystemScene::DrawGui() {
   // TODO: implement me
 }
 #pragma endregion
@@ -214,7 +214,7 @@ void StarSystemScene::SelectFocusAstro() {
     return;
 
 #if DEBUG_MODE
-  Engine::log(Log::INFO,
+  logger(Log::INFO,
            TextFormat("Astro %s selected",
                       currentFocusedAstro != nullptr
                           ? currentFocusedAstro->instance.data.name.c_str()

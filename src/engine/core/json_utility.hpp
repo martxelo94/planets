@@ -23,7 +23,7 @@
 // Expand this MACRO to implement
 #define JSON_PARSE_IMPL(TYPE)                                                  \
   Json::Value TYPE::ToJson() const {                                           \
-    Json::Value jsonObject; /*TODO: implement write parse*/                    \
+    Json::Value jsonObject = Json::Value(Json::objectValue);                   \
     return jsonObject;                                                         \
   }                                                                            \
   void TYPE::FromJson(const Json::Value &jsonObject) {                         \

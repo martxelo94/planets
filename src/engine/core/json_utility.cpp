@@ -115,10 +115,10 @@ bool ToFile(const char *path, const Json::Value &jsonObject) {
   if (file.is_open()) {
     file << str;
     file.close();
-    log(Log::ERROR, "[JsonUtility::ToFile] path: '%s' - SUCCESS", path);
+    logger(Log::ERROR, "[%s] path: '%s' - SUCCESS", __FUNCTION__, path);
     return true;
   } else
-    log(Log::ERROR, "[JsonUtility::ToFile] path: '%s' - FAIL", path);
+    logger(Log::ERROR, "[%s] path: '%s' - FAIL", __FUNCTION__, path);
 
   return false;
 }
@@ -129,20 +129,17 @@ Json::Value FromFile(const char *path) {
   const fs::path filePath = path;
   std::ifstream file(path, std::ios::in);
   if (!file.is_open()) {
-    log(Log::ERROR, "[JsonUtility::FromFile] path: '%s' - FAIL", path);
+    logger(Log::ERROR, "[%s] path: '%s' - FAIL", __FUNCTION__, path);
     return Json::Value(Json::nullValue);
   }
-  std::string fileData, line;
-  fileData.reserve(file.tellg());
-  while (std::getline(file, line))
-    fileData.append(line);
+  std::string fileData((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
   file.close();
 
   Json::Value jsonObject;
   Json::Reader jsonReader;
   bool success = jsonReader.parse(fileData, jsonObject, true);
   if (!success) {
-    log(Log::ERROR, "[JsonUtility::FromFile] path: '%s' - %s", path,
+    logger(Log::ERROR, "[%s] path: '%s' - %s", __FUNCTION__, path,
         jsonReader.getFormattedErrorMessages().c_str());
     return Json::Value(Json::nullValue);
   }

@@ -17,7 +17,7 @@ private:
   size_t _bufferSize;
   Level _currentLogLevel = ALL;
   //https://www.geeksforgeeks.org/cpp/how-to-change-console-color-in-cpp/
-  std::array<uint8_t, NONE> _levelColorAnsiCodes;
+  std::array<uint8_t, NONE> _levelColorAnsiCodes = {37};
   char *_buffer = nullptr;
   std::ofstream _outputFile;
 
@@ -36,9 +36,10 @@ private:
 
   JSON_FILE_IO_DECL(Log)
 };
-extern Log log;
+extern Log logger;
 void TextFormat(char* buffer, size_t bufferSize, const char* fmt, ...);
 const char* TextFormat(const char* fmt, ...);
+std::string GetApplicationDirectory();
 } // namespace Engine
 
 #endif

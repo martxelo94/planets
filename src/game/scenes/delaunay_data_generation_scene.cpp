@@ -1,6 +1,7 @@
 #include "delaunay_data_generation_scene.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/spherical_delaunay.hpp"
+#include "engine/core/log.hpp"
 #include <functional>
 
 namespace Game {
@@ -39,36 +40,36 @@ void DelaunayDataGenerationScene::Draw() {
   EndMode3D();
 }
 
-void DelaunayDataGenerationScene::DrawGui(const Rectangle &rect) {
+void DelaunayDataGenerationScene::DrawGui() {
   const float h = 20;
-  Rectangle r = {rect.x, rect.y, rect.width, h};
-  DrawRectangle(r.x, r.y, r.width, r.height * 4, BLUE);
-  if (GuiButton(r, "Save JSON")) {
-    ToFile(jsonPath.c_str());
-  }
-  r.y += h;
-  if (GuiButton(r, "Load JSON")) {
-    FromFile(jsonPath.c_str());
-  }
-  r.y += h;
-  if (GuiButton(r, "Start Simulation")) {
-    pointSphereSimulation.enableUpdate = true;
-    StartToSimulateAll();
-  }
-  r.y += h;
-  GuiLabel(r, TextFormat("Current Points: %i", currentPoints));
-  r.y += h;
-  r.height = h * 4;
-  pointSphereSimulation.DrawGui(r);
-  r.y += h * 4;
-  r.height = h;
+  // Rectangle r = {rect.x, rect.y, rect.width, h};
+  // DrawRectangle(r.x, r.y, r.width, r.height * 4, BLUE);
+  // if (GuiButton(r, "Save JSON")) {
+  //   ToFile(jsonPath.c_str());
+  // }
+  // r.y += h;
+  // if (GuiButton(r, "Load JSON")) {
+  //   FromFile(jsonPath.c_str());
+  // }
+  // r.y += h;
+  // if (GuiButton(r, "Start Simulation")) {
+  //   pointSphereSimulation.enableUpdate = true;
+  //   StartToSimulateAll();
+  // }
+  // r.y += h;
+  // GuiLabel(r, TextFormat("Current Points: %i", currentPoints));
+  // r.y += h;
+  // r.height = h * 4;
+  // pointSphereSimulation.DrawGui(r);
+  // r.y += h * 4;
+  // r.height = h;
 }
 #pragma endregion
 
 #pragma region METHODS
 void DelaunayDataGenerationScene::StartToSimulateAll() {
   if (currentPoints > maxPoints) {
-    TraceLog(LOG_INFO, "Simulation set (%i,%i) FINISHED", minPoints, maxPoints);
+    logger(Log::INFO, "Simulation set (%i,%i) FINISHED", minPoints, maxPoints);
     return;
   }
   pointSphereSimulation.pointCount = currentPoints;
@@ -96,7 +97,7 @@ void DelaunayDataGenerationScene::StartToSimulateCurrent() {
 void DelaunayDataGenerationScene::OnSimulateCurrentStop() {
   pointSphereSimulation.onSimulationStop = nullptr;
   bool success = GeneratePlanetPointData();
-  TraceLog(LOG_INFO, "Sphere triangulation with %i points finished. %s",
+  logger(Log::INFO, "Sphere triangulation with %i points finished. %s",
            pointSphereSimulation.pointCount, success ? "SUCCESS" : "FAILED");
   if (!success && repeatSimulationForFailedPoints)
     StartToSimulateCurrent();

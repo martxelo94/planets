@@ -4,7 +4,7 @@
 #include <iostream>
 
 namespace Engine {
-Log log;
+Log logger;
 
 Log::Log() {
   FromFile(jsonPath.c_str());
@@ -72,5 +72,23 @@ const char *TextFormat(const char *fmt, ...) {
   TextFormat(buffer, SIZE, fmt, args);
   va_end(args);
   return buffer;
+}
+
+#include <stdio.h>
+#ifdef WINDOWS
+#include <windows.h>
+#else
+#include <unistd.h>
+#define GetCurrentDir _getcwd
+#endif
+// https://stackoverflow.com/questions/143174/how-do-i-get-the-directory-that-a-program-is-running-from
+std::string GetApplicationDirectory() {
+  char result[FILENAME_MAX];
+#if WINDOWS
+  return std::string(result, GetModuleFileName(NULL, result, FILENAME_MAX));
+#else
+  ssize_t count = readlink("/proc/self/exe", result, FILENAME_MAX);
+  return std::string(result, (count > 0) ? count : 0);
+#endif
 }
 } // namespace Engine

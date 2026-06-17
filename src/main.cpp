@@ -1,8 +1,13 @@
 #include "planetas.h"
 
+#include "engine/core/input/keyboard_device.hpp"
+#include "engine/core/input/mouse_device.hpp"
+#include "engine/core/log.hpp"
+#include "engine/core/time.hpp"
+#include "engine/core/window.hpp"
 #include "engine/defines.hpp"
-#include "assets/asset_library.hpp"
 #include "game/scenes/scene_manager.hpp"
+#include <filesystem>
 #if !NDEBUG
 #include <CppUTest/CommandLineTestRunner.h>
 #endif
@@ -15,55 +20,51 @@ int main(int ac, char **av) {
       return result;
   }
 #endif
-  TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
+  Engine::logger(Engine::Log::NONE, PRINT_SEPARATOR_STR);
 
   planetas();
 
   // Application info
-  const char *workingDir = GetWorkingDirectory();
-  const char *appDir = GetApplicationDirectory();
-  TraceLog(LOG_INFO, "[Working directory] %s", workingDir);
-  TraceLog(LOG_INFO, "[Application directory] %s", appDir);
+  const std::string workingDir = std::filesystem::current_path();
+  const std::string appDir = Engine::GetApplicationDirectory();
+  Engine::logger(Engine::Log::INFO, "[Working directory] %s",
+                 workingDir.c_str());
+  Engine::logger(Engine::Log::INFO, "[Application directory] %s",
+                 appDir.c_str());
 
   // Window
   const int screenWidth = 800;
   const int screenHeight = 450;
   const char *screenTitle = "TilePlanets";
-  InitWindow(screenWidth, screenHeight, screenTitle);
-  SetWindowMinSize(10, 10);
-  int currentMonitor = GetCurrentMonitor();
-  SetWindowMaxSize(GetMonitorWidth(currentMonitor),
-                   GetMonitorHeight(currentMonitor));
+  Engine::window.Initialize({screenWidth, screenHeight}, screenTitle);
 
-  SetWindowState(FLAG_WINDOW_RESIZABLE);
+  Engine::time.Reset();
+  Engine::time.SetTargetFrameRate(60);
 
-  SetTargetFPS(60); // Set our game to run at 60 frames-per-second
-
+  // Input
+  Engine::keyboard.Initialize();
+  Engine::mouse.Initialize();
   //--------------------------------------------------------------------------------------
-  TP::assets.Initialize();
 
-  TP::SceneManager sceneManager;
+  Game::SceneManager sceneManager;
   sceneManager.Initialize();
 
-  TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
+  Engine::logger(Engine::Log::NONE, PRINT_SEPARATOR_STR);
   // Main game loop
-  while (!WindowShouldClose()) // Detect window close button or ESC key
+  while (!Engine::window.ShouldClose()) // Detect window close button or ESC key
   {
+    Engine::time.StartFrame();
     // Update
     //----------------------------------------------------------------------------------
     sceneManager.Update();
     // Draw
     //----------------------------------------------------------------------------------
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
     sceneManager.Draw();
-    sceneManager.DrawGui(
-        {GetScreenWidth() - 200.0f, 0, 200, (float)GetScreenHeight()});
-    DrawFPS(10, 10);
-    EndDrawing();
+    sceneManager.DrawGui();
     //----------------------------------------------------------------------------------
+    Engine::time.EndFrame();
   }
-  TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
+  Engine::logger(Engine::Log::NONE, PRINT_SEPARATOR_STR);
 
   // Planet planet;
   // bool loaded = planet.Load("resources/test_planet.json");
@@ -72,11 +73,13 @@ int main(int ac, char **av) {
 
   // De-Initialization
   //--------------------------------------------------------------------------------------
+  // Input
+  Engine::keyboard.Free();
+  Engine::mouse.Free();
   sceneManager.Free();
-  TP::assets.Free();
-  CloseWindow(); // Close window and OpenGL context
+  Engine::window.Free();
 
-  TraceLog(LOG_INFO, "Closing program");
-  TraceLog(LOG_NONE, PRINT_SEPARATOR_STR);
+  Engine::logger(Engine::Log::INFO, "Closing program");
+  Engine::logger(Engine::Log::NONE, PRINT_SEPARATOR_STR);
   return 0;
 }

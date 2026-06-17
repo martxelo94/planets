@@ -68,10 +68,10 @@ mat3 Window::NdcToWindow() const {
 
 bool Window::ShouldClose() const { return glfwWindowShouldClose(_window); }
 
-Ray3D Window::RayCast(const vec2 &screenPosition) const {
+Math::Ray3D Window::RayCast(const vec2 &screenPosition) const {
   vec3 position{screenPosition, 1.f};
   position = WindowToNdc() * position;
   position.z = -1.f;
-  return Ray3D{position, vec3{0, 0, 1}};
+  return Math::Ray3D{position, vec3{0, 0, 1}};
 }
 } // namespace Engine
