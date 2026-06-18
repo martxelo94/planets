@@ -20,6 +20,8 @@ struct Mesh {
   std::vector<VertexBoneWeights> boneWeights;
   std::vector<VertexBoneIndices> boneIndices;
   std::vector<TriangleIndexType> indices;
+
+  bool Validate() const;
   
   JSON_PARSE_DECL(Mesh)
 

@@ -1,33 +1,38 @@
 #include "window.hpp"
+#include "log.hpp"
 #include "engine/math/ray_3d.hpp"
 
 namespace Engine {
 
 Window window;
 
-void WindowSizeCallback(GLFWwindow* handle, int xSize, int ySize)
-{
-	window._size = {xSize, ySize};
+void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
+  window._size = {xSize, ySize};
+    glViewport(0, 0, xSize, ySize);
 }
-void WindowPosCallback(GLFWwindow* handle, int xoffset, int yoffset)
-{
-	window._position = {xoffset, yoffset};
+void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset) {
+  window._position = {xoffset, yoffset};
 }
 
 void WindowFocusCallback(GLFWwindow *handle, int focus) {
   window._isFocus = focus == 1;
 }
 
-void Window::Initialize(const ivec2 &size, const char *title) {
+Window::Window() { FromFile(jsonPath.c_str()); }
+Window::~Window() {
+  if (_saveChangesToFile)
+    ToFile(jsonPath.c_str());
+}
+void Window::Initialize() {
 
   // set OpenGL context version
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 4);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
   glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-  glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
-  glfwWindowHint(GLFW_DECORATED, GLFW_TRUE);
-  glfwWindowHint(GLFW_MAXIMIZED, GLFW_FALSE);
+  glfwWindowHint(GLFW_RESIZABLE, _isResizable);
+  glfwWindowHint(GLFW_DECORATED, _isDecorated);
+  glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
 
   _window = glfwCreateWindow(_size.x, _size.y, _name.c_str(), NULL, NULL);
   glfwGetWindowPos(_window, &_position.x, &_position.y);
@@ -35,6 +40,8 @@ void Window::Initialize(const ivec2 &size, const char *title) {
   glfwSetWindowSizeCallback(_window, WindowSizeCallback);
   glfwSetWindowPosCallback(_window, WindowPosCallback);
   glfwSetWindowFocusCallback(_window, WindowFocusCallback);
+
+  logger.PopGlErrors(__FUNCTION__);
 }
 void Window::Update() { glfwPollEvents(); }
 void Window::Free() { glfwDestroyWindow(_window); }
@@ -73,5 +80,41 @@ Math::Ray3D Window::RayCast(const vec2 &screenPosition) const {
   position = WindowToNdc() * position;
   position.z = -1.f;
   return Math::Ray3D{position, vec3{0, 0, 1}};
+}
+
+Json::Value Window::ToJson() const {
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(_size)] = JsonUtility::ToJson(_size);
+  jsonObject[VAR_NAME(_position)] = JsonUtility::ToJson(_position);
+  jsonObject[VAR_NAME(_isFullScreen)] = JsonUtility::ToJson(_isFullScreen);
+  jsonObject[VAR_NAME(_name)] = JsonUtility::ToJson(_name);
+  jsonObject[VAR_NAME(_isResizable)] = JsonUtility::ToJson(_isResizable);
+  jsonObject[VAR_NAME(_isDecorated)] = JsonUtility::ToJson(_isDecorated);
+  jsonObject[VAR_NAME(_isMaximized)] = JsonUtility::ToJson(_isMaximized);
+  jsonObject[VAR_NAME(_saveChangesToFile)] =
+      JsonUtility::ToJson(_saveChangesToFile);
+  return jsonObject;
+}
+void Window::FromJson(const Json::Value &jsonObject) {
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_size)], &_size);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_position)], &_position);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_isFullScreen)], &_isFullScreen);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_name)], &_name);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_isResizable)], &_isResizable);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_isDecorated)], &_isDecorated);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_isMaximized)], &_isMaximized);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(_saveChangesToFile)],
+                        &_saveChangesToFile);
+}
+bool Window::ToFile(const char *path) const {
+  Json::Value jsonObject = ToJson();
+  return JsonUtility::ToFile(path, jsonObject);
+}
+bool Window::FromFile(const char *path) {
+  Json::Value jsonObject = JsonUtility::FromFile(path);
+  if (jsonObject.isNull())
+    return false;
+  FromJson(jsonObject);
+  return true;
 }
 } // namespace Engine

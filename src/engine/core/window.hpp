@@ -1,7 +1,10 @@
 #ifndef WINDOW_HPP
 #define WINDOW_HPP
 
+#include "json_utility.hpp"
 #include "engine/math/types.hpp"
+#include "engine/defines.hpp"
+
 #include <GLFW/glfw3.h>
 #include <string>
 
@@ -12,14 +15,25 @@ struct Ray3D;
 
 class Window {
   GLFWwindow *_window = nullptr;
-  ivec2 _size;
-  ivec2 _position;
+  ivec2 _size = {800,450};
+  ivec2 _position = {0,0};
   bool _isFullScreen = false;
   bool _isFocus = false;
-  std::string _name;
+  std::string _name = "WINDOW NAME";
 
-public:
-  void Initialize(const ivec2 &size, const char *title);
+  // flags
+  bool _isResizable = true;
+  bool _isDecorated = true;
+  bool _isMaximized = false;
+
+  bool _saveChangesToFile = true;
+
+  public:
+  const std::string jsonPath = RESOURCES_PATH "json/singleton/window.json";
+
+Window();
+~Window();
+  void Initialize();
   void Update();
   void Free();
   void SetFullScreen(bool isFullScreen);
@@ -34,6 +48,9 @@ public:
   friend void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize);
   friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);
   friend void WindowFocusCallback(GLFWwindow *handle, int focus);
+
+  JSON_PARSE_DECL(Window)
+  JSON_FILE_IO_DECL(Window)
 };
 extern Window window;
 } // namespace Engine

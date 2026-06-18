@@ -1,4 +1,5 @@
 #include "mesh_buffer.hpp"
+#include "engine/core/log.hpp"
 #include "mesh.hpp"
 #include <cassert>
 #include <cstring>
@@ -43,7 +44,7 @@ MeshBuffer::MeshBuffer(const Mesh &mesh) {
   // TODO: load boneWeights
 
   // TODO: load boneIndices
-  
+
   // load index buffer
   glGenBuffers(1, &ibo);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
@@ -54,23 +55,21 @@ MeshBuffer::MeshBuffer(const Mesh &mesh) {
   // Unbind buffers
   glBindBuffer(GL_ARRAY_BUFFER, 0);
   glBindVertexArray(0);
+
+  logger.PopGlErrors(__FUNCTION__);
 }
 
 MeshBuffer::MeshBuffer(MeshBuffer &&rhs)
-    : vao(rhs.vao), ibo(rhs.ibo), indexCount(rhs.indexCount) {
+    : vao(std::exchange(rhs.vao, 0)), ibo(std::exchange(rhs.ibo, 0)),
+      indexCount(std::exchange(rhs.indexCount, 0)) {
   // pass data
   std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
   // erase data
-  rhs.vao = rhs.ibo = rhs.indexCount = 0;
   std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
 }
 
 MeshBuffer::~MeshBuffer() {
-  if (vao == 0)
-    return;
-  glDeleteVertexArrays(1, &vao);
-  glDeleteBuffers(VBO_SIZE, vbo);
-  glDeleteBuffers(1, &ibo);
+  Free();
 }
 MeshBuffer &MeshBuffer::operator=(MeshBuffer &&rhs) {
   assert(vao == 0);
@@ -84,6 +83,24 @@ MeshBuffer &MeshBuffer::operator=(MeshBuffer &&rhs) {
   std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
   return *this;
 }
+void MeshBuffer::Bind() const {
+  glBindVertexArray(vao);
+}
+
+void MeshBuffer::Draw(GLuint mode) const {
+  glDrawElements(mode, indexCount, MESH_IDX_TYPE, 0);
+}
+
+void MeshBuffer::Free() {
+    if (vao == 0)
+    return;
+  glDeleteVertexArrays(1, &vao);
+  glDeleteBuffers(VBO_SIZE, vbo);
+  glDeleteBuffers(1, &ibo);
+
+  logger.PopGlErrors(__FUNCTION__);
+
+}
 void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                                        int attributeCount, int vertexCount,
                                        GLenum type, GLboolean normalized) {
@@ -92,5 +109,7 @@ void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                GL_STATIC_DRAW);
   glEnableVertexAttribArray(index);
   glVertexAttribPointer(index, attributeCount, type, normalized, 0, 0);
+  logger.PopGlErrors(__FUNCTION__);
 }
+
 } // namespace Engine

@@ -14,7 +14,7 @@ public:
 
 private:
   std::string _outputPath;
-  size_t _bufferSize;
+  size_t _bufferSize = 256;
   Level _currentLogLevel = ALL;
   //https://www.geeksforgeeks.org/cpp/how-to-change-console-color-in-cpp/
   std::array<uint8_t, NONE> _levelColorAnsiCodes = {37};
@@ -29,6 +29,7 @@ public:
 
   void operator()(Level level, const char *msg, ...);
 
+  unsigned PopGlErrors(const char* msg, ...);
   void SetLogLevel(Level level);
   inline Level GetLogLevel() const {return _currentLogLevel;}
 private:

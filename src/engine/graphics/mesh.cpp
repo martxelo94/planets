@@ -2,6 +2,30 @@
 #include "engine/defines.hpp"
 
 namespace Engine {
+
+bool Mesh::Validate() const {
+  const size_t vertexCount = positions.size();
+  if (vertexCount == 0)
+    return false;
+  if (!normals.empty() && normals.size() != vertexCount)
+    return false;
+  if (!tangents.empty() && tangents.size() != vertexCount)
+    return false;
+  if (!bitangents.empty() && bitangents.size() != vertexCount)
+    return false;
+  if (!uvs.empty() && uvs.size() != vertexCount)
+    return false;
+  if (!colors.empty() && colors.size() != vertexCount)
+    return false;
+  if (!boneWeights.empty() && boneWeights.size() != vertexCount)
+    return false;
+  if (!boneIndices.empty() && boneIndices.size() != vertexCount)
+    return false;
+  if (indices.empty())
+    return false;
+  return true;
+}
+
 Json::Value Mesh::ToJson() const {
   Json::Value jsonObject = Json::Value(Json::objectValue);
   jsonObject[VAR_NAME(positions)] = JsonUtility::ToJson(positions);

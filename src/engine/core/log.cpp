@@ -2,6 +2,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <iostream>
+#include <GLFW/glfw3.h>
 
 namespace Engine {
 Log logger;
@@ -30,6 +31,26 @@ void Log::operator()(Level level, const char *msg, ...) {
   SetConsoleColor(level);
   std::cout << _buffer << std::endl;
   _outputFile << _buffer << std::endl;
+}
+unsigned Log::PopGlErrors(const char* msg, ...){
+	va_list argptr;
+	va_start(argptr, msg);
+	unsigned errorCount = 0;
+  std::ostringstream errorCodes;
+	while (GLuint error = glGetError())
+	{
+		errorCount++;
+		errorCodes << std::showbase << std::hex << error << ":" << glGetString(error) << std::endl;
+	}
+	if (errorCount > 0) {
+    std::string errorMsg(msg);
+    errorMsg.append("\n");
+    errorMsg.append(errorCodes.str());
+		(*this)(Log::ERROR, errorMsg.c_str(), argptr);
+	}
+	va_end(argptr);
+	return errorCount;
+
 }
 void Log::SetLogLevel(Level level) { _currentLogLevel = level; }
 void Log::SetConsoleColor(Level level) const {

@@ -33,10 +33,7 @@ int main(int ac, char **av) {
                  appDir.c_str());
 
   // Window
-  const int screenWidth = 800;
-  const int screenHeight = 450;
-  const char *screenTitle = "TilePlanets";
-  Engine::window.Initialize({screenWidth, screenHeight}, screenTitle);
+  Engine::window.Initialize();
 
   Engine::time.Reset();
   Engine::time.SetTargetFrameRate(60);
