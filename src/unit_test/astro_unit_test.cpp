@@ -3,7 +3,7 @@
 #include "game/astros/astro_data.hpp"
 #include "game/generator/generator.hpp"
 #include "engine/defines.hpp"
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include <CppUTest/TestHarness.h>
 #include <CppUTest/UtestMacros.h>
 

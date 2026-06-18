@@ -2,7 +2,7 @@
 #include "engine/core/random.hpp"
 #include "engine/core/time.hpp"
 #include "engine/core/input/keyboard_device.hpp"
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include "engine/graphics/color.hpp"
 #include "generator.hpp"
 #include <algorithm>

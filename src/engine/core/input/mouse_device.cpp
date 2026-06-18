@@ -1,5 +1,5 @@
 #include "mouse_device.hpp"
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include "engine/core/window.hpp"
 #include "engine/math/ray_3d.hpp"
 
@@ -23,7 +23,7 @@ void MouseDevice::Initialize() {
   if (glfwRawMouseMotionSupported())
     glfwSetInputMode(window.GetHandle(), GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
   else
-    Log(LOG_ERROR, "Current MACHINE does not support RAW_MOUSE_MOTION! Please, "
+    debug.error("Current MACHINE does not support RAW_MOUSE_MOTION! Please, "
                    "consider upgrading your MACHINE.");
 }
 
@@ -43,5 +43,5 @@ void MouseDevice::Update() {
   _prevScrollOffset = _scrollOffset;
 }
 
-Ray3D MouseDevice::RayCast() const { return window.RayCast(_position); }
+Math::Ray3D MouseDevice::RayCast() const { return window.RayCast(_position); }
 } // namespace Engine

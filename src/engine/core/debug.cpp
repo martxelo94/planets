@@ -1,25 +1,25 @@
-#include "log.hpp"
+#include "debug.hpp"
+#include <GLFW/glfw3.h>
 #include <cstdarg>
 #include <cstdio>
 #include <iostream>
-#include <GLFW/glfw3.h>
 
 namespace Engine {
-Log logger;
+Debug debug;
 
-Log::Log() {
+Debug::Debug() {
   FromFile(jsonPath.c_str());
   _buffer = new char[_bufferSize];
   _outputFile.open(_outputPath,
                    std::ios::trunc | std::ios::out | std::ios::app);
 }
 
-Log::~Log() {
+Debug::~Debug() {
   _outputFile.close();
   delete[] _buffer;
   ToFile(jsonPath.c_str());
 }
-void Log::operator()(Level level, const char *msg, ...) {
+void Debug::log(Level level, const char *msg, ...) {
   if (level >= NONE)
     return;
   if (level < _currentLogLevel)
@@ -31,32 +31,59 @@ void Log::operator()(Level level, const char *msg, ...) {
   SetConsoleColor(level);
   std::cout << _buffer << std::endl;
   _outputFile << _buffer << std::endl;
+
+  if (level == FATAL)
+    exit(1);
 }
-unsigned Log::PopGlErrors(const char* msg, ...){
-	va_list argptr;
-	va_start(argptr, msg);
-	unsigned errorCount = 0;
+void Debug::info(const char *msg, ...) {
+  va_list args;
+  va_start(args, msg);
+  log(INFO, msg, args);
+  va_end(args);
+}
+void Debug::warning(const char *msg, ...) {
+  va_list args;
+  va_start(args, msg);
+  log(WARNING, msg, args);
+  va_end(args);
+}
+void Debug::error(const char *msg, ...) {
+  va_list args;
+  va_start(args, msg);
+  log(ERROR, msg, args);
+  va_end(args);
+}
+void Debug::fatal(const char *msg, ...) {
+  va_list args;
+  va_start(args, msg);
+  log(FATAL, msg, args);
+  va_end(args);
+}
+
+unsigned Debug::PopGlErrors(const char *msg, ...) {
+  va_list argptr;
+  va_start(argptr, msg);
+  unsigned errorCount = 0;
   std::ostringstream errorCodes;
-	while (GLuint error = glGetError())
-	{
-		errorCount++;
-		errorCodes << std::showbase << std::hex << error << ":" << glGetString(error) << std::endl;
-	}
-	if (errorCount > 0) {
+  while (GLuint error = glGetError()) {
+    errorCount++;
+    errorCodes << std::showbase << std::hex << error << ":"
+               << glGetString(error) << std::endl;
+  }
+  if (errorCount > 0) {
     std::string errorMsg(msg);
     errorMsg.append("\n");
     errorMsg.append(errorCodes.str());
-		(*this)(Log::ERROR, errorMsg.c_str(), argptr);
-	}
-	va_end(argptr);
-	return errorCount;
-
+    log(Debug::ERROR, errorMsg.c_str(), argptr);
+  }
+  va_end(argptr);
+  return errorCount;
 }
-void Log::SetLogLevel(Level level) { _currentLogLevel = level; }
-void Log::SetConsoleColor(Level level) const {
+void Debug::SetLogLevel(Level level) { _currentLogLevel = level; }
+void Debug::SetConsoleColor(Level level) const {
   std::cout << "\033[" << _levelColorAnsiCodes[level] << "m";
 }
-bool Log::ToFile(const char *path) const {
+bool Debug::ToFile(const char *path) const {
   Json::Value jsonObject = Json::Value(Json::objectValue);
   jsonObject[VAR_NAME(_outputPath)] = JsonUtility::ToJson(_outputPath);
   jsonObject[VAR_NAME(_bufferSize)] = JsonUtility::ToJson(_bufferSize);
@@ -66,7 +93,7 @@ bool Log::ToFile(const char *path) const {
       JsonUtility::ToJson(_levelColorAnsiCodes);
   return JsonUtility::ToFile(path, jsonObject);
 }
-bool Log::FromFile(const char *path) {
+bool Debug::FromFile(const char *path) {
   Json::Value jsonObject = JsonUtility::FromFile(path);
   if (jsonObject.isNull())
     return false;

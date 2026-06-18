@@ -1,8 +1,8 @@
 #include "delaunay.hpp"
-#include "engine/core/json_utility.hpp"
-#include "engine/core/log.hpp"
-#include "engine/defines.hpp"
 #include "circle.hpp"
+#include "engine/core/debug.hpp"
+#include "engine/core/json_utility.hpp"
+#include "engine/defines.hpp"
 #include "geometry.hpp"
 #include "line_segment_2d.hpp"
 #include "triangle_2d.hpp"
@@ -15,7 +15,7 @@
 
 #define CONTENTION_POINT_COUNT 4
 
-namespace Engine::Math{
+namespace Engine::Math {
 
 #pragma region CONSTRUCTOR
 
@@ -180,7 +180,7 @@ bool Delaunay::InsertPoint(IndexType pointIdx) {
     return true;
   }
 #if DEBUG_MODE
-  Engine::log(Log::ERROR, "Failed to insert point %i", pointIdx);
+  Engine::debug.error("Failed to insert point %i", pointIdx);
 #endif
   return false;
 }
@@ -201,15 +201,14 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
 
   std::sort(quadPoints.begin(), quadPoints.end(),
             DistanceComparator(points, pointIdx));
-  Circle circle = Circle::Circumcircle(
-      points[pointIdx], points[pointA], points[pointB]);
+  Circle circle =
+      Circle::Circumcircle(points[pointIdx], points[pointA], points[pointB]);
 
   if (circle.radius2 == -1) {
 #if DEBUG_MODE
-    Engine::log(Log::WARNING,
-                "Failed to create circumcircle with point idexes "
-                "{%i,%i,%i}. These points form a line.",
-                pointIdx, pointA, pointB);
+    Engine::debug.warning("Failed to create circumcircle with point idexes "
+                          "{%i,%i,%i}. These points form a line.",
+                          pointIdx, pointA, pointB);
 #endif
     // RemoveEdge(pointA, pointB);
     // AddEdge(pointIdx, pointA);
@@ -246,8 +245,7 @@ std::vector<Delaunay::IndexType> Delaunay::SortByDistance(IndexType pointIdx) {
   return range;
 }
 void SortTriangleCCW(std::array<vec2, 3> &triangle) {
-  vec2 averagePoint =
-      ComputeAveragePoint(triangle.data(), triangle.size());
+  vec2 averagePoint = ComputeAveragePoint(triangle.data(), triangle.size());
   auto comp = [averagePoint](const vec2 &a, const vec2 &b) -> bool {
     LineSegment2D line{averagePoint, a};
     return line.IsAtLeftSide(b);
@@ -472,10 +470,9 @@ void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
   if (edgeAdjacency.find(key) != edgeAdjacency.cend()) {
 #if DEBUG_MODE
     Delaunay::IndexType containIdx = edgeAdjacency.at(key);
-    Engine::log(Log::WARNING,
-                "Key (%i,%i) already exists with point %i. Can't "
-                "add for point %i",
-                i0, i1, containIdx, i);
+    Engine::debug.warning("Key (%i,%i) already exists with point %i. Can't "
+                          "add for point %i",
+                          i0, i1, containIdx, i);
 #endif
   } else
     edgeAdjacency[key] = i;
@@ -486,10 +483,9 @@ Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
     const VectorIndexType &iEdges = edges[i];
 #if DEBUG_MODE
     if (iEdges.size() < 2) {
-      Engine::log(Log::ERROR,
-                  "Failed %i point triangulation: Point %i should "
-                  "have 2 edges at least!",
-                  points.size(), i);
+      Engine::debug.error("Failed %i point triangulation: Point %i should "
+                          "have 2 edges at least!",
+                          points.size(), i);
       assert(false);
     }
 #else
@@ -498,14 +494,13 @@ Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
     LineSegment2D line{points[iEdges.back()], points[iEdges.front()]};
     if (line.IsAtLeftSide(points[i])) {
       AddPointIdxToAdjacencyMap(i, edges[i].back(), edges[i].front(),
-                                  edgeAdjacency);
+                                edgeAdjacency);
     }
     for (int j = 0; j < edges[i].size() - 1; ++j) {
       line = {points[iEdges[j]], points[iEdges[j + 1]]};
       if (!line.IsAtLeftSide(points[i]))
         continue;
-      AddPointIdxToAdjacencyMap(i, edges[i][j], edges[i][j + 1],
-                                  edgeAdjacency);
+      AddPointIdxToAdjacencyMap(i, edges[i][j], edges[i][j + 1], edgeAdjacency);
     }
   }
   return edgeAdjacency;
@@ -542,7 +537,7 @@ void Delaunay::SortEdgesByAngle(IndexType pointIdx) {
 }
 bool Delaunay::SanityChecks() {
   if (points.size() < 3) {
-    Engine::log(Log::ERROR, "Less than 3 points to triangulate");
+    Engine::debug.error("Less than 3 points to triangulate");
     return false;
   }
   for (int i = 0; i < points.size() - 1; ++i) {
@@ -550,9 +545,8 @@ bool Delaunay::SanityChecks() {
       float distSqr = glm::distance2(points[i], points[j]);
       if (!glm::epsilonEqual(distSqr, 0.0f, FLT_EPSILON))
         continue;
-      Engine::log(Log::ERROR,
-                  "Points %i and %i are too close. Triangulation may fail...",
-                  i, j);
+      Engine::debug.error(
+          "Points %i and %i are too close. Triangulation may fail...", i, j);
       return false;
     }
   }
@@ -594,9 +588,7 @@ Delaunay::LongIndexType Delaunay::CheckLineOverlap(IndexType i0, IndexType i1,
       glm::dot(shortSegment->start - longSegment->start, segmentDiff) *
       invDist2;
   const float u =
-      glm::dot(shortSegment->end - longSegment->start,
-                     segmentDiff) *
-      invDist2;
+      glm::dot(shortSegment->end - longSegment->start, segmentDiff) * invDist2;
   if (t > 1 && u > 1)
     return -1;
   if (t < 0 && u < 0)
@@ -783,4 +775,4 @@ bool Delaunay::ToFile() const {
 }
 
 #pragma endregion
-}
+} // namespace Engine::Math

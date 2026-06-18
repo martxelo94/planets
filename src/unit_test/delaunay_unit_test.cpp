@@ -1,6 +1,6 @@
 #if !NDEBUG
 
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include "engine/core/random.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/delaunay.hpp"
@@ -91,7 +91,7 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
   }
 #endif
   if (!intersectingEdges.empty()) {
-    logger(Log::ERROR, "Delaunay triangulation wrong for %i points:",
+    debug(Debug::ERROR, "Delaunay triangulation wrong for %i points:",
                 delaunay.GetPoints().size());
     for (int i = 0; i < intersectingEdgePairs.size(); ++i) {
       Delaunay::IndexType i0, i1, i2, i3;

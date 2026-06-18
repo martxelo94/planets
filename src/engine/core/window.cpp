@@ -1,5 +1,5 @@
 #include "window.hpp"
-#include "log.hpp"
+#include "debug.hpp"
 #include "engine/math/ray_3d.hpp"
 
 namespace Engine {
@@ -41,7 +41,7 @@ void Window::Initialize() {
   glfwSetWindowPosCallback(_window, WindowPosCallback);
   glfwSetWindowFocusCallback(_window, WindowFocusCallback);
 
-  logger.PopGlErrors(__FUNCTION__);
+  debug.PopGlErrors(__FUNCTION__);
 }
 void Window::Update() { glfwPollEvents(); }
 void Window::Free() { glfwDestroyWindow(_window); }

@@ -1,5 +1,5 @@
 #include "json_utility.hpp"
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include "engine/graphics/color.hpp"
 #include <filesystem>
 #include <fstream>
@@ -115,10 +115,10 @@ bool ToFile(const char *path, const Json::Value &jsonObject) {
   if (file.is_open()) {
     file << str;
     file.close();
-    logger(Log::ERROR, "[%s] path: '%s' - SUCCESS", __FUNCTION__, path);
+    debug.error("[%s] path: '%s' - SUCCESS", __FUNCTION__, path);
     return true;
   } else
-    logger(Log::ERROR, "[%s] path: '%s' - FAIL", __FUNCTION__, path);
+    debug.error("[%s] path: '%s' - FAIL", __FUNCTION__, path);
 
   return false;
 }
@@ -129,18 +129,19 @@ Json::Value FromFile(const char *path) {
   const fs::path filePath = path;
   std::ifstream file(path, std::ios::in);
   if (!file.is_open()) {
-    logger(Log::ERROR, "[%s] path: '%s' - FAIL", __FUNCTION__, path);
+    debug.error("[%s] path: '%s' - FAIL", __FUNCTION__, path);
     return Json::Value(Json::nullValue);
   }
-  std::string fileData((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+  std::string fileData((std::istreambuf_iterator<char>(file)),
+                       std::istreambuf_iterator<char>());
   file.close();
 
   Json::Value jsonObject;
   Json::Reader jsonReader;
   bool success = jsonReader.parse(fileData, jsonObject, true);
   if (!success) {
-    logger(Log::ERROR, "[%s] path: '%s' - %s", __FUNCTION__, path,
-        jsonReader.getFormattedErrorMessages().c_str());
+    debug.error("[%s] path: '%s' - %s", __FUNCTION__, path,
+                jsonReader.getFormattedErrorMessages().c_str());
     return Json::Value(Json::nullValue);
   }
   return jsonObject;

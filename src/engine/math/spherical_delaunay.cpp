@@ -1,12 +1,12 @@
 #include "spherical_delaunay.hpp"
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
 #include "plane.hpp"
 #include <algorithm>
-#include <numeric>
 #include <glm/gtx/vector_angle.hpp>
+#include <numeric>
 
-namespace Engine::Math{
+namespace Engine::Math {
 
 #pragma region CONSTRUCTOR
 SphericalDelaunay::SphericalDelaunay(const std::vector<vec3> &points3D)
@@ -61,8 +61,8 @@ void SphericalDelaunay::ConnectTriangle(IndexType triangleCount,
   auto it = edgeAdjacency.find(key);
   if (it != edgeAdjacency.cend()) {
 #if DEBUG_MODE
-    Engine::log(Log::WARNING, "Key1 already exists. Key {%i,%i}", lastPointIdx,
-                data.triangles[triIdx + idx1]);
+    debug.warning("Key1 already exists. Key {%i,%i}", lastPointIdx,
+                  data.triangles[triIdx + idx1]);
 #endif
   } else {
     edgeAdjacency[key] = triangleCount;
@@ -71,8 +71,8 @@ void SphericalDelaunay::ConnectTriangle(IndexType triangleCount,
   it = edgeAdjacency.find(key);
   if (it != edgeAdjacency.cend()) {
 #if DEBUG_MODE
-    Engine::log(Log::WARNING, "Key2 already exists. Key {%i,%i}",
-                data.triangles[triIdx + idx2], lastPointIdx);
+    debug.warning("Key2 already exists. Key {%i,%i}",
+                  data.triangles[triIdx + idx2], lastPointIdx);
 #endif
   } else {
     edgeAdjacency[key] = triangleCount;
@@ -127,13 +127,12 @@ void SphericalDelaunay::TriangulateLastPoint() {
   }
 #if DEBUG_MODE
   if (data.edges.back().size() != openTriangles.size()) {
-    Engine::log(Log::ERROR,
-                "Last point edges: %i does not match with open triangles %i",
+    debug.error("Last point edges: %i does not match with open triangles %i",
                 data.edges.back().size(), openTriangles.size());
   }
   for (int i = 0; i < data.triangleAdjacency.size(); ++i) {
     if (data.triangleAdjacency[i] == -1) {
-      Engine::log(Log::ERROR, "Triangle %i missing adjacency!", i);
+      debug.error("Triangle %i missing adjacency!", i);
     }
   }
 #endif
@@ -162,7 +161,8 @@ std::vector<vec2> SphericalDelaunay::StereographicsProjectionFromLastPoint(
   float radius = glm::length(points3D.back());
   for (int i = 0; i < points2D.size(); ++i) {
     vec3 p = rotProjection * points3D[i];
-    // vec3 p = rotProjection * points3D[i]; // TODO: COMPROBAR ORDEN DE ROTACION CORRECTO!!!
+    // vec3 p = rotProjection * points3D[i]; // TODO: COMPROBAR ORDEN DE
+    // ROTACION CORRECTO!!!
     points2D[i] = {p.x / (radius - p.y), p.z / (radius - p.y)};
   }
   return points2D;
@@ -214,4 +214,4 @@ bool SphericalDelaunay::AngleComparator::operator()(IndexType a,
   return angleA < angleB;
 }
 #pragma endregion
-}
+} // namespace Engine::Math

@@ -1,5 +1,5 @@
 #include "keybinds.hpp"
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include "keyboard_device.hpp"
 #include "mouse_device.hpp"
 #include <algorithm>
@@ -12,13 +12,16 @@
 #define UP_CALLBACK_IDX 3
 
 namespace Engine {
-  Keybinds keybinds;
-  
+Keybinds keybinds;
+
 Keybinds::Keybinds()
     : deviceCheckCallbacks(
-          {{{std::bind(&KeyboardDevice::Pressed, &keyboard, std::placeholders::_1),
-             std::bind(&KeyboardDevice::Triggered, &keyboard, std::placeholders::_1),
-             std::bind(&KeyboardDevice::Released, &keyboard, std::placeholders::_1),
+          {{{std::bind(&KeyboardDevice::Pressed, &keyboard,
+                       std::placeholders::_1),
+             std::bind(&KeyboardDevice::Triggered, &keyboard,
+                       std::placeholders::_1),
+             std::bind(&KeyboardDevice::Released, &keyboard,
+                       std::placeholders::_1),
              std::bind(&KeyboardDevice::Up, &keyboard, std::placeholders::_1)},
             {std::bind(&MouseDevice::Pressed, &mouse, std::placeholders::_1),
              std::bind(&MouseDevice::Triggered, &mouse, std::placeholders::_1),
@@ -51,7 +54,7 @@ bool Keybinds::IsKey(const std::string &keyAction, int callbackIdx) const {
     }
     return anyPass;
   } catch (const std::out_of_range &ex) {
-    Log(LOG_ERROR, "'%s' keyAction not defined!", keyAction.c_str());
+    debug.error("'%s' keyAction not defined!", keyAction.c_str());
     return false;
   }
 }
@@ -77,8 +80,8 @@ bool CheckKeyCombinationDuplicates(const std::string &keyAction,
   for (int i = 0; i < keyOptions.size(); ++i) {
     if (keyOptions[i] != keyCombo)
       continue;
-    Log(LOG_ERROR, "KeyCombination already exist for keyAction '%s'",
-        keyAction.c_str());
+    debug.error("KeyCombination already exist for keyAction '%s'",
+                keyAction.c_str());
     return false;
   }
   return true;
@@ -90,7 +93,7 @@ bool Keybinds::AddKeyCombination(const std::string &keyAction,
     std::sort(keyComboCopy.begin(), keyComboCopy.end());
     if (std::adjacent_find(keyComboCopy.begin(), keyComboCopy.end()) !=
         keyComboCopy.end()) {
-      Log(LOG_ERROR, "Duplicated Keys found in input KeyCombination");
+      debug.error("Duplicated Keys found in input KeyCombination");
       return false;
     }
   }

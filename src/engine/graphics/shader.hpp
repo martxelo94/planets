@@ -1,18 +1,21 @@
 #ifndef SHADER_HPP
 #define SHADER_HPP
 
-namespace Engine{
-    struct Shader{
-        private:
-        unsigned int _id = 0;
-        public:
-        Shader() = default;
-        Shader(Shader&& other);
-        Shader(const Shader&) = delete;
-        bool CompileProgram(const char* vertFile, const char* fragFile);
-        void Free();
-        int GetUniformLocation(const char* str) const;
-    };
-}
+namespace Engine {
+struct Shader {
+private:
+  friend class ShaderProgram;
+
+  unsigned int _id = 0;
+  unsigned int _type;
+
+public:
+  Shader() = default;
+  Shader(Shader &&other);
+  Shader(const Shader &) = delete;
+  bool Compile(const char *file, unsigned int type);
+  void Free();
+};
+} // namespace Engine
 
 #endif

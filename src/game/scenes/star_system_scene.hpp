@@ -8,6 +8,7 @@
 #include "scene.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/types.hpp"
+#include "engine/graphics/light.hpp"
 #include <vector>
 
 namespace Game {
@@ -28,7 +29,7 @@ class StarSystemScene : public Scene {
   Color ambientColor;
   Shader lightingShader;
   std::vector<const UntiledAstroInstance *> lightSourceAstros;
-  std::vector<Light> lights;
+  std::vector<PointLight> lights;
 
   float modelOrbitRadiusMultiplier = 1;
   float modelMiniatureSizeRatio = 0.1f;

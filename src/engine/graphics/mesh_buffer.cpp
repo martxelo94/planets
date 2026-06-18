@@ -1,5 +1,5 @@
 #include "mesh_buffer.hpp"
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include "mesh.hpp"
 #include <cassert>
 #include <cstring>
@@ -56,7 +56,7 @@ MeshBuffer::MeshBuffer(const Mesh &mesh) {
   glBindBuffer(GL_ARRAY_BUFFER, 0);
   glBindVertexArray(0);
 
-  logger.PopGlErrors(__FUNCTION__);
+  debug.PopGlErrors(__FUNCTION__);
 }
 
 MeshBuffer::MeshBuffer(MeshBuffer &&rhs)
@@ -98,7 +98,7 @@ void MeshBuffer::Free() {
   glDeleteBuffers(VBO_SIZE, vbo);
   glDeleteBuffers(1, &ibo);
 
-  logger.PopGlErrors(__FUNCTION__);
+  debug.PopGlErrors(__FUNCTION__);
 
 }
 void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
@@ -109,7 +109,7 @@ void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                GL_STATIC_DRAW);
   glEnableVertexAttribArray(index);
   glVertexAttribPointer(index, attributeCount, type, normalized, 0, 0);
-  logger.PopGlErrors(__FUNCTION__);
+  debug.PopGlErrors(__FUNCTION__);
 }
 
 } // namespace Engine

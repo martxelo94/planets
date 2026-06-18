@@ -1,5 +1,5 @@
-#ifndef LOG_HPP
-#define LOG_HPP
+#ifndef DEBUG_HPP
+#define DEBUG_HPP
 
 #include "engine/defines.hpp"
 #include "json_utility.hpp"
@@ -8,7 +8,7 @@
 #include <array>
 
 namespace Engine {
-class Log {
+class Debug {
 public:
   enum Level { ALL = 0, INFO, WARNING, ERROR, FATAL, NONE };
 
@@ -24,10 +24,14 @@ private:
   const std::string jsonPath = RESOURCES_PATH "json/singleton/log.json";
 
 public:
-  Log();
-  ~Log();
+  Debug();
+  ~Debug();
 
-  void operator()(Level level, const char *msg, ...);
+  void log(Level level, const char *msg, ...);
+  void info(const char *msg, ...);
+  void warning(const char *msg, ...);
+  void error(const char *msg, ...);
+  void fatal(const char *msg, ...);
 
   unsigned PopGlErrors(const char* msg, ...);
   void SetLogLevel(Level level);
@@ -37,7 +41,7 @@ private:
 
   JSON_FILE_IO_DECL(Log)
 };
-extern Log logger;
+extern Debug debug;
 void TextFormat(char* buffer, size_t bufferSize, const char* fmt, ...);
 const char* TextFormat(const char* fmt, ...);
 std::string GetApplicationDirectory();

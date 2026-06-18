@@ -1,10 +1,10 @@
 #include "star_system_scene.hpp"
 #include "assets/asset_library.hpp"
-#include "game/generator/generator.hpp"
+#include "engine/core/debug.hpp"
 #include "engine/core/input/keybinds.hpp"
-#include "engine/core/input/keyboard_device.hpp"
+// #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/time.hpp"
-#include "engine/core/log.hpp"
+#include "game/generator/generator.hpp"
 #include <algorithm>
 
 #define SELECT_PARENT_ASTRO "sel.up"
@@ -23,32 +23,36 @@ void StarSystemScene::Initialize() {
         SELECT_PARENT_ASTRO,
         {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
          {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_UP}});
-    keybinds.AddKeyCombination(SELECT_PARENT_ASTRO,
-                               {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_I}});
+    keybinds.AddKeyCombination(
+        SELECT_PARENT_ASTRO,
+        {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_I}});
   }
   if (!keybinds.HasAction(SELECT_CHILD_ASTRO)) {
     keybinds.AddKeyCombination(
         SELECT_CHILD_ASTRO,
         {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
          {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_DOWN}});
-    keybinds.AddKeyCombination(SELECT_CHILD_ASTRO,
-                               {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_K}});
+    keybinds.AddKeyCombination(
+        SELECT_CHILD_ASTRO,
+        {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_K}});
   }
   if (!keybinds.HasAction(SELECT_NEXT_SIBLING)) {
     keybinds.AddKeyCombination(
         SELECT_NEXT_SIBLING,
         {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
          {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_RIGHT}});
-    keybinds.AddKeyCombination(SELECT_NEXT_SIBLING,
-                               {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_L}});
+    keybinds.AddKeyCombination(
+        SELECT_NEXT_SIBLING,
+        {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_L}});
   }
   if (!keybinds.HasAction(SELECT_PREV_SIBLING)) {
     keybinds.AddKeyCombination(
         SELECT_PREV_SIBLING,
         {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
          {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT}});
-    keybinds.AddKeyCombination(SELECT_PREV_SIBLING,
-                               {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_J}});
+    keybinds.AddKeyCombination(
+        SELECT_PREV_SIBLING,
+        {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_J}});
   }
 
   // SHADER
@@ -99,7 +103,8 @@ void StarSystemScene::Update() {
   if (focusedAstro != nullptr)
     currentFocusedPos = focusedAstro->instance.position;
   if (mainAstro != nullptr) {
-    mainAstro->UpdateOrbitPosition(showOrbitDepth, Engine::time.time, vec3_zero);
+    mainAstro->UpdateOrbitPosition(showOrbitDepth, Engine::time.time,
+                                   vec3_zero);
   }
   if (focusedAstro != nullptr)
     focusedAstroMovement = focusedAstro->instance.position - currentFocusedPos;
@@ -135,8 +140,7 @@ void StarSystemScene::DrawGui() {
 #pragma region UTILITY
 void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
   if (astro.instance.data.type == AstroType::STAR) {
-    Light l = CreateLight(LIGHT_POINT, vec3Zero(), vec3Zero(), WHITE,
-                          lightingShader);
+    PointLight l = PointLight{}; // TODO
     lights.push_back(l);
     lightSourceAstros.push_back(&astro.instance);
   }
@@ -214,11 +218,10 @@ void StarSystemScene::SelectFocusAstro() {
     return;
 
 #if DEBUG_MODE
-  logger(Log::INFO,
-           TextFormat("Astro %s selected",
-                      currentFocusedAstro != nullptr
-                          ? currentFocusedAstro->instance.data.name.c_str()
-                          : "NULL"));
+  debug.info("Astro %s selected",
+             currentFocusedAstro != nullptr
+                 ? currentFocusedAstro->instance.data.name.c_str()
+                 : "NULL");
 #endif
   FocusAstro(currentFocusedAstro);
 }
@@ -316,9 +319,10 @@ bool StarSystemScene::FromFile(const char *path) {
                         &modelMiniatureSizeRatio);
   JsonUtility::FromJson(jsonObject[VAR_NAME(showOrbitDepth)], &showOrbitDepth);
   JsonUtility::FromJson(jsonObject[VAR_NAME(seed)], &seed);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)], &backgroundColor);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)],
+                        &backgroundColor);
   JsonUtility::FromJson(jsonObject[VAR_NAME(ambientColor)], &ambientColor);
   return true;
 }
 #pragma endregion
-} // namespace TP
+} // namespace Game
