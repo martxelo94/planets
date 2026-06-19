@@ -1,6 +1,7 @@
 #include "untiled_astro_instance.hpp"
 #include "assets/asset_library.hpp"
 #include "engine/graphics/color.hpp"
+#include "engine/graphics/primitive.hpp"
 
 namespace Game {
 
@@ -17,7 +18,7 @@ void UntiledAstroInstance::Draw() const {
   Color32 c = data.type == AstroType::STAR        ? Color32::white
             : data.type == AstroType::GAS_GIANT ? Color32::red
                                                 : Color32::green;
-  DrawSphere(position, scale, c);
+  primitive.DrawSphere(position, scale, c);
   // if (data.type == AstroType::STAR)
   //   DrawSphereWires(position, scale, 12, 20, BLACK);
 }

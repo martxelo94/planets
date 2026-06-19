@@ -1,9 +1,9 @@
 #ifndef WINDOW_HPP
 #define WINDOW_HPP
 
-#include "json_utility.hpp"
-#include "engine/math/types.hpp"
 #include "engine/defines.hpp"
+#include "engine/math/types.hpp"
+#include "json_utility.hpp"
 
 #include <GLFW/glfw3.h>
 #include <string>
@@ -15,8 +15,9 @@ struct Ray3D;
 
 class Window {
   GLFWwindow *_window = nullptr;
-  ivec2 _size = {800,450};
-  ivec2 _position = {0,0};
+  ivec2 _size = {800, 450};
+  ivec2 _position = {0, 0};
+  float _aspectRatio;
   bool _isFullScreen = false;
   bool _isFocus = false;
   std::string _name = "WINDOW NAME";
@@ -28,11 +29,11 @@ class Window {
 
   bool _saveChangesToFile = true;
 
-  public:
+public:
   const std::string jsonPath = RESOURCES_PATH "json/singleton/window.json";
 
-Window();
-~Window();
+  Window();
+  ~Window();
   void Initialize();
   void Update();
   void Free();
@@ -41,6 +42,8 @@ Window();
   mat3 WindowToNdc() const;
   mat3 NdcToWindow() const;
   bool ShouldClose() const;
+  inline const ivec2 &GetSize() const { return _size; }
+  inline float GetAspectRatio() const { return _aspectRatio; }
   inline GLFWwindow *GetHandle() const { return _window; }
   inline bool IsFocus() const { return _isFocus; }
   Math::Ray3D RayCast(const vec2 &screenPosition) const;

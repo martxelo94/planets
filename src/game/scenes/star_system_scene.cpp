@@ -1,16 +1,25 @@
 #include "star_system_scene.hpp"
-#include "assets/asset_library.hpp"
+// #include "assets/asset_library.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/input/keybinds.hpp"
 // #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/time.hpp"
+#include "engine/graphics/shader.hpp"
+#include "engine/graphics/types.hpp"
+#include "engine/graphics/primitive.hpp"
 #include "game/generator/generator.hpp"
+
+#include <GLFW/glfw3.h>
 #include <algorithm>
 
 #define SELECT_PARENT_ASTRO "sel.up"
 #define SELECT_CHILD_ASTRO "sel.down"
 #define SELECT_NEXT_SIBLING "sel.right"
 #define SELECT_PREV_SIBLING "sel.left"
+
+#define LOC_MVP 0
+#define LOC_VIEW_POS 1
+#define LOC_AMBIENT 2
 
 namespace Game {
 
@@ -57,15 +66,16 @@ void StarSystemScene::Initialize() {
 
   // SHADER
   {
-    lightingShader = LoadShader(RESOURCES_PATH "shaders/glsl330/lighting.vs",
-                                RESOURCES_PATH "shaders/glsl330/lighting.fs");
-    lightingShader.locs[SHADER_LOC_VECTOR_VIEW] =
-        GetShaderLocation(lightingShader, "viewPos");
-    int ambientLoc = GetShaderLocation(lightingShader, "ambient");
-    float ambientRGBA[4] = {(float)ambientColor.r, (float)ambientColor.g,
-                            (float)ambientColor.b, (float)ambientColor.a};
-    SetShaderValue(lightingShader, ambientLoc, ambientRGBA,
-                   SHADER_UNIFORM_VEC4);
+    Shader shaders[2];
+    shaders[0].Compile("shaders/glsl330/lighting.vs", GL_VERTEX_SHADER);
+    shaders[1].Compile("shaders/glsl330/lighting.fs", GL_FRAGMENT_SHADER);
+    lightingShader.Compile(shaders, 2);
+    lightingShaderLocs[LOC_MVP] = lightingShader.GetUniformLocation(UNIFORM_MVP);
+    lightingShaderLocs[LOC_AMBIENT] = lightingShader.GetUniformLocation("ambient");
+
+    lightingShader.Use();
+    ambientColor.SetUniformRGB(lightingShaderLocs[LOC_AMBIENT]);
+    ShaderProgram::Unuse();
   }
   // DEFAULT CAMERA
   camera.fovy = 45;
@@ -85,7 +95,7 @@ void StarSystemScene::Free() {
   keybinds.RemoveKeyAction(SELECT_NEXT_SIBLING);
   keybinds.RemoveKeyAction(SELECT_PREV_SIBLING);
 
-  UnloadShader(lightingShader);
+  lightingShader.Free();
 
   Clear();
   ToFile(jsonPath.c_str());
@@ -111,25 +121,22 @@ void StarSystemScene::Update() {
   UpdateCameraOrbit();
 
   UpdateLights();
-  // update shader camera values
-  SetShaderValue(lightingShader, lightingShader.locs[SHADER_LOC_VECTOR_VIEW],
-                 (float *)&camera.position, SHADER_UNIFORM_VEC3);
 }
 
 void StarSystemScene::Draw() {
-  ClearBackground(backgroundColor);
-  BeginMode3D(camera);
+  const mat4 proj = camera.PerspectiveProjection();
+  const mat4 view = camera.View();
+  const mat4 vp = proj * view;
+  lightingShader.Use();
   {
     if (mainAstro != nullptr) {
-      BeginShaderMode(lightingShader);
+   
       mainAstro->Draw(showOrbitDepth);
-      EndShaderMode();
+   
       mainAstro->DrawOrbitLine(showOrbitDepth);
     }
-    // DrawAstroTree(*mainAstro);
-    DrawGrid(100, 1);
+    primitive.DrawGrid({100,100},1);
   }
-  EndMode3D();
 }
 
 void StarSystemScene::DrawGui() {
@@ -152,9 +159,7 @@ void StarSystemScene::UpdateLights() {
   assert(lights.size() == lightSourceAstros.size());
   for (int i = 0; i < lights.size(); ++i) {
     lights[i].position = lightSourceAstros[i]->position;
-    // UpdateLightValues(lightingShader, lights[i]);
-    SetShaderValue(lightingShader, lights[i].positionLoc, &lights[i].position,
-                   SHADER_UNIFORM_VEC3);
+    lights[i].SetUniforms(0, 0, 0, 0);
   }
 }
 

@@ -6,6 +6,7 @@
 #include "engine/core/time.hpp"
 #include "engine/core/window.hpp"
 #include "engine/defines.hpp"
+#include "engine/graphics/primitive.hpp"
 #include "game/scenes/scene_manager.hpp"
 #include <filesystem>
 #if !NDEBUG
@@ -41,6 +42,9 @@ int main(int ac, char **av) {
   // Input
   Engine::keyboard.Initialize();
   Engine::mouse.Initialize();
+
+  // Graphics
+  Engine::primitive.Initialize();
   //--------------------------------------------------------------------------------------
 
   Game::SceneManager sceneManager;
@@ -70,7 +74,7 @@ int main(int ac, char **av) {
 
   // De-Initialization
   //--------------------------------------------------------------------------------------
-  // Input
+  Engine::primitive.Free();
   Engine::keyboard.Free();
   Engine::mouse.Free();
   sceneManager.Free();

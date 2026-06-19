@@ -2,7 +2,7 @@
 #include "engine/defines.hpp"
 #include "engine/math/geometry.hpp"
 #include "engine/core/random.hpp"
-#include "engine/core/log.hpp"
+#include "engine/core/debug.hpp"
 #include "game/generator/generator.hpp"
 #include "game/physics/physics.hpp"
 #include "astro_type.hpp"

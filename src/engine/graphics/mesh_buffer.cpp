@@ -1,3 +1,4 @@
+#include <glad/gl.h>
 #include "mesh_buffer.hpp"
 #include "engine/core/debug.hpp"
 #include "mesh.hpp"
@@ -7,109 +8,105 @@
 namespace Engine {
 
 MeshBuffer::MeshBuffer(const Mesh &mesh) {
-  glGenVertexArrays(1, &vao);
-  glBindVertexArray(vao);
-  // generate buffers
-  glGenBuffers(VBO_SIZE, &vbo[0]);
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+    // generate buffers
+    glGenBuffers(VBO_SIZE, &vbo[0]);
 
-  // load positions buffer
-  if (!mesh.positions.empty())
-    CreateAttributeBuffer((void *)mesh.positions.data(), 0, sizeof(vec3), 3,
-                          mesh.positions.size(), GL_FLOAT, GL_FALSE);
+    // load positions buffer
+    if (!mesh.positions.empty())
+        CreateAttributeBuffer((void *)mesh.positions.data(), 0, sizeof(vec3), 3,
+                              mesh.positions.size(), GL_FLOAT, GL_FALSE);
 
-  // load normals buffer
-  if (!mesh.normals.empty())
-    CreateAttributeBuffer((void *)mesh.normals.data(), 1, sizeof(vec3), 3,
-                          mesh.normals.size(), GL_FLOAT, GL_TRUE);
-  // load uvs buffer
-  if (!mesh.uvs.empty())
-    CreateAttributeBuffer((void *)mesh.uvs.data(), 2, sizeof(vec2), 2,
-                          mesh.uvs.size(), GL_FLOAT, GL_FALSE);
+    // load normals buffer
+    if (!mesh.normals.empty())
+        CreateAttributeBuffer((void *)mesh.normals.data(), 1, sizeof(vec3), 3,
+                              mesh.normals.size(), GL_FLOAT, GL_TRUE);
+    // load uvs buffer
+    if (!mesh.uvs.empty())
+        CreateAttributeBuffer((void *)mesh.uvs.data(), 2, sizeof(vec2), 2,
+                              mesh.uvs.size(), GL_FLOAT, GL_FALSE);
 
-  // load color buffer
-  if (!mesh.colors.empty())
-    CreateAttributeBuffer((void *)mesh.colors.data(), 3, sizeof(Color32), 4,
-                          mesh.colors.size(), GL_UNSIGNED_BYTE, GL_TRUE);
+    // load color buffer
+    if (!mesh.colors.empty())
+        CreateAttributeBuffer((void *)mesh.colors.data(), 3, sizeof(Color32), 4,
+                              mesh.colors.size(), GL_UNSIGNED_BYTE, GL_TRUE);
 
-  // load tangents
-  if (!mesh.tangents.empty())
-    CreateAttributeBuffer((void *)mesh.tangents.data(), 4, sizeof(vec3), 3,
-                          mesh.tangents.size(), GL_FLOAT, GL_FALSE);
+    // load tangents
+    if (!mesh.tangents.empty())
+        CreateAttributeBuffer((void *)mesh.tangents.data(), 4, sizeof(vec3), 3,
+                              mesh.tangents.size(), GL_FLOAT, GL_FALSE);
 
-  // load bitangent
-  if (!mesh.bitangents.empty())
-    CreateAttributeBuffer((void *)mesh.bitangents.data(), 5, sizeof(vec3), 3,
-                          mesh.bitangents.size(), GL_FLOAT, GL_FALSE);
+    // load bitangent
+    if (!mesh.bitangents.empty())
+        CreateAttributeBuffer((void *)mesh.bitangents.data(), 5, sizeof(vec3), 3,
+                              mesh.bitangents.size(), GL_FLOAT, GL_FALSE);
 
-  // TODO: load boneWeights
+    // TODO: load boneWeights
 
-  // TODO: load boneIndices
+    // TODO: load boneIndices
 
-  // load index buffer
-  glGenBuffers(1, &ibo);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER,
-               sizeof(TriangleIndexType) * mesh.indices.size(),
-               mesh.indices.data(), GL_STATIC_DRAW);
-  indexCount = mesh.indices.size();
-  // Unbind buffers
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
-  glBindVertexArray(0);
+    // load index buffer
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                 sizeof(TriangleIndexType) * mesh.indices.size(),
+                 mesh.indices.data(), GL_STATIC_DRAW);
+    indexCount = mesh.indices.size();
+    // Unbind buffers
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
 
-  debug.PopGlErrors(__FUNCTION__);
+    debug.PopGlErrors(__FUNCTION__);
 }
 
 MeshBuffer::MeshBuffer(MeshBuffer &&rhs)
-    : vao(std::exchange(rhs.vao, 0)), ibo(std::exchange(rhs.ibo, 0)),
-      indexCount(std::exchange(rhs.indexCount, 0)) {
-  // pass data
-  std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
-  // erase data
-  std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
+    : vao(std::exchange(rhs.vao, 0))
+    , ibo(std::exchange(rhs.ibo, 0))
+    , indexCount(std::exchange(rhs.indexCount, 0)) {
+    // pass data
+    std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
+    // erase data
+    std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
 }
 
-MeshBuffer::~MeshBuffer() {
-  Free();
-}
+MeshBuffer::~MeshBuffer() { Free(); }
 MeshBuffer &MeshBuffer::operator=(MeshBuffer &&rhs) {
-  assert(vao == 0);
-  // pass data
-  vao = rhs.vao;
-  std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
-  ibo = rhs.ibo;
-  indexCount = rhs.indexCount;
-  // erase data
-  rhs.vao = rhs.ibo = rhs.indexCount = 0;
-  std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
-  return *this;
+    assert(vao == 0);
+    // pass data
+    vao = rhs.vao;
+    std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
+    ibo = rhs.ibo;
+    indexCount = rhs.indexCount;
+    // erase data
+    rhs.vao = rhs.ibo = rhs.indexCount = 0;
+    std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
+    return *this;
 }
-void MeshBuffer::Bind() const {
-  glBindVertexArray(vao);
-}
+void MeshBuffer::Bind() const { glBindVertexArray(vao); }
 
 void MeshBuffer::Draw(GLuint mode) const {
-  glDrawElements(mode, indexCount, MESH_IDX_TYPE, 0);
+    glDrawElements(mode, indexCount, MESH_IDX_TYPE, 0);
 }
 
 void MeshBuffer::Free() {
     if (vao == 0)
-    return;
-  glDeleteVertexArrays(1, &vao);
-  glDeleteBuffers(VBO_SIZE, vbo);
-  glDeleteBuffers(1, &ibo);
+        return;
+    glDeleteVertexArrays(1, &vao);
+    glDeleteBuffers(VBO_SIZE, vbo);
+    glDeleteBuffers(1, &ibo);
 
-  debug.PopGlErrors(__FUNCTION__);
-
+    debug.PopGlErrors(__FUNCTION__);
 }
 void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                                        int attributeCount, int vertexCount,
                                        GLenum type, GLboolean normalized) {
-  glBindBuffer(GL_ARRAY_BUFFER, vbo[index]);
-  glBufferData(GL_ARRAY_BUFFER, attributeSize * vertexCount, data,
-               GL_STATIC_DRAW);
-  glEnableVertexAttribArray(index);
-  glVertexAttribPointer(index, attributeCount, type, normalized, 0, 0);
-  debug.PopGlErrors(__FUNCTION__);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo[index]);
+    glBufferData(GL_ARRAY_BUFFER, attributeSize * vertexCount, data,
+                 GL_STATIC_DRAW);
+    glEnableVertexAttribArray(index);
+    glVertexAttribPointer(index, attributeCount, type, normalized, 0, 0);
+    debug.PopGlErrors(__FUNCTION__);
 }
 
 } // namespace Engine

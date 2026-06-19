@@ -16,6 +16,7 @@ public:
   void Free();
   int GetUniformLocation(const char *name) const;
   void Use() const;
+  static void Unuse();
 
 private:
   bool AttachShader(const Shader &shader);

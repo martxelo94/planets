@@ -28,6 +28,13 @@ Json::Value ToJson(const vec2 &object) {
   jsonObject[1] = Json::Value(object.y);
   return jsonObject;
 }
+Json::Value ToJson(const ivec2 &object) {
+  Json::Value jsonObject = Json::Value(Json::arrayValue);
+  jsonObject.resize(2);
+  jsonObject[0] = Json::Value(object.x);
+  jsonObject[1] = Json::Value(object.y);
+  return jsonObject;
+}
 Json::Value ToJson(const vec3 &object) {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.resize(3);
@@ -88,6 +95,10 @@ void FromJson(const Json::Value &jsonObject, std::string *object) {
 void FromJson(const Json::Value &jsonObject, vec2 *object) {
   object->x = jsonObject[0].as<float>();
   object->y = jsonObject[1].as<float>();
+}
+void FromJson(const Json::Value &jsonObject, ivec2 *object) {
+  object->x = jsonObject[0].as<Json::Int>();
+  object->y = jsonObject[1].as<Json::Int>();
 }
 void FromJson(const Json::Value &jsonObject, vec3 *object) {
   object->x = jsonObject[0].as<float>();

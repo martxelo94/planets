@@ -22,10 +22,9 @@ set(SOURCES)
 list(APPEND SOURCES ${SOURCES_CPP})
 list(APPEND SOURCES ${SOURCES_C})
 
-message(NOTICE "HELOOOOOOO")
-message(NOTICE ${SOURCES_C})
-message(NOTICE ${SOURCES_CPP})
-message(NOTICE ${SOURCES})
+# message(NOTICE ${SOURCES_C})
+# message(NOTICE ${SOURCES_CPP})
+# message(NOTICE ${SOURCES})
 
 #list(FILTER SOURCES EXCLUDE REGEX "src/.*test\\.c$")    # Exclude *test.c
 list(FILTER SOURCES EXCLUDE REGEX "~$")                 # Exclude backup files

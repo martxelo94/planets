@@ -4,6 +4,7 @@
 #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/graphics/color.hpp"
+#include "engine/graphics/primitive.hpp"
 #include "generator.hpp"
 #include <algorithm>
 
@@ -45,12 +46,12 @@ namespace Game
 
   void PointSphereSimulation::Draw() const
   {
-    DrawSphere(vec3_zero, radius, Color32::grey);
-    DrawSphereWires(vec3_zero, radius, 24, 24, Color32::black);
+    primitive.DrawSphere(vec3_zero, radius, Color32::grey);
+    // primitive.DrawSphereWires(vec3_zero, radius, 24, 24, Color32::black);
     for (int i = 0; i < points.size(); ++i)
     {
       Color c = isOptimalSeparation ? Color32::green : Color32::red;
-      DrawSphere(points[i], generator.tileArea, c);
+      primitive.DrawSphere(points[i], generator.tileArea, c);
     }
   }
   void PointSphereSimulation::DrawGui()

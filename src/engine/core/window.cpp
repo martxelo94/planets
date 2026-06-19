@@ -8,7 +8,8 @@ Window window;
 
 void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
   window._size = {xSize, ySize};
-    glViewport(0, 0, xSize, ySize);
+  window._aspectRatio = float(xSize) / ySize;
+  glViewport(0, 0, xSize, ySize);
 }
 void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset) {
   window._position = {xoffset, yoffset};
@@ -18,7 +19,10 @@ void WindowFocusCallback(GLFWwindow *handle, int focus) {
   window._isFocus = focus == 1;
 }
 
-Window::Window() { FromFile(jsonPath.c_str()); }
+Window::Window() {
+  FromFile(jsonPath.c_str());
+  _aspectRatio = float(_size.x) / _size.y;
+}
 Window::~Window() {
   if (_saveChangesToFile)
     ToFile(jsonPath.c_str());
@@ -26,8 +30,8 @@ Window::~Window() {
 void Window::Initialize() {
 
   // set OpenGL context version
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 4);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, OPEN_GL_CONTEXT_VERSION_MAJOR);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, OPEN_GL_CONTEXT_VERSION_MINOR);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
   glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
   glfwWindowHint(GLFW_RESIZABLE, _isResizable);
@@ -60,6 +64,8 @@ void Window::SetFullScreen(bool isFullScreen) {
 
 void Window::Resize(const ivec2 &size) {
   _size = {size.x, size.y};
+  _aspectRatio = float(_size.x) / _size.y;
+
   glfwSetWindowSize(_window, size.x, size.y);
   glViewport(0, 0, size.x, size.y);
 }

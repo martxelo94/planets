@@ -258,14 +258,14 @@ Delaunay::GetEnclosingTriangle(IndexType pointIdx, IndexType closestIdx) {
   const VectorIndexType &closestEdges = data.edges[closestIdx];
   vec2 p = points[pointIdx];
   Triangle2D triangle;
-  triangle.p[0] = points[closestIdx];
+  triangle.a = points[closestIdx];
   for (int i = 0; i < closestEdges.size(); ++i) {
     IndexType bIdx = closestEdges[i];
     IndexType cIdx = closestEdges[(i + 1) % closestEdges.size()];
     if (!HasEdge(bIdx, cIdx))
       continue;
-    triangle.p[1] = points[bIdx];
-    triangle.p[2] = points[cIdx];
+    triangle.b = points[bIdx];
+    triangle.c = points[cIdx];
     triangle.SortPointsCCW();
     bool insideTriangle = triangle.IsPointInside(p);
     if (!insideTriangle)

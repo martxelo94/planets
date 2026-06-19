@@ -101,7 +101,7 @@ TEST(GeometryTestGroup, CheckDistancePointToLine) {
 }
 TEST(GeometryTestGroup, CircumcircleGOOD) {
   Triangle2D t = {(vec2){0, 0}, {1, 0}, {0, 1}};
-  float diameter = glm::distance(t.p[2], t.p[1]);
+  float diameter = glm::distance(t.c, t.b);
   float radius = diameter * 0.5f;
   float radius2 = radius * radius;
   Circle c = Circle::Circumcircle(t.a, t.b, t.c);

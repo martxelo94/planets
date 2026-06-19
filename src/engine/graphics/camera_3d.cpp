@@ -1,5 +1,41 @@
 #include "camera_3d.hpp"
+#include "engine/core/window.hpp"
+#include "engine/defines.hpp"
 
-namespace Engine{
-    
+namespace Engine {
+
+mat4 Camera3D::View() const { return glm::lookAt(position, target, up); }
+
+mat4 Camera3D::PerspectiveProjection() const {
+  return glm::perspective(fovy, window.GetAspectRatio(), near, far);
 }
+
+mat4 Camera3D::OrthogonalProjection() const {
+  vec2 hs = window.GetSize() / 2;
+  return glm::orthoRH(-hs.x, hs.x, -hs.y, hs.y, near, far);
+}
+
+vec3 Camera3D::NdcToWorld(const vec3 &ndcPos) const {
+  vec4 worldPos =
+      glm::inverse(PerspectiveProjection() * View()) * vec4{ndcPos, 1.0f};
+  worldPos /= worldPos.w;
+  return worldPos;
+}
+
+Json::Value Camera3D::ToJson() const {
+  Json::Value jsonObject = Json::Value(Json::objectValue);
+  jsonObject[VAR_NAME(position)] = JsonUtility::ToJson(position);
+  jsonObject[VAR_NAME(target)] = JsonUtility::ToJson(target);
+  jsonObject[VAR_NAME(up)] = JsonUtility::ToJson(up);
+  jsonObject[VAR_NAME(fovy)] = JsonUtility::ToJson(fovy);
+  jsonObject[VAR_NAME(range)] = JsonUtility::ToJson(range);
+  return jsonObject;
+}
+void Camera3D::FromJson(const Json::Value &jsonObject) {
+  JsonUtility::FromJson(jsonObject[VAR_NAME(position)], &position);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(target)], &target);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(up)], &up);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(fovy)], &fovy);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(range)], &range);
+}
+} // namespace Engine

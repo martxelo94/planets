@@ -1,4 +1,5 @@
 #include "system_model_astro.hpp"
+#include "engine/graphics/primitive.hpp"
 
 namespace Game {
 
@@ -201,7 +202,7 @@ void SystemModelAstro::DrawOrbitLine(const SystemModelAstro &astro) const {
     currentStep += step;
     vec3 endPos = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
                                   astro.modelOrbitRadius;
-    DrawLine3D(startPos, endPos, Color32::white);
+    primitive.DrawLine({startPos, endPos}, Color32::white);
     startPos = endPos;
   }
 }

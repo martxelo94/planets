@@ -3,6 +3,11 @@
 
 namespace Engine::Math {
 
+Triangle2D::Triangle2D(const vec2 &a, const vec2 &b, const vec2 &c)
+    : a(a), b(b), c(c) {}
+Triangle2D::Triangle2D(const std::array<vec2, 3> &p)
+    : a(p[0]), b(p[1]), c(p[2]) {}
+
 void Triangle2D::BarycentricCoordinates(const vec2 &point, float *u, float *v,
                                         float *w) const {
   const vec2 p_t3 = point - c;

@@ -21,4 +21,7 @@
 #endif
 #endif
 
+#define OPEN_GL_CONTEXT_VERSION_MAJOR 3
+#define OPEN_GL_CONTEXT_VERSION_MINOR 3
+
 #endif

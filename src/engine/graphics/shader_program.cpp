@@ -65,7 +65,7 @@ int ShaderProgram::GetUniformLocation(const char *name) const {
   return glGetUniformLocation(_id, name);
 }
 void ShaderProgram::Use() const { glUseProgram(_id); }
-
+void ShaderProgram::Unuse() { glUseProgram(0); }
 bool ShaderProgram::AttachShader(const Shader &shader) {
   glAttachShader(_id, shader._id);
   unsigned int errors = debug.PopGlErrors("[%s]: Failed attaching shader %s",

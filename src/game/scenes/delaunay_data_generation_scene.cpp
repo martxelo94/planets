@@ -32,12 +32,11 @@ void DelaunayDataGenerationScene::Update() {
 }
 
 void DelaunayDataGenerationScene::Draw() {
-  BeginMode3D(camera);
-  {
-    pointSphereSimulation.Draw();
-    DrawGrid(100, 1);
-  }
-  EndMode3D();
+  const mat4 proj = camera.PerspectiveProjection();
+  const mat4 view = camera.View();
+  const mat4 vp = proj * view;
+  
+  pointSphereSimulation.Draw();
 }
 
 void DelaunayDataGenerationScene::DrawGui() {
@@ -69,7 +68,7 @@ void DelaunayDataGenerationScene::DrawGui() {
 #pragma region METHODS
 void DelaunayDataGenerationScene::StartToSimulateAll() {
   if (currentPoints > maxPoints) {
-    debug(Log::INFO, "Simulation set (%i,%i) FINISHED", minPoints, maxPoints);
+    debug.info("Simulation set (%i,%i) FINISHED", minPoints, maxPoints);
     return;
   }
   pointSphereSimulation.pointCount = currentPoints;

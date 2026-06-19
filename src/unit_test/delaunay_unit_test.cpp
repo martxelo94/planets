@@ -91,7 +91,7 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
   }
 #endif
   if (!intersectingEdges.empty()) {
-    debug(Debug::ERROR, "Delaunay triangulation wrong for %i points:",
+    debug.error("Delaunay triangulation wrong for %i points:",
                 delaunay.GetPoints().size());
     for (int i = 0; i < intersectingEdgePairs.size(); ++i) {
       Delaunay::IndexType i0, i1, i2, i3;

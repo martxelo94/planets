@@ -2,39 +2,51 @@
 #define PRIMITIVE_HPP
 
 #include "engine/math/types.hpp"
+#include "engine/math/plane.hpp"
 #include "mesh_buffer.hpp"
+#include "color.hpp"
 #include <vector>
 
 namespace Engine {
 
+struct ShaderProgram;
 struct Mesh;
-namespace Math {
-struct Plane;
-}
 
 class Primitive {
 public:
-  enum Type { NONE = -1, QUAD, CUBE, SPHERE, COUNT };
+    enum Type { NONE = -1,
+                QUAD,
+                CUBE,
+                SPHERE,
+                COUNT };
 
 private:
-  MeshBuffer _quad;
-  MeshBuffer _cube;
-  MeshBuffer _sphere;
+    MeshBuffer _quad;
+    MeshBuffer _cube;
+    MeshBuffer _sphere;
+
+    mat4 _vp; // view projection matrix
+    const ShaderProgram *_sh;
+    int _shaderLocs[2];
 
 public:
-  Primitive();
+    void Initialize();
+    void Free();
 
-  void DrawPoint(const vec3 &point);
-  void DrawPoints(const std::vector<vec3> &points);
-  void DrawQuad(const vec3 &pos, const vec3 &scale, const vec3 &faceDirection);
-  void DrawCube(const vec3 &pos, const vec3 &scale, const vec3 &rotationAngles);
-  void DrawSphere(const vec3 &pos, float radius);
-  void DrawLine(const std::vector<vec3> &linePoints);
-  void DrawGrid(const ivec2 &cells, float separation, Math::Plane plane);
+    void SetViewProjection(const mat4 &vp);
+    void SetShaderProgram(const ShaderProgram &sh);
 
-  static Mesh CreateQuad();
-  static Mesh CreateCube();
-  static Mesh CreateSphere(uint16_t rings, uint16_t slices);
+    void DrawPoint(const vec3 &point, Color32 color = Color32::white);
+    void DrawPoints(const std::vector<vec3> &points, Color32 color = Color32::white);
+    void DrawQuad(const vec3 &pos, const vec3 &scale, const vec3 &faceDirection, Color32 color = Color32::white);
+    void DrawCube(const vec3 &pos, const vec3 &scale, const vec3 &rotationRadianAngles, Color32 color = Color32::white);
+    void DrawSphere(const vec3 &pos, float radius, Color32 color = Color32::white);
+    void DrawLine(const std::vector<vec3> &linePoints, Color32 color = Color32::white);
+    void DrawGrid(const ivec2 &cells, float separation, Math::Plane plane = {}, Color32 color = Color32::white);
+
+    static Mesh CreateQuad();
+    static Mesh CreateCube();
+    static Mesh CreateSphere(uint16_t rings, uint16_t slices);
 };
 extern Primitive primitive;
 } // namespace Engine
