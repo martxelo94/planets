@@ -26,7 +26,7 @@ private:
   bool _isOverWindow =
       false; // Specifies whether the mouse is inside the window or not.
 public:
-  void Initialize();
+  void Init();
   void Free();
   void Update();
 
@@ -38,14 +38,14 @@ public:
   Math::Ray3D RayCast() const;
 
 private:
-  friend void MouseButtonsCallback(GLFWwindow *window, int button, int action,
+  friend void MouseButtonsCallback(GLFWwindow *windowHandle, int button, int action,
                                    int mods);
   // handle mouse position; top-left coordinate relative
-  friend void MouseMoveCallback(GLFWwindow *window, double xpos, double ypos);
+  friend void MouseMoveCallback(GLFWwindow *windowHandle, double xpos, double ypos);
   // handle mouse enter/leave window area
-  friend void MouseWindowHoveredCallback(GLFWwindow *window, int entered);
+  friend void MouseWindowHoveredCallback(GLFWwindow *windowHandle, int entered);
   // handle mouse scroll wheel
-  friend void MouseScrollCallback(GLFWwindow *window, double xoffset,
+  friend void MouseScrollCallback(GLFWwindow *windowHandle, double xoffset,
                                   double yoffset);
 };
 extern MouseDevice mouse;

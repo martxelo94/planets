@@ -30,7 +30,7 @@ private:
     int _shaderLocs[2];
 
 public:
-    void Initialize();
+    void Init();
     void Free();
 
     void SetViewProjection(const mat4 &vp);

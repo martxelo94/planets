@@ -5,7 +5,7 @@
 #include "game/astros/system_model_astro.hpp"
 #include "game/astros/untiled_astro_instance.hpp"
 #include "game/camera/camera_controller.hpp"
-#include "scene.hpp"
+#include "engine/core/scene.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/types.hpp"
 #include "engine/graphics/light.hpp"
@@ -13,7 +13,7 @@
 #include <vector>
 
 namespace Game {
-class StarSystemScene : public Scene {
+class StarSystemScene : public Engine::Scene {
   AstroData astroData;
   std::vector<UntiledAstroInstance> astroInstances;
   std::vector<SystemModelAstro> systemModelAstros;
@@ -26,10 +26,10 @@ class StarSystemScene : public Scene {
   float sizeLogaritmicScale = 10;
   float distanceLogaritmicScale = 10;
 
-  Color backgroundColor;
-  Color ambientColor;
+  Color backgroundColor = 0x000000ff;
+  Color ambientColor = 0x888888ff;
   ShaderProgram lightingShader;
-  int lightingShaderLocs[3];
+  int lightingShaderLocs[3] = {-1};
   std::vector<const UntiledAstroInstance *> lightSourceAstros;
   std::vector<PointLight> lights;
 
@@ -37,14 +37,14 @@ class StarSystemScene : public Scene {
   float modelMiniatureSizeRatio = 0.1f;
   int showOrbitDepth = 1;
   const static int SEED_MAX_LENGTH = 16;
-  char seedBuffer[SEED_MAX_LENGTH];
+  char seedBuffer[SEED_MAX_LENGTH] = {'\0'};
   std::string seed;
 
   const std::string jsonPath =
       RESOURCES_PATH "json/scenes/star_system_scene.json";
 
 public:
-  void Initialize() override;
+  void Init() override;
   void Free() override;
   void Update() override;
   void Draw() override;

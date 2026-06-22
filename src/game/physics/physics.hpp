@@ -9,8 +9,8 @@ namespace Game{
         float maxVelocity = 300.0f;
         float gravityConstant = 1.0f;
 
-        Physics();
-        ~Physics();
+        void Init();
+        void Free();
 
         float ComputeEscapeSpeedSq(float mass, float invRadius); 
         float ComputeEscapeSpeed(float mass, float invRadius); 

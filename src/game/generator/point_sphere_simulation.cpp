@@ -170,7 +170,7 @@ namespace Game
 
   std::string PointSphereSimulation::GetDataPath(int pointCount)
   {
-    return TextFormat("resources/planet_data/%i_tiles/points_%i.json", pointCount,
+    return TextFormat("%splanet_data/%i_tiles/points_%i.json", RESOURCES_PATH, pointCount,
                       pointCount);
   }
 

@@ -1,13 +1,13 @@
 #ifndef SCENE_MANAGER_HPP
 #define SCENE_MANAGER_HPP
 
-#include "engine/core/json_utility.hpp"
+#include "json_utility.hpp"
 #include "engine/defines.hpp"
 #include "scene.hpp"
 #include <string>
 #include <vector>
 
-namespace Game {
+namespace Engine {
 class SceneManager : public Scene {
 
   enum {
@@ -37,7 +37,7 @@ class SceneManager : public Scene {
 public:
   SceneManager();
 
-  void Initialize() override;
+  void Init() override;
   void Free() override;
   void Update() override;
   void Draw() override;

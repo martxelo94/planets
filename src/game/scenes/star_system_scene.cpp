@@ -24,7 +24,7 @@
 namespace Game {
 
 #pragma region SCENE
-void StarSystemScene::Initialize() {
+void StarSystemScene::Init() {
 
   // KEYBINDS
   if (!keybinds.HasAction(SELECT_PARENT_ASTRO)) {

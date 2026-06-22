@@ -30,7 +30,7 @@ protected:
   }
 
 public:
-  void Initialize() {
+  void Init() {
     devicePrev.reset();
     deviceCurr.reset();
   }

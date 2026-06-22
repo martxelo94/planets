@@ -25,7 +25,7 @@ class DelaunayDataGenerationScene : public Scene {
   const std::string jsonPath = RESOURCES_PATH"json/scenes/delaunay_data_generation_scene.json";
   #pragma region Scene
 public:
-  void Initialize() override;
+  void Init() override;
   void Free() override;
   void Update() override;
   void Draw() override;

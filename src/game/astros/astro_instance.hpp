@@ -13,7 +13,7 @@ class AstroInstance {
 public:
   vec3 position = {0, 0, 0};
   vec3 upAxis = {0, 1, 0};
-  float rotation; // current angle rotation in radians
+  float rotation = 0.0f; // current angle rotation in radians
 
   const AstroData &data;
 

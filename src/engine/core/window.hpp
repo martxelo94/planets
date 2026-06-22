@@ -17,7 +17,7 @@ class Window {
   GLFWwindow *_window = nullptr;
   ivec2 _size = {800, 450};
   ivec2 _position = {0, 0};
-  float _aspectRatio;
+  float _aspectRatio = 800.f / 450;
   bool _isFullScreen = false;
   bool _isFocus = false;
   std::string _name = "WINDOW NAME";
@@ -32,13 +32,15 @@ class Window {
 public:
   const std::string jsonPath = RESOURCES_PATH "json/singleton/window.json";
 
-  Window();
+  Window() = default;
   ~Window();
-  void Initialize();
+  void Init();
   void Update();
   void Free();
   void SetFullScreen(bool isFullScreen);
   void Resize(const ivec2 &size);
+  void SwapBuffers() const;
+  // void MakeContextCurrent() const;
   mat3 WindowToNdc() const;
   mat3 NdcToWindow() const;
   bool ShouldClose() const;

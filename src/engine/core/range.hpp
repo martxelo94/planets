@@ -8,7 +8,7 @@
 namespace Engine {
 
 template <typename T> struct Range {
-  T start, end;
+  T start = T(), end = T();
 
   // returns a random value in the range [start, end]
   T GetRandomValue() const { return Engine::GetRandomValue(start, end); }

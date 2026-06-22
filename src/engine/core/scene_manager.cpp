@@ -1,10 +1,10 @@
 #include "scene_manager.hpp"
 #include <algorithm>
-// SCENES
-#include "delaunay_data_generation_scene.hpp"
-#include "star_system_scene.hpp"
+// GAME SCENES
+#include "game/scenes/delaunay_data_generation_scene.hpp"
+#include "game/scenes/star_system_scene.hpp"
 
-namespace Game {
+namespace Engine {
 
 SceneManager::SceneManager() {
   availableScenes = {false, false, true, false, false, true};
@@ -13,7 +13,7 @@ SceneManager::SceneManager() {
                 VAR_NAME(GALAXY),      VAR_NAME(DELAUNAY_DATA_GENERATION)};
 }
 
-void SceneManager::Initialize() {
+void SceneManager::Init() {
   FromFile(jsonPath.c_str());
   SelectScene();
 }
@@ -69,7 +69,7 @@ void SceneManager::SelectScene() {
 
     break;
   case STAR_SYSTEM:
-    currentScene = new StarSystemScene();
+    currentScene = new Game::StarSystemScene();
     break;
   case PLANET:
 
@@ -78,14 +78,14 @@ void SceneManager::SelectScene() {
 
     break;
   case DELAUNAY_DATA_GENERATION:
-    currentScene = new DelaunayDataGenerationScene();
+    currentScene = new Game::DelaunayDataGenerationScene();
     break;
   default:
     break;
   }
   prevSceneType = currentSceneType;
   if (currentScene)
-    currentScene->Initialize();
+    currentScene->Init();
 }
 
 SceneManager::SceneType SceneManager::GetNextAvailableSceneIndex() const {

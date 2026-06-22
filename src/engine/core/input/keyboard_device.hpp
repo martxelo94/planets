@@ -11,10 +11,10 @@
 namespace Engine {
 class KeyboardDevice : public InputDevice<KEYS_LOW_BOUND, KEYS_HIGH_BOUND> {
 public:
-    void Initialize();
+    void Init();
     void Free();
 
-    friend void KeyboardCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+    friend void KeyboardCallback(GLFWwindow* windowHandle, int key, int scancode, int action, int mods);
 };
 extern KeyboardDevice keyboard;
 } // namespace Engine

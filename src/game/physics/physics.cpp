@@ -3,43 +3,35 @@
 
 using namespace Engine;
 
-namespace Game
-{
-  Physics physics;
+namespace Game {
+Physics physics;
 
-  Physics::Physics()
-  {
+void Physics::Init() {
     FromFile(RESOURCES_PATH "json/singleton/physics.json");
-  }
-
-  Physics::~Physics()
-  {
+}
+void Physics::Free() {
     ToFile(RESOURCES_PATH "json/singleton/physics.json");
-  }
-  float Physics::ComputeEscapeSpeedSq(float mass, float invRadius)
-  {
+}
+float Physics::ComputeEscapeSpeedSq(float mass, float invRadius) {
     return 2.0f * gravityConstant * mass * invRadius;
-  }
-  float Physics::ComputeEscapeSpeed(float mass, float invRadius)
-  {
+}
+float Physics::ComputeEscapeSpeed(float mass, float invRadius) {
     return sqrt(ComputeEscapeSpeedSq(mass, invRadius));
-  }
-  bool Physics ::FromFile(const char *path)
-  {
+}
+bool Physics::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
-      return false;
+        return false;
     JsonUtility::FromJson(jsonObject[VAR_NAME(maxVelocity)], &maxVelocity);
     JsonUtility::FromJson(jsonObject[VAR_NAME(gravityConstant)],
                           &gravityConstant);
     return true;
-  }
-  bool Physics ::ToFile(const char *path) const
-  {
+}
+bool Physics::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(maxVelocity)] = JsonUtility::ToJson(maxVelocity);
     jsonObject[VAR_NAME(gravityConstant)] = JsonUtility::ToJson(gravityConstant);
     return JsonUtility::ToFile(path, jsonObject);
-  }
+}
 
-} // namespace TP
+} // namespace Game

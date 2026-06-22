@@ -28,7 +28,7 @@ namespace Game
 
   private:
     Camera3D &camera;
-    Mode mode;
+    Mode mode = Mode::orbit;
 
     // Orbit speed
     vec3 orbitAxisSpeed = {1,1,1};

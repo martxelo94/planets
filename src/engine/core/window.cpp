@@ -7,120 +7,129 @@ namespace Engine {
 Window window;
 
 void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
-  window._size = {xSize, ySize};
-  window._aspectRatio = float(xSize) / ySize;
-  glViewport(0, 0, xSize, ySize);
+    window._size = {xSize, ySize};
+    window._aspectRatio = float(xSize) / ySize;
+    glViewport(0, 0, xSize, ySize);
 }
 void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset) {
-  window._position = {xoffset, yoffset};
+    window._position = {xoffset, yoffset};
 }
 
 void WindowFocusCallback(GLFWwindow *handle, int focus) {
-  window._isFocus = focus == 1;
+    window._isFocus = focus == 1;
 }
 
-Window::Window() {
-  FromFile(jsonPath.c_str());
-  _aspectRatio = float(_size.x) / _size.y;
-}
 Window::~Window() {
-  if (_saveChangesToFile)
-    ToFile(jsonPath.c_str());
+    assert(_window == nullptr);
 }
-void Window::Initialize() {
+void Window::Init() {
+    FromFile(jsonPath.c_str());
+    _aspectRatio = float(_size.x) / _size.y;
 
-  // set OpenGL context version
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, OPEN_GL_CONTEXT_VERSION_MAJOR);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, OPEN_GL_CONTEXT_VERSION_MINOR);
-  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-  glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
-  glfwWindowHint(GLFW_RESIZABLE, _isResizable);
-  glfwWindowHint(GLFW_DECORATED, _isDecorated);
-  glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
+    // set OpenGL context version
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, OPEN_GL_CONTEXT_VERSION_MAJOR);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, OPEN_GL_CONTEXT_VERSION_MINOR);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
+    glfwWindowHint(GLFW_RESIZABLE, _isResizable);
+    glfwWindowHint(GLFW_DECORATED, _isDecorated);
+    glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
 
-  _window = glfwCreateWindow(_size.x, _size.y, _name.c_str(), NULL, NULL);
-  glfwGetWindowPos(_window, &_position.x, &_position.y);
+    _window = glfwCreateWindow(_size.x, _size.y, _name.c_str(), NULL, NULL);
+    glfwGetWindowPos(_window, &_position.x, &_position.y);
 
-  glfwSetWindowSizeCallback(_window, WindowSizeCallback);
-  glfwSetWindowPosCallback(_window, WindowPosCallback);
-  glfwSetWindowFocusCallback(_window, WindowFocusCallback);
+    glfwSetWindowSizeCallback(_window, WindowSizeCallback);
+    glfwSetWindowPosCallback(_window, WindowPosCallback);
+    glfwSetWindowFocusCallback(_window, WindowFocusCallback);
 
-  debug.PopGlErrors(__FUNCTION__);
+    glfwMakeContextCurrent(_window);
+
+    debug.PopGlErrors(__FUNCTION__);
 }
 void Window::Update() { glfwPollEvents(); }
-void Window::Free() { glfwDestroyWindow(_window); }
+void Window::Free() {
+    glfwDestroyWindow(_window);
+    _window = nullptr;
+    if (_saveChangesToFile)
+        ToFile(jsonPath.c_str());
+}
 
 void Window::SetFullScreen(bool isFullScreen) {
-  if (isFullScreen == _isFullScreen)
-    return;
-  GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+    if (isFullScreen == _isFullScreen)
+        return;
+    GLFWmonitor *monitor = glfwGetPrimaryMonitor();
 
-  const GLFWvidmode *mode = glfwGetVideoMode(monitor);
-  glfwSetWindowMonitor(_window, isFullScreen ? monitor : NULL, _position.x,
-                       _position.y, _size.x, _size.y, mode->refreshRate);
-  glViewport(0, 0, _size.x, _size.y);
-  _isFullScreen = isFullScreen;
+    const GLFWvidmode *mode = glfwGetVideoMode(monitor);
+    glfwSetWindowMonitor(_window, isFullScreen ? monitor : NULL, _position.x,
+                         _position.y, _size.x, _size.y, mode->refreshRate);
+    glViewport(0, 0, _size.x, _size.y);
+    _isFullScreen = isFullScreen;
 }
 
 void Window::Resize(const ivec2 &size) {
-  _size = {size.x, size.y};
-  _aspectRatio = float(_size.x) / _size.y;
+    _size = {size.x, size.y};
+    _aspectRatio = float(_size.x) / _size.y;
 
-  glfwSetWindowSize(_window, size.x, size.y);
-  glViewport(0, 0, size.x, size.y);
+    glfwSetWindowSize(_window, size.x, size.y);
+    glViewport(0, 0, size.x, size.y);
 }
-
+void Window::SwapBuffers() const {
+    glfwSwapBuffers(_window);
+}
+// void Window::MakeContextCurrent() const {
+//     glfwMakeContextCurrent(_window);
+// }
 mat3 Window::WindowToNdc() const {
-  return mat3(2.f / _size.x, 0, 0, 0, -2.f / _size.y, 0, -1, 1, 1);
+    return mat3(2.f / _size.x, 0, 0, 0, -2.f / _size.y, 0, -1, 1, 1);
 }
 
 mat3 Window::NdcToWindow() const {
-  return mat3((float)_size.x / 2.f, 0, 0, 0, (float)_size.y / 2.f, 0,
-              (float)_size.x / 2.f, (float)_size.y / 2.f, 1);
+    return mat3((float)_size.x / 2.f, 0, 0, 0, (float)_size.y / 2.f, 0,
+                (float)_size.x / 2.f, (float)_size.y / 2.f, 1);
 }
 
 bool Window::ShouldClose() const { return glfwWindowShouldClose(_window); }
 
 Math::Ray3D Window::RayCast(const vec2 &screenPosition) const {
-  vec3 position{screenPosition, 1.f};
-  position = WindowToNdc() * position;
-  position.z = -1.f;
-  return Math::Ray3D{position, vec3{0, 0, 1}};
+    vec3 position{screenPosition, 1.f};
+    position = WindowToNdc() * position;
+    position.z = -1.f;
+    return Math::Ray3D{position, vec3{0, 0, 1}};
 }
 
 Json::Value Window::ToJson() const {
-  Json::Value jsonObject = Json::Value(Json::objectValue);
-  jsonObject[VAR_NAME(_size)] = JsonUtility::ToJson(_size);
-  jsonObject[VAR_NAME(_position)] = JsonUtility::ToJson(_position);
-  jsonObject[VAR_NAME(_isFullScreen)] = JsonUtility::ToJson(_isFullScreen);
-  jsonObject[VAR_NAME(_name)] = JsonUtility::ToJson(_name);
-  jsonObject[VAR_NAME(_isResizable)] = JsonUtility::ToJson(_isResizable);
-  jsonObject[VAR_NAME(_isDecorated)] = JsonUtility::ToJson(_isDecorated);
-  jsonObject[VAR_NAME(_isMaximized)] = JsonUtility::ToJson(_isMaximized);
-  jsonObject[VAR_NAME(_saveChangesToFile)] =
-      JsonUtility::ToJson(_saveChangesToFile);
-  return jsonObject;
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(_size)] = JsonUtility::ToJson(_size);
+    jsonObject[VAR_NAME(_position)] = JsonUtility::ToJson(_position);
+    jsonObject[VAR_NAME(_isFullScreen)] = JsonUtility::ToJson(_isFullScreen);
+    jsonObject[VAR_NAME(_name)] = JsonUtility::ToJson(_name);
+    jsonObject[VAR_NAME(_isResizable)] = JsonUtility::ToJson(_isResizable);
+    jsonObject[VAR_NAME(_isDecorated)] = JsonUtility::ToJson(_isDecorated);
+    jsonObject[VAR_NAME(_isMaximized)] = JsonUtility::ToJson(_isMaximized);
+    jsonObject[VAR_NAME(_saveChangesToFile)] =
+        JsonUtility::ToJson(_saveChangesToFile);
+    return jsonObject;
 }
 void Window::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(_size)], &_size);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(_position)], &_position);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(_isFullScreen)], &_isFullScreen);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(_name)], &_name);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(_isResizable)], &_isResizable);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(_isDecorated)], &_isDecorated);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(_isMaximized)], &_isMaximized);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(_saveChangesToFile)],
-                        &_saveChangesToFile);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_size)], &_size);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_position)], &_position);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isFullScreen)], &_isFullScreen);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_name)], &_name);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isResizable)], &_isResizable);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isDecorated)], &_isDecorated);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isMaximized)], &_isMaximized);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_saveChangesToFile)],
+                          &_saveChangesToFile);
 }
 bool Window::ToFile(const char *path) const {
-  Json::Value jsonObject = ToJson();
-  return JsonUtility::ToFile(path, jsonObject);
+    Json::Value jsonObject = ToJson();
+    return JsonUtility::ToFile(path, jsonObject);
 }
 bool Window::FromFile(const char *path) {
-  Json::Value jsonObject = JsonUtility::FromFile(path);
-  if (jsonObject.isNull())
-    return false;
-  FromJson(jsonObject);
-  return true;
+    Json::Value jsonObject = JsonUtility::FromFile(path);
+    if (jsonObject.isNull())
+        return false;
+    FromJson(jsonObject);
+    return true;
 }
 } // namespace Engine

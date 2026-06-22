@@ -7,7 +7,7 @@
 namespace Game {
 
 #pragma region SCENE
-void DelaunayDataGenerationScene::Initialize() {
+void DelaunayDataGenerationScene::Init() {
 
   // DEFAULT CAMERA
   camera.fovy = 45;

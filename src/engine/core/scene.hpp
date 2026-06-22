@@ -4,12 +4,12 @@
 
 struct Rectangle;
 
-namespace Game {
+namespace Engine {
 class Scene {
 public:
   Scene() = default;
   virtual ~Scene() = default;
-  virtual void Initialize() = 0;
+  virtual void Init() = 0;
   virtual void Free() = 0;
   virtual void Update() = 0;
   virtual void Draw() = 0;

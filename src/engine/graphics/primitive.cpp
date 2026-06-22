@@ -12,7 +12,7 @@ namespace Engine {
 
 Primitive primitive;
 
-void Primitive::Initialize() {}
+void Primitive::Init() {}
 void Primitive::Free() {}
 
 void Primitive::SetViewProjection(const mat4 &vp) { _vp = vp; }

@@ -7,18 +7,24 @@
 namespace Engine {
 Debug debug;
 
-Debug::Debug() {
+Debug::~Debug() {
+  assert(_buffer == nullptr);
+}
+
+  void Debug::Init(){
   FromFile(jsonPath.c_str());
   _buffer = new char[_bufferSize];
   _outputFile.open(_outputPath,
                    std::ios::trunc | std::ios::out | std::ios::app);
-}
 
-Debug::~Debug() {
+  }
+  void Debug::Free(){
   _outputFile.close();
   delete[] _buffer;
+  _buffer = nullptr;
   ToFile(jsonPath.c_str());
-}
+
+  }
 void Debug::log(Level level, const char *msg, ...) {
   if (level >= NONE)
     return;

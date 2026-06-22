@@ -24,16 +24,16 @@ public:
       densityRanges; // rangos de densidad de astros (kg/m3)
   std::array<float, AstroType::Count>
       astroMassThresholds; // limites de masa para elegir el tipo de astro
-  float minMassToHaveOrbits;
-  float lowOrbitRadiusMultiplier;
-  float minOrbitableOffsetDistance;
+  float minMassToHaveOrbits = 0.0f;
+  float lowOrbitRadiusMultiplier = 1.0f;
+  float minOrbitableOffsetDistance = 0.0f;
   float orbitScale = 1.0f;
   float orbitSpeedMultiplier = 1.0f; // multiplica la velocidad de orbita
 
   float tileArea = 1.0f; // el area que idealmente ocupa una casilla
 
-  Generator();
-  ~Generator();
+  void Init();
+  void Free();
 
   float GetRandomRelativeOrbitingMassRatio(AstroType type) const;
   float GetRandomDensity(AstroType type) const;

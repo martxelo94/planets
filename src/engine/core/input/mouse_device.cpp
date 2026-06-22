@@ -5,17 +5,17 @@
 
 namespace Engine {
 MouseDevice mouse;
-void MouseButtonsCallback(GLFWwindow *window, int button, int action,
+void MouseButtonsCallback(GLFWwindow *windowHandle, int button, int action,
                           int mods) {}
 // handle mouse position; top-left coordinate relative
-void MouseMoveCallback(GLFWwindow *window, double xpos, double ypos) {}
+void MouseMoveCallback(GLFWwindow *windowHandle, double xpos, double ypos) {}
 // handle mouse enter/leave window area
-void MouseWindowHoveredCallback(GLFWwindow *window, int entered) {}
+void MouseWindowHoveredCallback(GLFWwindow *windowHandle, int entered) {}
 // handle mouse scroll wheel
-void MouseScrollCallback(GLFWwindow *window, double xoffset, double yoffset) {}
+void MouseScrollCallback(GLFWwindow *windowHandle, double xoffset, double yoffset) {}
 
-void MouseDevice::Initialize() {
-  InputDevice::Initialize();
+void MouseDevice::Init() {
+  InputDevice::Init();
   glfwSetMouseButtonCallback(window.GetHandle(), MouseButtonsCallback);
   glfwSetCursorPosCallback(window.GetHandle(), MouseMoveCallback);
   glfwSetCursorEnterCallback(window.GetHandle(), MouseWindowHoveredCallback);

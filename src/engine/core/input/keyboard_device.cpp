@@ -5,7 +5,7 @@ namespace Engine {
 
 KeyboardDevice keyboard;
 
-void KeyboardCallback(GLFWwindow *window, int key, int scancode, int action, int mods) {
+void KeyboardCallback(GLFWwindow *windowHandle, int key, int scancode, int action, int mods) {
     // not used yet...
     (void)scancode;
     (void)mods;
@@ -15,7 +15,7 @@ void KeyboardCallback(GLFWwindow *window, int key, int scancode, int action, int
 
     // close window
     if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
-        glfwSetWindowShouldClose(window, GLFW_TRUE);
+        glfwSetWindowShouldClose(windowHandle, GLFW_TRUE);
 
     if (action == GLFW_PRESS) {
         keyboard.set(key, KeyboardDevice::KeyState::triggered);
@@ -24,8 +24,8 @@ void KeyboardCallback(GLFWwindow *window, int key, int scancode, int action, int
     }
 }
 
-void KeyboardDevice::Initialize() {
-    InputDevice::Initialize();
+void KeyboardDevice::Init() {
+    InputDevice::Init();
     glfwSetKeyCallback(window.GetHandle(), KeyboardCallback);
 }
 
