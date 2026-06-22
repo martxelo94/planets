@@ -2,7 +2,7 @@
 #define CAMERA_3D_HPP
 
 #include "engine/core/json_utility.hpp"
-#include "engine/core/range.hpp"
+// #include "engine/core/range.hpp"
 #include "engine/math/types.hpp"
 
 namespace Engine {
@@ -12,12 +12,13 @@ public:
   vec3 target;
   vec3 up;
   float fovy;
-  union {
-    Range<float> range; // para que en el json quede bonito
-    struct {
-      float near, far;
-    };
-  };
+  float near, far;
+  // union {
+  //   Range<float> range; // para que en el json quede bonito
+  //   struct {
+  //     float near, far;
+  //   };
+  // };
 
   mat4 View() const;
   mat4 PerspectiveProjection() const;

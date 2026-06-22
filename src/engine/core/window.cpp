@@ -2,6 +2,8 @@
 #include "debug.hpp"
 #include "engine/math/ray_3d.hpp"
 
+#include <fstream>
+
 namespace Engine {
 
 Window window;
@@ -79,6 +81,36 @@ void Window::SwapBuffers() const {
 // void Window::MakeContextCurrent() const {
 //     glfwMakeContextCurrent(_window);
 // }
+
+void Window::Screenshot(const char *path) const {
+    std::ofstream outputFile(path, std::ios::trunc | std::ios::out);
+    if (!outputFile.is_open()) {
+        debug.error("[%s] path: '%s' - FAIL", __FUNCTION__, path);
+        return;
+    }
+    std::string buffer(_size.x * _size.y * 3, 0);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, _size.x, _size.y, GL_BGR, GL_UNSIGNED_BYTE, buffer.data());
+
+    uint8_t tga_header[18] = { 0 };
+    // Data code type -- 2 - uncompressed RGB image.
+    tga_header[2] = 2;
+    // Image width - low byte
+    tga_header[12] = _size.x & 0xFF;
+    // Image width - high byte
+    tga_header[13] = (_size.x >> 8) & 0xFF;
+    // Image height - low byte
+    tga_header[14] = _size.y & 0xFF;
+    // Image height - high byte
+    tga_header[15] = (_size.y >> 8) & 0xFF;
+    // Color bit depth
+    tga_header[16] = 24;
+
+    outputFile << tga_header;
+    outputFile << buffer;
+
+    outputFile.close();
+}
 mat3 Window::WindowToNdc() const {
     return mat3(2.f / _size.x, 0, 0, 0, -2.f / _size.y, 0, -1, 1, 1);
 }

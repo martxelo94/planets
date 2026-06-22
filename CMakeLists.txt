@@ -4,12 +4,13 @@ project(${PRJ_NAME})
 
 set(CMAKE_CXX_STANDARD 17)
 
-find_package(raylib REQUIRED)
+# find_package(raylib REQUIRED)
 find_package(jsoncpp REQUIRED)
 find_package(CppUTest REQUIRED)
 find_package(glm REQUIRED)
 find_package(glad REQUIRED)
 find_package(glfw3 REQUIRED)
+find_package(Freetype REQUIRED)
 find_package(imgui REQUIRED)
 find_package(imguizmo REQUIRED)
 
@@ -31,12 +32,13 @@ list(FILTER SOURCES EXCLUDE REGEX "~$")                 # Exclude backup files
 
 add_executable(${PRJ_NAME} ${SOURCES})
 
-target_link_libraries(${PRJ_NAME} PRIVATE raylib)
+# target_link_libraries(${PRJ_NAME} PRIVATE raylib)
 target_link_libraries(${PRJ_NAME} PRIVATE JsonCpp::JsonCpp)
 target_link_libraries(${PRJ_NAME} PRIVATE cpputest::cpputest)
 target_link_libraries(${PRJ_NAME} PRIVATE glm::glm)
 target_link_libraries(${PRJ_NAME} PRIVATE glad::glad)
 target_link_libraries(${PRJ_NAME} PRIVATE glfw)
+target_link_libraries(${PRJ_NAME} PRIVATE Freetype::Freetype)
 target_link_libraries(${PRJ_NAME} PRIVATE imgui::imgui)
 target_link_libraries(${PRJ_NAME} PRIVATE imguizmo::imguizmo)
 

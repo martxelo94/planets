@@ -42,6 +42,7 @@ public:
     void DrawCube(const vec3 &pos, const vec3 &scale, const vec3 &rotationRadianAngles, Color32 color = Color32::white);
     void DrawSphere(const vec3 &pos, float radius, Color32 color = Color32::white);
     void DrawLine(const std::vector<vec3> &linePoints, Color32 color = Color32::white);
+    void DrawLine(const std::vector<vec2> &linePoints, Color32 color = Color32::white);
     void DrawGrid(const ivec2 &cells, float separation, Math::Plane plane = {}, Color32 color = Color32::white);
 
     static Mesh CreateQuad();

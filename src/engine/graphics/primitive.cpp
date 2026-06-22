@@ -83,7 +83,28 @@ void Primitive::DrawLine(const std::vector<vec3> &linePoints, Color32 color) {
     glDeleteBuffers(1, &vbo);
     glDeleteVertexArrays(1, &vao);
 }
+void Primitive::DrawLine(const std::vector<vec2> &linePoints, Color32 color){
+    if (linePoints.empty())
+        return;
 
+    GLuint vao, vbo;
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vec2) * linePoints.size(),
+                 linePoints.data(), GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, 0);
+
+    _sh->Use();
+    glUniformMatrix4fv(_shaderLocs[LOC_MVP], 1, GL_FALSE, &(_vp[0][0]));
+    color.SetUniformRGBA(_shaderLocs[LOC_COLOR]);
+    glDrawArrays(GL_LINES, 0, (GLsizei)linePoints.size());
+
+    glDeleteBuffers(1, &vbo);
+    glDeleteVertexArrays(1, &vao);
+}
 void Primitive::DrawGrid(const ivec2 &cells, float separation,
                          Math::Plane plane, Color32 color) {
     // TODO: implement me

@@ -5,12 +5,15 @@
 #include "engine/defines.hpp"
 #include "engine/math/delaunay.hpp"
 #include "engine/math/spherical_delaunay.hpp"
+#include "engine/core/window.hpp"
+#include "engine/graphics/color.hpp"
+#include "engine/graphics/primitive.hpp"
 #include <CppUTest/TestHarness.h>
 #include <iostream>
 #include <vector>
 
 #define MAX_POINTS_TEST 100
-#define TAKE_SCREENSHOT 0
+#define TAKE_SCREENSHOT 1
 
 using namespace Engine;
 using namespace Engine::Math;
@@ -19,15 +22,14 @@ using namespace Engine::Math;
 
 #if TAKE_SCREENSHOT
 void StartWindow(vec2 windowSize) {
-  SetTraceLogLevel(LOG_NONE);
-  InitWindow(windowSize.x, windowSize.y, "Screenshot");
-  SetTargetFPS(60);
-  SetTraceLogLevel(LOG_ALL);
+  debug.SetLogLevel(Debug::NONE);
+  window.Init();
+  debug.SetLogLevel(Debug::ALL);
 }
 void EndWindow() {
-  SetTraceLogLevel(LOG_NONE);
-  CloseWindow();
-  SetTraceLogLevel(LOG_ALL);
+  debug.SetLogLevel(Debug::NONE);
+  window.Free();
+  debug.SetLogLevel(Debug::ALL);
 }
 void DrawLines(const std::vector<Delaunay::LongIndexType> &edges,
                const std::vector<vec2> &points, float scale, vec2 windowSize,
@@ -41,8 +43,8 @@ void DrawLines(const std::vector<Delaunay::LongIndexType> &edges,
     vec2 p1 = points[i1] * scale;
     p1.x += windowSize.x * 0.5f;
     p1.y = windowSize.y * 0.5f - p1.y;
-    DrawLine(p0.x, p0.y, p1.x, p1.y, color);
-    vec2 mid = vec2Lerp(p0, p1, 0.5f);
+    primitive.DrawLine({p0,p1}, color);
+    vec2 mid = glm::mix(p0, p1, 0.5f);
     DrawText(TextFormat("(%i,%i)", i0, i1), mid.x, mid.y, 10, DARKBLUE);
   }
   for (int i = 0; i < points.size(); ++i) {

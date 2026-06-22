@@ -2,14 +2,14 @@
 #define DELAUNAY_DATA_GENERATION_SCENE_HPP
 
 #include "engine/defines.hpp"
+#include "engine/core/scene.hpp"
 #include "game/generator/point_sphere_simulation.hpp"
 #include "game/camera/camera_controller.hpp"
-#include "scene.hpp"
 #include <string>
 
 namespace Game {
 
-class DelaunayDataGenerationScene : public Scene {
+class DelaunayDataGenerationScene : public Engine::Scene {
   PointSphereSimulation pointSphereSimulation;
   Camera3D camera;
   CameraController cameraController = CameraController(camera);

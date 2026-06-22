@@ -25,7 +25,7 @@ namespace {
 
 void Init() {
     // LOG SYSTEM
-    debug.Init();
+    // debug.Init();
     debug.log(Debug::NONE, PRINT_SEPARATOR_STR);
     {
         // GLFW SYSTEM
@@ -104,8 +104,7 @@ void Free() {
 
     Engine::debug.log(Engine::Debug::INFO, "Closing program");
     Engine::debug.log(Engine::Debug::NONE, PRINT_SEPARATOR_STR);
-    Engine::debug.Free();
-
+    // Engine::debug.Free();
 }
 
 namespace {

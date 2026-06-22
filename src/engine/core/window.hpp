@@ -41,6 +41,7 @@ public:
   void Resize(const ivec2 &size);
   void SwapBuffers() const;
   // void MakeContextCurrent() const;
+  void Screenshot(const char* path) const;
   mat3 WindowToNdc() const;
   mat3 NdcToWindow() const;
   bool ShouldClose() const;

@@ -24,11 +24,11 @@ private:
   const std::string jsonPath = RESOURCES_PATH "json/singleton/log.json";
 
 public:
-  Debug() = default;
+  Debug();
   ~Debug();
 
-  void Init();
-  void Free();
+  // void Init();
+  // void Free();
 
   void log(Level level, const char *msg, ...);
   void info(const char *msg, ...);
