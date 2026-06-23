@@ -80,9 +80,9 @@ void Debug::fatal(const char *msg, ...) {
     va_end(args);
 }
 
-unsigned Debug::PopGlErrors(const char *msg, ...) {
+unsigned Debug::PopGlErrors(const char *msgHeader, ...) {
     va_list argptr;
-    va_start(argptr, msg);
+    va_start(argptr, msgHeader);
     unsigned errorCount = 0;
     std::ostringstream errorCodes;
     while (GLuint error = glGetError()) {
@@ -91,7 +91,7 @@ unsigned Debug::PopGlErrors(const char *msg, ...) {
                    << glGetString(error) << std::endl;
     }
     if (errorCount > 0) {
-        std::string errorMsg(msg);
+        std::string errorMsg(msgHeader);
         errorMsg.append("\n");
         errorMsg.append(errorCodes.str());
         log(Debug::ERROR, errorMsg.c_str(), argptr);

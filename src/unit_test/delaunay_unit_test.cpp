@@ -24,6 +24,7 @@ using namespace Engine::Math;
 void StartWindow(vec2 windowSize) {
   debug.SetLogLevel(Debug::NONE);
   window.Init();
+  window.Resize(windowSize);
   debug.SetLogLevel(Debug::ALL);
 }
 void EndWindow() {
@@ -88,7 +89,7 @@ bool CheckEdgesNotIntersecting(const Delaunay &delaunay, float scale,
       // DrawText("Press key 's' to take a screenshot..", 200, 200, 20, GRAY);
       EndDrawing();
     }
-    TakeScreenshot(screenshotName);
+    window.Screenshot(screenshotName);
     EndWindow();
   }
 #endif

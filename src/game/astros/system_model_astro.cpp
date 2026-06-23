@@ -196,14 +196,15 @@ void SystemModelAstro::DrawOrbitLine(const SystemModelAstro &astro) const {
   int sections = std::max((int)astro.modelOrbitRadius, 12);
   float step = 2.0f * M_PI / sections;
   float currentStep = astro.instance.data.startOffsetOrbitAngleRadians;
-  vec3 startPos = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
+  std::vector<vec3> line(2, vec3());
+  line[0] = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
                                   astro.modelOrbitRadius;
   for (int i = 0; i <= sections; ++i) {
     currentStep += step;
-    vec3 endPos = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
+    line[1] = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
                                   astro.modelOrbitRadius;
-    primitive.DrawLine({startPos, endPos}, Color32::white);
-    startPos = endPos;
+    primitive.DrawLine(line, Color32::white);
+    line[0] = line[1];
   }
 }
 } // namespace TP

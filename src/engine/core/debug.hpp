@@ -36,7 +36,7 @@ public:
   void error(const char *msg, ...);
   void fatal(const char *msg, ...);
 
-  unsigned PopGlErrors(const char* msg, ...);
+  unsigned PopGlErrors(const char* msgHeader, ...);
   void SetLogLevel(Level level);
   inline Level GetLogLevel() const {return _currentLogLevel;}
 private:
