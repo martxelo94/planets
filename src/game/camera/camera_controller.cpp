@@ -128,12 +128,12 @@ Json::Value CameraController::ToJson() const {
   return jsonObject;
 }
 void CameraController::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(orbitAxisSpeed)], &orbitAxisSpeed);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(zoomSpeed)], &zoomSpeed);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(minZoom)], &minZoom);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(maxZoom)], &maxZoom);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(orbitAxisSpeed)], orbitAxisSpeed);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(zoomSpeed)], zoomSpeed);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(minZoom)], minZoom);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(maxZoom)], maxZoom);
   JsonUtility::FromJson(jsonObject[VAR_NAME(fastModeMultiplier)],
-                        &fastModeMultiplier);
+                        fastModeMultiplier);
 }
 
 } // namespace Game

@@ -83,7 +83,7 @@ void Primitive::DrawLine(const std::vector<vec3> &linePoints, Color32 color) {
     glDeleteBuffers(1, &vbo);
     glDeleteVertexArrays(1, &vao);
 }
-void Primitive::DrawLine(const std::vector<vec2> &linePoints, Color32 color){
+void Primitive::DrawLine(const std::vector<vec2> &linePoints, Color32 color) {
     if (linePoints.empty())
         return;
 
@@ -107,6 +107,9 @@ void Primitive::DrawLine(const std::vector<vec2> &linePoints, Color32 color){
 }
 void Primitive::DrawGrid(const ivec2 &cells, float separation,
                          Math::Plane plane, Color32 color) {
+    // TODO: implement me
+}
+void Primitive::DrawCircle(const vec2 &pos, float radius, Color32 color) {
     // TODO: implement me
 }
 } // namespace Engine

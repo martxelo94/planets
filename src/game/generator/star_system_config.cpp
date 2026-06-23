@@ -4,63 +4,63 @@
 namespace Game {
 
 float StarSystemConfig::GetRandomMainAstroMassFromRange() const {
-  return mainAstroMassRange.GetRandomValue();
+    return mainAstroMassRange.GetRandomValue();
 }
 float StarSystemConfig::GetMassRatioFromMainAstroMassRange(float mass) const {
-  return (mass - mainAstroMassRange.start) /
-         (mainAstroMassRange.end - mainAstroMassRange.start);
+    return (mass - mainAstroMassRange.start) /
+           (mainAstroMassRange.end - mainAstroMassRange.start);
 }
 std::vector<float>
 StarSystemConfig::GetOrbitMassDistribution(int elementCount) const {
-  std::vector<float> ratiosSum;
-  ratiosSum.reserve(elementCount);
-  float total = 0.0f;
-  for (int i = 0; i < elementCount; ++i) {
-    float val =
-        massDistributionCurve.Evaluate(static_cast<float>(i) / elementCount);
-    total += val;
-    ratiosSum.push_back(val);
-  }
-  total = 1.0f / total;
-  for (int i = 0; i < elementCount; ++i)
-    ratiosSum[i] *= total;
-  return ratiosSum;
+    std::vector<float> ratiosSum;
+    ratiosSum.reserve(elementCount);
+    float total = 0.0f;
+    for (int i = 0; i < elementCount; ++i) {
+        float val =
+            massDistributionCurve.Evaluate(static_cast<float>(i) / elementCount);
+        total += val;
+        ratiosSum.push_back(val);
+    }
+    total = 1.0f / total;
+    for (int i = 0; i < elementCount; ++i)
+        ratiosSum[i] *= total;
+    return ratiosSum;
 }
 int StarSystemConfig::GetRandomAstroCountFromRange(AstroType type) const {
-  return childAstroCountRanges[type].GetRandomValue();
+    return childAstroCountRanges[type].GetRandomValue();
 }
 
 void StarSystemConfig::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(massDistributionCurve)],
-                        &massDistributionCurve);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(radiusDistMultiplier)],
-                        &radiusDistMultiplier);
-  // JsonUtility::FromJson(jsonObject[VAR_NAME(astrosInOrbitRange)],
-  //                       &astrosInOrbitRange);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(maxRecursionDepth)],
-                        &maxRecursionDepth);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(childAstroCountRanges)],
-                        &childAstroCountRanges);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(mainAstroMassRange)],
-                        &mainAstroMassRange);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(seed)], &seed);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(massDistributionCurve)],
+                          massDistributionCurve);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(radiusDistMultiplier)],
+                          radiusDistMultiplier);
+    // JsonUtility::FromJson(jsonObject[VAR_NAME(astrosInOrbitRange)],
+    //                       &astrosInOrbitRange);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(maxRecursionDepth)],
+                          maxRecursionDepth);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(childAstroCountRanges)],
+                          childAstroCountRanges);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(mainAstroMassRange)],
+                          mainAstroMassRange);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(seed)], seed);
 }
 Json::Value StarSystemConfig::ToJson() const {
-  Json::Value jsonObject = Json::Value(Json::objectValue);
-  jsonObject[VAR_NAME(massDistributionCurve)] =
-      JsonUtility::ToJson(massDistributionCurve);
-  jsonObject[VAR_NAME(radiusDistMultiplier)] =
-      JsonUtility::ToJson(radiusDistMultiplier);
-  // jsonObject[VAR_NAME(astrosInOrbitRange)] =
-  //     JsonUtility::ToJson(astrosInOrbitRange);
-  jsonObject[VAR_NAME(maxRecursionDepth)] =
-      JsonUtility::ToJson(maxRecursionDepth);
-  jsonObject[VAR_NAME(childAstroCountRanges)] =
-      JsonUtility::ToJson(childAstroCountRanges);
-  jsonObject[VAR_NAME(mainAstroMassRange)] =
-      JsonUtility::ToJson(mainAstroMassRange);
-  jsonObject[VAR_NAME(seed)] = JsonUtility::ToJson(seed);
-  return jsonObject;
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(massDistributionCurve)] =
+        JsonUtility::ToJson(massDistributionCurve);
+    jsonObject[VAR_NAME(radiusDistMultiplier)] =
+        JsonUtility::ToJson(radiusDistMultiplier);
+    // jsonObject[VAR_NAME(astrosInOrbitRange)] =
+    //     JsonUtility::ToJson(astrosInOrbitRange);
+    jsonObject[VAR_NAME(maxRecursionDepth)] =
+        JsonUtility::ToJson(maxRecursionDepth);
+    jsonObject[VAR_NAME(childAstroCountRanges)] =
+        JsonUtility::ToJson(childAstroCountRanges);
+    jsonObject[VAR_NAME(mainAstroMassRange)] =
+        JsonUtility::ToJson(mainAstroMassRange);
+    jsonObject[VAR_NAME(seed)] = JsonUtility::ToJson(seed);
+    return jsonObject;
 }
 
-} // namespace TP
+} // namespace Game

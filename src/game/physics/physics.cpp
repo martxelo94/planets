@@ -22,9 +22,9 @@ bool Physics::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
         return false;
-    JsonUtility::FromJson(jsonObject[VAR_NAME(maxVelocity)], &maxVelocity);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(maxVelocity)], maxVelocity);
     JsonUtility::FromJson(jsonObject[VAR_NAME(gravityConstant)],
-                          &gravityConstant);
+                          gravityConstant);
     return true;
 }
 bool Physics::ToFile(const char *path) const {

@@ -14,7 +14,7 @@ Json::Value AmbientLight::ToJson() const {
   return jsonObject;
 }
 void AmbientLight::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(diffuse)], &diffuse);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(diffuse)], diffuse);
 }
 
 #pragma endregion
@@ -35,9 +35,9 @@ Json::Value DirectionalLight::ToJson() const {
   return jsonObject;
 }
 void DirectionalLight::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(diffuse)], &diffuse);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(specular)], &specular);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(direction)], &direction);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(diffuse)], diffuse);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(specular)], specular);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(direction)], direction);
 }
 
 #pragma endregion
@@ -60,10 +60,10 @@ Json::Value PointLight::ToJson() const {
   return jsonObject;
 }
 void PointLight::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(diffuse)], &diffuse);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(specular)], &specular);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(position)], &position);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(attenuation)], &attenuation);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(diffuse)], diffuse);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(specular)], specular);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(position)], position);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(attenuation)], attenuation);
 }
 #pragma endregion
 

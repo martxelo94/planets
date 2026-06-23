@@ -92,7 +92,7 @@ void Window::Screenshot(const char *path) const {
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, _size.x, _size.y, GL_BGR, GL_UNSIGNED_BYTE, buffer.data());
 
-    uint8_t tga_header[18] = { 0 };
+    uint8_t tga_header[18] = {0};
     // Data code type -- 2 - uncompressed RGB image.
     tga_header[2] = 2;
     // Image width - low byte
@@ -143,15 +143,15 @@ Json::Value Window::ToJson() const {
     return jsonObject;
 }
 void Window::FromJson(const Json::Value &jsonObject) {
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_size)], &_size);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_position)], &_position);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_isFullScreen)], &_isFullScreen);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_name)], &_name);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_isResizable)], &_isResizable);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_isDecorated)], &_isDecorated);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_isMaximized)], &_isMaximized);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_size)], _size);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_position)], _position);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isFullScreen)], _isFullScreen);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_name)], _name);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isResizable)], _isResizable);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isDecorated)], _isDecorated);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isMaximized)], _isMaximized);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_saveChangesToFile)],
-                          &_saveChangesToFile);
+                          _saveChangesToFile);
 }
 bool Window::ToFile(const char *path) const {
     Json::Value jsonObject = ToJson();

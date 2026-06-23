@@ -33,11 +33,11 @@ Json::Value Camera3D::ToJson() const {
   return jsonObject;
 }
 void Camera3D::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(position)], &position);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(target)], &target);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(up)], &up);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(fovy)], &fovy);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(near)], &near);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(far)], &far);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(position)], position);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(target)], target);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(up)], up);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(fovy)], fovy);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(near)], near);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(far)], far);
 }
 } // namespace Engine

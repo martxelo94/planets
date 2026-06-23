@@ -42,6 +42,7 @@ public:
   void Update() override;
   void Draw() override;
   void DrawGui() override;
+  void SetCurrentScene(Scene* scene);
 #pragma endregion
 private:
   void FreeScene();
@@ -50,6 +51,7 @@ private:
 
   JSON_FILE_IO_DECL(SceneManager);
 };
+extern SceneManager sceneManager;
 } // namespace Game
 
 #endif

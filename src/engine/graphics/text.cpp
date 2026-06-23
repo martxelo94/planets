@@ -1,6 +1,7 @@
 #include "text.hpp"
+#include "color.hpp"
 #include "engine/core/debug.hpp"
-
+#include "shader.hpp"
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
@@ -11,7 +12,13 @@
 
 namespace Engine {
 
+Text text;
+
 void Text::Init() {
+    Shader shaders[2];
+    shaders[0].Compile(_vertexShaderPath.c_str(), GL_VERTEX_SHADER);
+    shaders[1].Compile(_fragmentShaderPath.c_str(), GL_FRAGMENT_SHADER);
+    _shaderProgram.Compile(shaders, 2);
 }
 
 void Text::Free() {
@@ -46,12 +53,16 @@ bool Text::LoadFont(char *filePath, uint16_t fontSize) {
     std::vector<uint8_t> textureBuffer(textureWidth * textureWidth);
 
     for (FT_ULong glyphIdx = ASCII_MIN_PRINTABLE_CHAR; glyphIdx < ASCII_MAX_PRINTABLE_CHAR; ++glyphIdx) {
-        FT_UInt glyphIndex = FT_Get_Char_Index(fontFace, glyphIndex);
-        FT_Load_Glyph(fontFace, glyphIndex, FT_LOAD_DEFAULT);
+        FT_UInt glyphIndex = FT_Get_Char_Index(fontFace, glyphIdx);
+        error = FT_Load_Glyph(fontFace, glyphIndex, FT_LOAD_DEFAULT);
+        if (error != FT_Err_Ok) {
+            debug.error("[%s:Load_Glyph] at glyph idx {%i} FT_Error:  %s", __FUNCTION__, glyphIdx, FT_Error_String(error));
+            continue;
+        }
         error = FT_Render_Glyph(fontFace->glyph, FT_RENDER_MODE_NORMAL);
         if (error != FT_Err_Ok) {
-            debug.error("[%s] at glyph idx {%i} FT_Error:  %s", __FUNCTION__, glyphIdx, FT_Error_String(error));
-            errorCount++;
+            debug.error("[%s:Render_Glyph] at glyph idx {%i} FT_Error:  %s", __FUNCTION__, glyphIdx, FT_Error_String(error));
+            continue;
         }
         const FT_GlyphSlot &ftGlyph = fontFace->glyph;
         const FT_Bitmap &bitmap = ftGlyph->bitmap;
@@ -110,19 +121,35 @@ bool Text::LoadFont(char *filePath, uint16_t fontSize) {
     }
     return true;
 }
-void Text::Draw(const std::string& str, const vec2& pos) const{
-    if(str.empty()) return;
+void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) const {
+    if (str.empty())
+        return;
 
     vec2 p = pos;
-    for(char c : str){
-        if(c < ASCII_MIN_PRINTABLE_CHAR) continue;
-        if(c > ASCII_MAX_PRINTABLE_CHAR) continue;
-        if(c == '\n'){
-            p.y += _fontHeight * _fontSize;
+    for (char c : str) {
+        if (c < ASCII_MIN_PRINTABLE_CHAR)
+            continue;
+        if (c > ASCII_MAX_PRINTABLE_CHAR)
+            continue;
+        if (c == '\n') {
+            p.y += _fontHeight * fontSize;
             p.x = pos.x;
             continue;
         }
-        const Glyph& glyph = _glyphs[c - ASCII_MIN_PRINTABLE_CHAR];
+        const Glyph &glyph = _glyphs[c - ASCII_MIN_PRINTABLE_CHAR];
     }
+}
+
+bool Text::ToFile(const char *path) const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(_vertexShaderPath)] = _vertexShaderPath;
+    jsonObject[VAR_NAME(_fragmentShaderPath)] = _fragmentShaderPath;
+    return JsonUtility::ToFile(path, jsonObject);
+}
+bool Text::FromFile(const char *path) {
+    Json::Value jsonObject = JsonUtility::FromFile(path);
+    if (jsonObject.isNull())
+        return false;
+    return true;
 }
 } // namespace Engine

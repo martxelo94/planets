@@ -117,12 +117,12 @@ bool Debug::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
         return false;
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_outputPath)], &_outputPath);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_bufferSize)], &_bufferSize);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_outputPath)], _outputPath);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_bufferSize)], _bufferSize);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_currentLogLevel)],
-                          (int *)&_currentLogLevel);
+                          (int &)_currentLogLevel);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_levelColorAnsiCodes)],
-                          &_levelColorAnsiCodes);
+                          _levelColorAnsiCodes);
     return true;
 }
 void TextFormat(char *buffer, size_t bufferSize, const char *fmt, ...) {

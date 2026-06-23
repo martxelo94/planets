@@ -40,15 +40,15 @@ Json::Value Mesh::ToJson() const {
   return jsonObject;
 }
 void Mesh::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(positions)], &positions);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(normals)], &normals);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(tangents)], &tangents);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(bitangents)], &bitangents);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(uvs)], &uvs);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(colors)], &colors);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(boneWeights)], &boneWeights);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(boneIndices)], &boneIndices);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(indices)], &indices);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(positions)], positions);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(normals)], normals);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(tangents)], tangents);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(bitangents)], bitangents);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(uvs)], uvs);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(colors)], colors);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(boneWeights)], boneWeights);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(boneIndices)], boneIndices);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(indices)], indices);
 }
 
 bool Mesh::ToFile(const char *path) const {

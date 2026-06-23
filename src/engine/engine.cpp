@@ -14,8 +14,6 @@
 
 namespace Engine {
 
-SceneManager sceneManager;
-
 namespace {
 
     void InitImGui();

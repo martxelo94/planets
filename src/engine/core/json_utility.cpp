@@ -56,60 +56,60 @@ Json::Value ToJson(const vec4 &object) {
 #pragma endregion
 
 #pragma region FROM JSON
-void FromJson(const Json::Value &jsonObject, bool *object) {
-  *object = jsonObject.as<bool>();
+void FromJson(const Json::Value &jsonObject, bool &object) {
+  object = jsonObject.as<bool>();
 }
-void FromJson(const Json::Value &jsonObject, int8_t *object) {
-  *object = jsonObject.as<Json::Int>();
+void FromJson(const Json::Value &jsonObject, int8_t &object) {
+  object = jsonObject.as<Json::Int>();
 }
-void FromJson(const Json::Value &jsonObject, uint8_t *object) {
-  *object = jsonObject.as<Json::UInt>();
+void FromJson(const Json::Value &jsonObject, uint8_t &object) {
+  object = jsonObject.as<Json::UInt>();
 }
-void FromJson(const Json::Value &jsonObject, int16_t *object) {
-  *object = jsonObject.as<Json::Int>();
+void FromJson(const Json::Value &jsonObject, int16_t &object) {
+  object = jsonObject.as<Json::Int>();
 }
-void FromJson(const Json::Value &jsonObject, uint16_t *object) {
-  *object = jsonObject.as<Json::UInt>();
+void FromJson(const Json::Value &jsonObject, uint16_t &object) {
+  object = jsonObject.as<Json::UInt>();
 }
-void FromJson(const Json::Value &jsonObject, int32_t *object) {
-  *object = jsonObject.as<Json::Int>();
+void FromJson(const Json::Value &jsonObject, int32_t &object) {
+  object = jsonObject.as<Json::Int>();
 }
-void FromJson(const Json::Value &jsonObject, uint32_t *object) {
-  *object = jsonObject.as<Json::UInt>();
+void FromJson(const Json::Value &jsonObject, uint32_t &object) {
+  object = jsonObject.as<Json::UInt>();
 }
-void FromJson(const Json::Value &jsonObject, int64_t *object) {
-  *object = jsonObject.as<Json::Int64>();
+void FromJson(const Json::Value &jsonObject, int64_t &object) {
+  object = jsonObject.as<Json::Int64>();
 }
-void FromJson(const Json::Value &jsonObject, uint64_t *object) {
-  *object = jsonObject.as<Json::UInt64>();
+void FromJson(const Json::Value &jsonObject, uint64_t &object) {
+  object = jsonObject.as<Json::UInt64>();
 }
-void FromJson(const Json::Value &jsonObject, float *object) {
-  *object = jsonObject.as<float>();
+void FromJson(const Json::Value &jsonObject, float &object) {
+  object = jsonObject.as<float>();
 }
-void FromJson(const Json::Value &jsonObject, double *object) {
-  *object = jsonObject.as<double>();
+void FromJson(const Json::Value &jsonObject, double &object) {
+  object = jsonObject.as<double>();
 }
-void FromJson(const Json::Value &jsonObject, std::string *object) {
-  *object = jsonObject.as<std::string>();
+void FromJson(const Json::Value &jsonObject, std::string &object) {
+  object = jsonObject.as<std::string>();
 }
-void FromJson(const Json::Value &jsonObject, vec2 *object) {
-  object->x = jsonObject[0].as<float>();
-  object->y = jsonObject[1].as<float>();
+void FromJson(const Json::Value &jsonObject, vec2 &object) {
+  object.x = jsonObject[0].as<float>();
+  object.y = jsonObject[1].as<float>();
 }
-void FromJson(const Json::Value &jsonObject, ivec2 *object) {
-  object->x = jsonObject[0].as<Json::Int>();
-  object->y = jsonObject[1].as<Json::Int>();
+void FromJson(const Json::Value &jsonObject, ivec2 &object) {
+  object.x = jsonObject[0].as<Json::Int>();
+  object.y = jsonObject[1].as<Json::Int>();
 }
-void FromJson(const Json::Value &jsonObject, vec3 *object) {
-  object->x = jsonObject[0].as<float>();
-  object->y = jsonObject[1].as<float>();
-  object->z = jsonObject[2].as<float>();
+void FromJson(const Json::Value &jsonObject, vec3 &object) {
+  object.x = jsonObject[0].as<float>();
+  object.y = jsonObject[1].as<float>();
+  object.z = jsonObject[2].as<float>();
 }
-void FromJson(const Json::Value &jsonObject, vec4 *object) {
-  object->x = jsonObject[0].as<float>();
-  object->y = jsonObject[1].as<float>();
-  object->z = jsonObject[2].as<float>();
-  object->w = jsonObject[3].as<float>();
+void FromJson(const Json::Value &jsonObject, vec4 &object) {
+  object.x = jsonObject[0].as<float>();
+  object.y = jsonObject[1].as<float>();
+  object.z = jsonObject[2].as<float>();
+  object.w = jsonObject[3].as<float>();
 }
 #pragma endregion
 

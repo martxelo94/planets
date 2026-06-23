@@ -112,60 +112,60 @@ Json::Value ToJson(const std::array<T, N> &object) {
 
 #pragma region FROM JSON
 
-void FromJson(const Json::Value &jsonObject, bool *object);
-void FromJson(const Json::Value &jsonObject, int8_t *object);
-void FromJson(const Json::Value &jsonObject, uint8_t *object);
-void FromJson(const Json::Value &jsonObject, int16_t *object);
-void FromJson(const Json::Value &jsonObject, uint16_t *object);
-void FromJson(const Json::Value &jsonObject, int32_t *object);
-void FromJson(const Json::Value &jsonObject, uint32_t *object);
-void FromJson(const Json::Value &jsonObject, int64_t *object);
-void FromJson(const Json::Value &jsonObject, uint64_t *object);
-void FromJson(const Json::Value &jsonObject, float *object);
-void FromJson(const Json::Value &jsonObject, double *object);
-void FromJson(const Json::Value &jsonObject, std::string *object);
-void FromJson(const Json::Value &jsonObject, vec2 *object);
-void FromJson(const Json::Value &jsonObject, ivec2 *object);
-void FromJson(const Json::Value &jsonObject, vec3 *object);
-void FromJson(const Json::Value &jsonObject, vec4 *object);
+void FromJson(const Json::Value &jsonObject, bool &object);
+void FromJson(const Json::Value &jsonObject, int8_t &object);
+void FromJson(const Json::Value &jsonObject, uint8_t &object);
+void FromJson(const Json::Value &jsonObject, int16_t &object);
+void FromJson(const Json::Value &jsonObject, uint16_t &object);
+void FromJson(const Json::Value &jsonObject, int32_t &object);
+void FromJson(const Json::Value &jsonObject, uint32_t &object);
+void FromJson(const Json::Value &jsonObject, int64_t &object);
+void FromJson(const Json::Value &jsonObject, uint64_t &object);
+void FromJson(const Json::Value &jsonObject, float &object);
+void FromJson(const Json::Value &jsonObject, double &object);
+void FromJson(const Json::Value &jsonObject, std::string &object);
+void FromJson(const Json::Value &jsonObject, vec2 &object);
+void FromJson(const Json::Value &jsonObject, ivec2 &object);
+void FromJson(const Json::Value &jsonObject, vec3 &object);
+void FromJson(const Json::Value &jsonObject, vec4 &object);
 
-template <typename T> void FromJson(const Json::Value &jsonObject, T *object);
+template <typename T> void FromJson(const Json::Value &jsonObject, T &object);
 template <typename A, typename B>
-void FromJson(const Json::Value &jsonObject, std::pair<A, B> *object);
+void FromJson(const Json::Value &jsonObject, std::pair<A, B> &object);
 template <typename T, typename A = std::allocator<T>>
-void FromJson(const Json::Value &jsonObject, std::vector<T, A> *object);
+void FromJson(const Json::Value &jsonObject, std::vector<T, A> &object);
 template <typename T, size_t N>
-void FromJson(const Json::Value &jsonObject, std::array<T, N> *object);
+void FromJson(const Json::Value &jsonObject, std::array<T, N> &object);
 
-template <typename T> void FromJson(const Json::Value &jsonObject, T *object) {
-  object->FromJson(jsonObject);
+template <typename T> void FromJson(const Json::Value &jsonObject, T &object) {
+  object.FromJson(jsonObject);
 }
 template <typename A, typename B>
-void FromJson(const Json::Value &jsonObject, std::pair<A, B> *object) {
-  FromJson(jsonObject[0], &object->first);
-  FromJson(jsonObject[1], &object->second);
+void FromJson(const Json::Value &jsonObject, std::pair<A, B> &object) {
+  FromJson(jsonObject[0], object->first);
+  FromJson(jsonObject[1], object->second);
 }
 template <typename T, typename A>
-void FromJson(const Json::Value &jsonObject, std::vector<T, A> *object) {
+void FromJson(const Json::Value &jsonObject, std::vector<T, A> &object) {
   size_t arraySize = jsonObject.size();
-  object->clear();
-  object->resize(arraySize);
+  object.clear();
+  object.resize(arraySize);
   for (int i = 0; i < arraySize; ++i) {
     const Json::Value &jsonArrayElement = jsonObject[i];
     T arrayElement;
-    FromJson(jsonArrayElement, &arrayElement);
-    (*object)[i] = arrayElement;
+    FromJson(jsonArrayElement, arrayElement);
+    object[i] = arrayElement;
   }
 }
 template <typename T, size_t N>
-void FromJson(const Json::Value &jsonObject, std::array<T, N> *object) {
+void FromJson(const Json::Value &jsonObject, std::array<T, N> &object) {
   size_t arraySize = jsonObject.size();
   assert(arraySize == N);
   for (int i = 0; i < arraySize; ++i) {
     const Json::Value &jsonArrayElement = jsonObject[i];
     T arrayElement;
-    FromJson(jsonArrayElement, &arrayElement);
-    (*object)[i] = std::move(arrayElement);
+    FromJson(jsonArrayElement, arrayElement);
+    object[i] = std::move(arrayElement);
   }
 }
 #pragma endregion

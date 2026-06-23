@@ -737,10 +737,10 @@ const std::vector<vec2> &Delaunay::GetPoints() const { return points; }
 #pragma region SAVE/LOAD
 
 void Delaunay::Data::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(edges)], &edges);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(triangles)], &triangles);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(edges)], edges);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(triangles)], triangles);
   JsonUtility::FromJson(jsonObject[VAR_NAME(triangleAdjacency)],
-                        &triangleAdjacency);
+                        triangleAdjacency);
 }
 Json::Value Delaunay::Data::ToJson() const {
   Json::Value jsonObject = Json::Value(Json::objectValue);
@@ -759,7 +759,7 @@ bool Delaunay::FromFile(const char *path) {
   Json::Value jsonObject = JsonUtility::FromFile(path);
   if (jsonObject.isNull())
     return false;
-  JsonUtility::FromJson(jsonObject, &data);
+  JsonUtility::FromJson(jsonObject, data);
   return true;
 }
 bool Delaunay::ToFile(const char *path) const {
