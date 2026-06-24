@@ -1,12 +1,11 @@
 #version 330 core
 
-out vec4 FragColor;
-in vec2 uvs;
+layout (location = 0) in vec2 _textureCoords;
 
-uniform sampler2D texture;
+layout (binding = 0) uniform sampler2D texture;
 uniform vec4 color;
 
 void main(){
-    vec4 tColor = sampleTexture(texture, uvs);
-    FragColor = vec4(fColor, 1.0) * color * tColor;
+    vec4 tColor = texelFetch(texture, ivec2(uvs), 0);
+    gl_FragColor = color * tColor;
 }

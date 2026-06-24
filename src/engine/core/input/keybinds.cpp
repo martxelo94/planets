@@ -130,7 +130,7 @@ bool Keybinds::FromFile(const char *path) {
   Json::Value::Members members = jsonObject.getMemberNames();
   for (int i = 0; i < members.size(); ++i) {
     KeyOptions &keyOptions = keymap[members[i]];
-    JsonUtility::FromJson(jsonObject[members[i]], &keyOptions);
+    JsonUtility::FromJson(jsonObject[members[i]], keyOptions);
   }
   return true;
 }

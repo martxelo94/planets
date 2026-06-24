@@ -10,6 +10,7 @@
 #define ASCII_MIN_PRINTABLE_CHAR   32
 #define ASCII_MAX_PRINTABLE_CHAR   127
 #define ASCII_PRINTABLE_CHAR_COUNT ASCII_MAX_PRINTABLE_CHAR - ASCII_MIN_PRINTABLE_CHAR
+#define TEXT_RENDER_BUFFER_SIZE 512
 
 namespace Engine {
 struct Color32;
@@ -23,8 +24,13 @@ class Text {
 
     long _fontHeight = 0;
     // gl buffers
-    unsigned int fontAtlasId = 0;
+    unsigned int _fontAtlasId = 0;
+    unsigned int _glyphBufferId = 0;
+    unsigned int _characterBufferId = 0;
     ShaderProgram _shaderProgram;
+    int _colorLoc = 0;
+    uint8_t _characterBuffer[TEXT_RENDER_BUFFER_SIZE];
+    // int _charactersLoc[TEXT_RENDER_BUFFER_SIZE];
     
     std::string _vertexShaderPath, _fragmentShaderPath;
 
@@ -32,7 +38,7 @@ public:
     void Init();
     void Free();
     bool LoadFont(char *filePath, uint16_t fontSize);
-    void Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) const;
+    void Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color);
 
     JSON_FILE_IO_DECL(Text)
 };

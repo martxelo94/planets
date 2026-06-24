@@ -1,7 +1,7 @@
 #include "text.hpp"
 #include "color.hpp"
-#include "engine/core/debug.hpp"
 #include "shader.hpp"
+#include "engine/core/debug.hpp"
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
@@ -19,10 +19,19 @@ void Text::Init() {
     shaders[0].Compile(_vertexShaderPath.c_str(), GL_VERTEX_SHADER);
     shaders[1].Compile(_fragmentShaderPath.c_str(), GL_FRAGMENT_SHADER);
     _shaderProgram.Compile(shaders, 2);
+    _colorLoc = _shaderProgram.GetUniformLocation("color");
+    // for(int i = 0; i < TEXT_RENDER_BUFFER_SIZE; ++i){
+    //     _charactersLoc[i] = _shaderProgram.GetUniformLocation(TextFormat("characters[%i]", i));
+    // }
 }
 
 void Text::Free() {
-    // TODO: implement me
+    glDeleteTextures(1, &_fontAtlasId);
+    _fontAtlasId = 0;
+    glDeleteBuffers(1, &_glyphBufferId);
+    _glyphBufferId = 0;
+    glDeleteBuffers(1, &_characterBufferId);
+    _characterBufferId = 0;
 }
 
 bool Text::LoadFont(char *filePath, uint16_t fontSize) {
@@ -53,16 +62,12 @@ bool Text::LoadFont(char *filePath, uint16_t fontSize) {
     std::vector<uint8_t> textureBuffer(textureWidth * textureWidth);
 
     for (FT_ULong glyphIdx = ASCII_MIN_PRINTABLE_CHAR; glyphIdx < ASCII_MAX_PRINTABLE_CHAR; ++glyphIdx) {
-        FT_UInt glyphIndex = FT_Get_Char_Index(fontFace, glyphIdx);
-        error = FT_Load_Glyph(fontFace, glyphIndex, FT_LOAD_DEFAULT);
-        if (error != FT_Err_Ok) {
-            debug.error("[%s:Load_Glyph] at glyph idx {%i} FT_Error:  %s", __FUNCTION__, glyphIdx, FT_Error_String(error));
-            continue;
-        }
+        FT_UInt glyphIndex = FT_Get_Char_Index(fontFace, glyphIndex);
+        FT_Load_Glyph(fontFace, glyphIndex, FT_LOAD_DEFAULT);
         error = FT_Render_Glyph(fontFace->glyph, FT_RENDER_MODE_NORMAL);
         if (error != FT_Err_Ok) {
-            debug.error("[%s:Render_Glyph] at glyph idx {%i} FT_Error:  %s", __FUNCTION__, glyphIdx, FT_Error_String(error));
-            continue;
+            debug.error("[%s] at glyph idx {%i} FT_Error:  %s", __FUNCTION__, glyphIdx, FT_Error_String(error));
+            errorCount++;
         }
         const FT_GlyphSlot &ftGlyph = fontFace->glyph;
         const FT_Bitmap &bitmap = ftGlyph->bitmap;
@@ -104,9 +109,9 @@ bool Text::LoadFont(char *filePath, uint16_t fontSize) {
         return false;
     // Upload OpenGL Texture
     {
-        glGenTextures(1, (GLuint *)&fontAtlasId);
+        glGenTextures(1, (GLuint *)&_fontAtlasId);
         glActiveTexture(GL_TEXTURE0); // Bound to binding = 1
-        glBindTexture(GL_TEXTURE_2D, fontAtlasId);
+        glBindTexture(GL_TEXTURE_2D, _fontAtlasId);
 
         glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, textureWidth, textureWidth, 0, GL_RED, GL_UNSIGNED_BYTE, textureBuffer.data());
 
@@ -115,18 +120,30 @@ bool Text::LoadFont(char *filePath, uint16_t fontSize) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
+        glGenBuffers(1, &_glyphBufferId);
+        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, _glyphBufferId);
+        glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(Glyph) * ASCII_PRINTABLE_CHAR_COUNT, _glyphs, GL_STATIC_DRAW);
+
+        glGenBuffers(1, &_characterBufferId);
+        glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, _characterBufferId);
+        glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(uint8_t) * TEXT_RENDER_BUFFER_SIZE, _characterBuffer, GL_DYNAMIC_DRAW);
+
         error = debug.PopGlErrors(__FUNCTION__);
         if (error > 0)
             return false;
     }
     return true;
 }
-void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) const {
+void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) {
     if (str.empty())
         return;
 
+    vec2 uvs[TEXT_RENDER_BUFFER_SIZE];
+    vec2 positions[TEXT_RENDER_BUFFER_SIZE];
+
     vec2 p = pos;
-    for (char c : str) {
+    for (int i = 0; i < str.size(); ++i) {
+        uint8_t c = str[i];
         if (c < ASCII_MIN_PRINTABLE_CHAR)
             continue;
         if (c > ASCII_MAX_PRINTABLE_CHAR)
@@ -137,19 +154,12 @@ void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32
             continue;
         }
         const Glyph &glyph = _glyphs[c - ASCII_MIN_PRINTABLE_CHAR];
-    }
-}
+        uvs[i] = glyph.textureCoords;
+        positions[i] = p;
+        p += glyph.advance * fontSize;
 
-bool Text::ToFile(const char *path) const {
-    Json::Value jsonObject = Json::Value(Json::objectValue);
-    jsonObject[VAR_NAME(_vertexShaderPath)] = _vertexShaderPath;
-    jsonObject[VAR_NAME(_fragmentShaderPath)] = _fragmentShaderPath;
-    return JsonUtility::ToFile(path, jsonObject);
-}
-bool Text::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
-    return true;
+        _characterBuffer[i] = c;
+    }
+    // TODO
 }
 } // namespace Engine

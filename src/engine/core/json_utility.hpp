@@ -142,8 +142,8 @@ template <typename T> void FromJson(const Json::Value &jsonObject, T &object) {
 }
 template <typename A, typename B>
 void FromJson(const Json::Value &jsonObject, std::pair<A, B> &object) {
-  FromJson(jsonObject[0], object->first);
-  FromJson(jsonObject[1], object->second);
+  FromJson(jsonObject[0], object.first);
+  FromJson(jsonObject[1], object.second);
 }
 template <typename T, typename A>
 void FromJson(const Json::Value &jsonObject, std::vector<T, A> &object) {

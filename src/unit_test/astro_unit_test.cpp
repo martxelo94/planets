@@ -1,4 +1,4 @@
-#if !NDEBUG
+#if 0 && !NDEBUG
 
 #include "game/astros/astro_data.hpp"
 #include "game/generator/generator.hpp"

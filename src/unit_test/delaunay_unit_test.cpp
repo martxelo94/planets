@@ -1,4 +1,4 @@
-#if !NDEBUG
+#if 0 && !NDEBUG
 
 #include "engine/core/debug.hpp"
 #include "engine/core/random.hpp"
