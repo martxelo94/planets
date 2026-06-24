@@ -1,5 +1,5 @@
 #include "circle.hpp"
-#include "line_segment_2d.hpp"
+#include "ray_2d.hpp"
 
 namespace Engine::Math {
 
@@ -12,9 +12,9 @@ Circle Circle::Circumcircle(const vec2 &a, const vec2 &b,
   const vec2 ab = b - a;
   const vec2 ac = c - a;
   vec2 intersection;
-  LineSegment2D l0 = {a + ab * 0.5f, {ab.y, -ab.x}};
-  LineSegment2D l1 = {a + ac * 0.5f, {ac.y, -ac.x}};
-  if(l0.Intersection(l1, &intersection))
+  Ray2D r0 = {a + ab * 0.5f, {ab.y, -ab.x}};
+  Ray2D r1 = {a + ac * 0.5f, {ac.y, -ac.x}};
+  if(r0.Intersection(r1, &intersection))
     return (Circle){intersection, glm::distance2(intersection, a)};
 
   return (Circle){intersection, -1};

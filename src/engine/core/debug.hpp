@@ -17,11 +17,11 @@ private:
   size_t _bufferSize = 256;
   Level _currentLogLevel = ALL;
   //https://www.geeksforgeeks.org/cpp/how-to-change-console-color-in-cpp/
-  std::array<uint8_t, NONE> _levelColorAnsiCodes = {37};
+  std::array<uint8_t, NONE> _levelColorAnsiCodes = {97, 97, 97, 97, 97};
   char *_buffer = nullptr;
   std::ofstream _outputFile;
 
-  const std::string jsonPath = RESOURCES_PATH "json/singleton/log.json";
+  const std::string jsonPath = RESOURCES_PATH "json/singleton/debug.json";
 
 public:
   Debug();
@@ -29,7 +29,9 @@ public:
 
   // void Init();
   // void Free();
-
+  private:
+void log(Level level, const char *msg, va_list args);
+public:
   void log(Level level, const char *msg, ...);
   void info(const char *msg, ...);
   void warning(const char *msg, ...);

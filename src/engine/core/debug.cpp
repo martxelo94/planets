@@ -12,7 +12,8 @@ Debug::Debug() {
     _buffer = new char[_bufferSize];
     FromFile(jsonPath.c_str());
     _outputFile.open(_outputPath,
-                     std::ios::trunc | std::ios::out | std::ios::app);
+                     std::ios::out | std::ios::app);
+    assert(_outputFile.is_open());
     if (_bufferSize != defaultBufferSize) {
         delete[] _buffer;
         _buffer = new char[_bufferSize];
@@ -20,10 +21,10 @@ Debug::Debug() {
 }
 
 Debug::~Debug() {
+    ToFile(jsonPath.c_str());
     _outputFile.close();
     delete[] _buffer;
     _buffer = nullptr;
-    ToFile(jsonPath.c_str());
 }
 
 // void Debug::Init(){
@@ -38,22 +39,25 @@ Debug::~Debug() {
 // _buffer = nullptr;
 // ToFile(jsonPath.c_str());
 // }
-
-void Debug::log(Level level, const char *msg, ...) {
+void Debug::log(Level level, const char *msg, va_list args) {
     if (level >= NONE)
         return;
     if (level < _currentLogLevel)
         return;
-    va_list args;
-    va_start(args, msg);
-    snprintf(_buffer, _bufferSize, msg, args);
-    va_end(args);
+
+    vsnprintf(_buffer, _bufferSize, msg, args);
     SetConsoleColor(level);
     std::cout << _buffer << std::endl;
     _outputFile << _buffer << std::endl;
 
     if (level == FATAL)
         exit(1);
+}
+void Debug::log(Level level, const char *msg, ...) {
+    va_list args;
+    va_start(args, msg);
+    log(level, msg, args);
+    va_end(args);
 }
 void Debug::info(const char *msg, ...) {
     va_list args;
@@ -101,7 +105,7 @@ unsigned Debug::PopGlErrors(const char *msgHeader, ...) {
 }
 void Debug::SetLogLevel(Level level) { _currentLogLevel = level; }
 void Debug::SetConsoleColor(Level level) const {
-    std::cout << "\033[" << _levelColorAnsiCodes[level] << "m";
+    std::cout << "\033[" << (int)_levelColorAnsiCodes[level] << ";0;0m";
 }
 bool Debug::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);

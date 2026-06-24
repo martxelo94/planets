@@ -126,7 +126,7 @@ bool ToFile(const char *path, const Json::Value &jsonObject) {
   if (file.is_open()) {
     file << str;
     file.close();
-    debug.error("[%s] path: '%s' - SUCCESS", __FUNCTION__, path);
+    debug.info("[%s] path: '%s' - SUCCESS", __FUNCTION__, path);
     return true;
   } else
     debug.error("[%s] path: '%s' - FAIL", __FUNCTION__, path);

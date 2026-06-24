@@ -4,6 +4,7 @@
 #include "engine.hpp"
 #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/input/mouse_device.hpp"
+#include "engine/core/input/keybinds.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/time.hpp"
 #include "engine/core/window.hpp"
@@ -11,24 +12,34 @@
 #include "engine/graphics/primitive.hpp"
 #include "engine/core/scene_manager.hpp"
 
-
 namespace Engine {
 
 namespace {
 
-    void InitImGui();
-    void UpdateImGui();
-    void FreeImGui();
+void InitImGui();
+void UpdateImGui();
+void FreeImGui();
+
+void glfwErrorCallback(int code, const char *description) {
+    debug.error("[ERROR:%i] %s", code, description);
 }
+} // namespace
 
 void Init() {
     // LOG SYSTEM
     // debug.Init();
-    debug.log(Debug::NONE, PRINT_SEPARATOR_STR);
+    debug.log(Debug::ALL, PRINT_SEPARATOR_STR);
     {
         // GLFW SYSTEM
+        int platformSupported = glfwPlatformSupported(GLFW_PLATFORM_WAYLAND);
+        glfwSetErrorCallback(glfwErrorCallback);
         int errorCode = glfwInit();
-        debug.fatal("glfwInit failed with code '%i'", errorCode);
+        // debug.PopGlErrors(__FUNCTION__);
+        if (errorCode) {
+            const char *description;
+            errorCode = glfwGetError(&description);
+            debug.fatal("[%s] glfwInit failed with code '%x': %s", __FILE__, errorCode, description);
+        }
     }
     {
         // Application info
@@ -48,19 +59,20 @@ void Init() {
     // Input
     keyboard.Init();
     mouse.Init();
+    keybinds.Init();
     // Graphics
     primitive.Init();
     // Scenes
     sceneManager.Init();
 
-        {
+    {
         // GLAD SYSTEM
         int errorCode = gladLoadGL(glfwGetProcAddress);
-        if(!errorCode){
+        if (!errorCode) {
             debug.fatal("gladLoadGLLoader failed with code '%i'", errorCode);
         }
         errorCode = gladLoaderLoadGL();
-        if(!errorCode){
+        if (!errorCode) {
             debug.fatal("gladLoadGL failed with code '%i'", errorCode);
         }
         glfwSwapInterval(1);
@@ -89,19 +101,20 @@ void Loop() {
 }
 
 void Free() {
-    
+
     sceneManager.Free();
 
     // ENGINE SYSTEMS
-    Engine::primitive.Free();
-    Engine::keyboard.Free();
-    Engine::mouse.Free();
-    Engine::window.Free();
+    primitive.Free();
+    keybinds.Free();
+    keyboard.Free();
+    mouse.Free();
+    window.Free();
 
     glfwTerminate();
 
-    Engine::debug.log(Engine::Debug::INFO, "Closing program");
-    Engine::debug.log(Engine::Debug::NONE, PRINT_SEPARATOR_STR);
+    debug.log(Debug::INFO, "Closing program");
+    debug.log(Debug::ALL, PRINT_SEPARATOR_STR);
     // Engine::debug.Free();
 }
 

@@ -1,0 +1,21 @@
+------------------------------------------------------
+[/home/martxelo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '1'
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[/home/martxelo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '1'
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[/home/martxelo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '1'
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[/home/martxelo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '1': (null)
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+------------------------------------------------------
+[/home/martxelo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '0': (null)
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+------------------------------------------------------
+[/home/martxelo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '0': (null)
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------

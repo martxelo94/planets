@@ -1,0 +1,13 @@
+{
+	"_bufferSize" : 256,
+	"_currentLogLevel" : 0,
+	"_levelColorAnsiCodes" : 
+	[
+		97,
+		97,
+		93,
+		31,
+		34
+	],
+	"_outputPath" : "log.txt"
+}
