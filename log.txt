@@ -19,3 +19,196 @@
 [/home/martxelo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '0': (null)
 [ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
 ------------------------------------------------------
+------------------------------------------------------
+------------------------------------------------------
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '0': (null)
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '0': (null)
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '0': (null)
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to create XKB compose table
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to create XKB compose table
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to create XKB compose table
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to create XKB compose table
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to create XKB compose table
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to create XKB compose table
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to create XKB compose table
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to create XKB compose table
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to create XKB compose table
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to connect to display
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to connect to display
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to connect to display
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+[ERROR:65537] The GLFW library is not initialized
+------------------------------------------------------
+[ERROR:65544] Wayland: Failed to connect to display
+[/home/trabajo/Proyectos/planets/src/engine/engine.cpp] glfwInit failed with code '10008': Wayland: Failed to connect to display
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+------------------------------------------------------
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+------------------------------------------------------
+[ERROR:65538] Cannot query entry point without a current OpenGL or OpenGL ES context
+------------------------------------------------------
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+------------------------------------------------------
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+------------------------------------------------------
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+Shader compile error: 'resources/shaders/glsl330/primitive_2d.vs'
+0(8) : error C1067: too little data in type constructor
+
+#version 330 core
+
+layout (location = 0) in vec2 _position;
+
+uniform mat4 mvp;
+
+void main(){
+    gl_Position = mvp * vec4(_position,
+Shader compile error: 'resources/shaders/glsl330/primitive.fs'
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+
+#version 330 core
+
+uniform vec4 color;
+
+void main(){
+    gl_FragColor = color;
+}
+[CheckGlProgramLinkErrors] Program link error: 
+Vertex info
+-----------
+0(8) : error C1067: too little data in type constructor
+(0) : error C2003: incompatible options for link
+
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor 
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+
+------------------------------------------------------
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+Shader compile error: 'resources/shaders/glsl330/primitive_2d.vs'
+0(8) : error C1067: too little data in type constructor
+
+#version 330 core
+
+layout (location = 0) in vec2 _position;
+
+uniform mat4 mvp;
+
+void main(){
+    gl_Position = mvp * vec4(_position,
+Shader compile error: 'resources/shaders/glsl330/primitive.fs'
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+
+#version 330 core
+
+uniform vec4 color;
+
+void main(){
+    gl_FragColor = color;
+}
+[CheckGlProgramLinkErrors] Program link error: 
+Vertex info
+-----------
+0(8) : error C1067: too little data in type constructor
+(0) : error C2003: incompatible options for link
+
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor 
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+

@@ -48,7 +48,7 @@ bool Shader::Compile(const char *file, unsigned int type) {
 
 void Shader::Free() {
   glDeleteShader(_id);
-  debug.PopGlErrors(__FUNCTION__);
+  debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 
 } // namespace Engine

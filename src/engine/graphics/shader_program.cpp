@@ -42,7 +42,7 @@ ShaderProgram::ShaderProgram(ShaderProgram &&other)
 
 bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
   _id = glCreateProgram();
-  debug.PopGlErrors("[%s]: Failed creating shader program", __FUNCTION__);
+  debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
   bool result = true;
   for (int i = 0; i < shaderCount; ++i) {
     result &= AttachShader(shaders[i]);
@@ -68,8 +68,7 @@ void ShaderProgram::Use() const { glUseProgram(_id); }
 void ShaderProgram::Unuse() { glUseProgram(0); }
 bool ShaderProgram::AttachShader(const Shader &shader) {
   glAttachShader(_id, shader._id);
-  unsigned int errors = debug.PopGlErrors("[%s]: Failed attaching shader %s",
-                                          __FUNCTION__, shader._id);
+  unsigned int errors = debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
   return errors == 0;
 }
 

@@ -128,7 +128,7 @@ bool Text::LoadFont(char *filePath, uint16_t fontSize) {
         glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, _characterBufferId);
         glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(uint8_t) * TEXT_RENDER_BUFFER_SIZE, _characterBuffer, GL_DYNAMIC_DRAW);
 
-        error = debug.PopGlErrors(__FUNCTION__);
+        error = debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
         if (error > 0)
             return false;
     }

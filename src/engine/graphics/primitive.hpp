@@ -4,6 +4,7 @@
 #include "engine/math/types.hpp"
 #include "engine/math/plane.hpp"
 #include "mesh_buffer.hpp"
+#include "shader_program.hpp"
 #include "color.hpp"
 #include <vector>
 
@@ -26,7 +27,8 @@ private:
     MeshBuffer _sphere;
 
     mat4 _vp; // view projection matrix
-    const ShaderProgram *_sh;
+    ShaderProgram _sh2D;
+    ShaderProgram _sh3D;
     int _shaderLocs[2];
 
 public:
@@ -34,7 +36,7 @@ public:
     void Free();
 
     void SetViewProjection(const mat4 &vp);
-    void SetShaderProgram(const ShaderProgram &sh);
+    // void SetShaderProgram(const ShaderProgram &sh);
 
     // World space
     void DrawPoint(const vec3 &point, Color32 color = Color32::white);

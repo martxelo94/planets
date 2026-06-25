@@ -54,6 +54,9 @@ class planetasRecipe(ConanFile):
         self.requires("imguizmo/[>=1.83 <2]")
         self.requires("imgui/[>=1.90.5 <2]")
 
+    def configure(self):
+        self.options["glfw"].with_wayland = True
+        self.options["glfw"].with_x11 = True
 
     def compatibility(self):
         if self.settings.compiler == "gcc" and self.settings.compiler.version == "15":

@@ -7,6 +7,8 @@
 #include <string>
 #include <array>
 
+#define CODE_LOCATION_TEXT_FORMAT "%s Line %i", __FILE__, __LINE__
+
 namespace Engine {
 class Debug {
 public:

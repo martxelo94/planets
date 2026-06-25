@@ -10,23 +10,27 @@
 namespace Engine {
 
 struct Mesh {
-  static const uint8_t MAX_BONE_INFLUENCES = 4;
-  using VertexBoneWeights = std::array<float, MAX_BONE_INFLUENCES>;
-  using VertexBoneIndices = std::array<TriangleIndexType, MAX_BONE_INFLUENCES>;
+    static const uint8_t MAX_BONE_INFLUENCES = 4;
+    using VertexBoneWeights = std::array<float, MAX_BONE_INFLUENCES>;
+    using VertexBoneIndices = std::array<TriangleIndexType, MAX_BONE_INFLUENCES>;
 
-  std::vector<vec3> positions, normals, tangents, bitangents;
-  std::vector<vec2> uvs;
-  std::vector<Color32> colors;
-  std::vector<VertexBoneWeights> boneWeights;
-  std::vector<VertexBoneIndices> boneIndices;
-  std::vector<TriangleIndexType> indices;
+    std::vector<vec3> positions, normals, tangents, bitangents;
+    std::vector<vec2> uvs;
+    std::vector<Color32> colors;
+    std::vector<VertexBoneWeights> boneWeights;
+    std::vector<VertexBoneIndices> boneIndices;
+    std::vector<TriangleIndexType> indices;
 
-  bool Validate() const;
-  
-  JSON_PARSE_DECL(Mesh)
+    bool Validate() const;
 
-  JSON_FILE_IO_DECL(Mesh)
+    JSON_PARSE_DECL(Mesh)
 
+    JSON_FILE_IO_DECL(Mesh)
+
+    static Mesh Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices);
+    // 3D quad in XY plane
+    static Mesh Quad(const vec3 &center, float width, float height);
+    static Mesh Cube(const vec3 &center, const vec3 &size);
 };
 } // namespace Engine
 

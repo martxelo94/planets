@@ -57,7 +57,7 @@ MeshBuffer::MeshBuffer(const Mesh &mesh) {
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
 
-    debug.PopGlErrors(__FUNCTION__);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 
 MeshBuffer::MeshBuffer(MeshBuffer &&rhs)
@@ -96,7 +96,7 @@ void MeshBuffer::Free() {
     glDeleteBuffers(VBO_SIZE, vbo);
     glDeleteBuffers(1, &ibo);
 
-    debug.PopGlErrors(__FUNCTION__);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                                        int attributeCount, int vertexCount,
@@ -106,7 +106,7 @@ void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                  GL_STATIC_DRAW);
     glEnableVertexAttribArray(index);
     glVertexAttribPointer(index, attributeCount, type, normalized, 0, 0);
-    debug.PopGlErrors(__FUNCTION__);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 
 } // namespace Engine

@@ -4,6 +4,9 @@ project(${PRJ_NAME})
 
 set(CMAKE_CXX_STANDARD 17)
 
+# include(CMakeDependentOption)
+# cmake_dependent_option(GLFW_BUILD_WAYLAND "Build support for Wayland" ON "UNIX;NOT APPLE" OFF)
+
 # find_package(raylib REQUIRED)
 find_package(jsoncpp REQUIRED)
 find_package(CppUTest REQUIRED)

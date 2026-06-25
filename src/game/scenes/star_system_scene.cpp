@@ -4,6 +4,7 @@
 #include "engine/core/input/keybinds.hpp"
 // #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/time.hpp"
+#include "engine/defines.hpp"
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/types.hpp"
 #include "engine/graphics/primitive.hpp"
@@ -67,8 +68,8 @@ void StarSystemScene::Init() {
     // SHADER
     {
         Shader shaders[2];
-        shaders[0].Compile("shaders/glsl330/lighting.vs", GL_VERTEX_SHADER);
-        shaders[1].Compile("shaders/glsl330/lighting.fs", GL_FRAGMENT_SHADER);
+        shaders[0].Compile(RESOURCES_PATH"shaders/glsl330/lighting.vs", GL_VERTEX_SHADER);
+        shaders[1].Compile(RESOURCES_PATH"shaders/glsl330/lighting.fs", GL_FRAGMENT_SHADER);
         lightingShader.Compile(shaders, 2);
         lightingShaderLocs[LOC_MVP] = lightingShader.GetUniformLocation(UNIFORM_MVP);
         lightingShaderLocs[LOC_AMBIENT] = lightingShader.GetUniformLocation("ambient");

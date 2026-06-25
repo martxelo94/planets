@@ -38,6 +38,7 @@ void Window::Init() {
     glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
 
     _window = glfwCreateWindow(_size.x, _size.y, _name.c_str(), NULL, NULL);
+    if(_window == NULL) return;
     glfwGetWindowPos(_window, &_position.x, &_position.y);
 
     glfwSetWindowSizeCallback(_window, WindowSizeCallback);
@@ -46,7 +47,7 @@ void Window::Init() {
 
     glfwMakeContextCurrent(_window);
 
-    debug.PopGlErrors(__FUNCTION__);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void Window::Update() { glfwPollEvents(); }
 void Window::Free() {

@@ -31,15 +31,27 @@ void Init() {
     debug.log(Debug::ALL, PRINT_SEPARATOR_STR);
     {
         // GLFW SYSTEM
-        int platformSupported = glfwPlatformSupported(GLFW_PLATFORM_WAYLAND);
+        int waylandSupport = glfwPlatformSupported(GLFW_PLATFORM_WAYLAND);
+        int x11Support = glfwPlatformSupported(GLFW_PLATFORM_X11);
         glfwSetErrorCallback(glfwErrorCallback);
-        int errorCode = glfwInit();
+        // glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
+        int success = glfwInit();
         // debug.PopGlErrors(__FUNCTION__);
-        if (errorCode) {
+        if (!success) {
+            // assert(false);
             const char *description;
-            errorCode = glfwGetError(&description);
+            int errorCode = glfwGetError(&description);
             debug.fatal("[%s] glfwInit failed with code '%x': %s", __FILE__, errorCode, description);
         }
+    }
+    // Window
+    window.Init();
+    {
+        // GLAD SYSTEM
+        int errorCode = gladLoadGL(glfwGetProcAddress);
+        debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+        errorCode = gladLoaderLoadGL();
+        debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
     }
     {
         // Application info
@@ -54,8 +66,6 @@ void Init() {
     // ENGINE SYSTEMS
     time.Reset();
     time.SetTargetFrameRate(60);
-    // Window
-    window.Init();
     // Input
     keyboard.Init();
     mouse.Init();
