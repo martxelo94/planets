@@ -66,29 +66,29 @@ bool Mesh::FromFile(const char *path) {
 
 Mesh Mesh::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
     const TriangleIndexType vertexCount = rings * slices + 2;
-    const float ringStep = (float)M_PI / rings; // half circle only
-    const float sliceStep = (2.0f * (float)M_PI / slices);
-    float currRing = ringStep, currSlice = 0.0f;
+    const float ringStepRadians = (float)M_PI / rings; // half circle only
+    const float sliceStepRadians = (2.0f * (float)M_PI / slices);
+    float currRingRadians = ringStepRadians, currSliceRadians = 0.0f;
     std::vector<vec3> positions;
     positions.reserve(vertexCount);
-    for (uint16_t r = 0; r < rings; ++r) {
+    vec3 point;
+    for (uint16_t y = 0; y < rings; ++y) {
         // calculate height
-        const float y = cos(currRing) * radius;
+        point.y = cos(currRingRadians) * radius;
         // calculate radius
-        const float hRadius = sin(currRing) * radius;
-        for (uint16_t s = 0; s < slices; ++s) {
+        const float hRadius = sin(currRingRadians) * radius;
+        for (uint16_t x = 0; x < slices; ++x) {
             // calculate xz
-            const float x = hRadius * cos(currSlice);
-            const float z = hRadius * sin(currSlice);
+            point.x = hRadius * cos(currSliceRadians);
+            point.z = hRadius * sin(currSliceRadians);
             // create the vertex position
-            const vec3 pos{x, y, z};
             // add vertex position
-            positions.push_back(center + pos);
-            currSlice += sliceStep;
+            positions.push_back(center + point);
+            currSliceRadians += sliceStepRadians;
         }
 
-        currSlice = 0.0f;
-        currRing += ringStep;
+        currSliceRadians = 0.0f;
+        currRingRadians += ringStepRadians;
     }
     // add poles
     positions.push_back(center + vec3{0, radius, 0});  // top
@@ -100,45 +100,48 @@ Mesh Mesh::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t sli
     std::vector<TriangleIndexType> indices;
     indices.reserve(triangleCount);
     // middle triangles
-    for (uint16_t r = 0; r < rings - 1; ++r) {
-        for (uint16_t s = 1; s < slices; ++s) {
-            const uint16_t curr = (r * (slices + 1)) + s;
+    for (uint16_t y = 0; y < rings - 1; ++y) {
+        const uint16_t currentRingIdx = y * slices;
+        for (uint16_t x = 0; x < slices - 1; ++x) {
+            const uint16_t curr = currentRingIdx + x;
             // quad
             indices.push_back(curr);
             indices.push_back(curr + 1);
             indices.push_back(curr + slices + 1);
 
             indices.push_back(curr + 1);
-            indices.push_back(curr + slices + 1 + 1);
             indices.push_back(curr + slices + 1);
+            indices.push_back(curr + slices);
         }
         // last quad
-        indices.push_back(0);
-        indices.push_back(0 + 1);
-        indices.push_back(triangleCount - 2);
+        indices.push_back(currentRingIdx + slices - 1);
+        indices.push_back(currentRingIdx);
+        indices.push_back(currentRingIdx + slices);
 
-        indices.push_back(0 + 1);
-        indices.push_back(triangleCount - 1);
-        indices.push_back(triangleCount - 2);
+        indices.push_back(currentRingIdx + slices - 1);
+        indices.push_back(currentRingIdx + slices);
+        indices.push_back(currentRingIdx + 2 * slices - 1);
     }
+    const TriangleIndexType topIdx = positions.size() - 2;
+    const TriangleIndexType botIdx = positions.size() - 1;
     // poles
     for (uint16_t s = 1; s < slices; ++s) {
         // top
+        indices.push_back(s - 1);
+        indices.push_back(topIdx);
         indices.push_back(s);
-        indices.push_back(vertexCount - 2);
-        indices.push_back(s + 1);
         // bot
+        indices.push_back((rings - 1) * slices + s - 1);
+        indices.push_back(botIdx);
         indices.push_back((rings - 1) * slices + s);
-        indices.push_back(vertexCount - 1);
-        indices.push_back((rings - 1) * slices + s + 1);
     }
     // top
     indices.push_back(0);
-    indices.push_back(vertexCount - 2);
+    indices.push_back(topIdx);
     indices.push_back(0 + 1);
     // bot
     indices.push_back((rings - 1) * slices + 0);
-    indices.push_back(vertexCount - 1);
+    indices.push_back(botIdx);
     indices.push_back((rings - 1) * slices + 0 + 1);
 #if DEBUG_MODE
     // check indices are good
@@ -159,7 +162,7 @@ Mesh Mesh::Quad(const vec3 &center, float width, float height) {
     return Mesh{{positions, positions + 4}, {}, {}, {}, {}, {}, {}, {}, {indices, indices + 6}};
 }
 Mesh Mesh::Cube(const vec3 &center, const vec3 &size) {
-  return Mesh{};
+    return Mesh{};
 }
 
 } // namespace Engine

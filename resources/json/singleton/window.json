@@ -1,0 +1,18 @@
+{
+	"_isDecorated" : true,
+	"_isFullScreen" : false,
+	"_isMaximized" : false,
+	"_isResizable" : true,
+	"_name" : "WINDOW NAME",
+	"_position" : 
+	[
+		604,
+		375
+	],
+	"_saveChangesToFile" : true,
+	"_size" : 
+	[
+		800,
+		450
+	]
+}

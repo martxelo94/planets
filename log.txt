@@ -212,3 +212,294 @@ Fragment info
 
 [CheckGlProgramValidateErrors] Program validate error: 
 
+------------------------------------------------------
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+Shader compile error: 'resources/shaders/glsl330/primitive_2d.vs'
+0(8) : error C1067: too little data in type constructor
+
+#version 330 core
+
+layout (location = 0) in vec2 _position;
+
+uniform mat4 mvp;
+
+void main(){
+    gl_Position = mvp * vec4(_position,
+Shader compile error: 'resources/shaders/glsl330/primitive.fs'
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+
+#version 330 core
+
+uniform vec4 color;
+
+void main(){
+    gl_FragColor = color;
+}
+[CheckGlProgramLinkErrors] Program link error: 
+Vertex info
+-----------
+0(8) : error C1067: too little data in type constructor
+(0) : error C2003: incompatible options for link
+
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor 
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+
+------------------------------------------------------
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+Shader compile error: 'resources/shaders/glsl330/primitive_2d.vs'
+0(8) : error C1067: too little data in type constructor
+
+#version 330 core
+
+layout (location = 0) in vec2 _position;
+
+uniform mat4 mvp;
+
+void main(){
+    gl_Position = mvp * vec4(_position,
+Shader compile error: 'resources/shaders/glsl330/primitive.fs'
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+
+#version 330 core
+
+uniform vec4 color;
+
+void main(){
+    gl_FragColor = color;
+}
+[CheckGlProgramLinkErrors] Program link error: 
+Vertex info
+-----------
+0(8) : error C1067: too little data in type constructor
+(0) : error C2003: incompatible options for link
+
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor 
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+
+------------------------------------------------------
+[FromFile] path: 'resources/json/singleton/window.json' - FAIL
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+Shader compile error: 'resources/shaders/glsl330/primitive_2d.vs'
+0(8) : error C1067: too little data in type constructor
+
+#version 330 core
+
+layout (location = 0) in vec2 _position;
+
+uniform mat4 mvp;
+
+void main(){
+    gl_Position = mvp * vec4(_position,
+Shader compile error: 'resources/shaders/glsl330/primitive.fs'
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+
+#version 330 core
+
+uniform vec4 color;
+
+void main(){
+    gl_FragColor = color;
+}
+[CheckGlProgramLinkErrors] Program link error: 
+Vertex info
+-----------
+0(8) : error C1067: too little data in type constructor
+(0) : error C2003: incompatible options for link
+
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor 
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[ToFile] path: 'resources/json/singleton/physics.json' - SUCCESS
+[ToFile] path: 'resources/json/singleton/generator.json' - SUCCESS
+[ToFile] path: 'resources/json/scenes/star_system_scene.json' - SUCCESS
+[ToFile] path: 'resources_tests/json/star_system_scene_astoData.json' - SUCCESS
+[ToFile] path: 'resources/json/scenes/scene_manager.json' - SUCCESS
+[ToFile] path: 'resources/json/input/keybinds.json' - SUCCESS
+[ToFile] path: 'resources/json/singleton/window.json' - SUCCESS
+Closing program
+------------------------------------------------------
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+Shader compile error: 'resources/shaders/glsl330/primitive_2d.vs'
+0(8) : error C1067: too little data in type constructor
+
+#version 330 core
+
+layout (location = 0) in vec2 _position;
+
+uniform mat4 mvp;
+
+void main(){
+    gl_Position = mvp * vec4(_position,
+Shader compile error: 'resources/shaders/glsl330/primitive.fs'
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+
+#version 330 core
+
+uniform vec4 color;
+
+void main(){
+    gl_FragColor = color;
+}
+[CheckGlProgramLinkErrors] Program link error: 
+Vertex info
+-----------
+0(8) : error C1067: too little data in type constructor
+(0) : error C2003: incompatible options for link
+
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor 
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+
+------------------------------------------------------
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+Shader compile error: 'resources/shaders/glsl330/primitive_2d.vs'
+0(8) : error C1067: too little data in type constructor
+
+#version 330 core
+
+layout (location = 0) in vec2 _position;
+
+uniform mat4 mvp;
+
+void main(){
+    gl_Position = mvp * vec4(_position,
+Shader compile error: 'resources/shaders/glsl330/primitive.fs'
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+
+#version 330 core
+
+uniform vec4 color;
+
+void main(){
+    gl_FragColor = color;
+}
+[CheckGlProgramLinkErrors] Program link error: 
+Vertex info
+-----------
+0(8) : error C1067: too little data in type constructor
+(0) : error C2003: incompatible options for link
+
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor 
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[ToFile] path: 'resources/json/singleton/physics.json' - SUCCESS
+[ToFile] path: 'resources/json/singleton/generator.json' - SUCCESS
+[ToFile] path: 'resources/json/scenes/star_system_scene.json' - SUCCESS
+[ToFile] path: 'resources_tests/json/star_system_scene_astoData.json' - SUCCESS
+[ToFile] path: 'resources/json/scenes/scene_manager.json' - SUCCESS
+[ToFile] path: 'resources/json/input/keybinds.json' - SUCCESS
+[ToFile] path: 'resources/json/singleton/window.json' - SUCCESS
+Closing program
+------------------------------------------------------
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS
+------------------------------------------------------
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+Shader compile error: 'resources/shaders/glsl330/primitive_2d.vs'
+0(8) : error C1067: too little data in type constructor
+
+#version 330 core
+
+layout (location = 0) in vec2 _position;
+
+uniform mat4 mvp;
+
+void main(){
+    gl_Position = mvp * vec4(_position,
+Shader compile error: 'resources/shaders/glsl330/primitive.fs'
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+
+#version 330 core
+
+uniform vec4 color;
+
+void main(){
+    gl_FragColor = color;
+}
+[CheckGlProgramLinkErrors] Program link error: 
+Vertex info
+-----------
+0(8) : error C1067: too little data in type constructor
+(0) : error C2003: incompatible options for link
+
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor 
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(6) : error C7533: global variable gl_FragColor is deprecated after version 120
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+
+[ToFile] path: 'resources/json/singleton/physics.json' - SUCCESS
+[ToFile] path: 'resources/json/singleton/generator.json' - SUCCESS
+[ToFile] path: 'resources/json/scenes/star_system_scene.json' - SUCCESS
+[ToFile] path: 'resources_tests/json/star_system_scene_astoData.json' - SUCCESS
+[ToFile] path: 'resources/json/scenes/scene_manager.json' - SUCCESS
+[ToFile] path: 'resources/json/input/keybinds.json' - SUCCESS
+[ToFile] path: 'resources/json/singleton/window.json' - SUCCESS
+Closing program
+------------------------------------------------------
+[ToFile] path: 'resources/json/singleton/debug.json' - SUCCESS

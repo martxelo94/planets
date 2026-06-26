@@ -9,31 +9,31 @@ namespace Engine {
 namespace {
 
 bool CheckGlProgramLinkErrors(GLuint id) {
-  GLint status = GL_FALSE;
-  glGetProgramiv(id, GL_LINK_STATUS, &status);
-  if (status == GL_TRUE)
-    return true;
-  int infoLogLength = 0, maxLength = 0;
-  glGetProgramiv(id, GL_INFO_LOG_LENGTH, &maxLength);
-  std::string infoLog(maxLength, 0);
-  glGetProgramInfoLog(id, maxLength, &infoLogLength, &infoLog[0]);
+    GLint status = GL_FALSE;
+    glGetProgramiv(id, GL_LINK_STATUS, &status);
+    if (status == GL_TRUE)
+        return true;
+    int infoLogLength = 0, maxLength = 0;
+    glGetProgramiv(id, GL_INFO_LOG_LENGTH, &maxLength);
+    std::string infoLog(maxLength, 0);
+    glGetProgramInfoLog(id, maxLength, &infoLogLength, &infoLog[0]);
 
-  debug.error("[%s] Program link error: \n%s", __FUNCTION__, infoLog.c_str());
-  return false;
+    debug.error("[%s] Program link error: \n%s", __FUNCTION__, infoLog.c_str());
+    return false;
 }
 bool CheckGlProgramValidateErrors(GLuint id) {
-  GLint status = GL_FALSE;
-  glGetProgramiv(id, GL_VALIDATE_STATUS, &status);
-  if (status == GL_TRUE)
-    return true;
-  int infoLogLength = 0, maxLength = 0;
-  glGetProgramiv(id, GL_INFO_LOG_LENGTH, &maxLength);
-  std::string infoLog(maxLength, 0);
-  glGetProgramInfoLog(id, maxLength, &infoLogLength, &infoLog[0]);
+    GLint status = GL_FALSE;
+    glGetProgramiv(id, GL_VALIDATE_STATUS, &status);
+    if (status == GL_TRUE)
+        return true;
+    int infoLogLength = 0, maxLength = 0;
+    glGetProgramiv(id, GL_INFO_LOG_LENGTH, &maxLength);
+    std::string infoLog(maxLength, 0);
+    glGetProgramInfoLog(id, maxLength, &infoLogLength, &infoLog[0]);
 
-  debug.error("[%s] Program validate error: \n%s", __FUNCTION__,
-              infoLog.c_str());
-  return false;
+    debug.error("[%s] Program validate error: \n%s", __FUNCTION__,
+                infoLog.c_str());
+    return false;
 }
 } // namespace
 
@@ -41,35 +41,38 @@ ShaderProgram::ShaderProgram(ShaderProgram &&other)
     : _id(std::exchange(other._id, 0)) {}
 
 bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
-  _id = glCreateProgram();
-  debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
-  bool result = true;
-  for (int i = 0; i < shaderCount; ++i) {
-    result &= AttachShader(shaders[i]);
-  }
+    _id = glCreateProgram();
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    bool result = true;
+    for (int i = 0; i < shaderCount; ++i) {
+        result &= AttachShader(shaders[i]);
+    }
 
-  glLinkProgram(_id);
-  result &= CheckGlProgramLinkErrors(_id);
+    glLinkProgram(_id);
+    result &= CheckGlProgramLinkErrors(_id);
 
-  glValidateProgram(_id);
-  result &= CheckGlProgramValidateErrors(_id);
+    glValidateProgram(_id);
+    result &= CheckGlProgramValidateErrors(_id);
 
-  if (!result)
-    glDeleteProgram(_id);
-  return result;
+    if (!result)
+        glDeleteProgram(_id);
+    return result;
 }
 
 void ShaderProgram::Free() { glDeleteProgram(_id); }
 
 int ShaderProgram::GetUniformLocation(const char *name) const {
-  return glGetUniformLocation(_id, name);
+    return glGetUniformLocation(_id, name);
 }
-void ShaderProgram::Use() const { glUseProgram(_id); }
+void ShaderProgram::Use() const {
+    glUseProgram(_id);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+}
 void ShaderProgram::Unuse() { glUseProgram(0); }
 bool ShaderProgram::AttachShader(const Shader &shader) {
-  glAttachShader(_id, shader._id);
-  unsigned int errors = debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
-  return errors == 0;
+    glAttachShader(_id, shader._id);
+    unsigned int errors = debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    return errors == 0;
 }
 
 } // namespace Engine
