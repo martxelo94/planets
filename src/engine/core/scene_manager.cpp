@@ -1,14 +1,18 @@
 #include "scene_manager.hpp"
 #include <algorithm>
 // GAME SCENES
+#include "engine/core/debug.hpp"
 #include "game/scenes/delaunay_data_generation_scene.hpp"
 #include "game/scenes/star_system_scene.hpp"
+
+#define JSON_PATH "json/scenes/scene_manager.json"
 
 namespace Engine {
 
 SceneManager sceneManager;
 
-SceneManager::SceneManager() {
+SceneManager::SceneManager() 
+{
     availableScenes = {false, false, true, false, false, true};
     sceneNames = {VAR_NAME(NONE), VAR_NAME(MAIN_MENU),
                   VAR_NAME(STAR_SYSTEM), VAR_NAME(PLANET),
@@ -16,13 +20,13 @@ SceneManager::SceneManager() {
 }
 
 void SceneManager::Init() {
-    FromFile(jsonPath.c_str());
+    FromFile(ResourcesPath(JSON_PATH).c_str());
     SelectScene();
 }
 
 void SceneManager::Free() {
     FreeScene();
-    ToFile(jsonPath.c_str());
+    ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
 void SceneManager::Update() {

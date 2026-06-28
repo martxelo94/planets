@@ -1,8 +1,11 @@
 #include "window.hpp"
 #include "debug.hpp"
+#include "engine/defines.hpp"
 #include "engine/math/ray_3d.hpp"
 
 #include <fstream>
+
+#define JSON_PATH "json/singleton/window.json"
 
 namespace Engine {
 
@@ -25,7 +28,7 @@ Window::~Window() {
     assert(_window == nullptr);
 }
 void Window::Init() {
-    FromFile(jsonPath.c_str());
+    FromFile(ResourcesPath(JSON_PATH).c_str());
     _aspectRatio = float(_size.x) / _size.y;
 
     // set OpenGL context version
@@ -54,7 +57,7 @@ void Window::Free() {
     glfwDestroyWindow(_window);
     _window = nullptr;
     if (_saveChangesToFile)
-        ToFile(jsonPath.c_str());
+        ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
 void Window::SetFullScreen(bool isFullScreen) {

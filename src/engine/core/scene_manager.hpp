@@ -31,8 +31,6 @@ class SceneManager : public Scene {
   int dropdownIndex = 0;
   bool dropdownEditMode = false;
 
-  const std::string jsonPath = RESOURCES_PATH "json/scenes/scene_manager.json";
-
 #pragma region Scene
 public:
   SceneManager();

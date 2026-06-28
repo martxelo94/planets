@@ -5,6 +5,7 @@
 // #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/time.hpp"
 #include "engine/defines.hpp"
+#include "engine/graphics/light.hpp"
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/types.hpp"
 #include "engine/graphics/primitive.hpp"
@@ -22,10 +23,15 @@
 #define LOC_VIEW_POS 1
 #define LOC_AMBIENT  2
 
+#define JSON_PATH "json/scenes/star_system_scene.json"
+
 namespace Game {
 
 #pragma region SCENE
+
 void StarSystemScene::Init() {
+
+    debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
 
     // KEYBINDS
     if (!keybinds.HasAction(SELECT_PARENT_ASTRO)) {
@@ -68,12 +74,13 @@ void StarSystemScene::Init() {
     // SHADER
     {
         Shader shaders[2];
-        shaders[0].Compile(RESOURCES_PATH"shaders/glsl330/lighting.vs", GL_VERTEX_SHADER);
-        shaders[1].Compile(RESOURCES_PATH"shaders/glsl330/lighting.fs", GL_FRAGMENT_SHADER);
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/lighting.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/lighting.fs").c_str(), GL_FRAGMENT_SHADER);
         lightingShader.Compile(shaders, 2);
         lightingShaderLocs[LOC_MVP] = lightingShader.GetUniformLocation(UNIFORM_MVP);
         lightingShaderLocs[LOC_AMBIENT] = lightingShader.GetUniformLocation("ambient");
-
+        PointLight::GetUniformLocations(lightingShader, lightShaderLocs);
+        
         lightingShader.Use();
         ambientColor.SetUniformRGB(lightingShaderLocs[LOC_AMBIENT]);
         ShaderProgram::Unuse();
@@ -83,7 +90,7 @@ void StarSystemScene::Init() {
     camera.position = {0, 10, -10};
     camera.up = {0, 1, 0};
 
-    FromFile(jsonPath.c_str());
+    FromFile(ResourcesPath(JSON_PATH).c_str());
 
     Generate();
     FocusAstro(mainAstro);
@@ -99,15 +106,18 @@ void StarSystemScene::Free() {
     lightingShader.Free();
 
     Clear();
-    ToFile(jsonPath.c_str());
+    ToFile(ResourcesPath(JSON_PATH).c_str());
 #if DEBUG_MODE
-    JsonUtility::ToFile(RESOURCES_TESTS_PATH
-                        "json/star_system_scene_astoData.json",
+    JsonUtility::ToFile(TestResourcesPath(
+                            "json/star_system_scene_astoData.json")
+                            .c_str(),
                         astroData.ToJson());
 #endif
 }
 
 void StarSystemScene::Update() {
+    // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
+
     SelectFocusAstro();
     cameraController.Update();
     vec3 currentFocusedPos;
@@ -125,10 +135,13 @@ void StarSystemScene::Update() {
 }
 
 void StarSystemScene::Draw() {
+    // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
+
     const mat4 proj = camera.PerspectiveProjection();
     const mat4 view = camera.View();
     const mat4 vp = proj * view;
     lightingShader.Use();
+    SetLightsUniforms();
     {
         if (mainAstro != nullptr) {
 
@@ -160,10 +173,14 @@ void StarSystemScene::UpdateLights() {
     assert(lights.size() == lightSourceAstros.size());
     for (int i = 0; i < lights.size(); ++i) {
         lights[i].position = lightSourceAstros[i]->position;
+    }
+}
+void StarSystemScene::SetLightsUniforms() const {
+    assert(lights.size() == lightSourceAstros.size());
+    for (int i = 0; i < lights.size(); ++i) {
         lights[i].SetUniforms(0, 0, 0, 0);
     }
 }
-
 void StarSystemScene::UpdateCameraOrbit() {
     if (focusedAstro == nullptr)
         return;

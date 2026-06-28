@@ -1,11 +1,9 @@
 #ifndef DELAUNAY_DATA_GENERATION_SCENE_HPP
 #define DELAUNAY_DATA_GENERATION_SCENE_HPP
 
-#include "engine/defines.hpp"
 #include "engine/core/scene.hpp"
 #include "game/generator/point_sphere_simulation.hpp"
 #include "game/camera/camera_controller.hpp"
-#include <string>
 
 namespace Game {
 
@@ -22,7 +20,6 @@ class DelaunayDataGenerationScene : public Engine::Scene {
   bool saveResults = true;
   bool repeatSimulationForFailedPoints = true;
 
-  const std::string jsonPath = RESOURCES_PATH"json/scenes/delaunay_data_generation_scene.json";
   #pragma region Scene
 public:
   void Init() override;

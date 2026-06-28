@@ -26,11 +26,33 @@ struct Light {
     vec3 target;
     vec4 color;
 };
-
+struct PointLight{
+	vec3 diffuse;
+	vec3 specular;
+	vec3 position;	// camera space!
+    vec3 attenuation;	// x: constant, y: linear, z: quadratic
+};
+uniform PointLight pointLights[MAX_LIGHTS];
+uniform int lightCount;
 // Input lighting values
-uniform Light lights[MAX_LIGHTS];
 uniform vec4 ambient;
 uniform vec3 viewPos;
+
+        void compute_point_light(PointLight light, vec3 view, vec3 n, out vec3 diffuse, out vec3 specular){
+            vec3 diff = light.position - position;
+            float dist = length(diff);
+            vec3 lightDir = diff / dist;
+            //attenuation
+            float att = 1.0 / (light.attenuation.x + light.attenuation.y * dist + light.attenuation.z * dist * dist);
+            att = min(att, 1.0);
+            
+            //diffuse shading
+            diffuse += light.diffuse * att * max(dot(n, lightDir), 0.0);
+            
+            //specular shading
+            vec3 reflected = reflect(-lightDir, n);
+            specular += light.specular * att * pow(max(dot(view, reflected), 0.0), material.shininess);
+        }
 
 void main()
 {

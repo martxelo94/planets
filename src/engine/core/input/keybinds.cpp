@@ -11,6 +11,8 @@
 #define RELEASED_CALLBACK_IDX 2
 #define UP_CALLBACK_IDX       3
 
+#define JSON_PATH "json/input/keybinds.json"
+
 namespace Engine {
 Keybinds keybinds;
 
@@ -29,10 +31,10 @@ Keybinds::Keybinds()
              std::bind(&MouseDevice::Up, &mouse, std::placeholders::_1)}}}) {}
 
 void Keybinds::Init() {
-    FromFile(jsonPath.c_str());
+    FromFile(ResourcesPath(JSON_PATH).c_str());
 }
 void Keybinds::Free() {
-    ToFile(jsonPath.c_str());
+    ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
 bool Keybinds::IsKey(const std::string &keyAction, int callbackIdx) const {

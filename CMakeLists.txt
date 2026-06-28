@@ -31,7 +31,7 @@ list(APPEND SOURCES ${SOURCES_C})
 # message(NOTICE ${SOURCES})
 
 #list(FILTER SOURCES EXCLUDE REGEX "src/.*test\\.c$")    # Exclude *test.c
-list(FILTER SOURCES EXCLUDE REGEX "~$")                 # Exclude backup files
+list(FILTER SOURCES EXCLUDE REGEX "~$") # Exclude backup files
 
 add_executable(${PRJ_NAME} ${SOURCES})
 
@@ -49,5 +49,7 @@ install(TARGETS ${PRJ_NAME} DESTINATION "."
         RUNTIME DESTINATION bin
         ARCHIVE DESTINATION lib
         LIBRARY DESTINATION lib
-        )
-        
+)
+
+add_definitions(-DBINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+add_definitions(-DPROJECT_DIR="${PROJECT_SOURCE_DIR}")

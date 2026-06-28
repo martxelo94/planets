@@ -30,7 +30,7 @@ public:
 
 private:
     KeyMap keymap;
-    const std::string jsonPath = RESOURCES_PATH "json/input/keybinds.json";
+
     const std::array<std::array<CheckKeyFn, FN_CALLBACK_COUNT>,
                      InputDeviceType::Count>
         deviceCheckCallbacks;

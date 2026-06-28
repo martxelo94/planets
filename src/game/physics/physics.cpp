@@ -1,16 +1,19 @@
 #include "physics.hpp"
+#include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
 
 using namespace Engine;
+
+#define JSON_PATH "json/singleton/physics.json"
 
 namespace Game {
 Physics physics;
 
 void Physics::Init() {
-    FromFile(RESOURCES_PATH "json/singleton/physics.json");
+    FromFile(ResourcesPath(JSON_PATH).c_str());
 }
 void Physics::Free() {
-    ToFile(RESOURCES_PATH "json/singleton/physics.json");
+    ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 float Physics::ComputeEscapeSpeedSq(float mass, float invRadius) {
     return 2.0f * gravityConstant * mass * invRadius;

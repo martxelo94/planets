@@ -16,11 +16,11 @@ Primitive primitive;
 
 void Primitive::Init() {
     Shader shaders[2];
-    shaders[0].Compile(RESOURCES_PATH "shaders/glsl330/primitive_2d.vs", GL_VERTEX_SHADER);
-    shaders[1].Compile(RESOURCES_PATH "shaders/glsl330/primitive.fs", GL_FRAGMENT_SHADER);
+    shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_2d.vs").c_str(), GL_VERTEX_SHADER);
+    shaders[1].Compile(ResourcesPath("shaders/glsl330/primitive.fs").c_str(), GL_FRAGMENT_SHADER);
     _sh2D.Compile(shaders, 2);
     shaders[0].Free();
-    shaders[0].Compile(RESOURCES_PATH "shaders/glsl330/primitive_3d.vs", GL_VERTEX_SHADER);
+    shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_3d.vs").c_str(), GL_VERTEX_SHADER);
     _sh3D.Compile(shaders, 2);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 

@@ -1,16 +1,19 @@
 #include "generator.hpp"
+#include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/geometry.hpp"
+
+#define JSON_PATH "json/singleton/generator.json"
 
 namespace Game {
 
 Generator generator;
 
 void Generator::Init() {
-    FromFile(RESOURCES_PATH "json/singleton/generator.json");
+    FromFile(ResourcesPath(JSON_PATH).c_str());
 }
 void Generator::Free() {
-    ToFile(RESOURCES_PATH "json/singleton/generator.json");
+    ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 float Generator::GetRandomRelativeOrbitingMassRatio(AstroType type) const {
     return astroRelativeOrbitingMassRatioRanges[type].GetRandomValue();

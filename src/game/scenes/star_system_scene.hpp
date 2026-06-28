@@ -14,56 +14,55 @@
 
 namespace Game {
 class StarSystemScene : public Engine::Scene {
-  AstroData astroData;
-  std::vector<UntiledAstroInstance> astroInstances;
-  std::vector<SystemModelAstro> systemModelAstros;
-  SystemModelAstro *mainAstro = nullptr;
-  vec3 focusedAstroMovement = {0, 0, 0};
-  const SystemModelAstro *prevFocusedAstro = nullptr;
-  const SystemModelAstro *focusedAstro = nullptr;
-  Camera3D camera;
-  CameraController cameraController = CameraController(camera);
-  float sizeLogaritmicScale = 10;
-  float distanceLogaritmicScale = 10;
+    AstroData astroData;
+    std::vector<UntiledAstroInstance> astroInstances;
+    std::vector<SystemModelAstro> systemModelAstros;
+    SystemModelAstro *mainAstro = nullptr;
+    vec3 focusedAstroMovement = {0, 0, 0};
+    const SystemModelAstro *prevFocusedAstro = nullptr;
+    const SystemModelAstro *focusedAstro = nullptr;
+    Camera3D camera;
+    CameraController cameraController = CameraController(camera);
+    float sizeLogaritmicScale = 10;
+    float distanceLogaritmicScale = 10;
 
-  Color backgroundColor = 0x000000ff;
-  Color ambientColor = 0x888888ff;
-  ShaderProgram lightingShader;
-  int lightingShaderLocs[3] = {-1};
-  std::vector<const UntiledAstroInstance *> lightSourceAstros;
-  std::vector<PointLight> lights;
+    Color backgroundColor = 0x000000ff;
+    Color ambientColor = 0x888888ff;
+    ShaderProgram lightingShader;
+    PointLight::ShaderProgramLocations lightShaderLocs;
+    int lightingShaderLocs[4] = {-1, -1, -1, -1};
+    std::vector<const UntiledAstroInstance *> lightSourceAstros;
+    std::vector<PointLight> lights;
 
-  float modelOrbitRadiusMultiplier = 1;
-  float modelMiniatureSizeRatio = 0.1f;
-  int showOrbitDepth = 1;
-  const static int SEED_MAX_LENGTH = 16;
-  char seedBuffer[SEED_MAX_LENGTH] = {'\0'};
-  std::string seed;
-
-  const std::string jsonPath =
-      RESOURCES_PATH "json/scenes/star_system_scene.json";
+    float modelOrbitRadiusMultiplier = 1;
+    float modelMiniatureSizeRatio = 0.1f;
+    int showOrbitDepth = 1;
+    const static int SEED_MAX_LENGTH = 16;
+    char seedBuffer[SEED_MAX_LENGTH] = {'\0'};
+    std::string seed;
 
 public:
-  void Init() override;
-  void Free() override;
-  void Update() override;
-  void Draw() override;
-  void DrawGui() override;
+    void Init() override;
+    void Free() override;
+    void Update() override;
+    void Draw() override;
+    void DrawGui() override;
 
 private:
-  void CreateLights(const SystemModelAstro &astro);
-  void UpdateLights(); // update on shader
-  void UpdateCameraOrbit();
-  void SelectFocusAstro();
-  void FocusAstro(const SystemModelAstro *systemModelAstro);
-  void Generate();
-  SystemModelAstro *GenerateAstroTree(const AstroData &data);
-  void Clear();
-  // void DrawAstroTree(const SystemModelAstro& astroModel) const;
+    void CreateLights(const SystemModelAstro &astro);
+    void UpdateLights(); // update on shader
+    void SetLightsUniforms() const;
+    void UpdateCameraOrbit();
+    void SelectFocusAstro();
+    void FocusAstro(const SystemModelAstro *systemModelAstro);
+    void Generate();
+    SystemModelAstro *GenerateAstroTree(const AstroData &data);
+    void Clear();
+    // void DrawAstroTree(const SystemModelAstro& astroModel) const;
 
 public:
-  JSON_FILE_IO_DECL(StarSystemScene)
+    JSON_FILE_IO_DECL(StarSystemScene)
 };
-} // namespace TP
+} // namespace Game
 
 #endif

@@ -1,4 +1,5 @@
 #include "point_sphere_simulation.hpp"
+#include "engine/defines.hpp"
 #include "engine/core/random.hpp"
 #include "engine/core/time.hpp"
 #include "engine/core/input/keyboard_device.hpp"
@@ -150,7 +151,7 @@ void PointSphereSimulation::RepelPointStep(float delta) {
 }
 
 std::string PointSphereSimulation::GetDataPath(int pointCount) {
-    return TextFormat("%splanet_data/%i_tiles/points_%i.json", RESOURCES_PATH, pointCount,
+    return TextFormat("%splanet_data/%i_tiles/points_%i.json", ResourcesPath().c_str(), pointCount,
                       pointCount);
 }
 

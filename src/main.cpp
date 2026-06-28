@@ -1,3 +1,4 @@
+#include "engine/defines.hpp"
 #include "engine/engine.hpp"
 #include "engine/core/debug.hpp"
 // GAME INCLUDES

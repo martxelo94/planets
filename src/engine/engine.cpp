@@ -92,6 +92,7 @@ void Init() {
 void Loop() {
     while (!window.ShouldClose()) // Detect window close button or ESC key
     {
+        debug.info("Engine:%s", __FUNCTION__);
         time.StartFrame();
         // Input
         keyboard.Update();

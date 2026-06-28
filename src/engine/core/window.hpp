@@ -1,7 +1,6 @@
 #ifndef WINDOW_HPP
 #define WINDOW_HPP
 
-#include "engine/defines.hpp"
 #include "engine/math/types.hpp"
 #include "json_utility.hpp"
 
@@ -30,7 +29,6 @@ class Window {
   bool _saveChangesToFile = true;
 
 public:
-  const std::string jsonPath = RESOURCES_PATH "json/singleton/window.json";
 
   Window() = default;
   ~Window();

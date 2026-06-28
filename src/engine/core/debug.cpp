@@ -1,8 +1,13 @@
 #include "debug.hpp"
+#include "engine/defines.hpp"
+
 #include <GLFW/glfw3.h>
 #include <cstdarg>
 #include <cstdio>
 #include <iostream>
+#include <filesystem>
+
+#define JSON_PATH "json/singleton/debug.json"
 
 namespace Engine {
 Debug debug;
@@ -10,10 +15,15 @@ Debug debug;
 Debug::Debug() {
     size_t defaultBufferSize = _bufferSize;
     _buffer = new char[_bufferSize];
-    FromFile(jsonPath.c_str());
-    _outputFile.open(_outputPath,
-                     std::ios::out | std::ios::app);
-    assert(_outputFile.is_open());
+    FromFile(ResourcesPath(JSON_PATH).c_str());
+    try {
+
+        _outputFile.open(_outputPath,
+                         std::ios::out | std::ios::trunc);
+    } catch (std::ios_base::failure &e) {
+        debug.fatal(e.what());
+    }
+    // assert(_outputFile.is_open());
     if (_bufferSize != defaultBufferSize) {
         delete[] _buffer;
         _buffer = new char[_bufferSize];
@@ -21,14 +31,14 @@ Debug::Debug() {
 }
 
 Debug::~Debug() {
-    ToFile(jsonPath.c_str());
+    ToFile(ResourcesPath(JSON_PATH).c_str());
     _outputFile.close();
     delete[] _buffer;
     _buffer = nullptr;
 }
 
 // void Debug::Init(){
-// FromFile(jsonPath.c_str());
+// FromFile(ResourcesPath(JSON_PATH).c_str());
 // _buffer = new char[_bufferSize];
 // _outputFile.open(_outputPath,
 //                  std::ios::trunc | std::ios::out | std::ios::app);
@@ -37,7 +47,7 @@ Debug::~Debug() {
 // _outputFile.close();
 // delete[] _buffer;
 // _buffer = nullptr;
-// ToFile(jsonPath.c_str());
+// ToFile(ResourcesPath(JSON_PATH).c_str());
 // }
 void Debug::log(Level level, const char *msg, va_list args) {
     if (level >= NONE)
@@ -129,19 +139,14 @@ bool Debug::FromFile(const char *path) {
                           _levelColorAnsiCodes);
     return true;
 }
-void TextFormat(char *buffer, size_t bufferSize, const char *fmt, ...) {
-    va_list args;
-    va_start(args, fmt);
-    snprintf(buffer, bufferSize, fmt, args);
-    va_end(args);
-}
+
 const char *TextFormat(const char *fmt, ...) {
     const size_t SIZE = 256;
     static char buffer[SIZE];
     memset(buffer, 0, SIZE);
     va_list args;
     va_start(args, fmt);
-    TextFormat(buffer, SIZE, fmt, args);
+    vsnprintf(buffer, SIZE, fmt, args);
     va_end(args);
     return buffer;
 }
@@ -162,5 +167,29 @@ std::string GetApplicationDirectory() {
     ssize_t count = readlink("/proc/self/exe", result, FILENAME_MAX);
     return std::string(result, (count > 0) ? count : 0);
 #endif
+}
+std::string ResourcesPath() {
+    return
+#if DEVELOP_MODE
+        std::string(PROJECT_DIR)
+#else
+        GetApplicationDirectory()
+#endif
+        + "/resources/";
+}
+std::string ResourcesPath(const char *relativePath) {
+    return ResourcesPath() + relativePath;
+}
+std::string TestResourcesPath() {
+    return
+#if DEVELOP_MODE
+        std::string(PROJECT_DIR)
+#else
+        GetApplicationDirectory()
+#endif
+        + "/resources_test/";
+}
+std::string TestResourcesPath(const char *relativePath) {
+    return TestResourcesPath() + relativePath;
 }
 } // namespace Engine

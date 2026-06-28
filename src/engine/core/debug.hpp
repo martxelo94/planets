@@ -1,7 +1,6 @@
 #ifndef DEBUG_HPP
 #define DEBUG_HPP
 
-#include "engine/defines.hpp"
 #include "json_utility.hpp"
 #include <fstream>
 #include <string>
@@ -22,8 +21,6 @@ private:
   std::array<uint8_t, NONE> _levelColorAnsiCodes = {97, 97, 97, 97, 97};
   char *_buffer = nullptr;
   std::ofstream _outputFile;
-
-  const std::string jsonPath = RESOURCES_PATH "json/singleton/debug.json";
 
 public:
   Debug();
@@ -49,9 +46,12 @@ private:
   JSON_FILE_IO_DECL(Log)
 };
 extern Debug debug;
-void TextFormat(char* buffer, size_t bufferSize, const char* fmt, ...);
 const char* TextFormat(const char* fmt, ...);
 std::string GetApplicationDirectory();
+std::string ResourcesPath();
+std::string ResourcesPath(const char* relativePath);
+std::string TestResourcesPath();
+std::string TestResourcesPath(const char* relativePath);
 } // namespace Engine
 
 #endif
