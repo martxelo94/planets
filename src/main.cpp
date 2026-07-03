@@ -4,12 +4,12 @@
 // GAME INCLUDES
 #include "game/generator/generator.hpp"
 #include "game/physics/physics.hpp"
-#if !NDEBUG
+#if DEBUG_MODE
 #include <CppUTest/CommandLineTestRunner.h>
 #endif
 
 int main(int ac, char **av) {
-#if !NDEBUG
+#if DEBUG_MODE
     {
         int result = CommandLineTestRunner::RunAllTests(ac, av);
         if (result != 0)

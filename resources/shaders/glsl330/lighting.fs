@@ -1,31 +1,30 @@
 #version 330
 
 // Input vertex attributes (from vertex shader)
-in vec3 fragPosition;
-in vec2 fragTexCoord;
-in vec4 fragColor;
-in vec3 fragNormal;
+in vec3 position;
+in vec3 normal;
+in vec2 uv;
+in vec3 tangent;
+in vec3 bitangent;
 
 // Input uniform values
-uniform sampler2D texture0;
-uniform vec4 colDiffuse;
+layout (binding = 0) uniform sampler2D texture0;
+uniform vec4 ambientColor;
 
-// Output fragment color
-out vec4 finalColor;
-
-// NOTE: Add your custom variables here
+struct Material {
+    sampler2D diffuseTexture;
+    sampler2D normalsTexture;
+    sampler2D specularTexture;
+	vec3 diffuse;
+	vec3 specular;
+	float shininess;
+};
+uniform Material material;
 
 #define     MAX_LIGHTS              4
 #define     LIGHT_DIRECTIONAL       0
 #define     LIGHT_POINT             1
 
-struct Light {
-    int enabled;
-    int type;
-    vec3 position;
-    vec3 target;
-    vec4 color;
-};
 struct PointLight{
 	vec3 diffuse;
 	vec3 specular;
@@ -34,70 +33,50 @@ struct PointLight{
 };
 uniform PointLight pointLights[MAX_LIGHTS];
 uniform int lightCount;
-// Input lighting values
-uniform vec4 ambient;
-uniform vec3 viewPos;
 
-        void compute_point_light(PointLight light, vec3 view, vec3 n, out vec3 diffuse, out vec3 specular){
-            vec3 diff = light.position - position;
-            float dist = length(diff);
-            vec3 lightDir = diff / dist;
-            //attenuation
-            float att = 1.0 / (light.attenuation.x + light.attenuation.y * dist + light.attenuation.z * dist * dist);
-            att = min(att, 1.0);
-            
-            //diffuse shading
-            diffuse += light.diffuse * att * max(dot(n, lightDir), 0.0);
-            
-            //specular shading
-            vec3 reflected = reflect(-lightDir, n);
-            specular += light.specular * att * pow(max(dot(view, reflected), 0.0), material.shininess);
-        }
+// Output fragment color
+out vec4 finalColor;
+
+void ComputePointLight(PointLight light, vec3 view, vec3 n, out vec3 diffuse, out vec3 specular){
+    vec3 diff = light.position - position;
+    float dist = length(diff);
+    vec3 lightDir = diff / dist;
+    //attenuation
+    float att = 1.0 / (light.attenuation.x + light.attenuation.y * dist + light.attenuation.z * dist * dist);
+    att = min(att, 1.0);
+    
+    //diffuse shading
+    diffuse += light.diffuse * att * max(dot(n, lightDir), 0.0);
+    
+    //specular shading
+    vec3 reflected = reflect(-lightDir, n);
+    specular += light.specular * att * pow(max(dot(view, reflected), 0.0), material.shininess);
+}
 
 void main()
 {
-    // Texel color fetching from texture sampler
-    vec4 texelColor = texture(texture0, fragTexCoord);
-    vec3 lightDot = vec3(0.0);
-    vec3 normal = normalize(fragNormal);
-    vec3 viewD = normalize(viewPos - fragPosition);
-    vec3 specular = vec3(0.0);
-
-    vec4 tint = colDiffuse*fragColor;
-
-    // NOTE: Implement here your fragment shader code
-
-    for (int i = 0; i < MAX_LIGHTS; i++)
-    {
-        if (lights[i].enabled == 1)
-        {
-            vec3 light = vec3(0.0);
-
-            if (lights[i].type == LIGHT_DIRECTIONAL)
-            {
-                light = -normalize(lights[i].target - lights[i].position);
-            }
-
-            if (lights[i].type == LIGHT_POINT)
-            {
-                light = normalize(lights[i].position - fragPosition);
-            }
-
-            float NdotL = max(dot(normal, light), 0.0);
-            lightDot += lights[i].color.rgb*NdotL;
-
-            float specCo = 0.0;
-            if (NdotL > 0.0) specCo = pow(max(0.0, dot(viewD, reflect(-(light), normal))), 16.0); // 16 refers to shine
-            specular += specCo;
-        }
-    }
-
-    // finalColor = (texelColor*((tint + vec4(specular, 1.0))*vec4(lightDot, 1.0)));
-    finalColor = (texelColor*(tint + vec4(lightDot, 1.0)));
-    finalColor += texelColor*(ambient/10.0)*tint;
-
-    // Gamma correction
-    finalColor = pow(finalColor, vec4(1.0/2.2));
-    // finalColor = vec4(lightDot, 1);
-    // finalColor = vec4(specular, 1);
+	vec4 texColor = (texture2D(material.diffuseTexture, uv) * color);
+    
+    vec3 diffuse = vec3(0,0,0);
+    vec3 specular = vec3(0,0,0);
+    
+    vec3 view = normalize(-position);
+    
+    // transform to Tangent Space
+    mat3 TBN =  mat3(normalize(tangent), normalize(bitangent), normalize(normal)); 
+    vec3 normal_tex = normalize(texture2D(material.normalsTexture, uv).rgb * 2.0 - 1.0);
+	normal_tex = TBN * normal_tex;
+	normal_tex = normalize(normal_tex);
+    
+    //light calculations
+    for(int i = 0; i < lightCount; i++)
+        ComputePointLight(pointLights[i], view, normal_tex, diffuse, specular);
+    
+	specular *= texture2D(material.specularTexture, uv).r;
+    
+    //texColor *= vec4(LAmbient * material.ambient + diffuse + specular, 1);
+    // do not apply SPECULAR and MATERIAL to match DEFERRED SHADING output
+    //texColor *= vec4(LAmbient + diffuse, 1);
+    
+	finalColor = vec4( texColor.rgb * (light_intensity  * (diffuse + specular) + ambientColor), texColor.a);
 }

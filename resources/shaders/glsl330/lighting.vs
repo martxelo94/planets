@@ -1,32 +1,34 @@
 #version 330
 
 // Input vertex attributes
-layout(location = 0) in vec3 vertexPosition;
-layout(location = 1) in vec3 vertexNormal;
-layout(location = 2) in vec2 vertexTexCoord;
-layout(location = 3) in vec4 vertexColor;
+layout(location = 0) in vec3 _position;
+layout(location = 1) in vec3 _normal;
+layout(location = 2) in vec2 _uv;
+// layout(location = 3) in vec4 _color;
+layout(location = 4) in vec4 _tangent;
+layout(location = 5) in vec4 _bitangent;
 
 // Input uniform values
-uniform mat4 mvp;
-uniform mat4 matModel;
-uniform mat4 matNormal;
+uniform mat4 mvp;   // projection * view * model
+uniform mat3 mv;    // view * model
 
 // Output vertex attributes (to fragment shader)
-out vec3 fragPosition;
-out vec2 fragTexCoord;
-out vec4 fragColor;
-out vec3 fragNormal;
+out vec3 position;
+out vec3 normal;
+out vec2 uv;
+out vec3 tangent;
+out vec3 bitangent;
+
+out vec4 fragPosition;
 
 // NOTE: Add your custom variables here
 
 void main()
 {
-    // Send vertex attributes to fragment shader
-    fragPosition = vec3(matModel*vec4(vertexPosition, 1.0));
-    fragTexCoord = vertexTexCoord;
-    fragColor = vertexColor;
-    fragNormal = normalize(vec3(matNormal*vec4(vertexNormal, 1.0)));
-
-    // Calculate final vertex position
-    gl_Position = mvp*vec4(vertexPosition, 1.0);
+        position = vec3(mv * vec4(_position, 1.f));
+		normal = transpose(inverse(mat3(mv))) * _normal;
+		uv = _uv;
+		tangent = mat3(mv) * _tangent;
+		bitangent = mat3(mv) * _bitangent;
+		gl_Position = mvp * vec4(_position, 1.f);
 }
