@@ -1,8 +1,9 @@
 #version 330 core
+layout(location = 0) in mat3 transform;
 
 out ivec2 _textureCoords;
 
-layout (std430, binding = 0) buffer GlyphSBO
+layout (std330, binding = 0) buffer GlyphSBO
 {
     Glyph glyphs[];
 };

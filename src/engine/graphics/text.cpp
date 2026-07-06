@@ -1,6 +1,7 @@
 #include "text.hpp"
 #include "color.hpp"
 #include "engine/core/json_utility.hpp"
+#include "engine/math/types.hpp"
 #include "shader.hpp"
 #include "types.hpp"
 #include "engine/core/debug.hpp"
@@ -136,13 +137,13 @@ bool Text::LoadFont(const char *filePath, uint16_t fontSize) {
     }
     return true;
 }
+
+// TUTORIAL: https://www.youtube.com/watch?v=S0PyZKX4lyI
 void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) {
     if (str.empty())
         return;
 
-    vec2 uvs[TEXT_RENDER_BUFFER_SIZE];
-    vec2 positions[TEXT_RENDER_BUFFER_SIZE];
-
+    mat3 transforms[TEXT_RENDER_BUFFER_SIZE];
     vec2 p = pos;
     for (int i = 0; i < str.size(); ++i) {
         uint8_t c = str[i];
@@ -156,8 +157,7 @@ void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32
             continue;
         }
         const Glyph &glyph = _glyphs[c - ASCII_MIN_PRINTABLE_CHAR];
-        uvs[i] = glyph.textureCoords;
-        positions[i] = p;
+        transforms[i] = glm::translate(glm::scale(mat3(), vec2{glyph.size}), p);
         p += glyph.advance * fontSize;
 
         _characterBuffer[i] = c;

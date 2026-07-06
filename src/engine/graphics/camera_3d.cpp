@@ -11,7 +11,7 @@ mat4 Camera3D::PerspectiveProjection() const {
 }
 
 mat4 Camera3D::OrthogonalProjection() const {
-  vec2 hs = window.GetSize() / 2;
+  const vec2 hs = window.GetSize() / 2;
   return glm::orthoRH(-hs.x, hs.x, -hs.y, hs.y, near, far);
 }
 
