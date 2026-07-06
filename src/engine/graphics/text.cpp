@@ -1,7 +1,11 @@
 #include "text.hpp"
 #include "color.hpp"
+#include "engine/core/json_utility.hpp"
 #include "shader.hpp"
+#include "types.hpp"
 #include "engine/core/debug.hpp"
+#include "engine/defines.hpp"
+
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
@@ -9,32 +13,39 @@
 #include <vector>
 
 #define FT_SHIFT_VALUE 6
+#define JSON_PATH "json/singleton/text.json"
+
 
 namespace Engine {
 
 Text text;
 
 void Text::Init() {
+
+    FromFile(ResourcesPath(JSON_PATH).c_str());
+
     Shader shaders[2];
     shaders[0].Compile(_vertexShaderPath.c_str(), GL_VERTEX_SHADER);
     shaders[1].Compile(_fragmentShaderPath.c_str(), GL_FRAGMENT_SHADER);
     _shaderProgram.Compile(shaders, 2);
-    _colorLoc = _shaderProgram.GetUniformLocation("color");
+    _colorLoc = _shaderProgram.GetUniformLocation(UNIFORM_COLOR);
     // for(int i = 0; i < TEXT_RENDER_BUFFER_SIZE; ++i){
     //     _charactersLoc[i] = _shaderProgram.GetUniformLocation(TextFormat("characters[%i]", i));
     // }
+    LoadFont(_fontPath.c_str(), _fontSize);
 }
 
 void Text::Free() {
-    glDeleteTextures(1, &_fontAtlasId);
-    _fontAtlasId = 0;
+    _fontTexture.Free();
     glDeleteBuffers(1, &_glyphBufferId);
     _glyphBufferId = 0;
     glDeleteBuffers(1, &_characterBufferId);
     _characterBufferId = 0;
+
+    ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
-bool Text::LoadFont(char *filePath, uint16_t fontSize) {
+bool Text::LoadFont(const char *filePath, uint16_t fontSize) {
     int errorCount = 0;
     FT_Library fontLibrary;
     FT_Error error = FT_Init_FreeType(&fontLibrary);
@@ -109,16 +120,7 @@ bool Text::LoadFont(char *filePath, uint16_t fontSize) {
         return false;
     // Upload OpenGL Texture
     {
-        glGenTextures(1, (GLuint *)&_fontAtlasId);
-        glActiveTexture(GL_TEXTURE0); // Bound to binding = 1
-        glBindTexture(GL_TEXTURE_2D, _fontAtlasId);
-
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, textureWidth, textureWidth, 0, GL_RED, GL_UNSIGNED_BYTE, textureBuffer.data());
-
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        _fontTexture.Init({textureWidth, textureWidth}, textureBuffer.data(), 1, false);
 
         glGenBuffers(1, &_glyphBufferId);
         glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, _glyphBufferId);
@@ -161,5 +163,20 @@ void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32
         _characterBuffer[i] = c;
     }
     // TODO
+}
+
+bool Text::ToFile(const char *path) const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(_vertexShaderPath)] = JsonUtility::ToJson(_vertexShaderPath);
+    jsonObject[VAR_NAME(_fragmentShaderPath)] = JsonUtility::ToJson(_fragmentShaderPath);
+    return JsonUtility::ToFile(path, jsonObject);
+}
+bool Text::FromFile(const char *path) {
+    Json::Value jsonObject = JsonUtility::FromFile(path);
+    if (jsonObject.isNull())
+        return false;
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_vertexShaderPath)], _vertexShaderPath);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_fragmentShaderPath)], _fragmentShaderPath);
+    return true;
 }
 } // namespace Engine

@@ -2,7 +2,8 @@
 #include "primitive.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/plane.hpp"
-#include "mesh.hpp"
+#include "mesh_2d.hpp"
+#include "mesh_3d.hpp"
 #include "shader.hpp"
 #include "types.hpp"
 #include "utility.hpp"
@@ -29,9 +30,9 @@ void Primitive::Init() {
     _shader3DLocs[LOC_COLOR] = _sh3D.GetUniformLocation(UNIFORM_COLOR);
     _shader3DLocs[LOC_MVP] = _sh3D.GetUniformLocation(UNIFORM_MVP);
 
-    _quad = Mesh::Quad({}, 1.0f, 1.0f);
-    _cube = Mesh::Cube({}, {1, 1, 1});
-    _sphere = Mesh::Sphere({}, 1.0f, 16, 20);
+    _quad = Mesh3D::Quad({}, 1.0f, 1.0f);
+    _cube = Mesh3D::Cube({}, {1, 1, 1});
+    _sphere = Mesh3D::Sphere({}, 1.0f, 16, 20);
 }
 void Primitive::Free() {
     _sh2D.Free();

@@ -5,30 +5,34 @@
 #include <GLFW/glfw3.h>
 
 namespace Engine {
-struct Mesh;
+struct Mesh2D;
+struct Mesh3D;
 
 struct MeshBuffer {
-  static const GLuint VBO_SIZE = 6; // p n uv c t b
+    static const GLuint VBO_SIZE = 6; // p n uv c t b
 private:
-  GLuint vao = 0;             // vertex array object
-  GLuint vbo[VBO_SIZE] = {0}; // vertex buffer object
-  GLuint ibo = 0;             // index buffer object
-  TriangleIndexType indexCount = 0;
+    GLuint vao = 0;             // vertex array object
+    GLuint vbo[VBO_SIZE] = {0}; // vertex buffer object
+    GLuint ibo = 0;             // index buffer object
+    TriangleIndexType indexCount = 0;
 
 public:
-  MeshBuffer() = default;
-  MeshBuffer(const Mesh &mesh);
-  // Only move ctors
-  MeshBuffer(MeshBuffer &&rhs);
-  MeshBuffer(const MeshBuffer &) = delete;
-  ~MeshBuffer();
-  MeshBuffer &operator=(MeshBuffer &&rhs);
+    MeshBuffer() = default;
+    MeshBuffer(const Mesh2D &mesh);
+    MeshBuffer(const Mesh3D &mesh);
+    // Only move ctors
+    MeshBuffer(MeshBuffer &&rhs);
+    MeshBuffer(const MeshBuffer &) = delete;
+    ~MeshBuffer();
+    MeshBuffer &operator=(MeshBuffer &&rhs);
 
-  void Bind() const;
-  void Draw(GLuint mode = GL_TRIANGLES) const;
-  void Free();
-  private:
-  void CreateAttributeBuffer(void* data,int index, int attributeSize, int attributeCount, int vertexCount,  GLenum type, GLboolean normalized);
+    void Bind() const;
+    void Draw(GLuint mode = GL_TRIANGLES) const;
+    void DrawInstanced(int count, GLuint mode = GL_TRIANGLES) const;
+    void Free();
+
+private:
+    void CreateAttributeBuffer(void *data, int index, int attributeSize, int attributeCount, int vertexCount, GLenum type, GLboolean normalized);
 };
 } // namespace Engine
 

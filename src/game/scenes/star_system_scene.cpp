@@ -9,7 +9,7 @@
 #include "engine/graphics/texture_buffer.hpp"
 #include "engine/graphics/types.hpp"
 #include "engine/graphics/primitive.hpp"
-#include "engine/graphics/mesh.hpp"
+#include "engine/graphics/mesh_3d.hpp"
 #include "engine/graphics/utility.hpp"
 #include "engine/graphics/text.hpp"
 #include "star_system_scene.hpp"
@@ -75,7 +75,7 @@ void StarSystemScene::Init() {
     {
 
         // graphics.sphereMeshBuffer = Mesh::Sphere({}, 1.0f, 16, 20);
-        graphics.sphereMeshBuffer = Mesh::Quad({}, 1, 1);
+        graphics.sphereMeshBuffer = Mesh3D::Quad({}, 1, 1);
         // GLOBAL MATERIAL
         // TODO: material per astro
 

@@ -11,7 +11,7 @@
 namespace Engine {
 
 struct ShaderProgram;
-struct Mesh;
+struct Mesh3D;
 
 class Primitive {
 public:
@@ -47,13 +47,10 @@ public:
     void DrawSphere(const vec3 &pos, float radius, Color32 color = Color32::white);
     void DrawLine(const std::vector<vec3> &linePoints, Color32 color = Color32::white);
     void DrawGrid(const ivec2 &cells, float separation, Math::Plane plane = {}, Color32 color = Color32::white);
-    
+
     // Screen space
     void DrawLine(const std::vector<vec2> &linePoints, Color32 color = Color32::white);
-void DrawCircle(const vec2& pos, float radius, Color32 color = Color32::white);
-    static Mesh CreateQuad();
-    static Mesh CreateCube();
-    static Mesh CreateSphere(uint16_t rings, uint16_t slices);
+    void DrawCircle(const vec2 &pos, float radius, Color32 color = Color32::white);
 };
 extern Primitive primitive;
 } // namespace Engine

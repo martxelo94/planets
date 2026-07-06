@@ -1,13 +1,52 @@
 #include <glad/gl.h>
 #include "mesh_buffer.hpp"
 #include "engine/core/debug.hpp"
-#include "mesh.hpp"
+#include "mesh_2d.hpp"
+#include "mesh_3d.hpp"
 #include <cassert>
 #include <cstring>
 
 namespace Engine {
 
-MeshBuffer::MeshBuffer(const Mesh &mesh) {
+MeshBuffer::MeshBuffer(const Mesh2D &mesh) {
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+    // generate buffers
+    glGenBuffers(VBO_SIZE, &vbo[0]);
+
+    // load positions buffer
+    if (!mesh.positions.empty())
+        CreateAttributeBuffer((void *)mesh.positions.data(), 0, sizeof(vec2), 2,
+                              mesh.positions.size(), GL_FLOAT, GL_FALSE);
+
+    // load uvs buffer
+    if (!mesh.uvs.empty())
+        CreateAttributeBuffer((void *)mesh.uvs.data(), 2, sizeof(vec2), 2,
+                              mesh.uvs.size(), GL_FLOAT, GL_FALSE);
+
+    // load color buffer
+    if (!mesh.colors.empty())
+        CreateAttributeBuffer((void *)mesh.colors.data(), 3, sizeof(Color32), 4,
+                              mesh.colors.size(), GL_UNSIGNED_BYTE, GL_TRUE);
+
+    // TODO: load boneWeights
+
+    // TODO: load boneIndices
+
+    // load index buffer
+    glGenBuffers(1, &ibo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                 sizeof(TriangleIndexType) * mesh.indices.size(),
+                 mesh.indices.data(), GL_STATIC_DRAW);
+    indexCount = mesh.indices.size();
+    // Unbind buffers
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
+
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+}
+MeshBuffer::MeshBuffer(const Mesh3D &mesh) {
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
     // generate buffers
@@ -88,7 +127,9 @@ void MeshBuffer::Bind() const { glBindVertexArray(vao); }
 void MeshBuffer::Draw(GLuint mode) const {
     glDrawElements(mode, indexCount, MESH_IDX_TYPE, 0);
 }
-
+void MeshBuffer::DrawInstanced(int count, GLuint mode) const {
+    glDrawElementsInstanced(mode, indexCount, MESH_IDX_TYPE, 0, count);
+}
 void MeshBuffer::Free() {
     if (vao == 0)
         return;

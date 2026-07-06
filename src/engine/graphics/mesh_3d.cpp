@@ -1,10 +1,10 @@
-#include "mesh.hpp"
+#include "mesh_3d.hpp"
 #include "engine/defines.hpp"
 #include "engine/graphics/types.hpp"
 
 namespace Engine {
 
-bool Mesh::Validate() const {
+bool Mesh3D::Validate() const {
     const size_t vertexCount = positions.size();
     if (vertexCount == 0)
         return false;
@@ -27,7 +27,7 @@ bool Mesh::Validate() const {
     return true;
 }
 
-Json::Value Mesh::ToJson() const {
+Json::Value Mesh3D::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(positions)] = JsonUtility::ToJson(positions);
     jsonObject[VAR_NAME(normals)] = JsonUtility::ToJson(normals);
@@ -40,7 +40,7 @@ Json::Value Mesh::ToJson() const {
     jsonObject[VAR_NAME(indices)] = JsonUtility::ToJson(indices);
     return jsonObject;
 }
-void Mesh::FromJson(const Json::Value &jsonObject) {
+void Mesh3D::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(positions)], positions);
     JsonUtility::FromJson(jsonObject[VAR_NAME(normals)], normals);
     JsonUtility::FromJson(jsonObject[VAR_NAME(tangents)], tangents);
@@ -52,11 +52,11 @@ void Mesh::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(indices)], indices);
 }
 
-bool Mesh::ToFile(const char *path) const {
+bool Mesh3D::ToFile(const char *path) const {
     Json::Value jsonObject = ToJson();
     return JsonUtility::ToFile(path, jsonObject);
 }
-bool Mesh::FromFile(const char *path) {
+bool Mesh3D::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
         return false;
@@ -64,7 +64,7 @@ bool Mesh::FromFile(const char *path) {
     return true;
 }
 
-Mesh Mesh::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
+Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
     const TriangleIndexType vertexCount = rings * slices + 2;
     const float ringStepRadians = (float)M_PI / rings; // half circle only
     const float sliceStepRadians = (2.0f * (float)M_PI / slices);
@@ -148,9 +148,9 @@ Mesh Mesh::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t sli
     for (size_t i = 0; i < indices.size(); ++i)
         assert((size_t)indices[i] < positions.size());
 #endif
-    return Mesh{positions, {}, {}, {}, {}, {}, {}, {}, indices};
+    return Mesh3D{positions, {}, {}, {}, {}, {}, {}, {}, indices};
 }
-Mesh Mesh::Quad(const vec3 &center, float width, float height) {
+Mesh3D Mesh3D::Quad(const vec3 &center, float width, float height) {
     const float halfWidth = width * 0.5f;
     const float halfHeight = height * 0.5f;
     vec3 positions[4];
@@ -159,10 +159,10 @@ Mesh Mesh::Quad(const vec3 &center, float width, float height) {
     positions[2] = center + vec3{-halfWidth, -halfHeight, 0};
     positions[3] = center + vec3{-halfWidth, halfHeight, 0};
     TriangleIndexType indices[6] = {3, 2, 0, 0, 2, 1};
-    return Mesh{{positions, positions + 4}, {}, {}, {}, {}, {}, {}, {}, {indices, indices + 6}};
+    return Mesh3D{{positions, positions + 4}, {}, {}, {}, {}, {}, {}, {}, {indices, indices + 6}};
 }
-Mesh Mesh::Cube(const vec3 &center, const vec3 &size) {
-    return Mesh{};
+Mesh3D Mesh3D::Cube(const vec3 &center, const vec3 &size) {
+    return Mesh3D{};
 }
 
 } // namespace Engine

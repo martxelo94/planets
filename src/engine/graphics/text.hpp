@@ -3,6 +3,7 @@
 
 #include "engine/math/types.hpp"
 #include "shader_program.hpp"
+#include "texture_buffer.hpp"
 #include "engine/core/json_utility.hpp"
 #include <cstdint>
 #include <string>
@@ -24,7 +25,7 @@ class Text {
 
     long _fontHeight = 0;
     // gl buffers
-    unsigned int _fontAtlasId = 0;
+    TextureBuffer _fontTexture;
     unsigned int _glyphBufferId = 0;
     unsigned int _characterBufferId = 0;
     ShaderProgram _shaderProgram;
@@ -32,12 +33,14 @@ class Text {
     uint8_t _characterBuffer[TEXT_RENDER_BUFFER_SIZE];
     // int _charactersLoc[TEXT_RENDER_BUFFER_SIZE];
     
+    float _fontSize = 0;
     std::string _vertexShaderPath, _fragmentShaderPath;
+    std::string _fontPath;
 
 public:
     void Init();
     void Free();
-    bool LoadFont(char *filePath, uint16_t fontSize);
+    bool LoadFont(const char *filePath, uint16_t fontSize);
     void Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color);
 
     JSON_FILE_IO_DECL(Text)
