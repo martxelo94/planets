@@ -2,7 +2,6 @@
 #define TEXTURE_BUFFER_HPP
 
 #include "engine/math/types.hpp"
-#include <glad/gl.h>
 
 namespace Engine {
 
@@ -10,7 +9,7 @@ struct Color32;
 
 struct TextureBuffer {
 private:
-    GLuint _id = 0;
+    unsigned int _id = 0;
 
 public:
     void Init(const ivec2 &size, const void *data, uint8_t colorChannels, bool generateMipmaps = true);

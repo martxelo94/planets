@@ -29,7 +29,8 @@ private:
     mat4 _vp; // view projection matrix
     ShaderProgram _sh2D;
     ShaderProgram _sh3D;
-    int _shaderLocs[2];
+    int _shader2DLocs[1];
+    int _shader3DLocs[2];
 
 public:
     void Init();

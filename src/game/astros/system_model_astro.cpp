@@ -34,9 +34,10 @@ vec2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians,
 //   // TODO: rotate orbitLine
 // }
 
-void SystemModelAstro::AddChild(SystemModelAstro *childSystemModelAstro) {
-  childSystemModelAstro->parent = this;
-  children.push_back(childSystemModelAstro);
+void SystemModelAstro::AddChild(SystemModelAstro &childSystemModelAstro) {
+  childSystemModelAstro.parent = this;
+  childSystemModelAstro._treeLevel = _treeLevel + 1;
+  children.push_back(&childSystemModelAstro);
 
   // childSystemModelAstro->parentTransform = &transform;
   // childrenTransform.push_back(&childSystemModelAstro->transform);
@@ -52,21 +53,21 @@ void SystemModelAstro::CreateOrbitLine() {
 }
 
 void SystemModelAstro::SetModelOrbitRadius(float orbitRadius) {
-  modelOrbitRadius = orbitRadius;
+  _modelOrbitRadius = orbitRadius;
 }
 
-void SystemModelAstro::SetModelBodySize(float size) { modelBodySize = size; }
+void SystemModelAstro::SetModelBodySize(float size) { _modelBodySize = size; }
 
 void SystemModelAstro::SetModelBodySizeMiniaturized(float size) {
-  modelBodySizeMiniaturized = size;
+  _modelBodySizeMiniaturized = size;
 }
 
-void SystemModelAstro::SetBodySize() { instance.size = currentModelBodySize; }
+void SystemModelAstro::SetBodySize() { instance.size = _currentModelBodySize; }
 
 void SystemModelAstro::SetMiniaturized(bool isMiniaturized) {
-  this->isMiniaturized = isMiniaturized;
-  currentModelBodySize =
-      isMiniaturized ? modelBodySizeMiniaturized : modelBodySize;
+  this->_isMiniaturized = isMiniaturized;
+  _currentModelBodySize =
+      isMiniaturized ? _modelBodySizeMiniaturized : _modelBodySize;
   SetBodySize();
 }
 
@@ -78,7 +79,7 @@ SystemModelAstro *SystemModelAstro::GetChildWithSmallestModelBodySize() const {
     return nullptr;
   SystemModelAstro *smallestChild = children[0];
   for (int i = 1; i < children.size(); ++i) {
-    if (smallestChild->modelBodySize < children[i]->modelBodySize)
+    if (smallestChild->_modelBodySize < children[i]->_modelBodySize)
       continue;
     smallestChild = children[i];
   }
@@ -99,7 +100,7 @@ SystemModelAstro *SystemModelAstro::GetChildWithSmallestModelBodySize() const {
 vec2 SystemModelAstro::GetOrbitLocalPosition2D(float time) const {
   return ComputeCircularOrbitPosition(
       time, instance.data.startOffsetOrbitAngleRadians,
-      instance.data.orbitSpeed, modelOrbitRadius);
+      instance.data.orbitSpeed, _modelOrbitRadius);
 }
 vec3 SystemModelAstro::GetOrbitLocalPosition3D(float time) const {
   // TODO: apply orbit inclination
@@ -164,14 +165,18 @@ SystemModelAstro::FindChildByName(const std::string &name) const {
   return nullptr;
 }
 // treeDepth = -1 -> NO DEPTH LIMIT
-void SystemModelAstro::Draw(int treeDepth) const {
+void SystemModelAstro::DrawTree(int treeDepth) const {
   if (treeDepth == 0)
     return;
   instance.Draw();
   for (int i = 0; i < children.size(); ++i) {
-    children[i]->Draw(treeDepth - 1);
+    children[i]->DrawTree(treeDepth - 1);
     // DrawOrbitLine(*children[i]);
   }
+}
+void SystemModelAstro::Draw(int treeDepth) const{
+  if(treeDepth < _treeLevel) return;
+  instance.Draw();
 }
 // treeDepth = -1 -> NO DEPTH LIMIT
 void SystemModelAstro::UpdateOrbitPosition(int treeDepth, float time,
@@ -193,16 +198,16 @@ void SystemModelAstro::DrawOrbitLine(int treeDepth) const {
 }
 void SystemModelAstro::DrawOrbitLine(const SystemModelAstro &astro) const {
   vec3 center = instance.position;
-  int sections = std::max((int)astro.modelOrbitRadius, 12);
+  int sections = std::max((int)astro._modelOrbitRadius, 12);
   float step = 2.0f * M_PI / sections;
   float currentStep = astro.instance.data.startOffsetOrbitAngleRadians;
   std::vector<vec3> line(2, vec3());
   line[0] = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
-                                  astro.modelOrbitRadius;
+                                  astro._modelOrbitRadius;
   for (int i = 0; i <= sections; ++i) {
     currentStep += step;
     line[1] = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
-                                  astro.modelOrbitRadius;
+                                  astro._modelOrbitRadius;
     primitive.DrawLine(line, Color32::white);
     line[0] = line[1];
   }

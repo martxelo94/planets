@@ -11,7 +11,7 @@ namespace Game {
 class AstroInstance {
 
 public:
-  vec3 position = {0, 0, 0};
+  vec3 position = {0, 0, 0};  // world position
   vec3 upAxis = {0, 1, 0};
   float rotation = 0.0f; // current angle rotation in radians
 

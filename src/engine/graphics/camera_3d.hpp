@@ -6,26 +6,30 @@
 #include "engine/math/types.hpp"
 
 namespace Engine {
-class Camera3D {
-public:
-  vec3 position;
-  vec3 target;
-  vec3 up;
-  float fovy;
-  float near, far;
-  // union {
-  //   Range<float> range; // para que en el json quede bonito
-  //   struct {
-  //     float near, far;
-  //   };
-  // };
+struct Camera3D {
 
-  mat4 View() const;
-  mat4 PerspectiveProjection() const;
-  mat4 OrthogonalProjection() const;
-  vec3 NdcToWorld(const vec3& ndcPos) const;
+    enum  : int8_t { NONE = -1,
+                PERSPECTIVE,
+                ORTHOGONAL };
 
-  JSON_PARSE_DECL(Camera3D)
+    vec3 position;
+    vec3 target;
+    vec3 up;
+    float fovy;
+    float near, far;
+    // union {
+    //   Range<float> range; // para que en el json quede bonito
+    //   struct {
+    //     float near, far;
+    //   };
+    // };
+
+    mat4 View() const;
+    mat4 PerspectiveProjection() const;
+    mat4 OrthogonalProjection() const;
+    vec3 NdcToWorld(const vec3 &ndcPos) const;
+
+    JSON_PARSE_DECL(Camera3D)
 };
 } // namespace Engine
 

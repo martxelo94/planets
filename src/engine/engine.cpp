@@ -86,13 +86,19 @@ void Init() {
             debug.fatal("gladLoadGL failed with code '%i'", errorCode);
         }
         glfwSwapInterval(1);
+
+        // openGL alpha blending
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
+        glEnable(GL_DEPTH_TEST);
+        glEnable(GL_CULL_FACE);
     }
 }
 
 void Loop() {
     while (!window.ShouldClose()) // Detect window close button or ESC key
     {
-        debug.info("Engine:%s", __FUNCTION__);
+        // debug.info("Engine:%s", __FUNCTION__);
         time.StartFrame();
         // Input
         keyboard.Update();

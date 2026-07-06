@@ -1,9 +1,9 @@
 #version 330 core
 
-out vec4 frag_color;
+out vec4 finalColor;
 
 uniform vec4 color;
 
 void main(){
-    frag_color = color;
+    finalColor = color;
 }

@@ -8,8 +8,7 @@ in vec3 tangent;
 in vec3 bitangent;
 
 // Input uniform values
-layout (binding = 0) uniform sampler2D texture0;
-uniform vec4 ambientColor;
+uniform vec3 ambientColor;
 
 struct Material {
     sampler2D diffuseTexture;
@@ -21,7 +20,7 @@ struct Material {
 };
 uniform Material material;
 
-#define     MAX_LIGHTS              4
+#define     MAX_LIGHTS              16
 #define     LIGHT_DIRECTIONAL       0
 #define     LIGHT_POINT             1
 
@@ -55,7 +54,7 @@ void ComputePointLight(PointLight light, vec3 view, vec3 n, out vec3 diffuse, ou
 
 void main()
 {
-	vec4 texColor = (texture2D(material.diffuseTexture, uv) * color);
+	vec4 texColor = texture2D(material.diffuseTexture, uv);
     
     vec3 diffuse = vec3(0,0,0);
     vec3 specular = vec3(0,0,0);
@@ -77,6 +76,10 @@ void main()
     //texColor *= vec4(LAmbient * material.ambient + diffuse + specular, 1);
     // do not apply SPECULAR and MATERIAL to match DEFERRED SHADING output
     //texColor *= vec4(LAmbient + diffuse, 1);
-    
-	finalColor = vec4( texColor.rgb * (light_intensity  * (diffuse + specular) + ambientColor), texColor.a);
+    float intensity = 1.0f;
+	finalColor = vec4( texColor.rgb * (intensity  * (diffuse + specular) + ambientColor), texColor.a);
+
+    // DEBUG
+    finalColor = vec4(position, 1);
+    finalColor = vec4(1, 0, 0, 1);
 }

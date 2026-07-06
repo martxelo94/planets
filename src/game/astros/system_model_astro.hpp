@@ -22,17 +22,19 @@ private:
   // float orbitRadius;
 
   // model attributes
-  float modelOrbitRadius = 0;
-  float modelBodySize = -1;
-  float modelBodySizeMiniaturized = -1;
-  float currentModelBodySize = -1;
-  bool isMiniaturized = false;
+  float _modelOrbitRadius = 0;
+  float _modelBodySize = -1;
+  float _modelBodySizeMiniaturized = -1;
+  float _currentModelBodySize = -1;
+  bool _isMiniaturized = false;
+
+  int _treeLevel = 0;
 
 public:
   SystemModelAstro(UntiledAstroInstance &instance);
   ~SystemModelAstro();
 
-  void AddChild(SystemModelAstro *childSystemModelAstro);
+  void AddChild(SystemModelAstro &childSystemModelAstro);
   // void SetTransformParent(SystemModelAstro* parentTransform);
   void CreateOrbitLine();
   void SetModelOrbitRadius(float orbitRadius);
@@ -54,6 +56,7 @@ public:
   const SystemModelAstro* FindByPath(const std::string &path, size_t pathSearchPos = 0) const;
   const SystemModelAstro* FindChildByName(const std::string &name) const;
 
+  void DrawTree(int treeDepth) const;
   void Draw(int treeDepth) const;
   void UpdateOrbitPosition(int treeDepth, float time, vec3 parentPos);
   void DrawOrbitLine(int treeDepth) const;

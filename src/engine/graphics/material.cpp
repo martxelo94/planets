@@ -1,6 +1,8 @@
 #include "material.hpp"
 #include "shader_program.hpp"
 
+#include <glad/gl.h>
+
 namespace Engine {
 
 void Material::SetUniforms(int diffuseTextureLoc, int normalsTextureLoc,

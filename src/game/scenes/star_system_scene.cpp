@@ -1,4 +1,3 @@
-#include "star_system_scene.hpp"
 // #include "assets/asset_library.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/input/keybinds.hpp"
@@ -7,8 +6,14 @@
 #include "engine/defines.hpp"
 #include "engine/graphics/light.hpp"
 #include "engine/graphics/shader.hpp"
+#include "engine/graphics/texture_buffer.hpp"
 #include "engine/graphics/types.hpp"
 #include "engine/graphics/primitive.hpp"
+#include "engine/graphics/mesh.hpp"
+#include "engine/graphics/utility.hpp"
+#include "engine/graphics/text.hpp"
+#include "star_system_scene.hpp"
+#include "game/astros/system_model_astro.hpp"
 #include "game/generator/generator.hpp"
 
 #include <GLFW/glfw3.h>
@@ -18,10 +23,6 @@
 #define SELECT_CHILD_ASTRO  "sel.down"
 #define SELECT_NEXT_SIBLING "sel.right"
 #define SELECT_PREV_SIBLING "sel.left"
-
-#define LOC_MVP      0
-#define LOC_VIEW_POS 1
-#define LOC_AMBIENT  2
 
 #define JSON_PATH "json/scenes/star_system_scene.json"
 
@@ -70,19 +71,38 @@ void StarSystemScene::Init() {
             SELECT_PREV_SIBLING,
             {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_J}});
     }
-
-    // SHADER
+    // GRAPHICS INITIALIZATION
     {
+
+        // graphics.sphereMeshBuffer = Mesh::Sphere({}, 1.0f, 16, 20);
+        graphics.sphereMeshBuffer = Mesh::Quad({}, 1, 1);
+        // GLOBAL MATERIAL
+        // TODO: material per astro
+
+        // TODO: guardar las texturas y en un asset library
+        graphics.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::white);
+        graphics.normalTexture = TextureBuffer::CreateColorTextureBuffer(Color32::blue);
+        graphics.specularTexture = TextureBuffer::CreateColorTextureBuffer(Color32::grey);
+        graphics.globalMaterial.diffuseTexture = graphics.diffuseTexture;
+        graphics.globalMaterial.normalsTexture = graphics.normalTexture;
+        graphics.globalMaterial.specularTexture = graphics.specularTexture;
+
+        // SHADER
+
         Shader shaders[2];
         shaders[0].Compile(ResourcesPath("shaders/glsl330/lighting.vs").c_str(), GL_VERTEX_SHADER);
         shaders[1].Compile(ResourcesPath("shaders/glsl330/lighting.fs").c_str(), GL_FRAGMENT_SHADER);
-        lightingShader.Compile(shaders, 2);
-        lightingShaderLocs[LOC_MVP] = lightingShader.GetUniformLocation(UNIFORM_MVP);
-        lightingShaderLocs[LOC_AMBIENT] = lightingShader.GetUniformLocation("ambient");
-        PointLight::GetUniformLocations(lightingShader, lightShaderLocs);
-        
-        lightingShader.Use();
-        ambientColor.SetUniformRGB(lightingShaderLocs[LOC_AMBIENT]);
+        graphics.lightingShader.Compile(shaders, 2);
+        graphics.shaderLocs.mvp = graphics.lightingShader.GetUniformLocation(UNIFORM_MVP);
+        graphics.shaderLocs.mv = graphics.lightingShader.GetUniformLocation(UNIFORM_MV);
+        graphics.shaderLocs.ambientColor = graphics.lightingShader.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
+        graphics.shaderLocs.lightCount = graphics.lightingShader.GetUniformLocation("lightCount");
+        Material::GetUniformLocations(graphics.lightingShader, graphics.shaderLocs.material);
+        for (int i = 0; i < graphics.shaderLocs.lights.size(); ++i)
+            PointLight::GetUniformLocations(graphics.lightingShader, i, graphics.shaderLocs.lights[i]);
+
+        graphics.lightingShader.Use();
+        graphics.ambientColor.SetUniformRGB(graphics.shaderLocs.ambientColor);
         ShaderProgram::Unuse();
     }
     // DEFAULT CAMERA
@@ -103,7 +123,13 @@ void StarSystemScene::Free() {
     keybinds.RemoveKeyAction(SELECT_NEXT_SIBLING);
     keybinds.RemoveKeyAction(SELECT_PREV_SIBLING);
 
-    lightingShader.Free();
+    graphics.lightingShader.Free();
+
+    graphics.diffuseTexture.Free();
+    graphics.normalTexture.Free();
+    graphics.specularTexture.Free();
+
+    graphics.sphereMeshBuffer.Free();
 
     Clear();
     ToFile(ResourcesPath(JSON_PATH).c_str());
@@ -126,6 +152,7 @@ void StarSystemScene::Update() {
     if (mainAstro != nullptr) {
         mainAstro->UpdateOrbitPosition(showOrbitDepth, Engine::time.time,
                                        vec3_zero);
+        UpdateAstroModelTransforms();
     }
     if (focusedAstro != nullptr)
         focusedAstroMovement = focusedAstro->instance.position - currentFocusedPos;
@@ -137,20 +164,35 @@ void StarSystemScene::Update() {
 void StarSystemScene::Draw() {
     // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
 
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    text.Draw(VAR_NAME(StarSystemScene), {}, 1.0f, Color32::white);
+
     const mat4 proj = camera.PerspectiveProjection();
     const mat4 view = camera.View();
     const mat4 vp = proj * view;
-    lightingShader.Use();
+    graphics.lightingShader.Use();
+    graphics.sphereMeshBuffer.Bind();
+    graphics.globalMaterial.SetUniforms(graphics.shaderLocs.material);
+    graphics.ambientColor.SetUniformRGB(graphics.shaderLocs.ambientColor);
     SetLightsUniforms();
-    {
-        if (mainAstro != nullptr) {
 
-            mainAstro->Draw(showOrbitDepth);
+    assert(astroModelTransforms.size() == astroInstances.size());
+    for (int i = 0; i < astroModelTransforms.size(); ++i) {
+        const mat4 mvp = vp * astroModelTransforms[i];
+        const mat4 mv = view * astroModelTransforms[i];
+        SetUniform(graphics.shaderLocs.mvp, mvp);
+        SetUniform(graphics.shaderLocs.mv, mv);
 
-            mainAstro->DrawOrbitLine(showOrbitDepth);
-        }
-        primitive.DrawGrid({100, 100}, 1);
+        graphics.sphereMeshBuffer.Draw();
     }
+    if (mainAstro != nullptr) {
+
+        // mainAstro->Draw(showOrbitDepth);
+        // mainAstro->DrawOrbitLine(showOrbitDepth);
+    }
+    // primitive.DrawGrid({100, 100}, 1);
 }
 
 void StarSystemScene::DrawGui() {
@@ -161,8 +203,11 @@ void StarSystemScene::DrawGui() {
 #pragma region UTILITY
 void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
     if (astro.instance.data.type == AstroType::STAR) {
-        PointLight l = PointLight{}; // TODO
-        lights.push_back(l);
+        PointLight l; // TODO
+        l.position = astro.instance.position;
+        l.diffuse = l.specular = Color32::white;
+        l.attenuation = {};
+        graphics.lights.push_back(l);
         lightSourceAstros.push_back(&astro.instance);
     }
     for (int i = 0; i < astro.children.size(); ++i)
@@ -170,15 +215,16 @@ void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
 }
 // update on shader
 void StarSystemScene::UpdateLights() {
-    assert(lights.size() == lightSourceAstros.size());
-    for (int i = 0; i < lights.size(); ++i) {
-        lights[i].position = lightSourceAstros[i]->position;
+    assert(graphics.lights.size() == lightSourceAstros.size());
+    for (int i = 0; i < graphics.lights.size(); ++i) {
+        graphics.lights[i].position = lightSourceAstros[i]->position;
     }
 }
 void StarSystemScene::SetLightsUniforms() const {
-    assert(lights.size() == lightSourceAstros.size());
-    for (int i = 0; i < lights.size(); ++i) {
-        lights[i].SetUniforms(0, 0, 0, 0);
+    assert(graphics.lights.size() == lightSourceAstros.size());
+    SetUniform(graphics.shaderLocs.lightCount, graphics.lights.size());
+    for (int i = 0; i < graphics.lights.size(); ++i) {
+        graphics.lights[i].SetUniforms(graphics.shaderLocs.lights[i]);
     }
 }
 void StarSystemScene::UpdateCameraOrbit() {
@@ -263,6 +309,17 @@ void StarSystemScene::FocusAstro(const SystemModelAstro *systemModelAstro) {
     camera.position = pos;
     camera.target = astroPos;
 }
+void StarSystemScene::UpdateAstroModelTransforms() {
+    astroModelTransforms.clear();
+    UpdateAstroModelTransforms(*mainAstro);
+}
+void StarSystemScene::UpdateAstroModelTransforms(const SystemModelAstro &astro) {
+    astroModelTransforms.push_back(astro.instance.GetTransform());
+    for (int i = 0; i < astro.children.size(); ++i) {
+        const SystemModelAstro &child = *astro.children[i];
+        UpdateAstroModelTransforms(child);
+    }
+}
 #pragma endregion
 
 #pragma region GENERATION
@@ -273,23 +330,24 @@ void StarSystemScene::Generate() {
     int astroCount = astroData.GetTreeAstroCount();
     astroInstances.reserve(astroCount);
     systemModelAstros.reserve(astroCount);
-    mainAstro = GenerateAstroTree(astroData);
+    astroModelTransforms.reserve(astroCount);
+    mainAstro = &GenerateAstroTree(astroData);
 
-    lights.clear();
+    graphics.lights.clear();
     lightSourceAstros.clear();
     CreateLights(*mainAstro);
 }
-SystemModelAstro *StarSystemScene::GenerateAstroTree(const AstroData &data) {
+SystemModelAstro &StarSystemScene::GenerateAstroTree(const AstroData &data) {
     astroInstances.push_back(UntiledAstroInstance(data));
-    UntiledAstroInstance *instance = &astroInstances.back();
-    instance->Generate();
-    systemModelAstros.push_back(SystemModelAstro(*instance));
-    SystemModelAstro *systemModel = &systemModelAstros.back();
-    systemModel->SetModelOrbitRadius(data.orbitRadius);
+    UntiledAstroInstance &instance = astroInstances.back();
+    instance.Generate();
+    systemModelAstros.push_back(SystemModelAstro(instance));
+    SystemModelAstro &systemModel = systemModelAstros.back();
+    systemModel.SetModelOrbitRadius(data.orbitRadius);
     for (int i = 0; i < data.children.size(); ++i) {
-        SystemModelAstro *childModel = GenerateAstroTree(data.children[i]);
+        SystemModelAstro &childModel = GenerateAstroTree(data.children[i]);
         // childModel->SetModelOrbitRadius(data.radius + data.children[i].radius);
-        systemModel->AddChild(childModel);
+        systemModel.AddChild(childModel);
     }
     return systemModel;
 }
@@ -298,7 +356,7 @@ void StarSystemScene::Clear() {
     systemModelAstros.clear();
     mainAstro = nullptr;
     focusedAstro = nullptr;
-    lights.clear();
+    graphics.lights.clear();
     lightSourceAstros.clear();
 }
 // void StarSystemScene::DrawAstroTree(const SystemModelAstro &astroModel) const
@@ -321,8 +379,8 @@ bool StarSystemScene::ToFile(const char *path) const {
         JsonUtility::ToJson(modelMiniatureSizeRatio);
     jsonObject[VAR_NAME(showOrbitDepth)] = JsonUtility::ToJson(showOrbitDepth);
     jsonObject[VAR_NAME(seed)] = JsonUtility::ToJson(seed);
-    jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(backgroundColor);
-    jsonObject[VAR_NAME(ambientColor)] = JsonUtility::ToJson(ambientColor);
+    jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(graphics.backgroundColor);
+    jsonObject[VAR_NAME(ambientColor)] = JsonUtility::ToJson(graphics.ambientColor);
     return JsonUtility::ToFile(path, jsonObject);
 }
 bool StarSystemScene::FromFile(const char *path) {
@@ -343,8 +401,8 @@ bool StarSystemScene::FromFile(const char *path) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(showOrbitDepth)], showOrbitDepth);
     JsonUtility::FromJson(jsonObject[VAR_NAME(seed)], seed);
     JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)],
-                          backgroundColor);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(ambientColor)], ambientColor);
+                          graphics.backgroundColor);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(ambientColor)], graphics.ambientColor);
     return true;
 }
 #pragma endregion

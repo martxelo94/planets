@@ -15,6 +15,8 @@ public:
   using AstroInstance::AstroInstance;
   void Generate() override;
   void Draw() const override;
+
+  mat4 GetTransform() const;
 };
 } // namespace TP
 

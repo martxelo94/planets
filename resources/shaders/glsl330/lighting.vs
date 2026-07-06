@@ -5,12 +5,12 @@ layout(location = 0) in vec3 _position;
 layout(location = 1) in vec3 _normal;
 layout(location = 2) in vec2 _uv;
 // layout(location = 3) in vec4 _color;
-layout(location = 4) in vec4 _tangent;
-layout(location = 5) in vec4 _bitangent;
+layout(location = 4) in vec3 _tangent;
+layout(location = 5) in vec3 _bitangent;
 
 // Input uniform values
 uniform mat4 mvp;   // projection * view * model
-uniform mat3 mv;    // view * model
+uniform mat4 mv;    // view * model
 
 // Output vertex attributes (to fragment shader)
 out vec3 position;

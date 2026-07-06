@@ -15,6 +15,8 @@ using TriangleIndexType = uint8_t;
 
 
 #define UNIFORM_MVP "mvp"
+#define UNIFORM_MV "mv"
+#define UNIFORM_AMBIENT_COLOR "ambientColor"
 #define UNIFORM_COLOR "color"
 
 } // namespace Engine
