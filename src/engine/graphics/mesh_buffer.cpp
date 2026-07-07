@@ -34,12 +34,18 @@ MeshBuffer::MeshBuffer(const Mesh2D &mesh) {
     // TODO: load boneIndices
 
     // load index buffer
-    glGenBuffers(1, &ibo);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
-                 sizeof(TriangleIndexType) * mesh.indices.size(),
-                 mesh.indices.data(), GL_STATIC_DRAW);
-    indexCount = mesh.indices.size();
+    if (!mesh.indices.empty()) {
+        glGenBuffers(1, &ibo);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                     sizeof(TriangleIndexType) * mesh.indices.size(),
+                     mesh.indices.data(), GL_STATIC_DRAW);
+        indexCount = mesh.indices.size();
+    } else {
+        // draw with glDrawArrays
+        assert(!mesh.positions.empty());
+        indexCount = mesh.positions.size();
+    }
     // Unbind buffers
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
@@ -86,12 +92,18 @@ MeshBuffer::MeshBuffer(const Mesh3D &mesh) {
     // TODO: load boneIndices
 
     // load index buffer
-    glGenBuffers(1, &ibo);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
-                 sizeof(TriangleIndexType) * mesh.indices.size(),
-                 mesh.indices.data(), GL_STATIC_DRAW);
-    indexCount = mesh.indices.size();
+    if (!mesh.indices.empty()) {
+        glGenBuffers(1, &ibo);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                     sizeof(TriangleIndexType) * mesh.indices.size(),
+                     mesh.indices.data(), GL_STATIC_DRAW);
+        indexCount = mesh.indices.size();
+    } else {
+        // draw with glDrawArrays
+        assert(!mesh.positions.empty());
+        indexCount = mesh.positions.size();
+    }
     // Unbind buffers
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
@@ -129,6 +141,12 @@ void MeshBuffer::Draw(GLuint mode) const {
 }
 void MeshBuffer::DrawInstanced(int count, GLuint mode) const {
     glDrawElementsInstanced(mode, indexCount, MESH_IDX_TYPE, 0, count);
+}
+void MeshBuffer::DrawArrays(GLuint mode) const {
+    glDrawArrays(mode, 0, indexCount);
+}
+void MeshBuffer::DrawArraysInstanced(int count, GLuint mode) const {
+    glDrawArraysInstanced(mode, 0, indexCount, count);
 }
 void MeshBuffer::Free() {
     if (vao == 0)

@@ -1,11 +1,18 @@
 #version 330 core
 
-in vec2 _textureCoords;
+out vec4 FragColor;
 
-layout (binding = 0) uniform sampler2DArray texture;
+int VS_OUT{
+    ivec2 textureCoords;
+    flat int index;
+} fs_in;
+
+layout (binding = 0) uniform sampler2DArray textures;
+uniform int glyphIndices[512];
 uniform vec4 color;
 
 void main(){
-    vec4 tColor = texelFetch(texture, ivec2(uvs), 0);
-    gl_FragColor = color * tColor;
+    int glyphIndex = glyphIndices[fs_in.index];
+    vec4 sampled = vec4(1.0, 1.0, 1.0, texture(textures, vec3(fs_in.textureCoords.xy, glyphIndex).r);
+    FragColor = color * sampled;
 }

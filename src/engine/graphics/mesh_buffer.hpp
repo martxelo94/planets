@@ -27,8 +27,14 @@ public:
     MeshBuffer &operator=(MeshBuffer &&rhs);
 
     void Bind() const;
+    // glDrawElements wrapper
     void Draw(GLuint mode = GL_TRIANGLES) const;
+    // glDrawElementsInstanced wrapper
     void DrawInstanced(int count, GLuint mode = GL_TRIANGLES) const;
+    // glDrawArrays wrapper
+    void DrawArrays(GLuint mode = GL_TRIANGLE_STRIP) const;
+    // glDrawArraysInstanced wrapper
+    void DrawArraysInstanced(int count, GLuint mode = GL_TRIANGLE_STRIP) const;
     void Free();
 
 private:
