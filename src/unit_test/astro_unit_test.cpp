@@ -14,7 +14,7 @@ TEST_GROUP(AstroTestGroup){};
 
 TEST(AstroTestGroup, TreeAstroCount) {
   Json::Value loadJson =
-      JsonUtility::FromFile(RESOURCES_TESTS_PATH "json/AstroData.json");
+      JsonUtility::FromFile(ResourcesPath("json/AstroData.json").c_str());
   AstroData loadData;
   loadData.FromJson(loadJson);
   int astroCount = loadData.GetTreeAstroCount();
@@ -70,9 +70,9 @@ TEST(AstroTestGroup, SaveLoadAstroDataJson) {
   AstroData saveData =
       AstroData::Generate(mass, generator.config.maxRecursionDepth);
   Json::Value saveJson = saveData.ToJson();
-  JsonUtility::ToFile(RESOURCES_TESTS_PATH "json/AstroData.json", saveJson);
+  JsonUtility::ToFile(ResourcesPath("json/AstroData.json").c_str(), saveJson);
   Json::Value loadJson =
-      JsonUtility::FromFile(RESOURCES_TESTS_PATH "json/AstroData.json");
+      JsonUtility::FromFile(ResourcesPath("json/AstroData.json").c_str());
   AstroData loadData;
   loadData.FromJson(loadJson);
 

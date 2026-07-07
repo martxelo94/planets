@@ -2,6 +2,8 @@
 #include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/spherical_delaunay.hpp"
+#include "engine/core/scene_manager.hpp"
+
 #include <functional>
 
 #define JSON_PATH "json/scenes/delaunay_data_generation_scene.json"
@@ -9,6 +11,9 @@
 namespace Game {
 
 #pragma region SCENE
+
+ADD_SCENE(DelaunayDataGenerationScene)
+
 void DelaunayDataGenerationScene::Init() {
 
     // DEFAULT CAMERA
@@ -41,30 +46,6 @@ void DelaunayDataGenerationScene::Draw() {
     pointSphereSimulation.Draw();
 }
 
-void DelaunayDataGenerationScene::DrawGui() {
-    const float h = 20;
-    // Rectangle r = {rect.x, rect.y, rect.width, h};
-    // DrawRectangle(r.x, r.y, r.width, r.height * 4, BLUE);
-    // if (GuiButton(r, "Save JSON")) {
-    //   ToFile(jsonPath.c_str());
-    // }
-    // r.y += h;
-    // if (GuiButton(r, "Load JSON")) {
-    //   FromFile(jsonPath.c_str());
-    // }
-    // r.y += h;
-    // if (GuiButton(r, "Start Simulation")) {
-    //   pointSphereSimulation.enableUpdate = true;
-    //   StartToSimulateAll();
-    // }
-    // r.y += h;
-    // GuiLabel(r, TextFormat("Current Points: %i", currentPoints));
-    // r.y += h;
-    // r.height = h * 4;
-    // pointSphereSimulation.DrawGui(r);
-    // r.y += h * 4;
-    // r.height = h;
-}
 #pragma endregion
 
 #pragma region METHODS

@@ -2,6 +2,7 @@
 #include "engine/core/debug.hpp"
 #include "engine/core/input/keybinds.hpp"
 // #include "engine/core/input/keyboard_device.hpp"
+#include "engine/core/scene_manager.hpp"
 #include "engine/core/time.hpp"
 #include "engine/defines.hpp"
 #include "engine/graphics/light.hpp"
@@ -27,6 +28,8 @@
 #define JSON_PATH "json/scenes/star_system_scene.json"
 
 namespace Game {
+
+    ADD_SCENE(StarSystemScene)
 
 #pragma region SCENE
 
@@ -195,9 +198,6 @@ void StarSystemScene::Draw() {
     // primitive.DrawGrid({100, 100}, 1);
 }
 
-void StarSystemScene::DrawGui() {
-    // TODO: implement me
-}
 #pragma endregion
 
 #pragma region UTILITY

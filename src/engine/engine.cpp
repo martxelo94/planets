@@ -8,9 +8,10 @@
 #include "engine/core/debug.hpp"
 #include "engine/core/time.hpp"
 #include "engine/core/window.hpp"
+#include "engine/core/scene_manager.hpp"
 #include "engine/defines.hpp"
 #include "engine/graphics/primitive.hpp"
-#include "engine/core/scene_manager.hpp"
+#include "engine/graphics/text.hpp"
 
 namespace Engine {
 
@@ -72,6 +73,7 @@ void Init() {
     keybinds.Init();
     // Graphics
     primitive.Init();
+    text.Init();
     // Scenes
     sceneManager.Init();
 
@@ -109,7 +111,6 @@ void Loop() {
         // Draw
         //----------------------------------------------------------------------------------
         sceneManager.Draw();
-        sceneManager.DrawGui();
 
         window.SwapBuffers();
         //----------------------------------------------------------------------------------
@@ -122,6 +123,7 @@ void Free() {
     sceneManager.Free();
 
     // ENGINE SYSTEMS
+    text.Free();
     primitive.Free();
     keybinds.Free();
     keyboard.Free();

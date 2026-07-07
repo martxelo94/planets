@@ -2,12 +2,12 @@
 layout(location = 0) in vec2 position;
 
 out VS_OUT{
-    ivec2 textureCoords;
+    vec2 textureCoords;
     flat int index;
 } vs_out;
 
 uniform mat4 projection;
-uniform mat4 transforms[512];
+uniform mat4 transforms[256];
 
 void main(){
     gl_Position = projection * transforms[gl_InstanceID] * vec4(position.xy, 0.0, 1.0);

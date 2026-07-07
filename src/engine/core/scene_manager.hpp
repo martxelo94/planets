@@ -2,54 +2,50 @@
 #define SCENE_MANAGER_HPP
 
 #include "json_utility.hpp"
-#include "engine/defines.hpp"
-#include "scene.hpp"
 #include <string>
-#include <vector>
+#include <map>
+
+#define ADD_SCENE(TYPE)                                 \
+    Scene *Create##TYPE##Scene() { return new TYPE(); } \
+    const static bool isAddedToSceneManager = Engine::SceneManager::Instance().AddSceneCreator(#TYPE, Create##TYPE##Scene);
+
+// admito que esto es un poco chapuza, pero no quiero llamar a Instance todo el rato...
+// si en el futuro refactorizo todo por Singleton Pattern lo quitaré
+#define sceneManager SceneManager::Instance()
 
 namespace Engine {
-class SceneManager : public Scene {
+class Scene;
 
-  enum {
-    NONE = -1,
-    MAIN_MENU,
-    STAR_SYSTEM,
-    PLANET,
-    GALAXY,
-    DELAUNAY_DATA_GENERATION,
-    COUNT
-  } typedef SceneType;
+class SceneManager {
+public:
+    using CreateSceneFn = Scene *(*)(void);
 
-  SceneType prevSceneType = NONE;
-  SceneType currentSceneType = MAIN_MENU;
-
-  std::vector<bool> availableScenes;
-  std::vector<const char *> sceneNames;
-  Scene *currentScene = nullptr;
-
-  // dropdown
-  int dropdownIndex = 0;
-  bool dropdownEditMode = false;
+private:
+    Scene *currentScene = nullptr;
+    std::string currentSceneName;
+    std::map<std::string, CreateSceneFn> sceneCreatorMap;
 
 #pragma region Scene
 public:
-  SceneManager();
+    // Singleton pattern
+    static SceneManager &Instance();
 
-  void Init() override;
-  void Free() override;
-  void Update() override;
-  void Draw() override;
-  void DrawGui() override;
-  void SetCurrentScene(Scene* scene);
+    void Init();
+    void Free();
+    void Update();
+    void Draw();
+
+    void SetCurrentScene(const std::string &sceneName);
+    bool AddSceneCreator(const std::string &key, CreateSceneFn fn);
+
 #pragma endregion
 private:
-  void FreeScene();
-  void SelectScene();
-  SceneType GetNextAvailableSceneIndex() const;
+    void InitScene();
+    void FreeScene();
 
-  JSON_FILE_IO_DECL(SceneManager);
+    JSON_FILE_IO_DECL(SceneManager);
 };
-extern SceneManager sceneManager;
-} // namespace Game
+// extern SceneManager sceneManager;    // Substituido por Singleton
+} // namespace Engine
 
 #endif

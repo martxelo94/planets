@@ -22,8 +22,8 @@ void Text::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());
 
     Shader shaders[2];
-    shaders[0].Compile(_vertexShaderPath.c_str(), GL_VERTEX_SHADER);
-    shaders[1].Compile(_fragmentShaderPath.c_str(), GL_FRAGMENT_SHADER);
+    shaders[0].Compile(ResourcesPath(_vertexShaderPath).c_str(), GL_VERTEX_SHADER);
+    shaders[1].Compile(ResourcesPath(_fragmentShaderPath).c_str(), GL_FRAGMENT_SHADER);
     if (_shader.program.Compile(shaders, 2)) {
         _shader.colorLoc = _shader.program.GetUniformLocation(UNIFORM_COLOR);
         _shader.projectionLoc = _shader.program.GetUniformLocation("projection");
@@ -42,7 +42,7 @@ void Text::Init() {
     quadMesh.uvs.clear();
     _quad = MeshBuffer(quadMesh);
 
-    _font.Init();
+    _font.Init("fonts/Hack-Regular.ttf", 48);
 }
 
 void Text::Free() {

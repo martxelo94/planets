@@ -180,6 +180,9 @@ std::string ResourcesPath() {
 std::string ResourcesPath(const char *relativePath) {
     return ResourcesPath() + relativePath;
 }
+std::string ResourcesPath(const std::string &relativePath) {
+    return ResourcesPath() + relativePath;
+}
 std::string TestResourcesPath() {
     return
 #if DEVELOP_MODE
@@ -190,6 +193,9 @@ std::string TestResourcesPath() {
         + "/resources_test/";
 }
 std::string TestResourcesPath(const char *relativePath) {
+    return TestResourcesPath() + relativePath;
+}
+std::string TestResourcesPath(const std::string &relativePath) {
     return TestResourcesPath() + relativePath;
 }
 } // namespace Engine

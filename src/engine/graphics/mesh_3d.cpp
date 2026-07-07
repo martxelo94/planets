@@ -162,7 +162,35 @@ Mesh3D Mesh3D::Quad(const vec3 &center, float width, float height) {
     return Mesh3D{{positions, positions + 4}, {}, {}, {}, {}, {}, {}, {}, {indices, indices + 6}};
 }
 Mesh3D Mesh3D::Cube(const vec3 &center, const vec3 &size) {
-    return Mesh3D{};
+    const vec3 halfSize = size * 0.5f;
+    vec3 positions[8];
+    // top
+    positions[0] = center + vec3(halfSize.x, halfSize.y, halfSize.z);
+    positions[1] = center + vec3(halfSize.x, halfSize.y, -halfSize.z);
+    positions[2] = center + vec3(-halfSize.x, halfSize.y, halfSize.z);
+    positions[3] = center + vec3(-halfSize.x, halfSize.y, -halfSize.z);
+    // bot
+    positions[4] = center + vec3(halfSize.x, -halfSize.y, halfSize.z);
+    positions[5] = center + vec3(halfSize.x, -halfSize.y, -halfSize.z);
+    positions[6] = center + vec3(-halfSize.x, -halfSize.y, halfSize.z);
+    positions[7] = center + vec3(-halfSize.x, -halfSize.y, -halfSize.z);
+
+    TriangleIndexType indices[36]={
+        // top (+Y)
+        0, 3,2, 0, 1, 3,
+        // front (+Z)
+        4,2, 6, 4,0, 2,
+        // left (+X)
+        5, 0, 4, 5, 1, 0,
+        // bot (-Y)
+        6, 7, 5, 6, 5, 4,
+        // back (-Z)
+        7, 1, 5, 7, 3, 1,
+        // right (-X)
+        6, 3, 7, 6, 2, 3
+
+    };
+    return Mesh3D{{positions, positions + 8}, {}, {},{},{},{},{},{}, {indices, indices + 36}};
 }
 
 } // namespace Engine

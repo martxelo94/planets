@@ -12,8 +12,8 @@
 #define FT_SHIFT_VALUE 6
 
 namespace Engine {
-void TextFont::Init(const char *filePath, uint16_t fontSize) {
-    path = filePath;
+void TextFont::Init(const char *relativePath, uint16_t fontSize) {
+    path = relativePath;
     size = fontSize;
     Init();
 }
@@ -26,7 +26,7 @@ void TextFont::Init() {
         errorCount++;
     }
     FT_Face fontFace;
-    error = FT_New_Face(fontLibrary, path.c_str(), 0, &fontFace);
+    error = FT_New_Face(fontLibrary, ResourcesPath(path).c_str(), 0, &fontFace);
     if (error != FT_Err_Ok) {
         debug.error("[%s] FT_Error:  %s", __FUNCTION__, FT_Error_String(error));
         errorCount++;
@@ -113,7 +113,7 @@ const ivec2 &TextFont::GetPixelSizes() const {
 long TextFont::GetMaxGlyphHeight() const {
     return maxGlyphHeight;
 }
-int GetGlyphIndex(u_char character) {
+int TextFont::GetGlyphIndex(u_char character) {
     return character - ASCII_MIN_PRINTABLE_CHAR;
 }
 const TextFont::Glyph &TextFont::GetGlyph(u_char character) const {

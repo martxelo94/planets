@@ -27,7 +27,7 @@ private:
     std::string path;
 
 public:
-    void Init(const char *filePath, uint16_t fontSize);
+    void Init(const char *relativePath, uint16_t fontSize);
     void Init();
     void Free();
     void Bind(uint8_t bindLocation) const;

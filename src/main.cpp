@@ -4,6 +4,7 @@
 // GAME INCLUDES
 #include "game/generator/generator.hpp"
 #include "game/physics/physics.hpp"
+
 #if DEBUG_MODE
 #include <CppUTest/CommandLineTestRunner.h>
 #endif

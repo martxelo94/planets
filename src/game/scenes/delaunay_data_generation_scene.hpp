@@ -8,39 +8,39 @@
 namespace Game {
 
 class DelaunayDataGenerationScene : public Engine::Scene {
-  PointSphereSimulation pointSphereSimulation;
-  Camera3D camera;
-  CameraController cameraController = CameraController(camera);
-  int maxAcceptableTileNeighbors = 8;
-  int currentPoints = -1;
-  int minPoints;
-  int maxPoints;
-  int step = 1;
-  bool startOnPlay = false;
-  bool saveResults = true;
-  bool repeatSimulationForFailedPoints = true;
+    PointSphereSimulation pointSphereSimulation;
+    Camera3D camera;
+    CameraController cameraController = CameraController(camera);
+    int maxAcceptableTileNeighbors = 8;
+    int currentPoints = -1;
+    int minPoints;
+    int maxPoints;
+    int step = 1;
+    bool startOnPlay = false;
+    bool saveResults = true;
+    bool repeatSimulationForFailedPoints = true;
 
-  #pragma region Scene
+#pragma region Scene
 public:
-  void Init() override;
-  void Free() override;
-  void Update() override;
-  void Draw() override;
-  void DrawGui() override;
+    void Init() override;
+    void Free() override;
+    void Update() override;
+    void Draw() override;
+
 #pragma endregion
 
 #pragma region METHODS
 private:
-  void StartToSimulateAll();
-  void OnSimulateAllStop();
-  void StartToSimulateCurrent();
-  void OnSimulateCurrentStop();
-  bool GeneratePlanetPointData();
-  void RemakeAllTriangulations();
+    void StartToSimulateAll();
+    void OnSimulateAllStop();
+    void StartToSimulateCurrent();
+    void OnSimulateCurrentStop();
+    bool GeneratePlanetPointData();
+    void RemakeAllTriangulations();
 #pragma endregion
 public:
-  JSON_FILE_IO_DECL(DelaunayDataGenerationScene)
+    JSON_FILE_IO_DECL(DelaunayDataGenerationScene)
 };
-} // namespace TP
+} // namespace Game
 
 #endif
