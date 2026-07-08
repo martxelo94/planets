@@ -62,7 +62,8 @@ void Text::Init() {
     glVertexAttribDivisor(3, 1);
     glVertexAttribDivisor(4, 1);
 
-    _font.Init("fonts/Hack-Regular.ttf", 48);
+    // _font.Init("fonts/Hack-Regular.ttf", 48);
+    _font.Init();
 }
 
 void Text::Free() {
@@ -91,11 +92,12 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
     mat4 transforms[TEXT_RENDER_BUFFER_SIZE];
     vec2 p = pos;
     int workingIndex = 0;
-    const ivec2 fontPixelSize = _font.GetPixelSizes();
+    const float fontPixelSize = _font.GetPixelSize();
+    const float lineHeight = _font.GetMaxGlyphHeight() * fontSize;
     for (std::string::const_iterator it = str.cbegin() + strStart; it != str.cbegin() + strEnd; ++it) {
         const uint8_t c = *it;
         if (c == '\n') {
-            p.y -= _font.GetMaxGlyphHeight() * fontSize;
+            p.y -= lineHeight;
             p.x = pos.x;
             continue;
         }
@@ -106,13 +108,14 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
 
         const TextFont::Glyph &glyph = _font.GetGlyph(c);
         const vec3 position = {p.x + glyph.offset.x * fontSize,
-                               p.y - (fontPixelSize.y - glyph.offset.y) * fontSize, 0.0f};
+                               p.y + (glyph.offset.y - fontPixelSize ) * fontSize - lineHeight,
+                               0.0f};
         p.x += glyph.advance * fontSize;
         if (c == ' ') {
             continue;
         }
         // const vec3 scale = vec3{vec2{glyph.size} * fontSize, 0.0f};
-        const vec3 scale = vec3{vec2{_font.GetPixelSizes()} * fontSize, 0.0f};
+        const vec3 scale = vec3{vec2{_font.GetPixelSize()} * fontSize, 0.0f};
         transforms[workingIndex] = glm::translate(position) * glm::scale(scale);
 
         _glyphIndexBuffer[workingIndex] = TextFont::GetGlyphIndex(c);
@@ -132,8 +135,9 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
     return p;
 }
 void Text::DrawFPS(float fontSize) {
-    const std::string fps = std::to_string(time.frameRate);
-    const Color32 color = time.frameRate > time.targetFrameRate ? Color32::green : Color32::red;
+    const std::string fps = std::to_string((int)time.frameRate);
+    const float t = time.frameRate / time.targetFrameRate;
+    const Color32 color = glm::mix((glm::vec<4, uint8_t>)Color32::red, (glm::vec<4, uint8_t>)Color32::green, t);
     DrawSegment(fps, 0, fps.length(), {0, window.GetHeight()}, fontSize, color);
 }
 bool Text::ToFile(const char *path) const {

@@ -27,7 +27,7 @@ public:
   void StartFrame();
   void EndFrame();
 
-  void SetTargetFrameRate(uint32_t frameRate);
+  void SetTargetFrameRate(uint32_t value);
 
   // gettors
   const float &deltaTime = _deltaTime; // delta time in seconds

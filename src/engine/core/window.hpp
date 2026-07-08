@@ -50,6 +50,7 @@ public:
     inline GLFWwindow *GetHandle() const { return _window; }
     inline bool IsFocus() const { return _isFocus; }
     Math::Ray3D RayCast(const vec2 &screenPosition) const;
+    void SetVSync(bool value) const;
 
     friend void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize);
     friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);

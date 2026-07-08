@@ -3,6 +3,7 @@
 #include "engine/graphics/text.hpp"
 #include "engine/graphics/color.hpp"
 #include "engine/core/window.hpp"
+#include "engine/core/time.hpp"
 
 using namespace Engine;
 
@@ -13,6 +14,9 @@ ADD_SCENE(TextRenderDemo)
 void TextRenderDemo::Init() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
+
+    Engine::time.isControlledFrameRate = true;
+    window.SetVSync(false);
 }
 
 void TextRenderDemo::Free() {

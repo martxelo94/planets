@@ -45,9 +45,9 @@ void Time::EndFrame()
 	_time += _frameTime * timeScale;
 	_deltaTime = (float)_frameTime * timeScale;
 }
-void Time::SetTargetFrameRate(uint32_t frameRate){
-    _targetFrameRate = frameRate;
-    _targetFrameTime = 1.0f / _targetFrameRate;
+void Time::SetTargetFrameRate(uint32_t value){
+    _targetFrameRate = value;
+    _targetFrameTime = 1.0 / _targetFrameRate;
 }
 
 }

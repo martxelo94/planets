@@ -12,7 +12,7 @@
 namespace Engine {
 
 Window window;
-void FrameBufferSizeCallback(GLFWwindow* handle, int xSize, int ySize){
+void FrameBufferSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     glViewport(0, 0, xSize, ySize);
 }
 void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
@@ -46,7 +46,8 @@ void Window::Init() {
     glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
 
     _window = glfwCreateWindow(_size.x, _size.y, _name.c_str(), NULL, NULL);
-    if(_window == NULL) return;
+    if (_window == NULL)
+        return;
     glfwGetWindowPos(_window, &_position.x, &_position.y);
 
     glfwMakeContextCurrent(_window);
@@ -129,7 +130,7 @@ mat3 Window::NdcToWindow() const {
     return mat3((float)_size.x / 2.f, 0, 0, 0, (float)_size.y / 2.f, 0,
                 (float)_size.x / 2.f, (float)_size.y / 2.f, 1);
 }
-mat4 Window::Projection() const{
+mat4 Window::Projection() const {
     // return glm::ortho(0.0f, (float)_size.x, 0.0f, (float)_size.y);
     return glm::ortho(0.0f, (float)_size.x, 0.0f, (float)_size.y, 0.0f, 1000.0f);
 }
@@ -141,7 +142,9 @@ Math::Ray3D Window::RayCast(const vec2 &screenPosition) const {
     position.z = -1.f;
     return Math::Ray3D{position, vec3{0, 0, 1}};
 }
-
+void Window::SetVSync(bool value) const {
+    glfwSwapInterval(value);
+}
 Json::Value Window::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_size)] = JsonUtility::ToJson(_size);

@@ -1,13 +1,8 @@
 {
 	"_font" : 
 	{
-		"path" : "fonts/Hack-Regular.ttf",
-		"pixelSizes" : 
-		[
-			128,
-			128
-		],
-		"size" : 48.0
+		"_path" : "fonts/Hack-Regular.ttf",
+		"_pixelSize" : 128
 	},
 	"_fragmentShaderPath" : "shaders/glsl330/text.fs",
 	"_vertexShaderPath" : "shaders/glsl330/text.vs"

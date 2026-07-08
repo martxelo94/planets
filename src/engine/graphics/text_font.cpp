@@ -12,14 +12,13 @@
 #define FT_SHIFT_VALUE 6
 
 namespace Engine {
-void TextFont::Init(const char *relativePath, uint16_t fontSize) {
-    path = relativePath;
-    size = fontSize;
+void TextFont::Init(const char *relativePath, uint16_t pixelSize) {
+    _path = relativePath;
+    _pixelSize = pixelSize;
     Init();
 }
 void TextFont::Init() {
-    assert(pixelSizes.x > 0);
-    assert(pixelSizes.y > 0);
+    assert(_pixelSize > 0);
 
     int errorCount = 0;
     FT_Library fontLibrary;
@@ -29,23 +28,23 @@ void TextFont::Init() {
         errorCount++;
     }
     FT_Face fontFace;
-    error = FT_New_Face(fontLibrary, ResourcesPath(path).c_str(), 0, &fontFace);
+    error = FT_New_Face(fontLibrary, ResourcesPath(_path).c_str(), 0, &fontFace);
     if (error != FT_Err_Ok) {
         debug.error("[%s] FT_Error:  %s", __FUNCTION__, FT_Error_String(error));
         errorCount++;
     }
-    error = FT_Set_Pixel_Sizes(fontFace, pixelSizes.x, pixelSizes.y);
+    error = FT_Set_Pixel_Sizes(fontFace, _pixelSize, _pixelSize);
     if (error != FT_Err_Ok) {
         debug.error("[%s] FT_Error:  %s", __FUNCTION__, FT_Error_String(error));
         errorCount++;
     }
-    maxGlyphHeight = std::numeric_limits<long>::min();
+    _maxGlyphHeight = std::numeric_limits<long>::min();
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
     glGenTextures(1, &_texture);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D_ARRAY, _texture);
-    glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_R8, pixelSizes.x, pixelSizes.y, ASCII_PRINTABLE_CHAR_COUNT, 0, GL_RED, GL_UNSIGNED_BYTE, 0);
+    glTexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_R8, _pixelSize, _pixelSize, ASCII_PRINTABLE_CHAR_COUNT, 0, GL_RED, GL_UNSIGNED_BYTE, 0);
 
     for (FT_ULong glyphIdx = ASCII_MIN_PRINTABLE_CHAR; glyphIdx < ASCII_MAX_PRINTABLE_CHAR; ++glyphIdx) {
         error = FT_Load_Char(fontFace, glyphIdx, FT_LOAD_RENDER);
@@ -57,9 +56,9 @@ void TextFont::Init() {
         const FT_GlyphSlot &ftGlyph = fontFace->glyph;
         const FT_Bitmap &bitmap = ftGlyph->bitmap;
 
-        maxGlyphHeight = glm::max((fontFace->size->metrics.ascender - fontFace->size->metrics.descender) >> FT_SHIFT_VALUE, maxGlyphHeight);
+        _maxGlyphHeight = glm::max((fontFace->size->metrics.ascender - fontFace->size->metrics.descender) >> FT_SHIFT_VALUE, _maxGlyphHeight);
 
-        Glyph &glyph = glyphs[glyphIdx - ASCII_MIN_PRINTABLE_CHAR];
+        Glyph &glyph = _glyphs[glyphIdx - ASCII_MIN_PRINTABLE_CHAR];
         glyph.advance = (int)(ftGlyph->advance.x >> FT_SHIFT_VALUE);
         glyph.offset = {ftGlyph->bitmap_left, ftGlyph->bitmap_top};
 
@@ -103,30 +102,28 @@ void TextFont::Bind(uint8_t bindLocation) const {
     glActiveTexture(GL_TEXTURE0 + bindLocation);
     glBindTexture(GL_TEXTURE_2D_ARRAY, _texture);
 }
-const ivec2 &TextFont::GetPixelSizes() const {
-    return pixelSizes;
+float TextFont::GetPixelSize() const {
+    return _pixelSize;
 }
 long TextFont::GetMaxGlyphHeight() const {
-    return maxGlyphHeight;
+    return _maxGlyphHeight;
 }
 int TextFont::GetGlyphIndex(u_char character) {
     return character - ASCII_MIN_PRINTABLE_CHAR;
 }
 const TextFont::Glyph &TextFont::GetGlyph(u_char character) const {
-    return glyphs[TextFont::GetGlyphIndex(character)];
+    return _glyphs[TextFont::GetGlyphIndex(character)];
 }
 
 Json::Value TextFont::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
-    jsonObject[VAR_NAME(pixelSizes)] = JsonUtility::ToJson(pixelSizes);
-    jsonObject[VAR_NAME(size)] = JsonUtility::ToJson(size);
-    jsonObject[VAR_NAME(path)] = JsonUtility::ToJson(path);
+    jsonObject[VAR_NAME(_pixelSize)] = JsonUtility::ToJson(_pixelSize);
+    jsonObject[VAR_NAME(_path)] = JsonUtility::ToJson(_path);
     return jsonObject;
 }
 void TextFont::FromJson(const Json::Value &jsonObject) {
-    JsonUtility::FromJson(jsonObject[VAR_NAME(pixelSizes)], pixelSizes);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(size)], size);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(path)], path);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_pixelSize)], _pixelSize);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_path)], _path);
 }
 
 } // namespace Engine

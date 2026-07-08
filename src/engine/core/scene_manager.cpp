@@ -48,6 +48,9 @@ void SceneManager::SetCurrentScene(const std::string &sceneName) {
 }
 bool SceneManager::AddSceneCreator(const std::string &key, CreateSceneFn fn) {
     const auto result = sceneCreatorMap.insert({key, fn});
+    if(!result.second){
+        printf("Scene with name '%s' could not be added to SceneManager", key.c_str());
+    }
     return result.second;
 }
 void SceneManager::InitScene() {

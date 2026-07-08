@@ -5,9 +5,9 @@
 #include <string>
 #include <map>
 
-#define ADD_SCENE(TYPE)                                 \
+#define ADD_SCENE(TYPE)                                         \
     Engine::Scene *Create##TYPE##Scene() { return new TYPE(); } \
-    const static bool isAddedToSceneManager = Engine::SceneManager::Instance().AddSceneCreator(#TYPE, Create##TYPE##Scene);
+    static bool isAddedToSceneManager = Engine::SceneManager::Instance().AddSceneCreator(#TYPE, Create##TYPE##Scene);
 
 // admito que esto es un poco chapuza, pero no quiero llamar a Instance todo el rato...
 // si en el futuro refactorizo todo por Singleton Pattern lo quitaré
