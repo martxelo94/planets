@@ -6,13 +6,13 @@
 	"_name" : "WINDOW NAME",
 	"_position" : 
 	[
-		858,
-		305
+		818,
+		174
 	],
-	"_saveChangesToFile" : true,
+	"_saveChangesToFile" : false,
 	"_size" : 
 	[
-		800,
-		450
+		1144,
+		692
 	]
 }

@@ -2,8 +2,8 @@
 
 layout (location = 0) in vec2 _position;
 
-out vec4 fragPosition;
+uniform mat4 transform;
 
 void main(){
-    fragPosition = vec4(_position, 0.0, 1.0);
+    gl_Position = transform * vec4(_position.xy, 0.0, 1.0);
 }

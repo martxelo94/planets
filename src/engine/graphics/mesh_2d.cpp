@@ -2,8 +2,8 @@
 #include "engine/defines.hpp"
 #include "engine/graphics/types.hpp"
 
-namespace Engine{
-    bool Mesh2D::Validate() const {
+namespace Engine {
+bool Mesh2D::Validate() const {
     const size_t vertexCount = positions.size();
     if (vertexCount == 0)
         return false;
@@ -58,23 +58,23 @@ Mesh2D Mesh2D::Circle(const vec2 &center, float radius, uint16_t slices) {
     std::vector<vec2> positions;
     positions.reserve(vertexCount);
     vec2 point;
-        for (uint16_t x = 0; x < slices; ++x) {
-            // calculate xz
-            point.x = radius * cos(currSliceRadians);
-            point.y = radius * sin(currSliceRadians);
-            // create the vertex position
-            // add vertex position
-            positions.push_back(center + point);
-            currSliceRadians += sliceStepRadians;
-        }
+    for (uint16_t x = 0; x < slices; ++x) {
+        // calculate xz
+        point.x = radius * cos(currSliceRadians);
+        point.y = radius * sin(currSliceRadians);
+        // create the vertex position
+        // add vertex position
+        positions.push_back(center + point);
+        currSliceRadians += sliceStepRadians;
+    }
     // triangulating
     const TriangleIndexType triangleCount = (vertexCount - 2) * 3;
     std::vector<TriangleIndexType> indices;
     indices.reserve(triangleCount);
-    for(uint16_t i = 1; i < slices - 1; ++i){
-indices.push_back(0);
-indices.push_back(i);
-indices.push_back(i + 1);
+    for (uint16_t i = 1; i < slices - 1; ++i) {
+        indices.push_back(0);
+        indices.push_back(i);
+        indices.push_back(i + 1);
     }
 #if DEBUG_MODE
     // check indices are good
@@ -94,4 +94,4 @@ Mesh2D Mesh2D::Quad(const vec2 &center, float width, float height) {
     TriangleIndexType indices[6] = {3, 2, 0, 0, 2, 1};
     return Mesh2D{{positions, positions + 4}, {}, {}, {}, {}, {indices, indices + 6}};
 }
-}
+} // namespace Engine

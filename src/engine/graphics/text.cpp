@@ -1,4 +1,6 @@
+#include <string>
 #include <vector>
+#include <glad/gl.h>
 
 #include "text.hpp"
 #include "color.hpp"
@@ -8,8 +10,10 @@
 #include "types.hpp"
 #include "mesh_2d.hpp"
 #include "utility.hpp"
+#include "engine/core/window.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
+#include "engine/core/time.hpp"
 
 #define JSON_PATH "json/singleton/text.json"
 
@@ -26,8 +30,8 @@ void Text::Init() {
     shaders[1].Compile(ResourcesPath(_fragmentShaderPath).c_str(), GL_FRAGMENT_SHADER);
     if (_shader.program.Compile(shaders, 2)) {
         _shader.colorLoc = _shader.program.GetUniformLocation(UNIFORM_COLOR);
-        _shader.projectionLoc = _shader.program.GetUniformLocation("projection");
-        _shader.transformsLoc = _shader.program.GetUniformLocation("transforms");
+        _shader.projectionLoc = _shader.program.GetUniformLocation(UNIFORM_PROJECTION);
+        // _shader.transformsLoc = _shader.program.GetUniformLocation("transforms");
         _shader.glyphIndicesLoc = _shader.program.GetUniformLocation("glyphIndices");
     }
     shaders[0].Free();
@@ -37,15 +41,32 @@ void Text::Init() {
     Mesh2D quadMesh = Mesh2D::Quad({0.5f, 0.5f}, 1.0f, 1.0f);
     quadMesh.boneIndices.clear();
     quadMesh.boneWeights.clear();
-    quadMesh.indices.clear();
     quadMesh.colors.clear();
     quadMesh.uvs.clear();
     _quad = MeshBuffer(quadMesh);
+    glGenBuffers(1, &_matrixArrayBuffer);
+    glBindBuffer(GL_ARRAY_BUFFER, _matrixArrayBuffer);
+    glBufferData(GL_ARRAY_BUFFER, TEXT_RENDER_BUFFER_SIZE * sizeof(mat4), NULL, GL_DYNAMIC_DRAW);
+    _quad.Bind();
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(vec4), (void *)0);
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(vec4), (void *)(1 * sizeof(vec4)));
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(vec4), (void *)(2 * sizeof(vec4)));
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, 4 * sizeof(vec4), (void *)(3 * sizeof(vec4)));
+
+    glVertexAttribDivisor(1, 1);
+    glVertexAttribDivisor(2, 1);
+    glVertexAttribDivisor(3, 1);
+    glVertexAttribDivisor(4, 1);
 
     _font.Init("fonts/Hack-Regular.ttf", 48);
 }
 
 void Text::Free() {
+    glDeleteBuffers(1, &_matrixArrayBuffer);
     _font.Free();
     _shader.program.Free();
     _quad.Free();
@@ -55,31 +76,43 @@ void Text::Free() {
 
 // TUTORIAL: https://www.youtube.com/watch?v=S0PyZKX4lyI
 void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) {
-    if (str.empty())
-        return;
+    int segments = str.length() / TEXT_RENDER_BUFFER_SIZE;
+    int hondarra = str.length() % TEXT_RENDER_BUFFER_SIZE;
+    int start = 0;
 
+    vec2 p = pos;
+    for (int i = 0; i < segments; ++i) {
+        p = DrawSegment(str, start, start + TEXT_RENDER_BUFFER_SIZE, p, fontSize, color);
+        start += TEXT_RENDER_BUFFER_SIZE;
+    }
+    DrawSegment(str, start, start + hondarra, p, fontSize, color);
+}
+vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const vec2 &pos, float fontSize, Color32 color) {
     mat4 transforms[TEXT_RENDER_BUFFER_SIZE];
     vec2 p = pos;
     int workingIndex = 0;
-    for (std::string::const_iterator it = str.cbegin(); it != str.cend(); ++it) {
+    const ivec2 fontPixelSize = _font.GetPixelSizes();
+    for (std::string::const_iterator it = str.cbegin() + strStart; it != str.cbegin() + strEnd; ++it) {
         const uint8_t c = *it;
+        if (c == '\n') {
+            p.y -= _font.GetMaxGlyphHeight() * fontSize;
+            p.x = pos.x;
+            continue;
+        }
         if (c < ASCII_MIN_PRINTABLE_CHAR)
             continue;
         if (c > ASCII_MAX_PRINTABLE_CHAR)
             continue;
-        if (c == '\n') {
-            p.y += _font.GetMaxGlyphHeight() * fontSize;
-            p.x = pos.x;
-            continue;
-        }
+
         const TextFont::Glyph &glyph = _font.GetGlyph(c);
         const vec3 position = {p.x + glyph.offset.x * fontSize,
-                               p.y - (glyph.size.y - glyph.offset.y) * fontSize, 0.0f};
-        p.x += glyph.advance.x * fontSize;
+                               p.y - (fontPixelSize.y - glyph.offset.y) * fontSize, 0.0f};
+        p.x += glyph.advance * fontSize;
         if (c == ' ') {
             continue;
         }
-        const vec3 scale = vec3{vec2{glyph.size} * fontSize, 1.0f};
+        // const vec3 scale = vec3{vec2{glyph.size} * fontSize, 0.0f};
+        const vec3 scale = vec3{vec2{_font.GetPixelSizes()} * fontSize, 0.0f};
         transforms[workingIndex] = glm::translate(position) * glm::scale(scale);
 
         _glyphIndexBuffer[workingIndex] = TextFont::GetGlyphIndex(c);
@@ -89,15 +122,20 @@ void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32
     _font.Bind(0);
     _quad.Bind();
     color.SetUniformRGBA(_shader.colorLoc);
-    SetUniform(_shader.transformsLoc, transforms, workingIndex);
-    SetUniform(_shader.glyphIndicesLoc, (const int*)_glyphIndexBuffer, workingIndex);
-    _quad.DrawArraysInstanced(workingIndex);
+    // SetUniform(_shader.transformsLoc, transforms, workingIndex);
+    mat4 projection = window.Projection();
+    SetUniform(_shader.projectionLoc, projection);
+    SetUniform(_shader.glyphIndicesLoc, (const int *)_glyphIndexBuffer, workingIndex);
+    glBindBuffer(GL_ARRAY_BUFFER, _matrixArrayBuffer);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, workingIndex * sizeof(mat4), transforms);
+    _quad.DrawInstanced(workingIndex);
+    return p;
 }
-void Text::DrawNaive(const std::string &str, const vec2 &pos, float fontSize, Color32 color) {
+void Text::DrawFPS(float fontSize) {
+    const std::string fps = std::to_string(time.frameRate);
+    const Color32 color = time.frameRate > time.targetFrameRate ? Color32::green : Color32::red;
+    DrawSegment(fps, 0, fps.length(), {0, window.GetHeight()}, fontSize, color);
 }
-void Text::DrawInstanced(const std::string &str, const vec2 &pos, float fontSize, Color32 color) {
-}
-
 bool Text::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_font)] = JsonUtility::ToJson(_font);

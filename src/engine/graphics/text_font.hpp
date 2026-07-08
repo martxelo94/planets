@@ -13,8 +13,8 @@
 namespace Engine {
 struct TextFont {
     struct Glyph {
-        vec2 offset, advance;
-        ivec2 size;
+        vec2 offset;
+        float advance;
     };
 private:
     // generated data
@@ -22,7 +22,7 @@ private:
     long maxGlyphHeight = 0;
     unsigned int _texture = 0;
     // setteable
-    ivec2 pixelSizes;
+    ivec2 pixelSizes = {128,128};
     float size = 0;
     std::string path;
 

@@ -13,9 +13,11 @@ using TriangleIndexType = uint16_t;
 using TriangleIndexType = uint8_t;
 #endif
 
-
-#define UNIFORM_MVP "mvp"
-#define UNIFORM_MV "mv"
+#define UNIFORM_TRANSFORM "transform"     // generic transform matrix
+#define UNIFORM_MVP "mvp"   // projection * view * model
+#define UNIFORM_MV "mv"     // view * model
+#define UNIFORM_MP "mp"     // projection * model
+#define UNIFORM_PROJECTION "proj"   // projection matrix
 #define UNIFORM_AMBIENT_COLOR "ambientColor"
 #define UNIFORM_COLOR "color"
 

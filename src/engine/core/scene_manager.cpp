@@ -1,3 +1,4 @@
+
 #include <stdexcept>
 
 #include "scene_manager.hpp"
@@ -64,7 +65,6 @@ void SceneManager::FreeScene() {
     currentScene->Free();
     delete currentScene;
     currentScene = nullptr;
-    currentSceneName.clear();
 }
 
 bool SceneManager::ToFile(const char *path) const {

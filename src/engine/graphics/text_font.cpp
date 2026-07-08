@@ -18,6 +18,9 @@ void TextFont::Init(const char *relativePath, uint16_t fontSize) {
     Init();
 }
 void TextFont::Init() {
+    assert(pixelSizes.x > 0);
+    assert(pixelSizes.y > 0);
+
     int errorCount = 0;
     FT_Library fontLibrary;
     FT_Error error = FT_Init_FreeType(&fontLibrary);
@@ -31,19 +34,12 @@ void TextFont::Init() {
         debug.error("[%s] FT_Error:  %s", __FUNCTION__, FT_Error_String(error));
         errorCount++;
     }
-    error = FT_Set_Pixel_Sizes(fontFace, 0, size);
-    if (error != FT_Err_Ok) {
-        debug.error("[%s] FT_Error:  %s", __FUNCTION__, FT_Error_String(error));
-        errorCount++;
-    }
-
-    maxGlyphHeight = std::numeric_limits<long>::min();
-
     error = FT_Set_Pixel_Sizes(fontFace, pixelSizes.x, pixelSizes.y);
     if (error != FT_Err_Ok) {
         debug.error("[%s] FT_Error:  %s", __FUNCTION__, FT_Error_String(error));
         errorCount++;
     }
+    maxGlyphHeight = std::numeric_limits<long>::min();
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
     glGenTextures(1, &_texture);
@@ -64,15 +60,13 @@ void TextFont::Init() {
         maxGlyphHeight = glm::max((fontFace->size->metrics.ascender - fontFace->size->metrics.descender) >> FT_SHIFT_VALUE, maxGlyphHeight);
 
         Glyph &glyph = glyphs[glyphIdx - ASCII_MIN_PRINTABLE_CHAR];
-        glyph.size = {bitmap.width, bitmap.rows};
-        // glyph.textureCoords = {col, row};
-        glyph.advance = {(int)(ftGlyph->advance.x >> FT_SHIFT_VALUE), (int)(ftGlyph->advance.y >> FT_SHIFT_VALUE)};
+        glyph.advance = (int)(ftGlyph->advance.x >> FT_SHIFT_VALUE);
         glyph.offset = {ftGlyph->bitmap_left, ftGlyph->bitmap_top};
 
         int textureIndex = glyphIdx - ASCII_MIN_PRINTABLE_CHAR;
         glTexSubImage3D(GL_TEXTURE_2D_ARRAY,
                         0, 0, 0, textureIndex,
-                        glyph.size.x, glyph.size.y, 1,
+                        bitmap.width, bitmap.rows, 1,
                         GL_RED, GL_UNSIGNED_BYTE,
                         bitmap.buffer);
 
@@ -93,6 +87,8 @@ void TextFont::Init() {
         errorCount++;
     }
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
+
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 
 void TextFont::Free() {
@@ -122,11 +118,13 @@ const TextFont::Glyph &TextFont::GetGlyph(u_char character) const {
 
 Json::Value TextFont::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(pixelSizes)] = JsonUtility::ToJson(pixelSizes);
     jsonObject[VAR_NAME(size)] = JsonUtility::ToJson(size);
     jsonObject[VAR_NAME(path)] = JsonUtility::ToJson(path);
     return jsonObject;
 }
 void TextFont::FromJson(const Json::Value &jsonObject) {
+    JsonUtility::FromJson(jsonObject[VAR_NAME(pixelSizes)], pixelSizes);
     JsonUtility::FromJson(jsonObject[VAR_NAME(size)], size);
     JsonUtility::FromJson(jsonObject[VAR_NAME(path)], path);
 }

@@ -10,10 +10,10 @@ void SetUniform(int location, const int *i, int count) {
     glUniform1iv(location, count, i);
 }
 void SetUniform(int location, const mat4 &m) {
-    glUniformMatrix4fv(location, 1, false, &(m[0][0]));
+    glUniformMatrix4fv(location, 1, false, (const float*)(&m));
 }
 void SetUniform(int location, const mat4 *m, int count) {
-    glUniformMatrix4fv(location, count, false, &((*m)[0][0]));
+    glUniformMatrix4fv(location, count, false, (const float*)m);
 }
 
 } // namespace Engine

@@ -14,5 +14,7 @@ uniform vec4 color;
 void main(){
     int glyphIndex = glyphIndices[fs_in.index];
     vec4 sampled = vec4(1.0, 1.0, 1.0, texture(textures, vec3(fs_in.textureCoords.xy, glyphIndex)).r);
+    // if(sampled.a == 0)
+    //     sampled = vec4(1, 0, 0, 1);
     FragColor = color * sampled;
 }

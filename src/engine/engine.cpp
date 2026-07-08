@@ -24,6 +24,9 @@ void FreeImGui();
 void glfwErrorCallback(int code, const char *description) {
     debug.error("[ERROR:%i] %s", code, description);
 }
+void glad_errorCallback(void *ret, const char *name, GLADapiproc apiproc, int len_args, ...){
+
+}
 } // namespace
 
 void Init() {
@@ -50,9 +53,20 @@ void Init() {
     {
         // GLAD SYSTEM
         int errorCode = gladLoadGL(glfwGetProcAddress);
-        debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
-        errorCode = gladLoaderLoadGL();
-        debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+        if (!errorCode) {
+            debug.fatal("gladLoadGLLoader failed with code '%i'", errorCode);
+        }
+        // errorCode = gladLoaderLoadGL();
+        // if (!errorCode) {
+        //     debug.fatal("gladLoadGL failed with code '%i'", errorCode);
+        // }
+        // glfwSwapInterval(1);
+
+        // openGL alpha blending
+        // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
+        // glEnable(GL_DEPTH_TEST);
+        // glEnable(GL_CULL_FACE);
     }
     {
         // Application info
@@ -76,25 +90,6 @@ void Init() {
     text.Init();
     // Scenes
     sceneManager.Init();
-
-    {
-        // GLAD SYSTEM
-        int errorCode = gladLoadGL(glfwGetProcAddress);
-        if (!errorCode) {
-            debug.fatal("gladLoadGLLoader failed with code '%i'", errorCode);
-        }
-        errorCode = gladLoaderLoadGL();
-        if (!errorCode) {
-            debug.fatal("gladLoadGL failed with code '%i'", errorCode);
-        }
-        glfwSwapInterval(1);
-
-        // openGL alpha blending
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
-        glEnable(GL_DEPTH_TEST);
-        glEnable(GL_CULL_FACE);
-    }
 }
 
 void Loop() {
@@ -105,14 +100,14 @@ void Loop() {
         // Input
         keyboard.Update();
         mouse.Update();
-        glfwPollEvents();
         // Logic
         sceneManager.Update();
         // Draw
         //----------------------------------------------------------------------------------
         sceneManager.Draw();
-
+        
         window.SwapBuffers();
+        glfwPollEvents();
         //----------------------------------------------------------------------------------
         time.EndFrame();
     }

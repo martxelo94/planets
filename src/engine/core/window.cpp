@@ -3,18 +3,23 @@
 #include "engine/defines.hpp"
 #include "engine/math/ray_3d.hpp"
 
+#include <GLFW/glfw3.h>
 #include <fstream>
+#include <glm/ext/matrix_clip_space.hpp>
 
 #define JSON_PATH "json/singleton/window.json"
 
 namespace Engine {
 
 Window window;
-
+void FrameBufferSizeCallback(GLFWwindow* handle, int xSize, int ySize){
+    glViewport(0, 0, xSize, ySize);
+}
 void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     window._size = {xSize, ySize};
     window._aspectRatio = float(xSize) / ySize;
-    glViewport(0, 0, xSize, ySize);
+
+    // debug.info("Window Size={%i,%i}",xSize,ySize);
 }
 void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset) {
     window._position = {xoffset, yoffset};
@@ -35,7 +40,7 @@ void Window::Init() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, OPEN_GL_CONTEXT_VERSION_MAJOR);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, OPEN_GL_CONTEXT_VERSION_MINOR);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
+    // glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
     glfwWindowHint(GLFW_RESIZABLE, _isResizable);
     glfwWindowHint(GLFW_DECORATED, _isDecorated);
     glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
@@ -44,11 +49,12 @@ void Window::Init() {
     if(_window == NULL) return;
     glfwGetWindowPos(_window, &_position.x, &_position.y);
 
+    glfwMakeContextCurrent(_window);
+
     glfwSetWindowSizeCallback(_window, WindowSizeCallback);
     glfwSetWindowPosCallback(_window, WindowPosCallback);
     glfwSetWindowFocusCallback(_window, WindowFocusCallback);
-
-    glfwMakeContextCurrent(_window);
+    glfwSetFramebufferSizeCallback(_window, FrameBufferSizeCallback);
 
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
@@ -123,7 +129,10 @@ mat3 Window::NdcToWindow() const {
     return mat3((float)_size.x / 2.f, 0, 0, 0, (float)_size.y / 2.f, 0,
                 (float)_size.x / 2.f, (float)_size.y / 2.f, 1);
 }
-
+mat4 Window::Projection() const{
+    // return glm::ortho(0.0f, (float)_size.x, 0.0f, (float)_size.y);
+    return glm::ortho(0.0f, (float)_size.x, 0.0f, (float)_size.y, 0.0f, 1000.0f);
+}
 bool Window::ShouldClose() const { return glfwWindowShouldClose(_window); }
 
 Math::Ray3D Window::RayCast(const vec2 &screenPosition) const {

@@ -6,7 +6,7 @@
 #include <map>
 
 #define ADD_SCENE(TYPE)                                 \
-    Scene *Create##TYPE##Scene() { return new TYPE(); } \
+    Engine::Scene *Create##TYPE##Scene() { return new TYPE(); } \
     const static bool isAddedToSceneManager = Engine::SceneManager::Instance().AddSceneCreator(#TYPE, Create##TYPE##Scene);
 
 // admito que esto es un poco chapuza, pero no quiero llamar a Instance todo el rato...

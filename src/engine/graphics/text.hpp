@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <string>
 
-#define TEXT_RENDER_BUFFER_SIZE    512
+#define TEXT_RENDER_BUFFER_SIZE 512
 
 namespace Engine {
 struct Color32;
@@ -21,11 +21,12 @@ class Text {
         ShaderProgram program;
         int colorLoc;
         int projectionLoc;
-        int transformsLoc;
+        // int transformsLoc;
         int glyphIndicesLoc;
     } _shader;
     uint32_t _glyphIndexBuffer[TEXT_RENDER_BUFFER_SIZE];
     MeshBuffer _quad;
+    unsigned int _matrixArrayBuffer;
     // int _charactersLoc[TEXT_RENDER_BUFFER_SIZE];
 
     std::string _vertexShaderPath, _fragmentShaderPath;
@@ -35,9 +36,11 @@ public:
     void Free();
     void Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color);
 
+    // Utility functions
+    void DrawFPS(float fontSize);
+
 private:
-    void DrawNaive(const std::string &str, const vec2 &pos, float fontSize, Color32 color);
-    void DrawInstanced(const std::string &str, const vec2 &pos, float fontSize, Color32 color);
+    vec2 DrawSegment(const std::string &str, int strStart, int strEnd, const vec2 &pos, float fontSize, Color32 color);
 
 public:
     JSON_FILE_IO_DECL(Text)

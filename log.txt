@@ -1,12 +1,3 @@
 ------------------------------------------------------
-[Working directory] /home/martxelo/Proyectos/planets
-[Application directory] /home/martxelo/Proyectos/planets/build/Debug/planetas
-[CheckGlProgramLinkErrors] Program link error: 
-Vertex info
------------
-Internal error: assembly compile error for vertex shader at offset 672:
--- error message --
-line 19, column 9:  error: invalid parameter array size
-line 26, column 43:  error: offset 
-[CheckGlProgramValidateErrors] Program validate error: 
-
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas

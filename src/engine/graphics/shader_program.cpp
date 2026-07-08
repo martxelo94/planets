@@ -56,6 +56,11 @@ bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
 
     if (!result)
         glDeleteProgram(_id);
+    // int maxUniformComponents;
+    // glGetIntegerv(GL_MAX_VERTEX_UNIFORM_COMPONENTS, &maxUniformComponents);
+    // debug.info("SHADER GL_MAX_VERTEX_UNIFORM_COMPONENTS = %i", maxUniformComponents);
+    // debug.info("SHADER max uniform mat4 array = %i", maxUniformComponents / 16);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
     return result;
 }
 

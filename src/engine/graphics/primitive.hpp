@@ -22,15 +22,19 @@ public:
                 COUNT };
 
 private:
-    MeshBuffer _quad;
+    MeshBuffer _quad3D;
+    MeshBuffer _quad2D;
     MeshBuffer _cube;
     MeshBuffer _sphere;
+    MeshBuffer _circle;
 
     mat4 _vp; // view projection matrix
-    ShaderProgram _sh2D;
-    ShaderProgram _sh3D;
-    int _shader2DLocs[1];
-    int _shader3DLocs[2];
+
+    struct {
+        ShaderProgram program;
+        int transformLoc;
+        int colorLoc;
+    } _shader2D, _shader3D;
 
 public:
     void Init();
