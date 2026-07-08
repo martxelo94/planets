@@ -13,7 +13,7 @@ namespace Demo {
 
 using namespace Engine;
 
-ADD_SCENE(PrimitiveRenderDemo)
+SCENE_CREATOR(PrimitiveRenderDemo);
 
 void PrimitiveRenderDemo::Init() {
     // glDisable(GL_CULL_FACE);
