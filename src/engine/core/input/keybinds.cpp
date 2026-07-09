@@ -102,10 +102,11 @@ bool Keybinds::AddKeyCombination(const std::string &keyAction,
             return false;
         }
     }
-    for (KeyMap::const_iterator it = keymap.cbegin(); it != keymap.cend(); ++it) {
-        if (!CheckKeyCombinationDuplicates(it->first, it->second, keyCombination))
-            return false;
-    }
+    if (!allowDuplicateKeyCombos)
+        for (KeyMap::const_iterator it = keymap.cbegin(); it != keymap.cend(); ++it) {
+            if (!CheckKeyCombinationDuplicates(it->first, it->second, keyCombination))
+                return false;
+        }
     KeyOptions &keyOptions = keymap[keyAction];
     keyOptions.push_back(keyCombination);
     return true;
@@ -123,8 +124,10 @@ bool Keybinds::HasAction(const std::string &keyAction) const {
 }
 bool Keybinds::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(allowDuplicateKeyCombos)] = JsonUtility::ToJson(allowDuplicateKeyCombos);
+    Json::Value keymapJsonObject = jsonObject[VAR_NAME(keymap)] = Json::Value(Json::objectValue);
     for (KeyMap::const_iterator it = keymap.cbegin(); it != keymap.cend(); ++it) {
-        jsonObject[it->first] = JsonUtility::ToJson(it->second);
+        keymapJsonObject[it->first] = JsonUtility::ToJson(it->second);
     }
     return JsonUtility::ToFile(path, jsonObject);
 }
@@ -132,10 +135,12 @@ bool Keybinds::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
         return false;
-    Json::Value::Members members = jsonObject.getMemberNames();
+    JsonUtility::FromJson(jsonObject[VAR_NAME(allowDuplicateKeyCombos)], allowDuplicateKeyCombos);
+    Json::Value keymapJsonObject = jsonObject[VAR_NAME(keymap)];
+    Json::Value::Members members = keymapJsonObject.getMemberNames();
     for (int i = 0; i < members.size(); ++i) {
         KeyOptions &keyOptions = keymap[members[i]];
-        JsonUtility::FromJson(jsonObject[members[i]], keyOptions);
+        JsonUtility::FromJson(keymapJsonObject[members[i]], keyOptions);
     }
     return true;
 }

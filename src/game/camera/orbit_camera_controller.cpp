@@ -1,22 +1,34 @@
-#include "camera_controller.hpp"
+#include "orbit_camera_controller.hpp"
+#include "engine/graphics/camera_3d.hpp"
 #include "engine/core/input/keybinds.hpp"
 #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/input/mouse_device.hpp"
 #include "engine/core/time.hpp"
+#include "game/camera/base_camera_controller.hpp"
+
+#define CAM_UP "ocam.w"
+#define CAM_DOWN "ocam.s"
+#define CAM_RIGHT "ocam.d"
+#define CAM_LEFT "ocam.a"
+#define CAM_ZOOM_IN "ocam.zin"
+#define CAM_ZOOM_OUT "ocam.zout"
+#define CAM_FAST_MODE "ocam.fast"
+
+using namespace Engine;
 
 namespace Game {
 
-CameraController::CameraController(Camera3D &camera) : camera(camera) {
+OrbitCameraController::OrbitCameraController(Camera3D &camera) : BaseCameraController(camera) {
   SetDefaultKeybinds();
 }
 
-void CameraController::Update() {
+void OrbitCameraController::Update() {
   FastMode();
   MoveOrbit();
   Zoom();
 }
 
-void CameraController::SetDefaultKeybinds() {
+void OrbitCameraController::SetDefaultKeybinds() {
   if (!keybinds.HasAction(CAM_UP)) {
     keybinds.AddKeyCombination(
         CAM_UP, {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_W}});
@@ -59,16 +71,16 @@ void CameraController::SetDefaultKeybinds() {
   }
 }
 
-void CameraController::MoveOrbit() {
+void OrbitCameraController::MoveOrbit() {
   vec2 move = {0, 0};
   if (keybinds.IsKeyDown(CAM_UP))
-    move.y += orbitAxisSpeed.y;
+    move.y += axisSpeed.y;
   if (keybinds.IsKeyDown(CAM_DOWN))
-    move.y -= orbitAxisSpeed.y;
+    move.y -= axisSpeed.y;
   if (keybinds.IsKeyDown(CAM_RIGHT))
-    move.x += orbitAxisSpeed.x;
+    move.x += axisSpeed.x;
   if (keybinds.IsKeyDown(CAM_LEFT))
-    move.x -= orbitAxisSpeed.x;
+    move.x -= axisSpeed.x;
   if (move.x == 0.0f && move.y == 0.0f)
     return;
   if (fastMode)
@@ -92,12 +104,15 @@ void CameraController::MoveOrbit() {
                    // QuaternionFromEuler(move.y, move.x, 0.0f));
 }
 
-void CameraController::Zoom() {
+void OrbitCameraController::Zoom() {
   float zoom = 0.0f;
   if (keybinds.IsKeyDown(CAM_ZOOM_IN))
     zoom += zoomSpeed;
   if (keybinds.IsKeyDown(CAM_ZOOM_OUT))
     zoom -= zoomSpeed;
+
+  zoom += mouse.GetScroll().x * zoomSpeed;
+  
   if (zoom == 0.0f)
     return;
   if (fastMode)
@@ -114,26 +129,7 @@ void CameraController::Zoom() {
     camera.position = pos;
 }
 
-void CameraController::FastMode() {
+void OrbitCameraController::FastMode() {
   fastMode = keybinds.IsKeyDown(CAM_FAST_MODE);
 }
-Json::Value CameraController::ToJson() const {
-  Json::Value jsonObject = Json::Value(Json::objectValue);
-  jsonObject[VAR_NAME(orbitAxisSpeed)] = JsonUtility::ToJson(orbitAxisSpeed);
-  jsonObject[VAR_NAME(zoomSpeed)] = JsonUtility::ToJson(zoomSpeed);
-  jsonObject[VAR_NAME(minZoom)] = JsonUtility::ToJson(minZoom);
-  jsonObject[VAR_NAME(maxZoom)] = JsonUtility::ToJson(maxZoom);
-  jsonObject[VAR_NAME(fastModeMultiplier)] =
-      JsonUtility::ToJson(fastModeMultiplier);
-  return jsonObject;
-}
-void CameraController::FromJson(const Json::Value &jsonObject) {
-  JsonUtility::FromJson(jsonObject[VAR_NAME(orbitAxisSpeed)], orbitAxisSpeed);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(zoomSpeed)], zoomSpeed);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(minZoom)], minZoom);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(maxZoom)], maxZoom);
-  JsonUtility::FromJson(jsonObject[VAR_NAME(fastModeMultiplier)],
-                        fastModeMultiplier);
-}
-
 } // namespace Game

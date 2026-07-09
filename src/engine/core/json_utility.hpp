@@ -3,15 +3,10 @@
 
 #include "engine/math/types.hpp"
 #include <array>
-#include <cassert>
-#include <cstdint>
-#include <json/config.h>
-#include <json/json.h>
-#include <json/value.h>
 #include <string>
-#include <sys/types.h>
-#include <utility>
+#include <utility>  // std::pair
 #include <vector>
+#include <json/value.h>
 
 #pragma region MACROS
 // Para añadir una interfaz a las clases parseables en vez de una herencia

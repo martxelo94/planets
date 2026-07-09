@@ -47,7 +47,7 @@ public:
     inline int GetHeight() const { return _size.y; }
     inline const ivec2 &GetSize() const { return _size; }
     inline float GetAspectRatio() const { return _aspectRatio; }
-    inline GLFWwindow *GetHandle() const { return _window; }
+    // inline GLFWwindow *GetHandle() const { return _window; }
     inline bool IsFocus() const { return _isFocus; }
     Math::Ray3D RayCast(const vec2 &screenPosition) const;
     void SetVSync(bool value) const;
@@ -56,6 +56,12 @@ public:
     friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);
     friend void WindowFocusCallback(GLFWwindow *handle, int focus);
 
+    void SetKeyCallback(void (*callback)(GLFWwindow *, int, int, int, int)) const;
+    void SetMouseButtonsCallback(void (*callback)(GLFWwindow *, int, int, int)) const;
+    void SetCursorPosCallback(void (*callback)(GLFWwindow *, double, double)) const;
+    void SetCursorEnterCallback(void (*callback)(GLFWwindow *, int)) const;
+    void SetScrollCallback(void (*callback)(GLFWwindow *, double, double)) const;
+    void SetInputMode(int mode, int value) const;
     JSON_PARSE_DECL(Window)
     JSON_FILE_IO_DECL(Window)
 };

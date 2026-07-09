@@ -30,6 +30,7 @@ public:
 
 private:
     KeyMap keymap;
+    bool allowDuplicateKeyCombos = true;
 
     const std::array<std::array<CheckKeyFn, FN_CALLBACK_COUNT>,
                      InputDeviceType::Count>

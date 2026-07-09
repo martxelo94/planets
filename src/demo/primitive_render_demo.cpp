@@ -2,12 +2,16 @@
 #include <GLFW/glfw3.h>
 #include "primitive_render_demo.hpp"
 #include "engine/core/debug.hpp"
+#include "engine/core/json_utility.hpp"
 #include "engine/core/scene_manager.hpp"
+#include "engine/graphics/color.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "engine/core/window.hpp"
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/mesh_3d.hpp"
 #include "engine/graphics/mesh_2d.hpp"
+#include "engine/defines.hpp"
+#include "engine/core/random.hpp"
 
 namespace Demo {
 
@@ -16,11 +20,13 @@ using namespace Engine;
 SCENE_CREATOR(PrimitiveRenderDemo);
 
 void PrimitiveRenderDemo::Init() {
+    FromFile(ResourcesPath("json/scenes/primitive_render_demo.json").c_str());
+
     // glDisable(GL_CULL_FACE);
     // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     _basicShape2D = Mesh2D::Circle(vec3{-1, 0, 0}, 0.5f, 32);
-    _basicShape3D = Mesh3D::Cube({}, {1,1,1});
+    _basicShape3D = Mesh3D::Cube({}, {1, 1, 1});
 
     Shader shaders[2];
     shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_3d.vs").c_str(), GL_VERTEX_SHADER);
@@ -31,6 +37,18 @@ void PrimitiveRenderDemo::Init() {
     _basicShader2D.Compile(shaders, 2);
     shaders[0].Free();
     shaders[1].Free();
+
+    {
+        const float width = window.GetWidth();
+        const float height = window.GetHeight();
+        randomScreenPoints.reserve(100);
+        for (int i = 0; i < randomScreenPoints.capacity(); ++i) {
+            randomScreenPoints.push_back({GetRandomValue(0.0f, width),
+                                          GetRandomValue(0.0f, height)});
+        }
+    }
+
+    // CAMERA ======================
 }
 
 void PrimitiveRenderDemo::Free() {
@@ -38,30 +56,52 @@ void PrimitiveRenderDemo::Free() {
     _basicShape2D.Free();
     _basicShader3D.Free();
     _basicShape3D.Free();
+
+    ToFile(ResourcesPath("json/scenes/primitive_render_demo.json").c_str());
 }
 
 void PrimitiveRenderDemo::Update() {
-    // TODO: implement me
+    cameraController.Update();
 }
 
 void PrimitiveRenderDemo::Draw() {
     glClearColor(0.6f, 0.2f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    _basicShader3D.Use();
-    _basicShape3D.Bind();
-    _basicShape3D.Draw();
+    // _basicShader3D.Use();
+    // _basicShape3D.Bind();
+    // _basicShape3D.Draw();
 
-    _basicShader2D.Use();
-    _basicShape2D.Bind();
-    _basicShape2D.Draw();
+    // _basicShader2D.Use();
+    // _basicShape2D.Bind();
+    // _basicShape2D.Draw();
 
     const int circleCount = 20;
     for (int i = 0; i < circleCount; ++i) {
         vec2 p = vec2{window.GetSize()} * (float(i) / circleCount);
         primitive.DrawCircle(p, i);
     }
+    primitive.SetViewProjection(camera.PerspectiveProjection() * camera.View());
+    primitive.DrawCube({}, {10, 5, 3}, {});
     primitive.DrawLine({{0, 0}, window.GetSize()});
+    primitive.DrawGrid(camera, {10, 10});
 
+    primitive.DrawPoints(randomScreenPoints, Color32::blue);
+    primitive.DrawLine(randomScreenPoints, Color32::yellow);
+}
+
+bool PrimitiveRenderDemo::ToFile(const char *path) const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(camera)] = JsonUtility::ToJson(camera);
+    jsonObject[VAR_NAME(cameraController)] = JsonUtility::ToJson(cameraController);
+    return JsonUtility::ToFile(path, jsonObject);
+}
+bool PrimitiveRenderDemo::FromFile(const char *path) {
+    Json::Value jsonObject = JsonUtility::FromFile(path);
+    if (jsonObject.isNull())
+        return false;
+    JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)], cameraController);
+    return true;
 }
 } // namespace Demo

@@ -5,7 +5,8 @@
 #include "game/astros/astro_data.hpp"
 #include "game/astros/system_model_astro.hpp"
 #include "game/astros/untiled_astro_instance.hpp"
-#include "game/camera/camera_controller.hpp"
+#include "engine/graphics/camera_3d.hpp"
+#include "game/camera/orbit_camera_controller.hpp"
 #include "engine/core/scene.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/types.hpp"
@@ -27,7 +28,7 @@ class StarSystemScene : public Engine::Scene {
     const SystemModelAstro *prevFocusedAstro = nullptr;
     const SystemModelAstro *focusedAstro = nullptr;
     Camera3D camera;
-    CameraController cameraController = CameraController(camera);
+    OrbitCameraController cameraController = OrbitCameraController(camera);
     float sizeLogaritmicScale = 10;
     float distanceLogaritmicScale = 10;
 

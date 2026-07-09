@@ -145,6 +145,25 @@ Math::Ray3D Window::RayCast(const vec2 &screenPosition) const {
 void Window::SetVSync(bool value) const {
     glfwSwapInterval(value);
 }
+void Window::SetKeyCallback(void (*callback)(GLFWwindow *, int, int, int, int)) const {
+    glfwSetKeyCallback(_window, callback);
+}
+
+void Window::SetMouseButtonsCallback(void (*callback)(GLFWwindow *, int, int, int)) const {
+    glfwSetMouseButtonCallback(_window, callback);
+}
+void Window::SetCursorPosCallback(void (*callback)(GLFWwindow *, double, double)) const {
+    glfwSetCursorPosCallback(_window, callback);
+}
+void Window::SetCursorEnterCallback(void (*callback)(GLFWwindow *, int)) const {
+    glfwSetCursorEnterCallback(_window, callback);
+}
+void Window::SetScrollCallback(void (*callback)(GLFWwindow *, double, double)) const {
+    glfwSetScrollCallback(_window, callback);
+}
+void Window::SetInputMode(int mode, int value) const{
+    glfwSetInputMode(_window, mode, value);
+}
 Json::Value Window::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_size)] = JsonUtility::ToJson(_size);

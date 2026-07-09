@@ -12,11 +12,11 @@ struct Camera3D {
                 PERSPECTIVE,
                 ORTHOGONAL };
 
-    vec3 position;
-    vec3 target;
-    vec3 up;
-    float fovy;
-    float near, far;
+    vec3 position = {};
+    vec3 target = {0, 0, 1};
+    vec3 up = {0, 1, 0};
+    float fovy = 45.0f; // angle view degrees
+    float near = 0.1f, far = 100.0f;
     // union {
     //   Range<float> range; // para que en el json quede bonito
     //   struct {

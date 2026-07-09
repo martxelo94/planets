@@ -12,6 +12,7 @@ namespace Engine {
 
 struct ShaderProgram;
 struct Mesh3D;
+struct Camera3D;
 
 class Primitive {
 public:
@@ -34,25 +35,35 @@ private:
         ShaderProgram program;
         int transformLoc;
         int colorLoc;
+        unsigned int vao, vbo; // dynamic buffers for point/line drawing
     } _shader2D, _shader3D;
+
+    struct {
+        ShaderProgram program;
+        unsigned int vao; // dummy vao
+        int vpLoc;
+        int cameraPosLoc;
+    } _gridShader;
 
 public:
     void Init();
     void Free();
 
-    void SetViewProjection(const mat4 &vp);
+    inline void SetViewProjection(const mat4 &vp) { _vp = vp; }
     // void SetShaderProgram(const ShaderProgram &sh);
 
     // World space
     void DrawPoint(const vec3 &point, Color32 color = Color32::white);
     void DrawPoints(const std::vector<vec3> &points, Color32 color = Color32::white);
+    void DrawLine(const std::vector<vec3> &linePoints, Color32 color = Color32::white);
     void DrawQuad(const vec3 &pos, const vec3 &scale, const vec3 &faceDirection, Color32 color = Color32::white);
     void DrawCube(const vec3 &pos, const vec3 &scale, const vec3 &rotationRadianAngles, Color32 color = Color32::white);
     void DrawSphere(const vec3 &pos, float radius, Color32 color = Color32::white);
-    void DrawLine(const std::vector<vec3> &linePoints, Color32 color = Color32::white);
-    void DrawGrid(const ivec2 &cells, float separation, Math::Plane plane = {}, Color32 color = Color32::white);
+    void DrawGrid(const Camera3D &camera, const vec2 &cellSize, Color32 color = Color32::white, Math::Plane plane = {});
 
     // Screen space
+    void DrawPoint(const vec2 &point, Color32 color = Color32::white);
+    void DrawPoints(const std::vector<vec2> &points, Color32 color = Color32::white);
     void DrawLine(const std::vector<vec2> &linePoints, Color32 color = Color32::white);
     void DrawCircle(const vec2 &pos, float radius, Color32 color = Color32::white);
 };

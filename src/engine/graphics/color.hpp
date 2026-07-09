@@ -31,6 +31,7 @@ struct Color32 : public glm::vec<4, uint8_t> {
   static const Color32 red;
   static const Color32 green;
   static const Color32 blue;
+  static const Color32 yellow;
 };
 
 struct Color : public glm::vec<4, float> {

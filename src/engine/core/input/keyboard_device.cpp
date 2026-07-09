@@ -26,11 +26,11 @@ void KeyboardCallback(GLFWwindow *windowHandle, int key, int scancode, int actio
 
 void KeyboardDevice::Init() {
     InputDevice::Init();
-    glfwSetKeyCallback(window.GetHandle(), KeyboardCallback);
+    window.SetKeyCallback(KeyboardCallback);
 }
 
 void KeyboardDevice::Free() {
     InputDevice::Free();
-    glfwSetKeyCallback(window.GetHandle(), NULL);
+    window.SetKeyCallback(NULL);
 }
 } // namespace Engine

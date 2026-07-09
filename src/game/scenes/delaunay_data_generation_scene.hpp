@@ -3,14 +3,15 @@
 
 #include "engine/core/scene.hpp"
 #include "game/generator/point_sphere_simulation.hpp"
-#include "game/camera/camera_controller.hpp"
+#include "game/camera/orbit_camera_controller.hpp"
+#include "engine/graphics/camera_3d.hpp"
 
 namespace Game {
 
 class DelaunayDataGenerationScene : public Engine::Scene {
     PointSphereSimulation pointSphereSimulation;
     Camera3D camera;
-    CameraController cameraController = CameraController(camera);
+    OrbitCameraController cameraController = OrbitCameraController(camera);
     int maxAcceptableTileNeighbors = 8;
     int currentPoints = -1;
     int minPoints;

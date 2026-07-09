@@ -25,18 +25,18 @@ void MouseWindowHoveredCallback(GLFWwindow *windowHandle, int entered) {
 }
 // handle mouse scroll wheel
 void MouseScrollCallback(GLFWwindow *windowHandle, double xoffset, double yoffset) {
-  mouse._scrollOffset.x = xoffset;
-  mouse._scrollOffset.y = yoffset;
+    mouse._scrollOffset.x = xoffset;
+    mouse._scrollOffset.y = yoffset;
 }
 
 void MouseDevice::Init() {
     InputDevice::Init();
-    glfwSetMouseButtonCallback(window.GetHandle(), MouseButtonsCallback);
-    glfwSetCursorPosCallback(window.GetHandle(), MouseMoveCallback);
-    glfwSetCursorEnterCallback(window.GetHandle(), MouseWindowHoveredCallback);
-    glfwSetScrollCallback(window.GetHandle(), MouseScrollCallback);
+    window.SetMouseButtonsCallback(MouseButtonsCallback);
+    window.SetCursorPosCallback(MouseMoveCallback);
+    window.SetCursorEnterCallback(MouseWindowHoveredCallback);
+    window.SetScrollCallback(MouseScrollCallback);
     if (glfwRawMouseMotionSupported())
-        glfwSetInputMode(window.GetHandle(), GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+        window.SetInputMode(GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
     else
         debug.error("Current MACHINE does not support RAW_MOUSE_MOTION! Please, "
                     "consider upgrading your MACHINE.");
@@ -44,10 +44,10 @@ void MouseDevice::Init() {
 
 void MouseDevice::Free() {
     InputDevice::Free();
-    glfwSetMouseButtonCallback(window.GetHandle(), NULL);
-    glfwSetCursorPosCallback(window.GetHandle(), NULL);
-    glfwSetCursorEnterCallback(window.GetHandle(), NULL);
-    glfwSetScrollCallback(window.GetHandle(), NULL);
+    window.SetMouseButtonsCallback(NULL);
+    window.SetCursorPosCallback(NULL);
+    window.SetCursorEnterCallback(NULL);
+    window.SetScrollCallback(NULL);
 }
 
 void MouseDevice::Update() {
