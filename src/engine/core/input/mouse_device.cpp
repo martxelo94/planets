@@ -17,7 +17,7 @@ void MouseButtonsCallback(GLFWwindow *windowHandle, int button, int action,
 // handle mouse position; top-left coordinate relative
 void MouseMoveCallback(GLFWwindow *windowHandle, double xpos, double ypos) {
     mouse._position.x = xpos;
-    mouse._position.y = ypos;
+    mouse._position.y = window.GetHeight() - ypos;  // invert Y so it matches with OpenGL coordinate system
 }
 // handle mouse enter/leave window area
 void MouseWindowHoveredCallback(GLFWwindow *windowHandle, int entered) {

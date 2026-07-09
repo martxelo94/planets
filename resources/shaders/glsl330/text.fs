@@ -8,7 +8,7 @@ in VS_OUT{
 } fs_in;
 
 uniform sampler2DArray textures;
-uniform int glyphIndices[256];
+uniform int glyphIndices[512];
 uniform vec4 color;
 
 void main(){

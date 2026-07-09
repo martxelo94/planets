@@ -9,17 +9,6 @@
     Engine::Scene *Create##TYPE##Scene() { return new TYPE(); } \
     static bool isAddedToSceneManager = Engine::SceneManager::Instance().AddSceneCreator(#TYPE, Create##TYPE##Scene);
 
-
-#define SCENE_CREATOR(SCENE_NAME) \
-Engine::Scene *Create##SCENE_NAME##Scene() { return new SCENE_NAME(); }\
-struct SceneCreator \
-{\
-    SceneCreator(){\
-        Engine::SceneManager::Instance().AddSceneCreator(#SCENE_NAME, Create##SCENE_NAME##Scene);\
-    }\
-};\
-SceneCreator creator;
-    
 // admito que esto es un poco chapuza, pero no quiero llamar a Instance todo el rato...
 // si en el futuro refactorizo todo por Singleton Pattern lo quitaré
 #define sceneManager SceneManager::Instance()

@@ -123,7 +123,9 @@ void Window::Screenshot(const char *path) const {
     outputFile.close();
 }
 mat3 Window::WindowToNdc() const {
-    return mat3(2.f / _size.x, 0, 0, 0, -2.f / _size.y, 0, -1, 1, 1);
+    return mat3(2.f / _size.x, 0, 0,
+                0, -2.f / _size.y, 0,
+                -1, 1, 1);
 }
 
 mat3 Window::NdcToWindow() const {
@@ -133,6 +135,7 @@ mat3 Window::NdcToWindow() const {
 mat4 Window::Projection() const {
     // return glm::ortho(0.0f, (float)_size.x, 0.0f, (float)_size.y);
     return glm::ortho(0.0f, (float)_size.x, 0.0f, (float)_size.y, 0.0f, 1000.0f);
+    // return glm::ortho(0.0f, (float)_size.x, (float)_size.y, 0.0f, 0.0f, 1000.0f);
 }
 bool Window::ShouldClose() const { return glfwWindowShouldClose(_window); }
 
@@ -161,7 +164,7 @@ void Window::SetCursorEnterCallback(void (*callback)(GLFWwindow *, int)) const {
 void Window::SetScrollCallback(void (*callback)(GLFWwindow *, double, double)) const {
     glfwSetScrollCallback(_window, callback);
 }
-void Window::SetInputMode(int mode, int value) const{
+void Window::SetInputMode(int mode, int value) const {
     glfwSetInputMode(_window, mode, value);
 }
 Json::Value Window::ToJson() const {

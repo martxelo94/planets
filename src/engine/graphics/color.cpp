@@ -16,23 +16,29 @@ Color32::Color32(const glm::vec<4, uint8_t> &v)
     : glm::vec<4, uint8_t>(v) {}
 
 void Color32::SetUniformR(int location) const {
-    glUniform1f(location, (GLfloat)r);
-    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    glUniform1f(location,
+                (GLfloat)r / std::numeric_limits<uint8_t>::max());
 }
 
 void Color32::SetUniformRG(int location) const {
-    glUniform2f(location, (GLfloat)r, (GLfloat)g);
-    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    glUniform2f(location,
+                (GLfloat)r / std::numeric_limits<uint8_t>::max(),
+                (GLfloat)g / std::numeric_limits<uint8_t>::max());
 }
 
 void Color32::SetUniformRGB(int location) const {
-    glUniform3f(location, (GLfloat)r, (GLfloat)g, (GLfloat)b);
-    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    glUniform3f(location,
+                (GLfloat)r / std::numeric_limits<uint8_t>::max(),
+                (GLfloat)g / std::numeric_limits<uint8_t>::max(),
+                (GLfloat)b / std::numeric_limits<uint8_t>::max());
 }
 
 void Color32::SetUniformRGBA(int location) const {
-    glUniform4f(location, (GLfloat)r, (GLfloat)g, (GLfloat)b, (GLfloat)a);
-    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    glUniform4f(location,
+                (GLfloat)r / std::numeric_limits<uint8_t>::max(),
+                (GLfloat)g / std::numeric_limits<uint8_t>::max(),
+                (GLfloat)b / std::numeric_limits<uint8_t>::max(),
+                (GLfloat)a / std::numeric_limits<uint8_t>::max());
 }
 
 Json::Value Color32::ToJson() const {

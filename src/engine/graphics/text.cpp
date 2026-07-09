@@ -93,7 +93,10 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
     vec2 p = pos;
     int workingIndex = 0;
     const float fontPixelSize = _font.GetPixelSize();
-    const float lineHeight = _font.GetMaxGlyphHeight() * fontSize;
+    const float invFontPixelSize = 1.0f / fontPixelSize;
+    const float size = fontSize * invFontPixelSize; 
+    const vec3 scale = vec3{vec2{fontSize}, 0.0f};
+    const float lineHeight = _font.GetMaxGlyphHeight() * size;
     for (std::string::const_iterator it = str.cbegin() + strStart; it != str.cbegin() + strEnd; ++it) {
         const uint8_t c = *it;
         if (c == '\n') {
@@ -107,15 +110,14 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
             continue;
 
         const TextFont::Glyph &glyph = _font.GetGlyph(c);
-        const vec3 position = {p.x + glyph.offset.x * fontSize,
-                               p.y + (glyph.offset.y - fontPixelSize ) * fontSize - lineHeight,
+        const vec3 position = {p.x + glyph.offset.x * size,
+                               p.y + glyph.offset.y * size - fontSize  - lineHeight,
                                0.0f};
-        p.x += glyph.advance * fontSize;
+        p.x += glyph.advance * size;
         if (c == ' ') {
             continue;
         }
         // const vec3 scale = vec3{vec2{glyph.size} * fontSize, 0.0f};
-        const vec3 scale = vec3{vec2{_font.GetPixelSize()} * fontSize, 0.0f};
         transforms[workingIndex] = glm::translate(position) * glm::scale(scale);
 
         _glyphIndexBuffer[workingIndex] = TextFont::GetGlyphIndex(c);
@@ -139,6 +141,7 @@ void Text::DrawFPS(float fontSize) {
     const float t = time.frameRate / time.targetFrameRate;
     const Color32 color = glm::mix((glm::vec<4, uint8_t>)Color32::red, (glm::vec<4, uint8_t>)Color32::green, t);
     DrawSegment(fps, 0, fps.length(), {0, window.GetHeight()}, fontSize, color);
+    // DrawSegment(fps, 0, fps.length(), {0, fontSize}, fontSize, color);
 }
 bool Text::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);

@@ -12,12 +12,15 @@
 #include "engine/graphics/mesh_2d.hpp"
 #include "engine/defines.hpp"
 #include "engine/core/random.hpp"
+#include "engine/core/input/mouse_device.hpp"
+#include "engine/core/debug.hpp"
+#include "engine/graphics/text.hpp"
 
 namespace Demo {
 
 using namespace Engine;
 
-SCENE_CREATOR(PrimitiveRenderDemo);
+ADD_SCENE(PrimitiveRenderDemo)
 
 void PrimitiveRenderDemo::Init() {
     FromFile(ResourcesPath("json/scenes/primitive_render_demo.json").c_str());
@@ -85,9 +88,13 @@ void PrimitiveRenderDemo::Draw() {
     primitive.DrawCube({}, {10, 5, 3}, {});
     primitive.DrawLine({{0, 0}, window.GetSize()});
     primitive.DrawGrid(camera, {10, 10});
-
-    primitive.DrawPoints(randomScreenPoints, Color32::blue);
+    primitive.DrawPoints(randomScreenPoints,5.0f, Color32::blue);
+    primitive.DrawCircle(mouse.GetPosition(), 20, Color32::white);
+    primitive.DrawCircle(mouse.GetPosition() - mouse.GetDeltaPosition(), 10, Color32::grey);
+    primitive.DrawPoint(mouse.GetPosition(), 5.f, Color32::black);
     primitive.DrawLine(randomScreenPoints, Color32::yellow);
+
+    text.DrawFPS(20.f);
 }
 
 bool PrimitiveRenderDemo::ToFile(const char *path) const {

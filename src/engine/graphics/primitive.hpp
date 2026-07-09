@@ -53,8 +53,8 @@ public:
     // void SetShaderProgram(const ShaderProgram &sh);
 
     // World space
-    void DrawPoint(const vec3 &point, Color32 color = Color32::white);
-    void DrawPoints(const std::vector<vec3> &points, Color32 color = Color32::white);
+    void DrawPoint(const vec3 &point, float size = 1.0f, Color32 color = Color32::white);
+    void DrawPoints(const std::vector<vec3> &points, float size = 1.0f, Color32 color = Color32::white);
     void DrawLine(const std::vector<vec3> &linePoints, Color32 color = Color32::white);
     void DrawQuad(const vec3 &pos, const vec3 &scale, const vec3 &faceDirection, Color32 color = Color32::white);
     void DrawCube(const vec3 &pos, const vec3 &scale, const vec3 &rotationRadianAngles, Color32 color = Color32::white);
@@ -62,8 +62,8 @@ public:
     void DrawGrid(const Camera3D &camera, const vec2 &cellSize, Color32 color = Color32::white, Math::Plane plane = {});
 
     // Screen space
-    void DrawPoint(const vec2 &point, Color32 color = Color32::white);
-    void DrawPoints(const std::vector<vec2> &points, Color32 color = Color32::white);
+    void DrawPoint(const vec2 &, float size = 1.0f, Color32 color = Color32::white);
+    void DrawPoints(const std::vector<vec2> &, float size = 1.0f, Color32 color = Color32::white);
     void DrawLine(const std::vector<vec2> &linePoints, Color32 color = Color32::white);
     void DrawCircle(const vec2 &pos, float radius, Color32 color = Color32::white);
 };

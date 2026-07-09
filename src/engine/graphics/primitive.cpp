@@ -88,29 +88,16 @@ void Primitive::Free() {
     _circle.Free();
 }
 
-// void Primitive::SetViewProjection(const mat4 &vp) { _vp = vp; }
-// void Primitive::SetShaderProgram(const ShaderProgram &sh) {
-//     _sh = &sh;
-//     _shaderLocs[LOC_MVP] = sh.GetUniformLocation(UNIFORM_MVP);
-//     _shaderLocs[LOC_COLOR] = sh.GetUniformLocation(UNIFORM_COLOR);
-// }
-
 #pragma region WORLD SPACE DRAW
-void Primitive::DrawPoint(const vec3 &point, Color32 color) {
-    glEnable(GL_PROGRAM_POINT_SIZE);
-    _shader3D.program.Use();
-    SetUniform(_shader3D.transformLoc, _vp);
-    color.SetUniformRGBA(_shader3D.colorLoc);
-    glBindVertexArray(_shader3D.vao);
-    glBindBuffer(GL_ARRAY_BUFFER, _shader3D.vbo);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, 1 * sizeof(vec3), (void *)(&point));
-    glDrawArrays(GL_POINTS, 0, 1);
+void Primitive::DrawPoint(const vec3 &point, float size, Color32 color) {
+    DrawPoints(std::vector<vec3>{point},size, color);
 }
 
-void Primitive::DrawPoints(const std::vector<vec3> &points, Color32 color) {
+void Primitive::DrawPoints(const std::vector<vec3> &points, float size, Color32 color) {
     if (points.empty())
         return;
     glEnable(GL_PROGRAM_POINT_SIZE);
+    glPointSize(size);
     _shader3D.program.Use();
     SetUniform(_shader3D.transformLoc, _vp);
     color.SetUniformRGBA(_shader3D.colorLoc);
@@ -175,20 +162,14 @@ void Primitive::DrawGrid(const Camera3D &camera, const vec2 &cellSize, Color32 c
 #pragma endregion
 
 #pragma region SCREEN SPACE DRAW
-void Primitive::DrawPoint(const vec2 &point, Color32 color) {
-    glEnable(GL_PROGRAM_POINT_SIZE);
-    _shader2D.program.Use();
-    SetUniform(_shader2D.transformLoc, window.Projection());
-    color.SetUniformRGBA(_shader2D.colorLoc);
-    glBindVertexArray(_shader2D.vao);
-    glBindBuffer(GL_ARRAY_BUFFER, _shader2D.vbo);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, 1 * sizeof(vec2), (void *)(&point));
-    glDrawArrays(GL_POINTS, 0, 1);
+void Primitive::DrawPoint(const vec2 &point, float size, Color32 color) {
+    DrawPoints(std::vector<vec2>{point}, size, color);
 }
-void Primitive::DrawPoints(const std::vector<vec2> &points, Color32 color) {
+void Primitive::DrawPoints(const std::vector<vec2> &points, float size, Color32 color) {
     if (points.empty())
         return;
     glEnable(GL_PROGRAM_POINT_SIZE);
+    glPointSize(size);
     _shader2D.program.Use();
     SetUniform(_shader2D.transformLoc, window.Projection());
     color.SetUniformRGBA(_shader2D.colorLoc);

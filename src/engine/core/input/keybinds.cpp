@@ -125,7 +125,8 @@ bool Keybinds::HasAction(const std::string &keyAction) const {
 bool Keybinds::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(allowDuplicateKeyCombos)] = JsonUtility::ToJson(allowDuplicateKeyCombos);
-    Json::Value keymapJsonObject = jsonObject[VAR_NAME(keymap)] = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(keymap)] = Json::Value(Json::objectValue);
+    Json::Value &keymapJsonObject = jsonObject[VAR_NAME(keymap)];
     for (KeyMap::const_iterator it = keymap.cbegin(); it != keymap.cend(); ++it) {
         keymapJsonObject[it->first] = JsonUtility::ToJson(it->second);
     }
@@ -136,7 +137,7 @@ bool Keybinds::FromFile(const char *path) {
     if (jsonObject.isNull())
         return false;
     JsonUtility::FromJson(jsonObject[VAR_NAME(allowDuplicateKeyCombos)], allowDuplicateKeyCombos);
-    Json::Value keymapJsonObject = jsonObject[VAR_NAME(keymap)];
+    Json::Value &keymapJsonObject = jsonObject[VAR_NAME(keymap)];
     Json::Value::Members members = keymapJsonObject.getMemberNames();
     for (int i = 0; i < members.size(); ++i) {
         KeyOptions &keyOptions = keymap[members[i]];

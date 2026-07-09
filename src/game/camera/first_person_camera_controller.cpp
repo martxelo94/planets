@@ -2,6 +2,7 @@
 #include "engine/graphics/camera_3d.hpp"
 #include "engine/core/input/keybinds.hpp"
 #include "engine/core/input/mouse_device.hpp"
+#include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/time.hpp"
 #include "engine/core/window.hpp"
 #include <glm/trigonometric.hpp>
@@ -29,7 +30,7 @@ void FirstPersonCameraController::Update() {
     FastMode();
     LookAt();
     Move();
-    Zoom();
+    // Zoom();
 }
 
 void FirstPersonCameraController::SetDefaultKeybinds() {
@@ -89,18 +90,33 @@ void FirstPersonCameraController::SetDefaultKeybinds() {
 
 void FirstPersonCameraController::Move() {
     vec3 move = {0, 0, 0};
-    if (keybinds.IsKeyDown(CAM_UP))
+    // if (keybinds.IsKeyDown(CAM_UP))
+    //     move.y += axisSpeed.y;
+    // if (keybinds.IsKeyDown(CAM_DOWN))
+    //     move.y -= axisSpeed.y;
+    // if (keybinds.IsKeyDown(CAM_RIGHT))
+    //     move.x += axisSpeed.x;
+    // if (keybinds.IsKeyDown(CAM_LEFT))
+    //     move.x -= axisSpeed.x;
+    // if (keybinds.IsKeyDown(CAM_FORWARD))
+    //     move.z += axisSpeed.z;
+    // if (keybinds.IsKeyDown(CAM_BACK))
+    //     move.z -= axisSpeed.z;
+
+// Keyboard directamente
+    if (keyboard.Pressed(GLFW_KEY_E))
         move.y += axisSpeed.y;
-    if (keybinds.IsKeyDown(CAM_DOWN))
+    if (keyboard.Pressed(GLFW_KEY_Q))
         move.y -= axisSpeed.y;
-    if (keybinds.IsKeyDown(CAM_RIGHT))
+    if (keyboard.Pressed(GLFW_KEY_D))
         move.x += axisSpeed.x;
-    if (keybinds.IsKeyDown(CAM_LEFT))
+    if (keyboard.Pressed(GLFW_KEY_A))
         move.x -= axisSpeed.x;
-    if (keybinds.IsKeyDown(CAM_FORWARD))
+    if (keyboard.Pressed(GLFW_KEY_W))
         move.z += axisSpeed.z;
-    if (keybinds.IsKeyDown(CAM_BACK))
+    if (keyboard.Pressed(GLFW_KEY_S))
         move.z -= axisSpeed.z;
+
 
     if (move.x == 0.0f && move.y == 0.0f && move.z == 0.0f)
         return;
@@ -113,7 +129,9 @@ void FirstPersonCameraController::Move() {
     forward *= moveDelta.z;
     up *= moveDelta.y;
     right *= moveDelta.x;
-    camera.position += forward + up + right;
+    moveDelta = forward + up + right;
+    camera.position += moveDelta;
+    camera.target += moveDelta;
 }
 
 void FirstPersonCameraController::Zoom() {
@@ -135,8 +153,13 @@ void FirstPersonCameraController::FastMode() {
 void FirstPersonCameraController::LookAt() {
     if(!mouse.IsOverWindow()) return;
     const vec2 screenPos = mouse.GetPosition();
-    const vec3 ndcPos = window.WindowToNdc() * vec3{screenPos, 1.0f};
-    const vec3 worldPos = camera.NdcToWorld(ndcPos);
+    vec3 ndcPos = window.WindowToNdc() * vec3{screenPos, 1};
+    vec3 worldPos = camera.NdcToWorld(ndcPos);
+    // mat4 projInverse = glm::inverse(camera.PerspectiveProjection());
+    // const vec4 viewPos = projInverse * vec4{ndcPos, 1};
+    // const vec4 ndcPos = window.WindowToNdc() * vec3{screenPos, 1.0f};
+    // const vec4 ndcPos = glm::inverse(window.Projection()) * vec4{screenPos, 1.0f, 1.0f};
+    // const vec4 worldPos = glm::inverse(camera.View()) * viewPos;
     camera.target = worldPos;
 }
 } // namespace Game
