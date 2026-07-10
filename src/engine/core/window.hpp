@@ -8,9 +8,6 @@
 #include <string>
 
 namespace Engine {
-namespace Math {
-struct Ray3D;
-}
 
 class Window {
     GLFWwindow *_window = nullptr;
@@ -34,24 +31,43 @@ public:
     void Init();
     void Update();
     void Free();
+
+#pragma region METHODS
+
     void SetFullScreen(bool isFullScreen);
     void Resize(const ivec2 &size);
     void SwapBuffers() const;
     // void MakeContextCurrent() const;
     void Screenshot(const char *path) const;
-    mat3 WindowToNdc() const;
-    mat3 NdcToWindow() const;
-    mat4 Projection() const;
+    void SetVSync(bool value) const;
+
+#pragma endregion
+
+#pragma region GETTORS
+
     bool ShouldClose() const;
     inline int GetWidth() const { return _size.x; }
     inline int GetHeight() const { return _size.y; }
     inline const ivec2 &GetSize() const { return _size; }
     inline float GetAspectRatio() const { return _aspectRatio; }
-    // inline GLFWwindow *GetHandle() const { return _window; }
     inline bool IsFocus() const { return _isFocus; }
-    Math::Ray3D RayCast(const vec2 &screenPosition) const;
-    void SetVSync(bool value) const;
 
+#pragma endregion
+
+#pragma region TRANSFORMS
+    static vec2 WindowToNdc(const vec2 &windowSize, const vec2 &windowPos);
+    inline vec2 WindowToNdc(const vec2 &windowPos) { return WindowToNdc(_size, windowPos); }
+    static mat3 TransformWindowToNdc(const vec2 &windowSize);
+    inline mat3 TransformWindowToNdc() const { return TransformWindowToNdc(_size); }
+    static vec2 NdcToWindow(const vec2 &windowSize, const vec2 &ndcPos);
+    inline vec2 NdcToWindow(const vec2 &ndcPos) { return NdcToWindow(_size, ndcPos); }
+    static mat3 TransformNdcToWindow(const vec2 &windowSize);
+    inline mat3 TransformNdcToWindow() const { return TransformNdcToWindow(_size); }
+    static mat4 Projection(const vec2 &windowSize);
+    inline mat4 Projection() const { return Projection(_size); }
+#pragma endregion
+
+#pragma region CALLBACKS
     friend void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize);
     friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);
     friend void WindowFocusCallback(GLFWwindow *handle, int focus);
@@ -62,8 +78,12 @@ public:
     void SetCursorEnterCallback(void (*callback)(GLFWwindow *, int)) const;
     void SetScrollCallback(void (*callback)(GLFWwindow *, double, double)) const;
     void SetInputMode(int mode, int value) const;
+#pragma endregion
+
+#pragma region JSON
     JSON_PARSE_DECL(Window)
     JSON_FILE_IO_DECL(Window)
+#pragma endregion
 };
 extern Window window;
 } // namespace Engine

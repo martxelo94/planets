@@ -3,8 +3,9 @@
 #include "engine/core/input/keybinds.hpp"
 #include "engine/core/input/mouse_device.hpp"
 #include "engine/core/input/keyboard_device.hpp"
-#include "engine/core/time.hpp"
 #include "engine/core/window.hpp"
+#include "engine/core/time.hpp"
+#include "engine/core/debug.hpp"
 #include <glm/trigonometric.hpp>
 
 #define CAM_FORWARD "fpcam.w"
@@ -103,20 +104,19 @@ void FirstPersonCameraController::Move() {
     // if (keybinds.IsKeyDown(CAM_BACK))
     //     move.z -= axisSpeed.z;
 
-// Keyboard directamente
+    // Keyboard directamente
     if (keyboard.Pressed(GLFW_KEY_E))
         move.y += axisSpeed.y;
     if (keyboard.Pressed(GLFW_KEY_Q))
         move.y -= axisSpeed.y;
     if (keyboard.Pressed(GLFW_KEY_D))
-        move.x += axisSpeed.x;
-    if (keyboard.Pressed(GLFW_KEY_A))
         move.x -= axisSpeed.x;
+    if (keyboard.Pressed(GLFW_KEY_A))
+        move.x += axisSpeed.x;
     if (keyboard.Pressed(GLFW_KEY_W))
         move.z += axisSpeed.z;
     if (keyboard.Pressed(GLFW_KEY_S))
         move.z -= axisSpeed.z;
-
 
     if (move.x == 0.0f && move.y == 0.0f && move.z == 0.0f)
         return;
@@ -129,6 +129,8 @@ void FirstPersonCameraController::Move() {
     forward *= moveDelta.z;
     up *= moveDelta.y;
     right *= moveDelta.x;
+    up.x = up.z = 0;
+    forward.y = right.y = 0;
     moveDelta = forward + up + right;
     camera.position += moveDelta;
     camera.target += moveDelta;
@@ -151,15 +153,12 @@ void FirstPersonCameraController::FastMode() {
 }
 
 void FirstPersonCameraController::LookAt() {
-    if(!mouse.IsOverWindow()) return;
-    const vec2 screenPos = mouse.GetPosition();
-    vec3 ndcPos = window.WindowToNdc() * vec3{screenPos, 1};
-    vec3 worldPos = camera.NdcToWorld(ndcPos);
-    // mat4 projInverse = glm::inverse(camera.PerspectiveProjection());
-    // const vec4 viewPos = projInverse * vec4{ndcPos, 1};
-    // const vec4 ndcPos = window.WindowToNdc() * vec3{screenPos, 1.0f};
-    // const vec4 ndcPos = glm::inverse(window.Projection()) * vec4{screenPos, 1.0f, 1.0f};
-    // const vec4 worldPos = glm::inverse(camera.View()) * viewPos;
+    if (!mouse.IsOverWindow())
+        return;
+    // const vec2 screenPos = mouse.GetPosition() + mouse.GetDeltaPosition();
+    const vec2 screenPos = vec2{window.GetSize()} * 0.5f +  mouse.GetDeltaPosition();
+    // debug.info("mouse pos (%d,%d)", (int)screenPos.x, (int)screenPos.y);
+    vec3 worldPos = camera.ScreenToWorld(screenPos, camera.near);
     camera.target = worldPos;
 }
 } // namespace Game

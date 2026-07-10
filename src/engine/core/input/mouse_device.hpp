@@ -6,10 +6,6 @@
 #include <GLFW/glfw3.h>
 
 namespace Engine {
-class Window;
-namespace Math {
-struct Ray3D;
-}
 
 class MouseDevice
     : public InputDevice<GLFW_MOUSE_BUTTON_1, GLFW_MOUSE_BUTTON_LAST> {
@@ -37,8 +33,6 @@ public:
     inline const vec2 &GetDeltaPosition() const { return _deltaPosition; }
     inline const vec2 &GetScroll() const { return _scroll; }
     inline bool IsOverWindow() const { return _isOverWindow; }
-    // return ray in NDC space
-    Math::Ray3D RayCast() const;
 
 private:
     friend void MouseButtonsCallback(GLFWwindow *windowHandle, int button, int action,

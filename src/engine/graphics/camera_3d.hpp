@@ -8,9 +8,9 @@
 namespace Engine {
 struct Camera3D {
 
-    enum  : int8_t { NONE = -1,
-                PERSPECTIVE,
-                ORTHOGONAL };
+    enum : int8_t { NONE = -1,
+                    PERSPECTIVE,
+                    ORTHOGONAL };
 
     vec3 position = {};
     vec3 target = {0, 0, 1};
@@ -27,7 +27,9 @@ struct Camera3D {
     mat4 View() const;
     mat4 PerspectiveProjection() const;
     mat4 OrthogonalProjection() const;
+    vec3 ScreenToNdc(const vec2 &screenPos, float distanceFromCamera) const;
     vec3 NdcToWorld(const vec3 &ndcPos) const;
+    vec3 ScreenToWorld(const vec2 &screenPos, float distanceFromCamera) const;
 
     JSON_PARSE_DECL(Camera3D)
 };

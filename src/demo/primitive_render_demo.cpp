@@ -52,6 +52,11 @@ void PrimitiveRenderDemo::Init() {
     }
 
     // CAMERA ======================
+    window.SetInputMode(GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_CULL_FACE);
 }
 
 void PrimitiveRenderDemo::Free() {
@@ -69,7 +74,7 @@ void PrimitiveRenderDemo::Update() {
 
 void PrimitiveRenderDemo::Draw() {
     glClearColor(0.6f, 0.2f, 0.2f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // _basicShader3D.Use();
     // _basicShape3D.Bind();
@@ -79,20 +84,32 @@ void PrimitiveRenderDemo::Draw() {
     // _basicShape2D.Bind();
     // _basicShape2D.Draw();
 
-    const int circleCount = 20;
-    for (int i = 0; i < circleCount; ++i) {
-        vec2 p = vec2{window.GetSize()} * (float(i) / circleCount);
-        primitive.DrawCircle(p, i);
+    // const int circleCount = 20;
+    // for (int i = 0; i < circleCount; ++i) {
+    //     vec2 p = vec2{window.GetSize()} * (float(i) / circleCount);
+    //     primitive.DrawCircle(p, i);
+    // }
+    // primitive.DrawLine({{0, 0}, window.GetSize()});
+
+    const int range = 20;
+    const int halfRange = range / 2;
+    for (int x = -halfRange; x < halfRange; ++x) {
+        for (int z = -halfRange; z < halfRange; ++z) {
+            vec3 scale = ((x % 10) == 0) || ((z % 10) == 0) ? vec3(0.3f) : vec3(0.1f);
+            const float tint = 255 * 1.0f / range;
+            Color32 color = Color32({x * tint, 0, z * tint, 255});
+            primitive.DrawCube({x, 0, z}, scale, {}, color);
+        }
     }
+
     primitive.SetViewProjection(camera.PerspectiveProjection() * camera.View());
     primitive.DrawCube({}, {10, 5, 3}, {});
-    primitive.DrawLine({{0, 0}, window.GetSize()});
     primitive.DrawGrid(camera, {10, 10});
-    primitive.DrawPoints(randomScreenPoints,5.0f, Color32::blue);
-    primitive.DrawCircle(mouse.GetPosition(), 20, Color32::white);
-    primitive.DrawCircle(mouse.GetPosition() - mouse.GetDeltaPosition(), 10, Color32::grey);
+    // primitive.DrawPoints(randomScreenPoints,5.0f, Color32::blue);
+    // primitive.DrawCircle(mouse.GetPosition(), 20, Color32::white);
+    // primitive.DrawCircle(mouse.GetPosition() - mouse.GetDeltaPosition(), 10, Color32::grey);
     primitive.DrawPoint(mouse.GetPosition(), 5.f, Color32::black);
-    primitive.DrawLine(randomScreenPoints, Color32::yellow);
+    // primitive.DrawLine(randomScreenPoints, Color32::yellow);
 
     text.DrawFPS(20.f);
 }

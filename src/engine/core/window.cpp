@@ -1,7 +1,6 @@
 #include "window.hpp"
 #include "debug.hpp"
 #include "engine/defines.hpp"
-#include "engine/math/ray_3d.hpp"
 
 #include <GLFW/glfw3.h>
 #include <fstream>
@@ -12,6 +11,8 @@
 namespace Engine {
 
 Window window;
+
+#pragma region CALLBACKS
 void FrameBufferSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     glViewport(0, 0, xSize, ySize);
 }
@@ -28,6 +29,31 @@ void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset) {
 void WindowFocusCallback(GLFWwindow *handle, int focus) {
     window._isFocus = focus == 1;
 }
+#pragma region CALLBACK SETTORS
+void Window::SetKeyCallback(void (*callback)(GLFWwindow *, int, int, int, int)) const {
+    glfwSetKeyCallback(_window, callback);
+}
+
+void Window::SetMouseButtonsCallback(void (*callback)(GLFWwindow *, int, int, int)) const {
+    glfwSetMouseButtonCallback(_window, callback);
+}
+void Window::SetCursorPosCallback(void (*callback)(GLFWwindow *, double, double)) const {
+    glfwSetCursorPosCallback(_window, callback);
+}
+void Window::SetCursorEnterCallback(void (*callback)(GLFWwindow *, int)) const {
+    glfwSetCursorEnterCallback(_window, callback);
+}
+void Window::SetScrollCallback(void (*callback)(GLFWwindow *, double, double)) const {
+    glfwSetScrollCallback(_window, callback);
+}
+void Window::SetInputMode(int mode, int value) const {
+    glfwSetInputMode(_window, mode, value);
+}
+#pragma endregion
+
+#pragma endregion
+
+#pragma region WINDOW STATE
 
 Window::~Window() {
     assert(_window == nullptr);
@@ -67,6 +93,9 @@ void Window::Free() {
         ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
+#pragma endregion
+
+#pragma region METHODS
 void Window::SetFullScreen(bool isFullScreen) {
     if (isFullScreen == _isFullScreen)
         return;
@@ -122,51 +151,48 @@ void Window::Screenshot(const char *path) const {
 
     outputFile.close();
 }
-mat3 Window::WindowToNdc() const {
-    return mat3(2.f / _size.x, 0, 0,
-                0, -2.f / _size.y, 0,
-                -1, 1, 1);
-}
 
-mat3 Window::NdcToWindow() const {
-    return mat3((float)_size.x / 2.f, 0, 0, 0, (float)_size.y / 2.f, 0,
-                (float)_size.x / 2.f, (float)_size.y / 2.f, 1);
-}
-mat4 Window::Projection() const {
-    // return glm::ortho(0.0f, (float)_size.x, 0.0f, (float)_size.y);
-    return glm::ortho(0.0f, (float)_size.x, 0.0f, (float)_size.y, 0.0f, 1000.0f);
-    // return glm::ortho(0.0f, (float)_size.x, (float)_size.y, 0.0f, 0.0f, 1000.0f);
-}
-bool Window::ShouldClose() const { return glfwWindowShouldClose(_window); }
-
-Math::Ray3D Window::RayCast(const vec2 &screenPosition) const {
-    vec3 position{screenPosition, 1.f};
-    position = WindowToNdc() * position;
-    position.z = -1.f;
-    return Math::Ray3D{position, vec3{0, 0, 1}};
-}
 void Window::SetVSync(bool value) const {
     glfwSwapInterval(value);
 }
-void Window::SetKeyCallback(void (*callback)(GLFWwindow *, int, int, int, int)) const {
-    glfwSetKeyCallback(_window, callback);
-}
+#pragma endregion
 
-void Window::SetMouseButtonsCallback(void (*callback)(GLFWwindow *, int, int, int)) const {
-    glfwSetMouseButtonCallback(_window, callback);
+#pragma region GETTORS
+bool Window::ShouldClose() const { return glfwWindowShouldClose(_window); }
+
+#pragma endregion
+
+#pragma region TRANSFORMS
+vec2 Window::WindowToNdc(const vec2 &windowSize, const vec2 &windowPos) {
+    return {
+        (2.0f / windowSize.x) * windowPos.x - 1.0f,
+        (2.0f / windowSize.y) * windowPos.y - 1.0f};
 }
-void Window::SetCursorPosCallback(void (*callback)(GLFWwindow *, double, double)) const {
-    glfwSetCursorPosCallback(_window, callback);
+mat3 Window::TransformWindowToNdc(const vec2 &windowSize) {
+    // GLM is COLUMN MAYOR!
+    return mat3(2.f / windowSize.x, 0, 0,
+                0, 2.f / windowSize.y, 0,
+                -1, -1, 1);
 }
-void Window::SetCursorEnterCallback(void (*callback)(GLFWwindow *, int)) const {
-    glfwSetCursorEnterCallback(_window, callback);
+vec2 Window::NdcToWindow(const vec2 &windowSize, const vec2 &ndcPos) {
+    const vec2 hw = windowSize * 0.5f;
+    return {
+        hw.x * ndcPos.x + hw.x,
+        hw.y * ndcPos.y + hw.y};
 }
-void Window::SetScrollCallback(void (*callback)(GLFWwindow *, double, double)) const {
-    glfwSetScrollCallback(_window, callback);
+mat3 Window::TransformNdcToWindow(const vec2 &windowSize) {
+    const vec2 hw = windowSize * 0.5f;
+    // GLM is COLUMN MAYOR!
+    return mat3(hw.x, 0, 0,
+                0, hw.y, 0,
+                hw.x, hw.y, 0);
 }
-void Window::SetInputMode(int mode, int value) const {
-    glfwSetInputMode(_window, mode, value);
+mat4 Window::Projection(const vec2 &windowSize) {
+    return glm::ortho(0.0f, (float)windowSize.x, 0.0f, (float)windowSize.y, 0.0f, 1000.0f);
 }
+#pragma endregion
+
+#pragma region JSON
 Json::Value Window::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_size)] = JsonUtility::ToJson(_size);
@@ -202,4 +228,5 @@ bool Window::FromFile(const char *path) {
     FromJson(jsonObject);
     return true;
 }
+#pragma endregion
 } // namespace Engine

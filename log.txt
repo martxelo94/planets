@@ -1,8 +1,12 @@
 ------------------------------------------------------
-[Working directory] /home/martxelo/Proyectos/planets
-[Application directory] /home/martxelo/Proyectos/planets/build/Debug/planetas
-[ToFile] path: '/home/martxelo/Proyectos/planets/resources/json/singleton/physics.json' - SUCCESS
-[ToFile] path: '/home/martxelo/Proyectos/planets/resources/json/singleton/generator.json' - SUCCESS
-[ToFile] path: '/home/martxelo/Proyectos/planets/resources/json/scenes/primitive_render_demo.json' - SUCCESS
-[ToFile] path: '/home/martxelo/Proyectos/planets/resources/json/scenes/scene_manager.json' - SUCCESS
-[ToFile] path: '/home/martxelo/Proyectos/planets/resources/json/singleton/text.json' - SUCCESS
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources/json/singleton/physics.json' - SUCCESS
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources/json/singleton/generator.json' - SUCCESS
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources/json/scenes/primitive_render_demo.json' - SUCCESS
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources/json/scenes/scene_manager.json' - SUCCESS
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources/json/singleton/text.json' - SUCCESS
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources/json/input/keybinds.json' - SUCCESS
+Closing program
+------------------------------------------------------
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources/json/singleton/debug.json' - SUCCESS
