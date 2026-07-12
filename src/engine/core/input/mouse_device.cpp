@@ -34,12 +34,12 @@ void MouseDevice::Init() {
     window.SetCursorPosCallback(MouseMoveCallback);
     window.SetCursorEnterCallback(MouseWindowHoveredCallback);
     window.SetScrollCallback(MouseScrollCallback);
-    window.SetInputMode(GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-    // if (glfwRawMouseMotionSupported())
-    //     window.SetInputMode(GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
-    // else
-    //     debug.error("Current MACHINE does not support RAW_MOUSE_MOTION! Please, "
-    //                 "consider upgrading your MACHINE.");
+    window.SetInputMode(GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    if (glfwRawMouseMotionSupported())
+        window.SetInputMode(GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+    else
+        debug.error("Current MACHINE does not support RAW_MOUSE_MOTION! Please, "
+                    "consider upgrading your MACHINE.");
 }
 
 void MouseDevice::Free() {

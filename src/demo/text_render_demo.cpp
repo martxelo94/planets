@@ -47,7 +47,7 @@ void TextRenderDemo::Draw() {
     text.Draw("lahsdlda \n alsdlkads \na", {window.GetWidth() * 0.5f, window.GetHeight() * 0.5f}, 50, Color32::white);
     text.Draw("lahsdlda \n alsdlkads \na", {window.GetWidth() * 0.5f, window.GetHeight() * 0.5f}, -50, Color32::red);
 
-    text.DrawFPS(10);
+    text.DrawFPS({0, window.GetHeight()},10);
 }
 
 } // namespace Demo

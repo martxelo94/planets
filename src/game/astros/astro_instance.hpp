@@ -4,28 +4,25 @@
 #include "astro_data.hpp"
 #include "engine/math/types.hpp"
 
-using namespace Engine;
-
 namespace Game {
 
 class AstroInstance {
 
 public:
-  vec3 position = {0, 0, 0};  // world position
-  vec3 upAxis = {0, 1, 0};
-  float rotation = 0.0f; // current angle rotation in radians
+    Engine::vec3 position = {0, 0, 0}; // world position
+    Engine::vec3 upAxis = {0, 1, 0};
+    float rotation = 0.0f; // current angle rotation in radians
 
-  const AstroData &data;
-
-public:
-  AstroInstance(const AstroData &data);
-
-  mat4 GetTransform() const;
+    const AstroData &data;
 
 public:
-  virtual void Generate() = 0;
-  virtual void Draw() const = 0;
+    AstroInstance(const AstroData &data);
+    Engine::mat4 GetTransform() const;
+
+public:
+    virtual void Generate() = 0;
+    virtual void Draw() const = 0;
 };
-} // namespace TP
+} // namespace Game
 
 #endif

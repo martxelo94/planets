@@ -2,9 +2,6 @@
 #include "engine/defines.hpp"
 #include "engine/engine.hpp"
 #include "engine/core/debug.hpp"
-// GAME INCLUDES
-#include "game/generator/generator.hpp"
-#include "game/physics/physics.hpp"
 
 #if DEBUG_MODE
 #include <CppUTest/CommandLineTestRunner.h>
@@ -20,10 +17,6 @@ int main(int ac, char **av) {
 #endif
     Engine::Init();
     //--------------------------------------------------------------------------------------
-    // GAME SYSTEMS
-    Game::physics.Init();
-    Game::generator.Init();
-
     Engine::debug.log(Engine::Debug::NONE, PRINT_SEPARATOR_STR);
 
     // Main game loop
@@ -33,10 +26,6 @@ int main(int ac, char **av) {
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
-
-    // GAME SYSTEMS
-    Game::physics.Free();
-    Game::generator.Free();
 
     Engine::Free();
     return 0;

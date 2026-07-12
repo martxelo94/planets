@@ -9,6 +9,7 @@
 #include "engine/core/time.hpp"
 #include "engine/core/window.hpp"
 #include "engine/core/scene_manager.hpp"
+#include "engine/core/game_system_manager.hpp"
 #include "engine/defines.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "engine/graphics/text.hpp"
@@ -88,7 +89,8 @@ void Init() {
     // Graphics
     primitive.Init();
     text.Init();
-    // Scenes
+    // Game Scenes
+    gameSystemManager.Init();
     sceneManager.Init();
 }
 
@@ -114,9 +116,10 @@ void Loop() {
 }
 
 void Free() {
-
+    // Game Scenes
     sceneManager.Free();
-
+    gameSystemManager.Free();
+    
     // ENGINE SYSTEMS
     text.Free();
     primitive.Free();

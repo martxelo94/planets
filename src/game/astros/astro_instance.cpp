@@ -2,9 +2,10 @@
 
 namespace Game {
 
-AstroInstance::AstroInstance(const AstroData &data) : data(data) {}
+AstroInstance::AstroInstance(const AstroData &data)
+    : data(data) {}
 
-mat4 AstroInstance::GetTransform() const {
-  return glm::translate(position) * glm::rotate(rotation, upAxis);
+Engine::mat4 AstroInstance::GetTransform() const {
+    return glm::translate(position) * glm::rotate(rotation, upAxis);
 }
-} // namespace TP
+} // namespace Game

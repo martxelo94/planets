@@ -3,16 +3,59 @@
 #include "engine/graphics/color.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "game/astros/astro_instance.hpp"
+#include "engine/math/noise.hpp"
+#include "engine/core/random.hpp"
+#include "game/generator/astro_config.hpp"
+#include "game/generator/generator.hpp"
+
+using namespace Engine;
+
+#define TEXTURE_WIDTH  512
+#define TEXTURE_HEIGHT 256
+#define TEXTURE_SIZE TEXTURE_HEIGHT * TEXTURE_WIDTH
 
 namespace Game {
 
 void UntiledAstroInstance::Generate() {
-    // mesh = *assets.GetMesh(MESH_SPHERE_LOW_RES);
-    // material = *assets.GetMaterial(MATERIAL_DEFAULT);
+    const AstroConfig& config = generator.GetAstroConfig(data.type);
+    // create material textures
+    std::array<Color32, TEXTURE_SIZE> diffuse;
+    std::array<glm::vec<3, uint8_t>, TEXTURE_SIZE> normals;
+    std::array<uint8_t, TEXTURE_SIZE> specular; 
+    
+    // recorrer la esfera en coordenadas polares
+    const float yStep = float(TEXTURE_HEIGHT) / M_PIf;
+    const float xStep = float(TEXTURE_WIDTH) / M_PI_2f;
+    float currentYRadians = 0;
+    vec3 spherePoint;
+    Noise::Config randNoiseConf = config.surfaceNoiseConfigRanges.GetRandomValue();
+    for (int y = 0; y < TEXTURE_HEIGHT; ++y) {
+        const float hRadius = cos(currentYRadians) * data.radius;
+        spherePoint.y = sin(currentYRadians) * data.radius;
+        currentYRadians += yStep;
+        float currentXRadians = 0;
+        for (int x = 0; x < TEXTURE_WIDTH; ++x) {
+            spherePoint.x = hRadius * cos(currentXRadians);
+            spherePoint.z = hRadius * sin(currentXRadians);
+            currentXRadians += xStep;
+            float noiseValue = Noise::Noise3D(Noise::Perlin3D, spherePoint + position, randNoiseConf);
+
+            const int idx = y * TEXTURE_WIDTH + x;
+            diffuse[idx] = config.GetHeightColor(noiseValue);
+            normals[idx] = {0,0,noiseValue * 255};
+            specular[idx] = noiseValue * 255;
+        }
+    }
+    const ivec2 textureSize = {TEXTURE_WIDTH, TEXTURE_HEIGHT};
+    material.diffuseTexture.Init(textureSize, diffuse.data(), 4, true);
+    material.normalsTexture.Init(textureSize, normals.data(), 3, true);
+    material.specularTexture.Init(textureSize, specular.data(), 1, true);
+    material.diffuseColor = Color32::white;
+    material.specularColor = Color32::white;
 }
 
 void UntiledAstroInstance::Draw() const {
-    float scale = data.radius * size;
+    float scale = data.radius;
     mat4 transform =
         AstroInstance::GetTransform() * glm::scale(vec3_ones * scale);
     // DrawMesh(mesh, material, transform);
@@ -23,7 +66,7 @@ void UntiledAstroInstance::Draw() const {
     // if (data.type == AstroType::STAR)
     //   DrawSphereWires(position, scale, 12, 20, BLACK);
 }
-mat4 UntiledAstroInstance::GetTransform() const {
-    return AstroInstance::GetTransform() * glm::scale(vec3_ones * data.radius * size);
+Engine::mat4 UntiledAstroInstance::GetTransform() const {
+    return AstroInstance::GetTransform() * glm::scale(vec3(1.0f) * data.radius);
 }
 } // namespace Game

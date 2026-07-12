@@ -77,6 +77,7 @@ void Text::Free() {
 
 // TUTORIAL: https://www.youtube.com/watch?v=S0PyZKX4lyI
 void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) {
+    glDisable(GL_DEPTH_TEST);
     int segments = str.length() / TEXT_RENDER_BUFFER_SIZE;
     int hondarra = str.length() % TEXT_RENDER_BUFFER_SIZE;
     int start = 0;
@@ -87,6 +88,7 @@ void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32
         start += TEXT_RENDER_BUFFER_SIZE;
     }
     DrawSegment(str, start, start + hondarra, p, fontSize, color);
+    glEnable(GL_DEPTH_TEST);
 }
 vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const vec2 &pos, float fontSize, Color32 color) {
     mat4 transforms[TEXT_RENDER_BUFFER_SIZE];
@@ -94,7 +96,7 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
     int workingIndex = 0;
     const float fontPixelSize = _font.GetPixelSize();
     const float invFontPixelSize = 1.0f / fontPixelSize;
-    const float size = fontSize * invFontPixelSize; 
+    const float size = fontSize * invFontPixelSize;
     const vec3 scale = vec3{vec2{fontSize}, 0.0f};
     const float lineHeight = _font.GetMaxGlyphHeight() * size;
     for (std::string::const_iterator it = str.cbegin() + strStart; it != str.cbegin() + strEnd; ++it) {
@@ -111,7 +113,7 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
 
         const TextFont::Glyph &glyph = _font.GetGlyph(c);
         const vec3 position = {p.x + glyph.offset.x * size,
-                               p.y + glyph.offset.y * size - fontSize  - lineHeight,
+                               p.y + glyph.offset.y * size - fontSize - lineHeight,
                                0.0f};
         p.x += glyph.advance * size;
         if (c == ' ') {
@@ -136,12 +138,13 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
     _quad.DrawInstanced(workingIndex);
     return p;
 }
-void Text::DrawFPS(float fontSize) {
+void Text::DrawFPS(const vec2 &pos, float fontSize) {
+    glDisable(GL_DEPTH_TEST);
     const std::string fps = std::to_string((int)time.frameRate);
     const float t = time.frameRate / time.targetFrameRate;
     const Color32 color = glm::mix((glm::vec<4, uint8_t>)Color32::red, (glm::vec<4, uint8_t>)Color32::green, t);
-    DrawSegment(fps, 0, fps.length(), {0, window.GetHeight()}, fontSize, color);
-    // DrawSegment(fps, 0, fps.length(), {0, fontSize}, fontSize, color);
+    DrawSegment(fps, 0, fps.length(), pos, fontSize, color);
+    glEnable(GL_DEPTH_TEST);
 }
 bool Text::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);

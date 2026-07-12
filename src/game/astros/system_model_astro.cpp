@@ -1,6 +1,8 @@
 #include "system_model_astro.hpp"
 #include "engine/graphics/primitive.hpp"
 
+using namespace Engine;
+
 namespace Game {
 
 SystemModelAstro::SystemModelAstro(UntiledAstroInstance &instance)
@@ -56,20 +58,20 @@ void SystemModelAstro::SetModelOrbitRadius(float orbitRadius) {
   _modelOrbitRadius = orbitRadius;
 }
 
-void SystemModelAstro::SetModelBodySize(float size) { _modelBodySize = size; }
+// void SystemModelAstro::SetModelBodySize(float size) { _modelBodySize = size; }
 
-void SystemModelAstro::SetModelBodySizeMiniaturized(float size) {
-  _modelBodySizeMiniaturized = size;
-}
+// void SystemModelAstro::SetModelBodySizeMiniaturized(float size) {
+//   _modelBodySizeMiniaturized = size;
+// }
 
-void SystemModelAstro::SetBodySize() { instance.size = _currentModelBodySize; }
+// void SystemModelAstro::SetBodySize() { instance.size = _currentModelBodySize; }
 
-void SystemModelAstro::SetMiniaturized(bool isMiniaturized) {
-  this->_isMiniaturized = isMiniaturized;
-  _currentModelBodySize =
-      isMiniaturized ? _modelBodySizeMiniaturized : _modelBodySize;
-  SetBodySize();
-}
+// void SystemModelAstro::SetMiniaturized(bool isMiniaturized) {
+//   this->_isMiniaturized = isMiniaturized;
+//   _currentModelBodySize =
+//       isMiniaturized ? _modelBodySizeMiniaturized : _modelBodySize;
+//   SetBodySize();
+// }
 
 Color32 SystemModelAstro::GetOrbitColor(float orbitRadius) {
   return Color32::white; // TODO

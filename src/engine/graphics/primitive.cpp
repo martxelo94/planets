@@ -1,7 +1,5 @@
 #include <glad/gl.h>
 #include "primitive.hpp"
-#include "engine/defines.hpp"
-#include "engine/math/plane.hpp"
 #include "engine/math/types.hpp"
 #include "mesh_2d.hpp"
 #include "mesh_3d.hpp"
@@ -33,18 +31,27 @@ void Primitive::Init() {
     _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
     _shader3D.colorLoc = _shader3D.program.GetUniformLocation(UNIFORM_COLOR);
     _shader3D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+    {
+        // GRID
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/infinite_grid.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/infinite_grid.fs").c_str(), GL_FRAGMENT_SHADER);
+        _gridShader.program.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[1].Free();
 
-    shaders[0].Compile(ResourcesPath("shaders/glsl330/infinite_grid.vs").c_str(), GL_VERTEX_SHADER);
-    shaders[1].Compile(ResourcesPath("shaders/glsl330/infinite_grid.fs").c_str(), GL_FRAGMENT_SHADER);
-    _gridShader.program.Compile(shaders, 2);
-    shaders[0].Free();
-    shaders[1].Free();
-
-    _gridShader.vpLoc = _gridShader.program.GetUniformLocation("vp");
-    _gridShader.cameraPosLoc = _gridShader.program.GetUniformLocation("cameraPos");
-    glGenVertexArrays(1, &_gridShader.vao);
+        _gridShader.vpLoc = _gridShader.program.GetUniformLocation("vp");
+        _gridShader.cameraPosLoc = _gridShader.program.GetUniformLocation("cameraPos");
+        _gridShader.gridSizeLoc = _gridShader.program.GetUniformLocation("gridSize");
+        _gridShader.cellSizeLoc = _gridShader.program.GetUniformLocation("cellSize");
+        _gridShader.colorThickLoc = _gridShader.program.GetUniformLocation("colorThick");
+        _gridShader.colorThinLoc = _gridShader.program.GetUniformLocation("colorThin");
+        _gridShader.minPixelsBetweenCellsLoc = _gridShader.program.GetUniformLocation("minPixelsBetweenCells");
+        _gridShader.alphaThresholdLoc = _gridShader.program.GetUniformLocation("alphaThreshold");
+        glGenVertexArrays(1, &_gridShader.vao);
+    }
 
     {
+        // DYNAMIC BUFFERS
         glGenVertexArrays(1, &_shader2D.vao);
         glBindVertexArray(_shader2D.vao);
         glGenBuffers(1, &_shader2D.vbo);
@@ -81,6 +88,7 @@ void Primitive::Free() {
     glDeleteVertexArrays(1, &_shader3D.vao);
     glDeleteBuffers(1, &_shader3D.vbo);
     glDeleteVertexArrays(1, &_gridShader.vao);
+
     _quad3D.Free();
     _quad2D.Free();
     _cube.Free();
@@ -90,7 +98,7 @@ void Primitive::Free() {
 
 #pragma region WORLD SPACE DRAW
 void Primitive::DrawPoint(const vec3 &point, float size, Color32 color) {
-    DrawPoints(std::vector<vec3>{point},size, color);
+    DrawPoints(std::vector<vec3>{point}, size, color);
 }
 
 void Primitive::DrawPoints(const std::vector<vec3> &points, float size, Color32 color) {
@@ -118,20 +126,24 @@ void Primitive::DrawLine(const std::vector<vec3> &linePoints, Color32 color) {
     glDrawArrays(GL_LINES, 0, linePoints.size());
 }
 void Primitive::DrawQuad(const vec3 &pos, const vec3 &scale,
-                         const vec3 &faceDirection, Color32 color) {
-    mat4 mvp = _vp * glm::translate(pos) * glm::scale(scale) *
-               glm::lookAt(faceDirection, {}, {0, 1, 0});
+                         const vec3 &faceDirection, Color32 color, bool drawBackFace) {
+    glCullFace(drawBackFace ? GL_FRONT_AND_BACK : GL_FRONT);
+    mat4 mvp = _vp * glm::translate(pos) *
+               glm::lookAt(faceDirection, {}, {0, 1, 0}) *
+               glm::scale(scale);
     _shader3D.program.Use();
     SetUniform(_shader3D.transformLoc, mvp);
     color.SetUniformRGBA(_shader3D.colorLoc);
     _quad3D.Bind();
     _quad3D.Draw();
+    glCullFace(GL_FRONT);
 }
 
 void Primitive::DrawCube(const vec3 &pos, const vec3 &scale,
                          const vec3 &rotationRadianAngles, Color32 color) {
-    mat4 mvp = _vp * glm::translate(pos) * glm::scale(scale) *
-               mat4(quat(rotationRadianAngles));
+    mat4 mvp = _vp * glm::translate(pos) *
+               mat4(quat(rotationRadianAngles)) *
+               glm::scale(scale);
     _shader3D.program.Use();
     SetUniform(_shader3D.transformLoc, mvp);
     color.SetUniformRGBA(_shader3D.colorLoc);
@@ -148,16 +160,24 @@ void Primitive::DrawSphere(const vec3 &pos, float radius, Color32 color) {
     _sphere.Draw();
 }
 
-void Primitive::DrawGrid(const Camera3D &camera, const vec2 &cellSize, Color32 color, Math::Plane plane) {
+void Primitive::DrawGrid(const Camera3D &camera, float cellSize, float gridSize, Color32 colorThick, Color32 colorThin) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_CULL_FACE);
 
     _gridShader.program.Use();
     mat4 vp = camera.PerspectiveProjection() * camera.View();
     SetUniform(_gridShader.vpLoc, vp);
     SetUniform(_gridShader.cameraPosLoc, camera.position);
+    SetUniform(_gridShader.cellSizeLoc, cellSize);
+    SetUniform(_gridShader.gridSizeLoc, gridSize);
+    SetUniform(_gridShader.alphaThresholdLoc, 0.1f);
+    colorThick.SetUniformRGBA(_gridShader.colorThickLoc);
+    colorThin.SetUniformRGBA(_gridShader.colorThinLoc);
     glBindVertexArray(_gridShader.vao);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    glEnable(GL_CULL_FACE);
 }
 #pragma endregion
 
@@ -191,7 +211,16 @@ void Primitive::DrawLine(const std::vector<vec2> &linePoints, Color32 color) {
     glBufferSubData(GL_ARRAY_BUFFER, 0, linePoints.size() * sizeof(vec2), linePoints.data());
     glDrawArrays(GL_LINES, 0, linePoints.size());
 }
-
+void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Color32 color) {
+    _shader2D.program.Use();
+    const mat4 transform = window.Projection() * glm::translate(vec3{pos, 0.0f}) *
+                           glm::rotate(mat4(1.0f), glm::radians(rotation), vec3{0, 0, 1}) *
+                           glm::scale(vec3{scale, 1.0f});
+    SetUniform(_shader2D.transformLoc, transform);
+    color.SetUniformRGBA(_shader2D.colorLoc);
+    _quad2D.Bind();
+    _quad2D.Draw();
+}
 void Primitive::DrawCircle(const vec2 &pos, float radius, Color32 color) {
 
     _shader2D.program.Use();

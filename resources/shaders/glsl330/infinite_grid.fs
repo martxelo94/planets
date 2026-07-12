@@ -10,6 +10,7 @@ uniform float cellSize = 0.025;
 uniform vec4 colorThin = vec4(0.5, 0.5, 0.5, 1.0);
 uniform vec4 colorThick = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float minPixelsBetweenCells = 2.0;
+uniform float alphaThreshold = 0.1;
 
 float log10(float x)
 {
@@ -77,6 +78,6 @@ void main(){
 
     float opacityFalloff = (1.0 - satf(length(WorldPos.xz - cameraPos.xz) / gridSize));
     color.a *= opacityFalloff;
-
+    if(color.a < alphaThreshold) discard;
     FragColor = color;
 }

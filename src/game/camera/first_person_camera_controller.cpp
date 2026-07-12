@@ -6,6 +6,9 @@
 #include "engine/core/window.hpp"
 #include "engine/core/time.hpp"
 #include "engine/core/debug.hpp"
+#include "engine/math/types.hpp"
+#include <cfloat>
+#include <glm/gtc/epsilon.hpp>
 #include <glm/trigonometric.hpp>
 
 #define CAM_FORWARD "fpcam.w"
@@ -31,7 +34,7 @@ void FirstPersonCameraController::Update() {
     FastMode();
     LookAt();
     Move();
-    // Zoom();
+    Zoom();
 }
 
 void FirstPersonCameraController::SetDefaultKeybinds() {
@@ -149,16 +152,43 @@ void FirstPersonCameraController::Zoom() {
 }
 
 void FirstPersonCameraController::FastMode() {
-    fastMode = keybinds.IsKeyDown(CAM_FAST_MODE);
+    fastMode = keybinds.IsKeyPressed(CAM_FAST_MODE);
 }
 
 void FirstPersonCameraController::LookAt() {
     if (!mouse.IsOverWindow())
         return;
-    // const vec2 screenPos = mouse.GetPosition() + mouse.GetDeltaPosition();
-    const vec2 screenPos = vec2{window.GetSize()} * 0.5f +  mouse.GetDeltaPosition();
-    // debug.info("mouse pos (%d,%d)", (int)screenPos.x, (int)screenPos.y);
-    vec3 worldPos = camera.ScreenToWorld(screenPos, camera.near);
-    camera.target = worldPos;
+#if 0
+    // TODO: GLFW_CURSOR_DISABLE no funciona bien
+    // deberia ocultar el cursor y bloquearlo en el centro de la pantalla
+    if (!glm::epsilonEqual(glm::length2(mouse.GetDeltaPosition()), 0.0f, FLT_EPSILON)) {
+        // const vec2 screenPos = mouse.GetPosition() + mouse.GetDeltaPosition();
+        const vec2 screenPos = vec2{window.GetSize()} * 0.5f + mouse.GetDeltaPosition();
+        // debug.info("mouse pos (%d,%d)", (int)screenPos.x, (int)screenPos.y);
+        vec3 worldPos = camera.ScreenToWorld(screenPos, camera.near);
+        camera.target = worldPos;
+    }
+#endif
+    vec2 move = {};
+    if (keyboard.Pressed(GLFW_KEY_UP))
+        move.y += 1;
+    if (keyboard.Pressed(GLFW_KEY_DOWN))
+        move.y -= 1;
+    if (keyboard.Pressed(GLFW_KEY_RIGHT))
+        move.x += 1;
+    if (keyboard.Pressed(GLFW_KEY_LEFT))
+        move.x -= 1;
+    if (glm::epsilonEqual(glm::length2(move), 0.0f, FLT_EPSILON))
+        return;
+    move.y *= axisSpeed.y * Engine::time.deltaTime;
+    move.x *= axisSpeed.x * Engine::time.deltaTime;
+    const float CAM_ROTATION_MAGIC_NUM = 3;
+    move *= CAM_ROTATION_MAGIC_NUM;
+    move = glm::radians(move);
+    vec3 forward = glm::normalize(camera.target - camera.position);
+    vec3 right = glm::normalize(glm::cross(forward, camera.up));
+    forward = glm::rotate(move.y, right) * vec4{forward, 1.0f};
+    forward = glm::rotate(-move.x, camera.up) * vec4{forward, 1.0};
+    camera.target = camera.position + forward;
 }
 } // namespace Game

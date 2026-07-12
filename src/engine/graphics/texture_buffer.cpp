@@ -4,6 +4,10 @@
 
 namespace Engine {
 
+TextureBuffer::~TextureBuffer(){
+    Free();
+}
+
 void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChannels, bool generateMipmaps) {
     assert(_id == 0);
     assert(colorChannels > 0 && colorChannels <= 4);
@@ -20,7 +24,6 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
         const int mipmapLevels = log2(glm::max(size.x, size.y));
         glTexStorage2D(GL_TEXTURE_2D, mipmapLevels, internalFormat, size.x, size.y);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.x, size.y, format, GL_UNSIGNED_BYTE, data);
-        glEnable(GL_TEXTURE_2D);
         glGenerateMipmap(GL_TEXTURE_2D);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, mipmapLevels);
     } else

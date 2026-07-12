@@ -37,7 +37,7 @@ public:
     void Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color);
 
     // Utility functions
-    void DrawFPS(float fontSize);
+    void DrawFPS(const vec2& pos, float fontSize);
 
 private:
     vec2 DrawSegment(const std::string &str, int strStart, int strEnd, const vec2 &pos, float fontSize, Color32 color);

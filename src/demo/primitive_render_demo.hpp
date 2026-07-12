@@ -2,6 +2,7 @@
 #define PRIMITIVE_RENDER_DEMO_HPP
 
 #include "engine/core/scene.hpp"
+#include "engine/graphics/color.hpp"
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/graphics/shader_program.hpp"
 #include "engine/graphics/camera_3d.hpp"
@@ -10,6 +11,8 @@
 
 namespace Demo {
 class PrimitiveRenderDemo : public Engine::Scene {
+
+  Engine::Color32 backgroundColor = Engine::Color32::black;
 
   Engine::Camera3D camera;
   Game::FirstPersonCameraController cameraController = Game::FirstPersonCameraController(camera);
@@ -20,6 +23,7 @@ class PrimitiveRenderDemo : public Engine::Scene {
   Engine::MeshBuffer _basicShape3D;
 
   std::vector<Engine::vec2> randomScreenPoints;
+  std::vector<Engine::vec3> randomWorldPoints;
 
     void Init() override;
 

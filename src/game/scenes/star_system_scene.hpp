@@ -7,6 +7,7 @@
 #include "game/astros/untiled_astro_instance.hpp"
 #include "engine/graphics/camera_3d.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
+#include "game/camera/first_person_camera_controller.hpp"
 #include "engine/core/scene.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/types.hpp"
@@ -16,24 +17,32 @@
 
 #include <vector>
 
+using namespace Engine;
+
 namespace Game {
 
 class StarSystemScene : public Engine::Scene {
+    // ASTROS
     AstroData astroData;
     std::vector<UntiledAstroInstance> astroInstances;
     std::vector<SystemModelAstro> systemModelAstros;
     std::vector<mat4> astroModelTransforms;
     SystemModelAstro *mainAstro = nullptr;
+    std::vector<const UntiledAstroInstance *> lightSourceAstros;
+    std::vector<PointLight> lights;
+
     vec3 focusedAstroMovement = {0, 0, 0};
     const SystemModelAstro *prevFocusedAstro = nullptr;
     const SystemModelAstro *focusedAstro = nullptr;
+    // CAMERA
+    enum : int { ORBIT_CAMERA,
+                 FP_CAMERA } cameraType = FP_CAMERA;
     Camera3D camera;
-    OrbitCameraController cameraController = OrbitCameraController(camera);
+    OrbitCameraController orbitCamera = OrbitCameraController(camera);
+    FirstPersonCameraController firstPersonCamera = FirstPersonCameraController(camera);
+    // SCENE SETTINGS
     float sizeLogaritmicScale = 10;
     float distanceLogaritmicScale = 10;
-
-    std::vector<const UntiledAstroInstance *> lightSourceAstros;
-
     float modelOrbitRadiusMultiplier = 1;
     float modelMiniatureSizeRatio = 0.1f;
     int showOrbitDepth = 1;
@@ -43,20 +52,16 @@ class StarSystemScene : public Engine::Scene {
 
     // GRAPHICS
     struct {
-        MeshBuffer sphereMeshBuffer;
-        TextureBuffer diffuseTexture, normalTexture, specularTexture;
-        Material globalMaterial; // TODO: material per astro
-        Color backgroundColor = 0x000000ff;
-        Color ambientColor = 0x888888ff;
-        std::vector<PointLight> lights;
-        ShaderProgram lightingShader;
-        struct {
-            int mvp, mv;
-            int ambientColor;
-            Material::ShaderProgramLocations material;
-            std::array<PointLight::ShaderProgramLocations, 16> lights;
-            int lightCount;
-        } shaderLocs;
+        ShaderProgram program;
+        int mvpLoc, mvLoc;
+        int ambientColorLoc;
+        Material::ShaderProgramLocations materialLocs;
+        std::array<PointLight::ShaderProgramLocations, 16> lightsLocs;
+        int lightCountLoc;
+    } _astroShader;
+    struct {
+        Color32 backgroundColor = 0x000000ff;
+        Color32 ambientColor = 0x888888ff;
     } graphics;
 
 public:

@@ -1,52 +1,50 @@
 #ifndef GENERATOR_HPP
 #define GENERATOR_HPP
 
-#include "engine/core/json_utility.hpp"
-#include "engine/core/range.hpp"
-
-#include "game/astros/astro_type.hpp"
 #include "star_system_config.hpp"
-#include <array>
-#include <string>
+#include "astro_config.hpp"
+#include "game/astros/astro_type.hpp"
 #include "game/astros/astro_instance.hpp"
 
-using namespace Engine;
+#include "engine/core/game_system.hpp"
+#include "engine/core/json_utility.hpp"
+
+#include <array>
+#include <string>
 
 namespace Game {
-class Generator {
+class Generator : public Engine::GameSystem {
 public:
-  StarSystemConfig config;
-  std::string configFilePath;
-  std::array<Range<float>, AstroType::Count>
-      astroRelativeOrbitingMassRatioRanges; // Que masa relativa al astro hay en
-                                            // las orbitas
-  std::array<Range<float>, AstroType::Count>
-      densityRanges; // rangos de densidad de astros (kg/m3)
-  std::array<float, AstroType::Count>
-      astroMassThresholds; // limites de masa para elegir el tipo de astro
-  float minMassToHaveOrbits = 0.0f;
-  float lowOrbitRadiusMultiplier = 1.0f;
-  float minOrbitableOffsetDistance = 0.0f;
-  float orbitScale = 1.0f;
-  float orbitSpeedMultiplier = 1.0f; // multiplica la velocidad de orbita
+    StarSystemConfig config;
+    std::string configFilePath;
 
-  float tileArea = 1.0f; // el area que idealmente ocupa una casilla
+    float minMassToHaveOrbits = 0.0f;
+    float lowOrbitRadiusMultiplier = 1.0f;
+    float minOrbitableOffsetDistance = 0.0f;
+    float orbitScale = 1.0f;
+    float orbitSpeedMultiplier = 1.0f; // multiplica la velocidad de orbita
 
-  void Init();
-  void Free();
+    float tileArea = 1.0f; // el area que idealmente ocupa una casilla
 
-  float GetRandomRelativeOrbitingMassRatio(AstroType type) const;
-  float GetRandomDensity(AstroType type) const;
-  AstroType GetAstroTypeFromMass(float mass) const;
+    std::array<std::string, AstroType::Count> astroConfigPaths;
+    std::array<AstroConfig, AstroType::Count> astroConfigs;
 
-  float ComputeRadiusFromTileCount(int tileCount) const;
-  int ComputeTileCountFromRadius(float radius) const;
+    void Init() override final;
+    void Free() override final;
 
-  AstroInstance* CreateAstroInstance(AstroType type, const AstroData& data) const;
+    inline const AstroConfig &GetAstroConfig(AstroType type) const {
+        return astroConfigs[type];
+    }
+    AstroType GetAstroTypeFromMass(float mass) const;
 
-  JSON_FILE_IO_DECL(Generator)
+    float ComputeRadiusFromTileCount(int tileCount) const;
+    int ComputeTileCountFromRadius(float radius) const;
+
+    AstroInstance *CreateAstroInstance(AstroType type, const AstroData &data) const;
+
+    JSON_FILE_IO_DECL(Generator)
 };
 extern Generator generator;
-} // namespace TP
+} // namespace Game
 
 #endif

@@ -2,22 +2,20 @@
 #define UNTILED_ASTRO_INSTANCE_HPP
 
 #include "astro_instance.hpp"
+#include "engine/graphics/material.hpp"
 
 namespace Game {
 class UntiledAstroInstance : public AstroInstance {
-  // Mesh mesh;
-  // Material material;
+    Engine::Material material;
 
 public:
-  float size = 1.0f;
+    using AstroInstance::AstroInstance;
+    void Generate() override;
+    void Draw() const override;
 
-public:
-  using AstroInstance::AstroInstance;
-  void Generate() override;
-  void Draw() const override;
-
-  mat4 GetTransform() const;
+    Engine::mat4 GetTransform() const;
+    inline const Engine::Material &GetMaterial() const { return material; }
 };
-} // namespace TP
+} // namespace Game
 
 #endif

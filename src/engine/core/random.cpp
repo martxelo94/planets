@@ -9,21 +9,23 @@ namespace Engine {
 
 float GetRandomValue01() { return GetRandomValue(0, INT_MAX) * INV_INT_MAX; }
 float GetRandomValue(float min, float max) {
-  return GetRandomValue01() * (max - min) + min;
+    return GetRandomValue01() * (max - min) + min;
 }
 int GetRandomValue(int min, int max) {
-  return (std::rand() % (max - min + 1)) + min;
+    return (std::rand() % (max - min + 1)) + min;
 }
-
+int GetRandomValue(unsigned int min, unsigned int max) {
+    return (std::rand() % (max - min + 1)) + min;
+}
 std::string GetRandomString(size_t length) {
-  const char characters[] =
-      "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-  const int charactersLength = strlen(characters);
-  std::string result = std::string(length, '\0');
-  for (int i = 0; i < length; ++i) {
-    result[i] = characters[GetRandomValue(0, charactersLength)];
-  }
-  return result;
+    const char characters[] =
+        "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const int charactersLength = strlen(characters);
+    std::string result = std::string(length, '\0');
+    for (int i = 0; i < length; ++i) {
+        result[i] = characters[GetRandomValue(0, charactersLength)];
+    }
+    return result;
 }
 void SetRandomSeed(unsigned seed) { std::srand(seed); }
 } // namespace Engine

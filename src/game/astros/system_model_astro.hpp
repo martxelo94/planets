@@ -38,27 +38,27 @@ public:
   // void SetTransformParent(SystemModelAstro* parentTransform);
   void CreateOrbitLine();
   void SetModelOrbitRadius(float orbitRadius);
-  void SetModelBodySize(float size);
-  void SetModelBodySizeMiniaturized(float size);
-  void SetBodySize();
-  void SetMiniaturized(bool isMiniaturized);
-  Color32 GetOrbitColor(float orbitRadius);
+  // void SetModelBodySize(float size);
+  // void SetModelBodySizeMiniaturized(float size);
+  // void SetBodySize();
+  // void SetMiniaturized(bool isMiniaturized);
+  Engine::Color32 GetOrbitColor(float orbitRadius);
   
   SystemModelAstro* GetChildWithSmallestModelBodySize() const;
   // void MakeCenterOfSystem();
   // void RepositionOrbits(float time);
   // bool CheckEveryAstroParentingCorrect();
-  vec2 GetOrbitLocalPosition2D(float time) const;
-  vec3 GetOrbitLocalPosition3D(float time) const;
-  vec2 GetOrbitWorldPosition2D(float time) const;
-  vec3 GetOrbitWorldPosition3D(float time) const;
+  Engine::vec2 GetOrbitLocalPosition2D(float time) const;
+  Engine::vec3 GetOrbitLocalPosition3D(float time) const;
+  Engine::vec2 GetOrbitWorldPosition2D(float time) const;
+  Engine::vec3 GetOrbitWorldPosition3D(float time) const;
   std::string GetTreePath() const;
   const SystemModelAstro* FindByPath(const std::string &path, size_t pathSearchPos = 0) const;
   const SystemModelAstro* FindChildByName(const std::string &name) const;
 
   void DrawTree(int treeDepth) const;
   void Draw(int treeDepth) const;
-  void UpdateOrbitPosition(int treeDepth, float time, vec3 parentPos);
+  void UpdateOrbitPosition(int treeDepth, float time, Engine::vec3 parentPos);
   void DrawOrbitLine(int treeDepth) const;
   private:
   void DrawOrbitLine(const SystemModelAstro& astro) const;

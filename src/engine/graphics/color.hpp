@@ -12,16 +12,19 @@ struct Color32;
 struct Color;
 
 struct Color32 : public glm::vec<4, uint8_t> {
+  typedef glm::vec<4, uint8_t> vec;
   Color32() = default;
   Color32(uint32_t hexCode);
   Color32(const Color &c);
-  Color32(const glm::vec<4, uint8_t>& v);
-  
+  Color32(const vec& v);
+  Color32(const vec4& v);
 
   void SetUniformR(int location) const;
   void SetUniformRG(int location) const;
   void SetUniformRGB(int location) const;
   void SetUniformRGBA(int location) const;
+
+  void SetClearColor() const;
 
   JSON_PARSE_DECL(Color32)
 
@@ -34,16 +37,19 @@ struct Color32 : public glm::vec<4, uint8_t> {
   static const Color32 yellow;
 };
 
-struct Color : public glm::vec<4, float> {
+struct Color : public glm::vec4 {
+  typedef vec4 vec;
   Color() = default;
+  Color(const vec& v);
   Color(uint32_t hexCode);
   Color(const Color32 &c);
-  Color(const vec4& v);
 
   void SetUniformR(int location) const;
   void SetUniformRG(int location) const;
   void SetUniformRGB(int location) const;
   void SetUniformRGBA(int location) const;
+
+  void SetClearColor() const;
 
   JSON_PARSE_DECL(Color)
 };

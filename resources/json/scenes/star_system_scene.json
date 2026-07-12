@@ -1,33 +1,33 @@
 {
 	"ambientColor" : 
 	[
-		25.0,
-		25.0,
-		25.0,
-		25.0
+		136,
+		136,
+		136,
+		255
 	],
 	"backgroundColor" : 
 	[
-		35.0,
-		35.0,
-		55.0,
-		255.0
+		20,
+		20,
+		55,
+		255
 	],
 	"camera" : 
 	{
-		"far" : 0.0,
+		"far" : 1000.0,
 		"fovy" : 45.0,
-		"near" : 0.0,
+		"near" : 0.10000000149011612,
 		"position" : 
 		[
-			null,
-			null,
-			null
+			0.0,
+			17.000160217285156,
+			39.793045043945312
 		],
 		"target" : 
 		[
 			0.0,
-			0.0,
+			17.000160217285156,
 			0.0
 		],
 		"up" : 
@@ -37,23 +37,36 @@
 			0.0
 		]
 	},
-	"cameraController" : 
+	"distanceLogaritmicScale" : 10.0,
+	"firstPersonCamera" : 
 	{
+		"axisSpeed" : 
+		[
+			10.0,
+			10.0,
+			10.0
+		],
 		"fastModeMultiplier" : 2.0,
-		"maxZoom" : 100.0,
+		"maxZoom" : 90.0,
 		"minZoom" : 1.0,
-		"orbitAxisSpeed" : 
+		"zoomSpeed" : 1.0
+	},
+	"modelMiniatureSizeRatio" : 0.10000000149011612,
+	"modelOrbitRadiusMultiplier" : 1.0,
+	"orbitCamera" : 
+	{
+		"axisSpeed" : 
 		[
 			1.0,
 			1.0,
 			1.0
 		],
-		"zoomSpeed" : 10.0
+		"fastModeMultiplier" : 2.0,
+		"maxZoom" : 90.0,
+		"minZoom" : 1.0,
+		"zoomSpeed" : 1.0
 	},
-	"distanceLogaritmicScale" : 10.0,
-	"modelMiniatureSizeRatio" : 0.10000000149011612,
-	"modelOrbitRadiusMultiplier" : 1.0,
 	"seed" : "",
-	"showOrbitDepth" : -1,
+	"showOrbitDepth" : 1,
 	"sizeLogaritmicScale" : 10.0
 }

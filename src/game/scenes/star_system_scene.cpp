@@ -1,4 +1,3 @@
-// #include "assets/asset_library.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/input/keybinds.hpp"
 // #include "engine/core/input/keyboard_device.hpp"
@@ -13,6 +12,7 @@
 #include "engine/graphics/mesh_3d.hpp"
 #include "engine/graphics/utility.hpp"
 #include "engine/graphics/text.hpp"
+#include "engine/core/window.hpp"
 #include "star_system_scene.hpp"
 #include "game/astros/system_model_astro.hpp"
 #include "game/generator/generator.hpp"
@@ -29,11 +29,14 @@
 
 namespace Game {
 
-    ADD_SCENE(StarSystemScene)
+ADD_SCENE(StarSystemScene)
 
 #pragma region SCENE
 
 void StarSystemScene::Init() {
+    FromFile(ResourcesPath(JSON_PATH).c_str());
+
+    Generate();
 
     debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
 
@@ -76,46 +79,29 @@ void StarSystemScene::Init() {
     }
     // GRAPHICS INITIALIZATION
     {
-
-        // graphics.sphereMeshBuffer = Mesh::Sphere({}, 1.0f, 16, 20);
-        graphics.sphereMeshBuffer = Mesh3D::Quad({}, 1, 1);
-        // GLOBAL MATERIAL
-        // TODO: material per astro
-
-        // TODO: guardar las texturas y en un asset library
-        graphics.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::white);
-        graphics.normalTexture = TextureBuffer::CreateColorTextureBuffer(Color32::blue);
-        graphics.specularTexture = TextureBuffer::CreateColorTextureBuffer(Color32::grey);
-        graphics.globalMaterial.diffuseTexture = graphics.diffuseTexture;
-        graphics.globalMaterial.normalsTexture = graphics.normalTexture;
-        graphics.globalMaterial.specularTexture = graphics.specularTexture;
-
         // SHADER
 
         Shader shaders[2];
         shaders[0].Compile(ResourcesPath("shaders/glsl330/lighting.vs").c_str(), GL_VERTEX_SHADER);
         shaders[1].Compile(ResourcesPath("shaders/glsl330/lighting.fs").c_str(), GL_FRAGMENT_SHADER);
-        graphics.lightingShader.Compile(shaders, 2);
-        graphics.shaderLocs.mvp = graphics.lightingShader.GetUniformLocation(UNIFORM_MVP);
-        graphics.shaderLocs.mv = graphics.lightingShader.GetUniformLocation(UNIFORM_MV);
-        graphics.shaderLocs.ambientColor = graphics.lightingShader.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
-        graphics.shaderLocs.lightCount = graphics.lightingShader.GetUniformLocation("lightCount");
-        Material::GetUniformLocations(graphics.lightingShader, graphics.shaderLocs.material);
-        for (int i = 0; i < graphics.shaderLocs.lights.size(); ++i)
-            PointLight::GetUniformLocations(graphics.lightingShader, i, graphics.shaderLocs.lights[i]);
+        _astroShader.program.Compile(shaders, 2);
+        _astroShader.mvpLoc = _astroShader.program.GetUniformLocation(UNIFORM_MVP);
+        _astroShader.mvLoc = _astroShader.program.GetUniformLocation(UNIFORM_MV);
+        _astroShader.ambientColorLoc = _astroShader.program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
+        _astroShader.lightCountLoc = _astroShader.program.GetUniformLocation("lightCount");
+        Material::GetUniformLocations(_astroShader.program, _astroShader.materialLocs);
+        for (int i = 0; i < lights.size(); ++i)
+            PointLight::GetUniformLocations(_astroShader.program, i, _astroShader.lightsLocs[i]);
 
-        graphics.lightingShader.Use();
-        graphics.ambientColor.SetUniformRGB(graphics.shaderLocs.ambientColor);
+        _astroShader.program.Use();
+        graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
         ShaderProgram::Unuse();
     }
     // DEFAULT CAMERA
-    camera.fovy = 45;
-    camera.position = {0, 10, -10};
-    camera.up = {0, 1, 0};
+    // camera.fovy = 45;
+    // camera.position = {0, 10, -10};
+    // camera.up = {0, 1, 0};
 
-    FromFile(ResourcesPath(JSON_PATH).c_str());
-
-    Generate();
     FocusAstro(mainAstro);
 }
 
@@ -126,13 +112,7 @@ void StarSystemScene::Free() {
     keybinds.RemoveKeyAction(SELECT_NEXT_SIBLING);
     keybinds.RemoveKeyAction(SELECT_PREV_SIBLING);
 
-    graphics.lightingShader.Free();
-
-    graphics.diffuseTexture.Free();
-    graphics.normalTexture.Free();
-    graphics.specularTexture.Free();
-
-    graphics.sphereMeshBuffer.Free();
+    _astroShader.program.Free();
 
     Clear();
     ToFile(ResourcesPath(JSON_PATH).c_str());
@@ -148,7 +128,8 @@ void StarSystemScene::Update() {
     // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
 
     SelectFocusAstro();
-    cameraController.Update();
+    // orbitCamera.Update();
+    firstPersonCamera.Update();
     vec3 currentFocusedPos;
     if (focusedAstro != nullptr)
         currentFocusedPos = focusedAstro->instance.position;
@@ -159,7 +140,7 @@ void StarSystemScene::Update() {
     }
     if (focusedAstro != nullptr)
         focusedAstroMovement = focusedAstro->instance.position - currentFocusedPos;
-    UpdateCameraOrbit();
+    // UpdateCameraOrbit();
 
     UpdateLights();
 }
@@ -167,28 +148,36 @@ void StarSystemScene::Update() {
 void StarSystemScene::Draw() {
     // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
 
-    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+    graphics.backgroundColor.SetClearColor();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    text.Draw(VAR_NAME(StarSystemScene), {}, 1.0f, Color32::white);
+    // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
+    // glEnable(GL_DEPTH_TEST);
+    // glEnable(GL_CULL_FACE);
+
+    primitive.DrawGrid(camera, 1, 1000,
+                       Color32::white,
+                       Color32::grey);
+
+    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
 
     const mat4 proj = camera.PerspectiveProjection();
     const mat4 view = camera.View();
     const mat4 vp = proj * view;
-    graphics.lightingShader.Use();
-    graphics.sphereMeshBuffer.Bind();
-    graphics.globalMaterial.SetUniforms(graphics.shaderLocs.material);
-    graphics.ambientColor.SetUniformRGB(graphics.shaderLocs.ambientColor);
+    _astroShader.program.Use();
+    primitive.GetSphere().Bind();
+    graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
     SetLightsUniforms();
 
     assert(astroModelTransforms.size() == astroInstances.size());
     for (int i = 0; i < astroModelTransforms.size(); ++i) {
         const mat4 mvp = vp * astroModelTransforms[i];
         const mat4 mv = view * astroModelTransforms[i];
-        SetUniform(graphics.shaderLocs.mvp, mvp);
-        SetUniform(graphics.shaderLocs.mv, mv);
-
-        graphics.sphereMeshBuffer.Draw();
+        SetUniform(_astroShader.mvpLoc, mvp);
+        SetUniform(_astroShader.mvLoc, mv);
+        astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
+        primitive.GetSphere().Draw();
     }
     if (mainAstro != nullptr) {
 
@@ -207,7 +196,7 @@ void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
         l.position = astro.instance.position;
         l.diffuse = l.specular = Color32::white;
         l.attenuation = {};
-        graphics.lights.push_back(l);
+        lights.push_back(l);
         lightSourceAstros.push_back(&astro.instance);
     }
     for (int i = 0; i < astro.children.size(); ++i)
@@ -215,16 +204,16 @@ void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
 }
 // update on shader
 void StarSystemScene::UpdateLights() {
-    assert(graphics.lights.size() == lightSourceAstros.size());
-    for (int i = 0; i < graphics.lights.size(); ++i) {
-        graphics.lights[i].position = lightSourceAstros[i]->position;
+    assert(lights.size() == lightSourceAstros.size());
+    for (int i = 0; i < lights.size(); ++i) {
+        lights[i].position = lightSourceAstros[i]->position;
     }
 }
 void StarSystemScene::SetLightsUniforms() const {
-    assert(graphics.lights.size() == lightSourceAstros.size());
-    SetUniform(graphics.shaderLocs.lightCount, graphics.lights.size());
-    for (int i = 0; i < graphics.lights.size(); ++i) {
-        graphics.lights[i].SetUniforms(graphics.shaderLocs.lights[i]);
+    assert(lights.size() == lightSourceAstros.size());
+    SetUniform(_astroShader.lightCountLoc, (int)lights.size());
+    for (int i = 0; i < lights.size(); ++i) {
+        lights[i].SetUniforms(_astroShader.lightsLocs[i]);
     }
 }
 void StarSystemScene::UpdateCameraOrbit() {
@@ -303,8 +292,7 @@ void StarSystemScene::FocusAstro(const SystemModelAstro *systemModelAstro) {
     vec3 direction = glm::normalize(astroPos);
     if (focusedAstro->parent == nullptr)
         direction = {0, 0, 1};
-    float dist = systemModelAstro->instance.size *
-                 systemModelAstro->instance.data.radius * 2;
+    float dist = systemModelAstro->instance.data.radius * 2;
     vec3 pos = astroPos + direction * dist;
     camera.position = pos;
     camera.target = astroPos;
@@ -333,7 +321,7 @@ void StarSystemScene::Generate() {
     astroModelTransforms.reserve(astroCount);
     mainAstro = &GenerateAstroTree(astroData);
 
-    graphics.lights.clear();
+    lights.clear();
     lightSourceAstros.clear();
     CreateLights(*mainAstro);
 }
@@ -356,7 +344,7 @@ void StarSystemScene::Clear() {
     systemModelAstros.clear();
     mainAstro = nullptr;
     focusedAstro = nullptr;
-    graphics.lights.clear();
+    lights.clear();
     lightSourceAstros.clear();
 }
 // void StarSystemScene::DrawAstroTree(const SystemModelAstro &astroModel) const
@@ -367,8 +355,10 @@ void StarSystemScene::Clear() {
 bool StarSystemScene::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(camera)] = JsonUtility::ToJson(camera);
-    jsonObject[VAR_NAME(cameraController)] =
-        JsonUtility::ToJson(cameraController);
+    jsonObject[VAR_NAME(orbitCamera)] =
+        JsonUtility::ToJson(orbitCamera);
+    jsonObject[VAR_NAME(firstPersonCamera)] =
+        JsonUtility::ToJson(firstPersonCamera);
     jsonObject[VAR_NAME(sizeLogaritmicScale)] =
         JsonUtility::ToJson(sizeLogaritmicScale);
     jsonObject[VAR_NAME(distanceLogaritmicScale)] =
@@ -388,8 +378,10 @@ bool StarSystemScene::FromFile(const char *path) {
     if (jsonObject.isNull())
         return false;
     JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)],
-                          cameraController);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(orbitCamera)],
+                          orbitCamera);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(firstPersonCamera)],
+                          firstPersonCamera);
     JsonUtility::FromJson(jsonObject[VAR_NAME(sizeLogaritmicScale)],
                           sizeLogaritmicScale);
     JsonUtility::FromJson(jsonObject[VAR_NAME(distanceLogaritmicScale)],

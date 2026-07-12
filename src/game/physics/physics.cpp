@@ -1,6 +1,7 @@
 #include "physics.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
+#include "engine/core/game_system_manager.hpp"
 
 using namespace Engine;
 
@@ -8,6 +9,8 @@ using namespace Engine;
 
 namespace Game {
 Physics physics;
+
+ADD_GAME_SYSTEM(physics)
 
 void Physics::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());

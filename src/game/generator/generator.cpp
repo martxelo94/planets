@@ -2,12 +2,14 @@
 #include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/geometry.hpp"
+#include "engine/core/game_system_manager.hpp"
 
 #define JSON_PATH "json/singleton/generator.json"
 
 namespace Game {
 
 Generator generator;
+ADD_GAME_SYSTEM(generator)
 
 void Generator::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());
@@ -15,16 +17,11 @@ void Generator::Init() {
 void Generator::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
-float Generator::GetRandomRelativeOrbitingMassRatio(AstroType type) const {
-    return astroRelativeOrbitingMassRatioRanges[type].GetRandomValue();
-}
-float Generator::GetRandomDensity(AstroType type) const {
-    return densityRanges[type].GetRandomValue();
-}
+
 AstroType Generator::GetAstroTypeFromMass(float mass) const {
     AstroType type = (AstroType)0;
     for (int i = type + 1; i < AstroType::Count; ++i) {
-        if (astroMassThresholds[i] > mass)
+        if (astroConfigs[i].massThreshold > mass)
             break;
         type = (AstroType)i;
     }
@@ -61,12 +58,7 @@ bool Generator::FromFile(const char *path) {
         return false;
 
     JsonUtility::FromJson(jsonObject[VAR_NAME(config)], config);
-    JsonUtility::FromJson(
-        jsonObject[VAR_NAME(astroRelativeOrbitingMassRatioRanges)],
-        astroRelativeOrbitingMassRatioRanges);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(densityRanges)], densityRanges);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(astroMassThresholds)],
-                          astroMassThresholds);
+
     JsonUtility::FromJson(jsonObject[VAR_NAME(minMassToHaveOrbits)],
                           minMassToHaveOrbits);
     JsonUtility::FromJson(jsonObject[VAR_NAME(lowOrbitRadiusMultiplier)],
@@ -77,17 +69,15 @@ bool Generator::FromFile(const char *path) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(orbitSpeedMultiplier)],
                           orbitSpeedMultiplier);
     JsonUtility::FromJson(jsonObject[VAR_NAME(tileArea)], tileArea);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(astroConfigPaths)], astroConfigPaths);
+    for (int i = 0; i < astroConfigPaths.size(); ++i)
+        JsonUtility::FromJson(JsonUtility::FromFile(ResourcesPath(astroConfigPaths[i]).c_str()), astroConfigs[i]);
 
     return true;
 }
 bool Generator::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(config)] = JsonUtility::ToJson(config);
-    jsonObject[VAR_NAME(astroRelativeOrbitingMassRatioRanges)] =
-        JsonUtility::ToJson(astroRelativeOrbitingMassRatioRanges);
-    jsonObject[VAR_NAME(densityRanges)] = JsonUtility::ToJson(densityRanges);
-    jsonObject[VAR_NAME(astroMassThresholds)] =
-        JsonUtility::ToJson(astroMassThresholds);
     jsonObject[VAR_NAME(minMassToHaveOrbits)] =
         JsonUtility::ToJson(minMassToHaveOrbits);
     jsonObject[VAR_NAME(lowOrbitRadiusMultiplier)] =
@@ -98,6 +88,9 @@ bool Generator::ToFile(const char *path) const {
     jsonObject[VAR_NAME(orbitSpeedMultiplier)] =
         JsonUtility::ToJson(orbitSpeedMultiplier);
     jsonObject[VAR_NAME(tileArea)] = JsonUtility::ToJson(tileArea);
+    jsonObject[VAR_NAME(astroConfigPaths)] = JsonUtility::ToJson(astroConfigPaths);
+    for (int i = 0; i < astroConfigPaths.size(); ++i)
+        JsonUtility::ToFile(ResourcesPath(astroConfigPaths[i]).c_str(), astroConfigs[i].ToJson());
     return JsonUtility::ToFile(path, jsonObject);
 }
 } // namespace Game
