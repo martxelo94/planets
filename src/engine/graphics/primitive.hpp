@@ -13,6 +13,7 @@ namespace Engine {
 struct ShaderProgram;
 struct Mesh3D;
 struct Camera3D;
+struct TextureBuffer;
 
 class Primitive {
 public:
@@ -26,7 +27,7 @@ private:
     MeshBuffer _quad3D;
     MeshBuffer _quad2D;
     MeshBuffer _cube;
-    MeshBuffer _sphere;
+    MeshBuffer _sphereSimple;
     MeshBuffer _circle;
 
     mat4 _vp; // view projection matrix
@@ -37,6 +38,11 @@ private:
         int colorLoc;
         unsigned int vao, vbo; // dynamic buffers for point/line drawing
     } _shader2D, _shader3D;
+
+    struct {
+        ShaderProgram program;
+        int transformLoc;
+    } _shaderTexture2D;
 
     struct {
         ShaderProgram program;
@@ -55,7 +61,6 @@ public:
     void Init();
     void Free();
 
-    inline const MeshBuffer& GetSphere() const {return _sphere;}
     inline void SetViewProjection(const mat4 &vp) { _vp = vp; }
     // void SetShaderProgram(const ShaderProgram &sh);
 
@@ -73,6 +78,7 @@ public:
     void DrawPoints(const std::vector<vec2> &, float size = 1.0f, Color32 color = Color32::white);
     void DrawLine(const std::vector<vec2> &linePoints, Color32 color = Color32::white);
     void DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Color32 color = Color32::white);
+    void DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, const TextureBuffer& texture);
     void DrawCircle(const vec2 &pos, float radius, Color32 color = Color32::white);
 };
 extern Primitive primitive;

@@ -2,18 +2,20 @@
 #define STAR_SYSTEM_SCENE_HPP
 
 #include "engine/graphics/mesh_buffer.hpp"
-#include "game/astros/astro_data.hpp"
-#include "game/astros/system_model_astro.hpp"
-#include "game/astros/untiled_astro_instance.hpp"
 #include "engine/graphics/camera_3d.hpp"
-#include "game/camera/orbit_camera_controller.hpp"
-#include "game/camera/first_person_camera_controller.hpp"
 #include "engine/core/scene.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/types.hpp"
 #include "engine/graphics/light.hpp"
 #include "engine/graphics/shader_program.hpp"
 #include "engine/graphics/material.hpp"
+#include "engine/graphics/mesh_buffer.hpp"
+
+#include "game/astros/astro_data.hpp"
+#include "game/astros/system_model_astro.hpp"
+#include "game/astros/untiled_astro_instance.hpp"
+#include "game/camera/orbit_camera_controller.hpp"
+#include "game/camera/first_person_camera_controller.hpp"
 
 #include <vector>
 
@@ -62,6 +64,7 @@ class StarSystemScene : public Engine::Scene {
     struct {
         Color32 backgroundColor = 0x000000ff;
         Color32 ambientColor = 0x888888ff;
+        Engine::MeshBuffer sphere;
     } graphics;
 
 public:

@@ -13,7 +13,7 @@ public:
         float frequency;
         float lacunarity;
         float persistence;
-        uint8_t octals;
+        uint32_t octals;
 
         JSON_PARSE_DECL(Config)
     };

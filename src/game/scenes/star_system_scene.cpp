@@ -17,6 +17,7 @@
 #include "game/astros/system_model_astro.hpp"
 #include "game/generator/generator.hpp"
 
+#include <GL/gl.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
 
@@ -96,13 +97,16 @@ void StarSystemScene::Init() {
         _astroShader.program.Use();
         graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
         ShaderProgram::Unuse();
+
+        // MESHES
+        graphics.sphere = Mesh3D::Sphere({}, 1.0f, 24, 32);
     }
     // DEFAULT CAMERA
     // camera.fovy = 45;
-    // camera.position = {0, 10, -10};
+    // camera.position = {0, 10, -50};
     // camera.up = {0, 1, 0};
 
-    FocusAstro(mainAstro);
+    // FocusAstro(mainAstro);
 }
 
 void StarSystemScene::Free() {
@@ -147,7 +151,7 @@ void StarSystemScene::Update() {
 
 void StarSystemScene::Draw() {
     // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
-
+    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     graphics.backgroundColor.SetClearColor();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -166,7 +170,7 @@ void StarSystemScene::Draw() {
     const mat4 view = camera.View();
     const mat4 vp = proj * view;
     _astroShader.program.Use();
-    primitive.GetSphere().Bind();
+    graphics.sphere.Bind();
     graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
     SetLightsUniforms();
 
@@ -177,10 +181,11 @@ void StarSystemScene::Draw() {
         SetUniform(_astroShader.mvpLoc, mvp);
         SetUniform(_astroShader.mvLoc, mv);
         astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
-        primitive.GetSphere().Draw();
+        graphics.sphere.Draw();
     }
     if (mainAstro != nullptr) {
 
+        primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, astroInstances[0].GetMaterial().diffuseTexture);
         // mainAstro->Draw(showOrbitDepth);
         // mainAstro->DrawOrbitLine(showOrbitDepth);
     }

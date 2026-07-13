@@ -28,7 +28,7 @@
 			10000.0
 		],
 		"massDistributionCurve" : null,
-		"maxRecursionDepth" : 2,
+		"maxRecursionDepth" : 0,
 		"radiusDistMultiplier" : 1.0,
 		"seed" : ""
 	},

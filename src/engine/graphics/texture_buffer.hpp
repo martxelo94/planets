@@ -19,6 +19,7 @@ public:
     void Free();
 
     static TextureBuffer CreateColorTextureBuffer(const Color32 &color);
+    static TextureBuffer CreateCheckerPattern(const ivec2 &size);
 };
 } // namespace Engine
 

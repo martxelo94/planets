@@ -4,30 +4,35 @@
 
 namespace Engine {
 
-TextureBuffer::~TextureBuffer(){
+TextureBuffer::~TextureBuffer() {
     Free();
 }
 
 void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChannels, bool generateMipmaps) {
     assert(_id == 0);
     assert(colorChannels > 0 && colorChannels <= 4);
-    const GLuint format = colorChannels == 4 ? GL_RGBA : colorChannels == 3 ? GL_RGB
-                                                     : colorChannels == 2   ? GL_RG
-                                                                            : GL_R;
-    const GLuint internalFormat = colorChannels == 4 ? GL_RGBA8 : colorChannels == 3 ? GL_RGB8
-                                                              : colorChannels == 2   ? GL_RG8
-                                                                                     : GL_R8;
+    const GLuint format = colorChannels == 4   ? GL_RGBA
+                          : colorChannels == 3 ? GL_RGB
+                          : colorChannels == 2 ? GL_RG
+                                               : GL_R;
+    const GLuint internalFormat = colorChannels == 4   ? GL_RGBA8
+                                  : colorChannels == 3 ? GL_RGB8
+                                  : colorChannels == 2 ? GL_RG8
+                                                       : GL_R8;
+
+    // glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glGenTextures(1, &_id);
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, _id);
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, size.x, size.y, 0, format, GL_UNSIGNED_BYTE, data);
 
     if (generateMipmaps) {
-        const int mipmapLevels = log2(glm::max(size.x, size.y));
-        glTexStorage2D(GL_TEXTURE_2D, mipmapLevels, internalFormat, size.x, size.y);
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.x, size.y, format, GL_UNSIGNED_BYTE, data);
+        // const int mipmapLevels = log2(glm::max(size.x, size.y));
+        // glTexStorage2D(GL_TEXTURE_2D, mipmapLevels, internalFormat, size.x, size.y);
+        // glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size.x, size.y, format, GL_UNSIGNED_BYTE, data);
+        // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, mipmapLevels);
         glGenerateMipmap(GL_TEXTURE_2D);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, mipmapLevels);
-    } else
-        glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, size.x, size.y, 0, format, GL_UNSIGNED_BYTE, data);
+    }
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, generateMipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -54,6 +59,40 @@ void TextureBuffer::Free() {
 TextureBuffer TextureBuffer::CreateColorTextureBuffer(const Color32 &color) {
     TextureBuffer tb;
     tb.Init({1, 1}, (void *)&color, 3, false);
+    return tb;
+}
+TextureBuffer TextureBuffer::CreateCheckerPattern(const ivec2 &size) {
+    using TYPE = uint8_t;
+    const uint8_t colorByteSize = sizeof(TYPE); /* RGBA -> MUST BE 4-byte aligned */
+    assert(colorByteSize > 0);
+    assert(colorByteSize <= 4);
+    const uint8_t colors[] = {
+        0x00 /*black*/, 0xff /*white*/
+    };
+    const uint8_t colorCount = sizeof(colors) / sizeof(uint8_t);
+    assert(size.x >= colorCount);
+    assert(size.y >= colorCount);
+    const uint16_t widthBytes = size.x * colorByteSize;
+    const uint8_t colorQuadByteWidth = widthBytes / colorCount;
+    const uint8_t colorQuadByteHeight = size.y / colorCount;
+    // allocate mem
+    std::vector<uint8_t> data(size.y * widthBytes, 0);
+
+    for (uint16_t y = 0; y < size.y; ++y) {
+        for (uint16_t colorChunk = 0; colorChunk < colorCount; ++colorChunk) {
+            const uint32_t idx = (size.x - y - 1) * widthBytes + colorChunk * colorQuadByteWidth;
+            const uint8_t color_idx = (colorChunk + (y / colorQuadByteHeight)) % colorCount;
+            const uint8_t &c = colors[color_idx];
+            for (uint32_t currPixIdx = 0; currPixIdx < colorQuadByteWidth; currPixIdx += colorByteSize) {
+                TYPE color_int = c;
+                for (int i = 1; i < widthBytes; ++i)
+                    color_int |= c << 8;
+                std::memcpy(data.data() + idx + currPixIdx, &color_int, colorByteSize * sizeof(uint8_t));
+            }
+        }
+    }
+    TextureBuffer tb;
+    tb.Init(size, data.data(), colorByteSize);
     return tb;
 }
 } // namespace Engine

@@ -27,6 +27,7 @@ struct Mesh3D {
 
     JSON_FILE_IO_DECL(Mesh3D)
 
+    static Mesh3D SphereSimple(const vec3 &center, float radius, uint16_t rings, uint16_t slices);
     static Mesh3D Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices);
     // 3D quad in XY plane
     static Mesh3D Quad(const vec3 &center, float width, float height);

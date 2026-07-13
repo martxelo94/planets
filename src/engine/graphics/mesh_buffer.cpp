@@ -21,12 +21,12 @@ MeshBuffer::MeshBuffer(const Mesh2D &mesh) {
 
     // load uvs buffer
     if (!mesh.uvs.empty())
-        CreateAttributeBuffer((void *)mesh.uvs.data(), 2, sizeof(vec2), 2,
+        CreateAttributeBuffer((void *)mesh.uvs.data(), 1, sizeof(vec2), 2,
                               mesh.uvs.size(), GL_FLOAT, GL_FALSE);
 
     // load color buffer
     if (!mesh.colors.empty())
-        CreateAttributeBuffer((void *)mesh.colors.data(), 3, sizeof(Color32), 4,
+        CreateAttributeBuffer((void *)mesh.colors.data(), 2, sizeof(Color32), 4,
                               mesh.colors.size(), GL_UNSIGNED_BYTE, GL_TRUE);
 
     // TODO: load boneWeights

@@ -1,5 +1,6 @@
 #include "noise.hpp"
 #include "engine/defines.hpp"
+#include <noise/module/perlin.h>
 
 namespace Engine {
 #pragma region NOISE CONFIG
@@ -237,6 +238,12 @@ float Noise::Noise2D(Function2D noiseFn, const vec2 &point, float freq,
 
 float Noise::Noise3D(Function3D noiseFn, const vec3 &point, float freq,
                      float lacunarity, float persistence, uint8_t oct) {
+    // noise::module::Perlin perlin;
+    // perlin.SetFrequency(freq);
+    // perlin.SetLacunarity(lacunarity);
+    // perlin.SetPersistence(persistence);
+    // perlin.SetOctaveCount(oct);
+    // return perlin.GetValue(point.x, point.y, point.z);
     float sum = noiseFn(point, freq);
     float amplitude = 1.f;
     float range = 1.f;

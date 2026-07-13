@@ -4,6 +4,73 @@
 
 namespace Engine {
 
+namespace {
+void ComputeTangentBasis(std::vector<vec3> &tangents, std::vector<vec3> &bitangents,
+                         const std::vector<vec3> &positions, const std::vector<vec3> &normals, const std::vector<vec2> &uvs,
+                         const std::vector<TriangleIndexType> indices) {
+    for (TriangleIndexType i = 0; i < indices.size(); i += 3) {
+        TriangleIndexType i0 = indices[i];
+        TriangleIndexType i1 = indices[i + 1];
+        TriangleIndexType i2 = indices[i + 2];
+
+        vec3 p0 = positions[i0];
+        vec3 p1 = positions[i1];
+        vec3 p2 = positions[i2];
+
+        vec3 dPos0 = p1 - p0;
+        vec3 dPos1 = p2 - p0;
+
+        vec2 t0 = uvs[i0];
+        vec2 t1 = uvs[i1];
+        vec2 t2 = uvs[i2];
+
+        vec2 dTex0 = t1 - t0;
+        vec2 dTex1 = t2 - t0;
+
+        float det = glm::determinant(mat2(dTex0, dTex1));
+        if (glm::epsilonEqual(det, 0.f, FLT_EPSILON)) {
+            continue;
+        }
+        float invDet = 1.f / det;
+
+        vec3 T = invDet * (dTex1.y * dPos0 - dTex0.y * dPos1);
+        vec3 B = invDet * (dTex0.x * dPos1 - dTex1.x * dPos0);
+
+        tangents[i0] += T;
+        tangents[i1] += T;
+        tangents[i2] += T;
+
+        bitangents[i0] += B;
+        bitangents[i1] += B;
+        bitangents[i2] += B;
+    }
+    const TriangleIndexType vertexCount = positions.size();
+    // Gram-Schmidt
+    for (TriangleIndexType i = 0; i < vertexCount; i++) {
+        vec3 T = tangents[i];
+        vec3 N = normals[i];
+        T = T - (glm::dot(T, N) * N);
+
+        vec3 B = bitangents[i];
+        B = B - glm::dot(N, B) * N - glm::dot(T, B) * T;
+
+#if SANITY_CHECK_TANGENTS
+        // sanity check for 0 length
+        float mag = glm::dot(T, T);
+        if (glm::epsilonNotEqual(mag, 0.f, FLT_EPSILON))
+#endif
+            T = glm::normalize(T);
+#if SANITY_CHECK_TANGENTS
+        mag = glm::dot(B, B);
+        if (glm::epsilonNotEqual(mag, 0.f, FLT_EPSILON))
+#endif
+            B = glm::normalize(B);
+        tangents[i] = T;
+        bitangents[i] = B;
+    }
+}
+} // namespace
+
 bool Mesh3D::Validate() const {
     const size_t vertexCount = positions.size();
     if (vertexCount == 0)
@@ -22,8 +89,8 @@ bool Mesh3D::Validate() const {
         return false;
     if (!boneIndices.empty() && boneIndices.size() != vertexCount)
         return false;
-    if (indices.empty())
-        return false;
+    // if (indices.empty())
+    //     return false;
     return true;
 }
 
@@ -64,10 +131,12 @@ bool Mesh3D::FromFile(const char *path) {
     return true;
 }
 
-Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
+// Only positions and indices.
+// Last slice points do not overlap
+Mesh3D Mesh3D::SphereSimple(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
     const TriangleIndexType vertexCount = rings * slices + 2;
     const float ringStepRadians = (float)M_PI / rings; // half circle only
-    const float sliceStepRadians = (2.0f * (float)M_PI / slices);
+    const float sliceStepRadians = ((float)M_PI_2 / slices);
     float currRingRadians = ringStepRadians, currSliceRadians = 0.0f;
     std::vector<vec3> positions;
     positions.reserve(vertexCount);
@@ -107,7 +176,7 @@ Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t
             // quad
             indices.push_back(curr);
             indices.push_back(curr + 1);
-            indices.push_back(curr + slices + 1);
+            indices.push_back(curr + slices);
 
             indices.push_back(curr + 1);
             indices.push_back(curr + slices + 1);
@@ -136,9 +205,9 @@ Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t
         indices.push_back((rings - 1) * slices + s);
     }
     // top
+    indices.push_back(0 + 1);
     indices.push_back(0);
     indices.push_back(topIdx);
-    indices.push_back(0 + 1);
     // bot
     indices.push_back((rings - 1) * slices + 0);
     indices.push_back(botIdx);
@@ -149,6 +218,89 @@ Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t
         assert((size_t)indices[i] < positions.size());
 #endif
     return Mesh3D{positions, {}, {}, {}, {}, {}, {}, {}, indices};
+}
+// All components.
+// Last slice points overlap for correct 2D texture mapping
+Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
+    const TriangleIndexType vertexCount = rings * slices + 2 + slices;
+    const float ringStepRadians = (float)M_PI / rings; // half circle only
+    const float sliceStepRadians = ((float)M_PI_2 / slices);
+    float currRingRadians = ringStepRadians, currSliceRadians = 0.0f;
+    std::vector<vec3> positions, normals, tangents, bitangents;
+    std::vector<vec2> uvs;
+    positions.reserve(vertexCount);
+    normals.reserve(vertexCount);
+    tangents.resize(vertexCount); // creamos los elementos para modificarlos directamente mas tarde
+    bitangents.resize(vertexCount);
+    uvs.reserve(vertexCount);
+    vec3 point;
+    for (uint16_t y = 0; y < rings; ++y) {
+        // calculate height
+        point.y = cos(currRingRadians);
+        // calculate radius
+        const float hRadius = sin(currRingRadians);
+        for (uint16_t x = 0; x <= slices; ++x) {
+            // calculate xz
+            point.x = hRadius * cos(currSliceRadians);
+            point.z = hRadius * sin(currSliceRadians);
+            // create the vertex position
+            // add vertex position
+            positions.push_back(center + point * radius);
+            normals.push_back(point);
+            uvs.push_back({currSliceRadians / M_PI_2, currRingRadians / M_PI});
+            currSliceRadians += sliceStepRadians;
+        }
+
+        currSliceRadians = 0.0f;
+        currRingRadians += ringStepRadians;
+    }
+    // add poles
+    positions.push_back(center + vec3{0, radius, 0}); // top
+    normals.push_back(vec3{0, 1, 0});
+    uvs.push_back({0.5, 1});
+    positions.push_back(center + vec3{0, -radius, 0}); // bot
+    normals.push_back(vec3{0, -1, 0});
+    uvs.push_back({0.5, 0}); // bot
+    // time of triangulating
+    const TriangleIndexType ringTriangleCount = slices * 2 * 3;
+    const TriangleIndexType triangleCount = (ringTriangleCount * (rings - 1)) + (slices * 3 * 2);
+    std::vector<TriangleIndexType> indices;
+    indices.reserve(triangleCount);
+    // middle triangles
+    for (uint16_t y = 0; y < rings - 1; ++y) {
+        const uint16_t currentRingIdx = y * (slices + 1);
+        for (uint16_t x = 0; x < slices; ++x) {
+            const uint16_t curr = currentRingIdx + x;
+            // quad
+            indices.push_back(curr);
+            indices.push_back(curr + 1);
+            indices.push_back(curr + slices + 1);
+
+            indices.push_back(curr + 1);
+            indices.push_back(curr + slices + 2);
+            indices.push_back(curr + slices + 1);
+        }
+    }
+    const TriangleIndexType topIdx = positions.size() - 2;
+    const TriangleIndexType botIdx = positions.size() - 1;
+    // poles
+    for (uint16_t s = 0; s < slices; ++s) {
+        // top
+        indices.push_back(s);
+        indices.push_back(topIdx);
+        indices.push_back(s + 1);
+        // bot
+        indices.push_back((rings - 1) * slices + s);
+        indices.push_back(botIdx);
+        indices.push_back((rings - 1) * slices + s + 1);
+    }
+    ComputeTangentBasis(tangents, bitangents, positions, normals, uvs, indices);
+#if DEBUG_MODE
+    // check indices are good
+    for (size_t i = 0; i < indices.size(); ++i)
+        assert((size_t)indices[i] < positions.size());
+#endif
+    return Mesh3D{positions, normals, tangents, bitangents, uvs, {}, {}, {}, indices};
 }
 Mesh3D Mesh3D::Quad(const vec3 &center, float width, float height) {
     const float halfWidth = width * 0.5f;
@@ -175,11 +327,11 @@ Mesh3D Mesh3D::Cube(const vec3 &center, const vec3 &size) {
     positions[6] = center + vec3(-halfSize.x, -halfSize.y, halfSize.z);
     positions[7] = center + vec3(-halfSize.x, -halfSize.y, -halfSize.z);
 
-    TriangleIndexType indices[36]={
+    TriangleIndexType indices[36] = {
         // top (+Y)
-        0, 3,2, 0, 1, 3,
+        0, 3, 2, 0, 1, 3,
         // front (+Z)
-        4,2, 6, 4,0, 2,
+        4, 2, 6, 4, 0, 2,
         // left (+X)
         5, 0, 4, 5, 1, 0,
         // bot (-Y)
@@ -190,7 +342,7 @@ Mesh3D Mesh3D::Cube(const vec3 &center, const vec3 &size) {
         6, 3, 7, 6, 2, 3
 
     };
-    return Mesh3D{{positions, positions + 8}, {}, {},{},{},{},{},{}, {indices, indices + 36}};
+    return Mesh3D{{positions, positions + 8}, {}, {}, {}, {}, {}, {}, {}, {indices, indices + 36}};
 }
 
 } // namespace Engine

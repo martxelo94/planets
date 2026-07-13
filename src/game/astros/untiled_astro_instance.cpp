@@ -1,53 +1,63 @@
 #include "untiled_astro_instance.hpp"
 #include "assets/asset_library.hpp"
-#include "engine/graphics/color.hpp"
-#include "engine/graphics/primitive.hpp"
+#include "engine/graphics/texture_buffer.hpp"
 #include "game/astros/astro_instance.hpp"
-#include "engine/math/noise.hpp"
-#include "engine/core/random.hpp"
+#include "game/astros/astro_type.hpp"
 #include "game/generator/astro_config.hpp"
 #include "game/generator/generator.hpp"
 
+#include "engine/graphics/color.hpp"
+#include "engine/graphics/primitive.hpp"
+#include "engine/math/noise.hpp"
+#include "engine/core/random.hpp"
+#include "engine/core/debug.hpp"
+
+#include <noise/module/perlin.h>
+
 using namespace Engine;
 
-#define TEXTURE_WIDTH  512
-#define TEXTURE_HEIGHT 256
-#define TEXTURE_SIZE TEXTURE_HEIGHT * TEXTURE_WIDTH
+#define TEXTURE_WIDTH  256
+#define TEXTURE_HEIGHT 128
+#define TEXTURE_SIZE   TEXTURE_HEIGHT *TEXTURE_WIDTH
 
 namespace Game {
 
 void UntiledAstroInstance::Generate() {
-    const AstroConfig& config = generator.GetAstroConfig(data.type);
+    debug.info("Generating Astro TYPE:%s", nameAstroType[data.type]);
+    const AstroConfig &config = generator.GetAstroConfig(data.type);
     // create material textures
     std::array<Color32, TEXTURE_SIZE> diffuse;
     std::array<glm::vec<3, uint8_t>, TEXTURE_SIZE> normals;
-    std::array<uint8_t, TEXTURE_SIZE> specular; 
-    
+    std::array<uint8_t, TEXTURE_SIZE> specular;
+
     // recorrer la esfera en coordenadas polares
     const float yStep = float(TEXTURE_HEIGHT) / M_PIf;
     const float xStep = float(TEXTURE_WIDTH) / M_PI_2f;
-    float currentYRadians = 0;
+    float currentYRadians = yStep * 0.5f;
     vec3 spherePoint;
     Noise::Config randNoiseConf = config.surfaceNoiseConfigRanges.GetRandomValue();
     for (int y = 0; y < TEXTURE_HEIGHT; ++y) {
         const float hRadius = cos(currentYRadians) * data.radius;
         spherePoint.y = sin(currentYRadians) * data.radius;
         currentYRadians += yStep;
-        float currentXRadians = 0;
+        float currentXRadians = xStep * 0.5f;
         for (int x = 0; x < TEXTURE_WIDTH; ++x) {
             spherePoint.x = hRadius * cos(currentXRadians);
             spherePoint.z = hRadius * sin(currentXRadians);
             currentXRadians += xStep;
             float noiseValue = Noise::Noise3D(Noise::Perlin3D, spherePoint + position, randNoiseConf);
-
+            noiseValue = noiseValue * 0.5f + 1.0f;
             const int idx = y * TEXTURE_WIDTH + x;
             diffuse[idx] = config.GetHeightColor(noiseValue);
-            normals[idx] = {0,0,noiseValue * 255};
+            normals[idx] = {0, 0, noiseValue * 255};
             specular[idx] = noiseValue * 255;
         }
     }
     const ivec2 textureSize = {TEXTURE_WIDTH, TEXTURE_HEIGHT};
-    material.diffuseTexture.Init(textureSize, diffuse.data(), 4, true);
+    // material.diffuseTexture.Init(textureSize, diffuse.data(), 4, false);
+    // material.diffuseTexture = TextureBuffer::CreateCheckerPattern({2, 2});
+    // material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::yellow);
+    material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::white);
     material.normalsTexture.Init(textureSize, normals.data(), 3, true);
     material.specularTexture.Init(textureSize, specular.data(), 1, true);
     material.diffuseColor = Color32::white;

@@ -45,6 +45,7 @@ class planetasRecipe(ConanFile):
         cmake.install()
 
     def requirements(self):
+        self.requires("libnoise/[>=1.0.0 <2]")
         self.requires("freetype/[>=2.14.3 <3]")
         self.requires("cpputest/[>=4.0 <5]")
         self.requires("jsoncpp/[>=1.9.6 <2]")

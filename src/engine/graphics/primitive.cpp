@@ -7,6 +7,7 @@
 #include "types.hpp"
 #include "utility.hpp"
 #include "camera_3d.hpp"
+#include "texture_buffer.hpp"
 #include "engine/core/window.hpp"
 #include "engine/core/debug.hpp"
 
@@ -18,19 +19,31 @@ Primitive primitive;
 
 void Primitive::Init() {
     Shader shaders[2];
-    shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_2d.vs").c_str(), GL_VERTEX_SHADER);
-    shaders[1].Compile(ResourcesPath("shaders/glsl330/primitive.fs").c_str(), GL_FRAGMENT_SHADER);
-    _shader2D.program.Compile(shaders, 2);
-    shaders[0].Free();
-    shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_3d.vs").c_str(), GL_VERTEX_SHADER);
-    _shader3D.program.Compile(shaders, 2);
-    shaders[0].Free();
-    shaders[1].Free();
+    {
+        // BASIC
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_2d.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/primitive.fs").c_str(), GL_FRAGMENT_SHADER);
+        _shader2D.program.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_3d.vs").c_str(), GL_VERTEX_SHADER);
+        _shader3D.program.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[1].Free();
 
-    _shader2D.colorLoc = _shader2D.program.GetUniformLocation(UNIFORM_COLOR);
-    _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
-    _shader3D.colorLoc = _shader3D.program.GetUniformLocation(UNIFORM_COLOR);
-    _shader3D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        _shader2D.colorLoc = _shader2D.program.GetUniformLocation(UNIFORM_COLOR);
+        _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        _shader3D.colorLoc = _shader3D.program.GetUniformLocation(UNIFORM_COLOR);
+        _shader3D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+    }
+    {
+        // TEXTURE
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_texture_2d.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/basic_texture.fs").c_str(), GL_FRAGMENT_SHADER);
+        _shaderTexture2D.program.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[1].Free();
+        _shaderTexture2D.transformLoc = _shaderTexture2D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+    }
     {
         // GRID
         shaders[0].Compile(ResourcesPath("shaders/glsl330/infinite_grid.vs").c_str(), GL_VERTEX_SHADER);
@@ -74,13 +87,16 @@ void Primitive::Init() {
     _quad3D = Mesh3D::Quad({}, 1.0f, 1.0f);
     _quad2D = Mesh2D::Quad({}, 1, 1);
     _cube = Mesh3D::Cube({}, {1, 1, 1});
-    _sphere = Mesh3D::Sphere({}, 1.0f, 16, 20);
-    _circle = Mesh2D::Circle({}, 1, 32);
+    const int SLICES = 24;
+    const int RINGS = 16;
+    _sphereSimple = Mesh3D::SphereSimple({}, 1.0f, RINGS, SLICES);
+    _circle = Mesh2D::Circle({}, 1, SLICES);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void Primitive::Free() {
     _shader2D.program.Free();
     _shader3D.program.Free();
+    _shaderTexture2D.program.Free();
     _gridShader.program.Free();
 
     glDeleteVertexArrays(1, &_shader2D.vao);
@@ -92,7 +108,7 @@ void Primitive::Free() {
     _quad3D.Free();
     _quad2D.Free();
     _cube.Free();
-    _sphere.Free();
+    _sphereSimple.Free();
     _circle.Free();
 }
 
@@ -156,8 +172,8 @@ void Primitive::DrawSphere(const vec3 &pos, float radius, Color32 color) {
     _shader3D.program.Use();
     SetUniform(_shader3D.transformLoc, mvp);
     color.SetUniformRGBA(_shader3D.colorLoc);
-    _sphere.Bind();
-    _sphere.Draw();
+    _sphereSimple.Bind();
+    _sphereSimple.Draw();
 }
 
 void Primitive::DrawGrid(const Camera3D &camera, float cellSize, float gridSize, Color32 colorThick, Color32 colorThin) {
@@ -218,6 +234,16 @@ void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Col
                            glm::scale(vec3{scale, 1.0f});
     SetUniform(_shader2D.transformLoc, transform);
     color.SetUniformRGBA(_shader2D.colorLoc);
+    _quad2D.Bind();
+    _quad2D.Draw();
+}
+void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, const TextureBuffer &texture) {
+    _shaderTexture2D.program.Use();
+    const mat4 transform = window.Projection() * glm::translate(vec3{pos, 0.0f}) *
+                           glm::rotate(mat4(1.0f), glm::radians(rotation), vec3{0, 0, 1}) *
+                           glm::scale(vec3{scale, 1.0f});
+    SetUniform(_shaderTexture2D.transformLoc, transform);
+    texture.Bind(0);
     _quad2D.Bind();
     _quad2D.Draw();
 }

@@ -15,8 +15,8 @@ bool Mesh2D::Validate() const {
         return false;
     if (!boneIndices.empty() && boneIndices.size() != vertexCount)
         return false;
-    if (indices.empty())
-        return false;
+    // if (indices.empty())
+    //     return false;
     return true;
 }
 
@@ -86,12 +86,19 @@ Mesh2D Mesh2D::Circle(const vec2 &center, float radius, uint16_t slices) {
 Mesh2D Mesh2D::Quad(const vec2 &center, float width, float height) {
     const float halfWidth = width * 0.5f;
     const float halfHeight = height * 0.5f;
-    vec2 positions[4];
-    positions[0] = center + vec2{halfWidth, halfHeight};
-    positions[1] = center + vec2{halfWidth, -halfHeight};
-    positions[2] = center + vec2{-halfWidth, -halfHeight};
-    positions[3] = center + vec2{-halfWidth, halfHeight};
-    TriangleIndexType indices[6] = {3, 2, 0, 0, 2, 1};
-    return Mesh2D{{positions, positions + 4}, {}, {}, {}, {}, {indices, indices + 6}};
+    constexpr int SIZE = 4;
+    vec2 positions[SIZE];
+    positions[0] = center + vec2{halfWidth, halfHeight};   // top right
+    positions[1] = center + vec2{halfWidth, -halfHeight};  // bot right
+    positions[2] = center + vec2{-halfWidth, -halfHeight}; // bot left
+    positions[3] = center + vec2{-halfWidth, halfHeight};  // top left
+    vec2 uvs[SIZE];
+    uvs[0] = {1, 1};
+    uvs[1] = {0, 1};
+    uvs[2] = {0, 0};
+    uvs[3] = {1, 0};
+    constexpr int INDEX_COUNT = 6;
+    TriangleIndexType indices[INDEX_COUNT] = {3, 2, 0, 0, 2, 1};
+    return Mesh2D{{positions, positions + SIZE}, {uvs, uvs + SIZE}, {}, {}, {}, {indices, indices + INDEX_COUNT}};
 }
 } // namespace Engine

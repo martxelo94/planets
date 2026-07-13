@@ -80,6 +80,7 @@ void main()
 	finalColor = vec4( texColor.rgb * (intensity  * (diffuse + specular) + ambientColor), texColor.a);
 
     // DEBUG
-    finalColor = vec4(position, 1);
-    finalColor = vec4(1, 0, 0, 1);
+    // finalColor = vec4(position, 1);
+    // finalColor = vec4(1, 0, 0, 1);
+    finalColor = texColor;
 }
