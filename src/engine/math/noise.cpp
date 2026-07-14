@@ -236,17 +236,17 @@ float Noise::Noise3D(Function3D noiseFn, const vec3 &point, float freq,
     perlin.SetOctaveCount(oct);
     perlin.SetNoiseQuality(noise::QUALITY_STD);
     return perlin.GetValue(point.x, point.y, point.z);
-    float sum = noiseFn(point, freq);
-    float amplitude = 1.f;
-    float range = 1.f;
-    for (int o = 0; o < oct; o++) {
-        freq *= lacunarity;
-        amplitude *= persistence;
-        range += amplitude;
-        sum += noiseFn(point, freq) * amplitude;
-    }
-    sum = sum / range;
-    return sum;
+    // float sum = noiseFn(point, freq);
+    // float amplitude = 1.f;
+    // float range = 1.f;
+    // for (int o = 0; o < oct; o++) {
+    //     freq *= lacunarity;
+    //     amplitude *= persistence;
+    //     range += amplitude;
+    //     sum += noiseFn(point, freq) * amplitude;
+    // }
+    // sum = sum / range;
+    // return sum;
 }
 
 std::vector<float> Noise::CreateDepthTexture(Function2D noiseFn,

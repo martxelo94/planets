@@ -1,4 +1,5 @@
 #include "random.hpp"
+
 #include <cstdlib>
 #include <cstring>
 #include <limits.h>
@@ -16,6 +17,10 @@ int GetRandomValue(int min, int max) {
 }
 int GetRandomValue(unsigned int min, unsigned int max) {
     return (std::rand() % (max - min + 1)) + min;
+}
+vec2 GetRandomValue(const vec2 &min, const vec2 &max) {
+    return {GetRandomValue(min.x, max.x),
+            GetRandomValue(min.y, max.y)};
 }
 std::string GetRandomString(size_t length) {
     const char characters[] =

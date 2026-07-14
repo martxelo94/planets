@@ -19,13 +19,13 @@ template <typename T> struct Range {
 template <typename T> Json::Value Range<T>::ToJson() const {
   Json::Value jsonObject = Json::Value(Json::arrayValue);
   jsonObject.resize(2);
-  jsonObject[0] = start;
-  jsonObject[1] = end;
+  jsonObject[0] = JsonUtility::ToJson(start);
+  jsonObject[1] = JsonUtility::ToJson(end);
   return jsonObject;
 }
 template <typename T> void Range<T>::FromJson(const Json::Value &jsonObject) {
-  start = jsonObject[0].as<T>();
-  end = jsonObject[1].as<T>();
+  JsonUtility::FromJson(jsonObject[0], start);
+  JsonUtility::FromJson(jsonObject[1], end);
 }
 } // namespace Engine
 #endif

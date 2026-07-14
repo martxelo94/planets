@@ -9,15 +9,14 @@
 #include "engine/graphics/color.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "engine/math/noise.hpp"
-#include "engine/core/random.hpp"
 #include "engine/core/debug.hpp"
 
 #include <noise/module/perlin.h>
 
 using namespace Engine;
 
-#define TEXTURE_WIDTH  512
-#define TEXTURE_HEIGHT 256
+#define TEXTURE_WIDTH  256
+#define TEXTURE_HEIGHT 128
 #define TEXTURE_SIZE   TEXTURE_HEIGHT *TEXTURE_WIDTH
 
 namespace Game {
@@ -31,8 +30,9 @@ void UntiledAstroInstance::Generate() {
     std::array<uint8_t, TEXTURE_SIZE> specular;
 
     // recorrer la esfera en coordenadas polares
-    const float yStep = M_PI / float(TEXTURE_HEIGHT);
-    const float xStep = (M_PI * 2) / float(TEXTURE_WIDTH);
+    const vec2 textureScale = config.textureScaleRange.GetRandomValue();
+    const float yStep = textureScale.y * M_PI / float(TEXTURE_HEIGHT);
+    const float xStep = textureScale.x * (M_PI * 2) / float(TEXTURE_WIDTH);
     float currentYRadians = yStep * 0.5f;
     vec3 spherePoint;
     Noise::Config randNoiseConf = config.surfaceNoiseConfigRanges.GetRandomValue();
