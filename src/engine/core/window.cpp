@@ -70,7 +70,9 @@ void Window::Init() {
     glfwWindowHint(GLFW_RESIZABLE, _isResizable);
     glfwWindowHint(GLFW_DECORATED, _isDecorated);
     glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
-
+#if DEBUG_MODE
+    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+#endif
     _window = glfwCreateWindow(_size.x, _size.y, _name.c_str(), NULL, NULL);
     if (_window == NULL)
         return;

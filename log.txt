@@ -1,5 +1,4 @@
 ------------------------------------------------------
-[Working directory] /home/martxelo/Proyectos/planets
-[Application directory] /home/martxelo/Proyectos/planets/build/Debug/planetas
+[Working directory] /home/trabajo/Proyectos/planets
+[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
 Generating Astro TYPE:STAR
-N4Game15StarSystemSceneE:Init

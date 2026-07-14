@@ -136,7 +136,7 @@ bool Mesh3D::FromFile(const char *path) {
 Mesh3D Mesh3D::SphereSimple(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
     const TriangleIndexType vertexCount = rings * slices + 2;
     const float ringStepRadians = (float)M_PI / rings; // half circle only
-    const float sliceStepRadians = ((float)M_PI_2 / slices);
+    const float sliceStepRadians = float(M_PI * 2) / slices;
     float currRingRadians = ringStepRadians, currSliceRadians = 0.0f;
     std::vector<vec3> positions;
     positions.reserve(vertexCount);
@@ -224,7 +224,7 @@ Mesh3D Mesh3D::SphereSimple(const vec3 &center, float radius, uint16_t rings, ui
 Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
     const TriangleIndexType vertexCount = rings * slices + 2 + slices;
     const float ringStepRadians = (float)M_PI / rings; // half circle only
-    const float sliceStepRadians = ((float)M_PI_2 / slices);
+    const float sliceStepRadians = float(M_PI * 2) / slices;
     float currRingRadians = ringStepRadians, currSliceRadians = 0.0f;
     std::vector<vec3> positions, normals, tangents, bitangents;
     std::vector<vec2> uvs;
@@ -247,7 +247,7 @@ Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t
             // add vertex position
             positions.push_back(center + point * radius);
             normals.push_back(point);
-            uvs.push_back({currSliceRadians / M_PI_2, currRingRadians / M_PI});
+            uvs.push_back({currSliceRadians / float(M_PI * 2), currRingRadians / M_PI});
             currSliceRadians += sliceStepRadians;
         }
 

@@ -83,4 +83,5 @@ void main()
     // finalColor = vec4(position, 1);
     // finalColor = vec4(1, 0, 0, 1);
     finalColor = texColor;
+    // finalColor = vec4(uv, 0, 1);
 }

@@ -94,9 +94,9 @@ Mesh2D Mesh2D::Quad(const vec2 &center, float width, float height) {
     positions[3] = center + vec2{-halfWidth, halfHeight};  // top left
     vec2 uvs[SIZE];
     uvs[0] = {1, 1};
-    uvs[1] = {0, 1};
+    uvs[1] = {1, 0};
     uvs[2] = {0, 0};
-    uvs[3] = {1, 0};
+    uvs[3] = {0, 1};
     constexpr int INDEX_COUNT = 6;
     TriangleIndexType indices[INDEX_COUNT] = {3, 2, 0, 0, 2, 1};
     return Mesh2D{{positions, positions + SIZE}, {uvs, uvs + SIZE}, {}, {}, {}, {indices, indices + INDEX_COUNT}};

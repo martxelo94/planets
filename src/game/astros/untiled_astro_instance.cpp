@@ -16,8 +16,8 @@
 
 using namespace Engine;
 
-#define TEXTURE_WIDTH  256
-#define TEXTURE_HEIGHT 128
+#define TEXTURE_WIDTH  512
+#define TEXTURE_HEIGHT 256
 #define TEXTURE_SIZE   TEXTURE_HEIGHT *TEXTURE_WIDTH
 
 namespace Game {
@@ -31,8 +31,8 @@ void UntiledAstroInstance::Generate() {
     std::array<uint8_t, TEXTURE_SIZE> specular;
 
     // recorrer la esfera en coordenadas polares
-    const float yStep = float(TEXTURE_HEIGHT) / M_PIf;
-    const float xStep = float(TEXTURE_WIDTH) / M_PI_2f;
+    const float yStep = M_PI / float(TEXTURE_HEIGHT);
+    const float xStep = (M_PI * 2) / float(TEXTURE_WIDTH);
     float currentYRadians = yStep * 0.5f;
     vec3 spherePoint;
     Noise::Config randNoiseConf = config.surfaceNoiseConfigRanges.GetRandomValue();
@@ -45,8 +45,13 @@ void UntiledAstroInstance::Generate() {
             spherePoint.x = hRadius * cos(currentXRadians);
             spherePoint.z = hRadius * sin(currentXRadians);
             currentXRadians += xStep;
-            float noiseValue = Noise::Noise3D(Noise::Perlin3D, spherePoint + position, randNoiseConf);
-            noiseValue = noiseValue * 0.5f + 1.0f;
+            // const vec3 offset = (spherePoint + position) * 0.01f;
+            const vec3 offset = (spherePoint + position);
+            float noiseValue = Noise::Noise3D(Noise::Perlin3D, offset, randNoiseConf);
+            // float noiseValue = Noise::Noise2D(Noise::Value2D, {x, y}, randNoiseConf);
+            noiseValue = (noiseValue + 1) * 0.5f;
+            // assert(noiseValue >= 0 && noiseValue <= 1);
+            noiseValue = glm::clamp(noiseValue, 0.0f, 1.0f);
             const int idx = y * TEXTURE_WIDTH + x;
             diffuse[idx] = config.GetHeightColor(noiseValue);
             normals[idx] = {0, 0, noiseValue * 255};
@@ -54,10 +59,11 @@ void UntiledAstroInstance::Generate() {
         }
     }
     const ivec2 textureSize = {TEXTURE_WIDTH, TEXTURE_HEIGHT};
-    // material.diffuseTexture.Init(textureSize, diffuse.data(), 4, false);
-    // material.diffuseTexture = TextureBuffer::CreateCheckerPattern({2, 2});
+    material.diffuseTexture.Init(textureSize, diffuse.data(), 4, false);
+    // material.diffuseTexture = TextureBuffer::CreateCheckerPattern({20, 20}, 4);
     // material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::yellow);
-    material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::white);
+    // material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::white);
+    // material.diffuseTexture.Load(ResourcesPath("images/awesomeface.png").c_str());
     material.normalsTexture.Init(textureSize, normals.data(), 3, true);
     material.specularTexture.Init(textureSize, specular.data(), 1, true);
     material.diffuseColor = Color32::white;

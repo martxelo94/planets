@@ -125,12 +125,11 @@ MeshBuffer::~MeshBuffer() { Free(); }
 MeshBuffer &MeshBuffer::operator=(MeshBuffer &&rhs) {
     assert(vao == 0);
     // pass data
-    vao = rhs.vao;
+    vao = std::exchange(rhs.vao, 0);
     std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
-    ibo = rhs.ibo;
-    indexCount = rhs.indexCount;
+    ibo = std::exchange(rhs.ibo, 0);
+    indexCount = std::exchange(rhs.indexCount, 0);
     // erase data
-    rhs.vao = rhs.ibo = rhs.indexCount = 0;
     std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
     return *this;
 }

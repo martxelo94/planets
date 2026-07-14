@@ -1,6 +1,7 @@
 #include "noise.hpp"
 #include "engine/defines.hpp"
 #include <noise/module/perlin.h>
+#include <noise/noisegen.h>
 
 namespace Engine {
 #pragma region NOISE CONFIG
@@ -153,22 +154,11 @@ float Noise::Perlin3D(const vec3 &point, float freq) {
     const int h01 = hash[h0 + iy1];
     const int h10 = hash[h1 + iy0];
     const int h11 = hash[h1 + iy1];
-    const vec3 gradients[] = {glm::normalize(vec3{1.f, 1.f, 0.f}),
-                              glm::normalize(vec3{-1.f, 1.f, 0.f}),
-                              glm::normalize(vec3{1.f, -1.f, 0.f}),
-                              glm::normalize(vec3{-1.f, -1.f, 0.f}),
-                              glm::normalize(vec3{1.f, 0.f, 1.f}),
-                              glm::normalize(vec3{-1.f, 0.f, 1.f}),
-                              glm::normalize(vec3{1.f, 0.f, -1.f}),
-                              glm::normalize(vec3{-1.f, 0.f, -1.f}),
-                              glm::normalize(vec3{0.f, 1.f, 1.f}),
-                              glm::normalize(vec3{0.f, -1.f, 1.f}),
-                              glm::normalize(vec3{0.f, 1.f, -1.f}),
-                              glm::normalize(vec3{0.f, -1.f, -1.f}),
-                              glm::normalize(vec3{1.f, 1.f, 0.f}),
-                              glm::normalize(vec3{-1.f, 1.f, 0.f}),
-                              glm::normalize(vec3{0.f, -1.f, 1.f}),
-                              glm::normalize(vec3{0.f, -1.f, -1.f})};
+    const vec3 gradients[] = {
+        glm::normalize(vec3{1.f, 1.f, 0.f}), glm::normalize(vec3{-1.f, 1.f, 0.f}), glm::normalize(vec3{1.f, -1.f, 0.f}), glm::normalize(vec3{-1.f, -1.f, 0.f}),
+        glm::normalize(vec3{1.f, 0.f, 1.f}), glm::normalize(vec3{-1.f, 0.f, 1.f}), glm::normalize(vec3{1.f, 0.f, -1.f}), glm::normalize(vec3{-1.f, 0.f, -1.f}),
+        glm::normalize(vec3{0.f, 1.f, 1.f}), glm::normalize(vec3{0.f, -1.f, 1.f}), glm::normalize(vec3{0.f, 1.f, -1.f}), glm::normalize(vec3{0.f, -1.f, -1.f}),
+        glm::normalize(vec3{1.f, 1.f, 0.f}), glm::normalize(vec3{-1.f, 1.f, 0.f}), glm::normalize(vec3{0.f, -1.f, 1.f}), glm::normalize(vec3{0.f, -1.f, -1.f})};
     const int gradientMask = sizeof(gradients) / sizeof(vec3) - 1;
     const vec3 g000 = gradients[hash[h00 + iz0] & gradientMask];
     const vec3 g001 = gradients[hash[h00 + iz1] & gradientMask];
@@ -238,12 +228,14 @@ float Noise::Noise2D(Function2D noiseFn, const vec2 &point, float freq,
 
 float Noise::Noise3D(Function3D noiseFn, const vec3 &point, float freq,
                      float lacunarity, float persistence, uint8_t oct) {
-    // noise::module::Perlin perlin;
-    // perlin.SetFrequency(freq);
-    // perlin.SetLacunarity(lacunarity);
-    // perlin.SetPersistence(persistence);
-    // perlin.SetOctaveCount(oct);
-    // return perlin.GetValue(point.x, point.y, point.z);
+    noise::module::Perlin perlin;
+    perlin.SetSeed(0);
+    perlin.SetFrequency(freq);
+    perlin.SetLacunarity(lacunarity);
+    perlin.SetPersistence(persistence);
+    perlin.SetOctaveCount(oct);
+    perlin.SetNoiseQuality(noise::QUALITY_STD);
+    return perlin.GetValue(point.x, point.y, point.z);
     float sum = noiseFn(point, freq);
     float amplitude = 1.f;
     float range = 1.f;

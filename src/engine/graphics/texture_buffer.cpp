@@ -1,9 +1,20 @@
 #include "texture_buffer.hpp"
 #include "engine/core/debug.hpp"
+#include <cstddef>
 #include <glad/gl.h>
+#include <png.h>
+#include <filesystem>
 
 namespace Engine {
 
+TextureBuffer::TextureBuffer(TextureBuffer &&rhs)
+    : _id(std::exchange(rhs._id, 0)) {
+}
+TextureBuffer &TextureBuffer::operator=(TextureBuffer &&rhs) {
+    assert(_id == 0);
+    _id = std::exchange(rhs._id, 0);
+    return *this;
+}
 TextureBuffer::~TextureBuffer() {
     Free();
 }
@@ -20,13 +31,15 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
                                   : colorChannels == 2 ? GL_RG8
                                                        : GL_R8;
 
-    glPixelStorei(GL_UNPACK_ALIGNMENT, colorChannels);
+    // glPixelStorei(GL_UNPACK_ALIGNMENT, colorChannels);
     glGenTextures(1, &_id);
     // glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, _id);
 
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, generateMipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, generateMipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, generateMipmaps ? GL_NEAREST_MIPMAP_NEAREST : GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
@@ -41,6 +54,37 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
     }
 
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+}
+void TextureBuffer::Load(const char *path) {
+    std::filesystem::path fPath = path;
+    assert(fPath.has_extension());
+    assert(fPath.extension().compare(".png") == 0);
+    png_image image;
+    memset(&image, 0, sizeof(image));
+    image.version = PNG_IMAGE_VERSION;
+    if (png_image_begin_read_from_file(&image, fPath.c_str()) == 0) {
+        debug.error("[TextureBuffer::Load] image path not found: '%s'", fPath.c_str());
+        return;
+    }
+    png_byte* buffer = NULL;
+    image.format = PNG_FORMAT_RGBA;
+    buffer = (png_byte*)malloc(PNG_IMAGE_SIZE(image));
+    if(buffer == NULL){
+        png_image_free(&image);
+        debug.error("[TextureBuffer::Load] Failed to allocate memory");
+        return;
+    }
+    int result = png_image_finish_read(&image, NULL, buffer, 0, NULL);
+    if(result != 0){
+        assert(image.opaque == NULL);
+    }
+    else {
+        png_image_free(&image);
+    }
+
+    Init({image.width, image.height}, buffer, 4, true);
+
+    free(buffer);
 }
 
 void TextureBuffer::Bind(uint8_t bindLocation) const {
@@ -62,15 +106,14 @@ TextureBuffer TextureBuffer::CreateColorTextureBuffer(const Color32 &color) {
     tb.Init({1, 1}, (void *)&color, 4, false);
     return tb;
 }
-TextureBuffer TextureBuffer::CreateCheckerPattern(const ivec2 &size) {
-    using TYPE = uint8_t;
-    const uint8_t colorByteSize = sizeof(TYPE); /* RGBA -> MUST BE 4-byte aligned */
+TextureBuffer TextureBuffer::CreateCheckerPattern(const ivec2 &size, uint8_t channels) {
+    const uint8_t colorByteSize = channels; /* RGBA -> MUST BE 4-byte aligned */
     assert(colorByteSize > 0);
     assert(colorByteSize <= 4);
-    const uint8_t colors[] = {
-        0x00 /*black*/, 0xff /*white*/
+    const uint32_t colors[] = {
+        0x00000000 /*black*/, 0xffffffff /*white*/
     };
-    const uint8_t colorCount = sizeof(colors) / sizeof(uint8_t);
+    const uint8_t colorCount = sizeof(colors) / sizeof(uint32_t);
     assert(size.x >= colorCount);
     assert(size.y >= colorCount);
     const uint16_t widthBytes = size.x * colorByteSize;
@@ -82,13 +125,13 @@ TextureBuffer TextureBuffer::CreateCheckerPattern(const ivec2 &size) {
     for (uint16_t y = 0; y < size.y; ++y) {
         for (uint16_t colorChunk = 0; colorChunk < colorCount; ++colorChunk) {
             const uint32_t idx = (size.x - y - 1) * widthBytes + colorChunk * colorQuadByteWidth;
-            const uint8_t color_idx = (colorChunk + (y / colorQuadByteHeight)) % colorCount;
-            const uint8_t &c = colors[color_idx];
+            const uint8_t colorIdx = (colorChunk + (y / colorQuadByteHeight)) % colorCount;
+            const uint32_t c = colors[colorIdx];
             for (uint32_t currPixIdx = 0; currPixIdx < colorQuadByteWidth; currPixIdx += colorByteSize) {
-                TYPE color_int = c;
-                for (int i = 1; i < widthBytes; ++i)
-                    color_int |= c << 8;
-                std::memcpy(data.data() + idx + currPixIdx, &color_int, colorByteSize * sizeof(uint8_t));
+                // uint32_t colorPixel = c;
+                // for (int i = 1; i < widthBytes; ++i)
+                //     colorPixel |= c << 8;
+                std::memcpy(data.data() + idx + currPixIdx, &c, colorByteSize * sizeof(uint8_t));
             }
         }
     }
