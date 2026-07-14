@@ -20,10 +20,16 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
                                   : colorChannels == 2 ? GL_RG8
                                                        : GL_R8;
 
-    // glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, colorChannels);
     glGenTextures(1, &_id);
-    glActiveTexture(GL_TEXTURE0);
+    // glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, _id);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, generateMipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+
     glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, size.x, size.y, 0, format, GL_UNSIGNED_BYTE, data);
 
     if (generateMipmaps) {
@@ -33,11 +39,6 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
         // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, mipmapLevels);
         glGenerateMipmap(GL_TEXTURE_2D);
     }
-
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, generateMipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
@@ -58,7 +59,7 @@ void TextureBuffer::Free() {
 
 TextureBuffer TextureBuffer::CreateColorTextureBuffer(const Color32 &color) {
     TextureBuffer tb;
-    tb.Init({1, 1}, (void *)&color, 3, false);
+    tb.Init({1, 1}, (void *)&color, 4, false);
     return tb;
 }
 TextureBuffer TextureBuffer::CreateCheckerPattern(const ivec2 &size) {
@@ -91,6 +92,33 @@ TextureBuffer TextureBuffer::CreateCheckerPattern(const ivec2 &size) {
             }
         }
     }
+#if 0
+    const char * path = "checkers.png";
+std::ofstream outputFile(path, std::ios::trunc | std::ios::out);
+    if (!outputFile.is_open()) {
+        debug.error("[%s] path: '%s' - FAIL", __FUNCTION__, path);
+    }
+    std::string buffer(size.x * size.y * 4, 0);
+
+    uint8_t tga_header[18] = {0};
+    // Data code type -- 2 - uncompressed RGB image.
+    tga_header[2] = 2;
+    // Image width - low byte
+    tga_header[12] = size.x & 0xFF;
+    // Image width - high byte
+    tga_header[13] = (size.x >> 8) & 0xFF;
+    // Image height - low byte
+    tga_header[14] = size.y & 0xFF;
+    // Image height - high byte
+    tga_header[15] = (size.y >> 8) & 0xFF;
+    // Color bit depth
+    tga_header[16] = 24;
+
+    outputFile << tga_header;
+    outputFile << buffer;
+
+    outputFile.close();
+#endif
     TextureBuffer tb;
     tb.Init(size, data.data(), colorByteSize);
     return tb;

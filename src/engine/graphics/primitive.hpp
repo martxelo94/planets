@@ -42,6 +42,7 @@ private:
     struct {
         ShaderProgram program;
         int transformLoc;
+        int textureLoc;
     } _shaderTexture2D;
 
     struct {

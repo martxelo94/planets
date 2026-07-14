@@ -43,6 +43,9 @@ void Primitive::Init() {
         shaders[0].Free();
         shaders[1].Free();
         _shaderTexture2D.transformLoc = _shaderTexture2D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        _shaderTexture2D.textureLoc = _shaderTexture2D.program.GetUniformLocation("texture");
+        _shaderTexture2D.program.Use();
+        glUniform1i(_shaderTexture2D.textureLoc, 0);
     }
     {
         // GRID

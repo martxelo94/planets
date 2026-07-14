@@ -159,12 +159,13 @@ void StarSystemScene::Draw() {
     // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
     // glEnable(GL_DEPTH_TEST);
     // glEnable(GL_CULL_FACE);
-
+    
     primitive.DrawGrid(camera, 1, 1000,
-                       Color32::white,
-                       Color32::grey);
-
-    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
+        Color32::white,
+        Color32::grey);
+        
+        text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
+        text.DrawFPS({0, window.GetHeight() - 20}, 10);
 
     const mat4 proj = camera.PerspectiveProjection();
     const mat4 view = camera.View();
@@ -189,6 +190,7 @@ void StarSystemScene::Draw() {
         // mainAstro->Draw(showOrbitDepth);
         // mainAstro->DrawOrbitLine(showOrbitDepth);
     }
+
     // primitive.DrawGrid({100, 100}, 1);
 }
 
