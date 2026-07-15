@@ -11,7 +11,7 @@
 - [ ] [Jugadores IA](#id-8)
 
 ### Sistemas solares procedimentales {#id-1}
-- [ ]
+- [ ] 
 ### Planetas esfericos con casillas irregulares {#id-2}
 ### Vista de la galaxia {#id-3}
 ### Economia de recursos {#id-4}
