@@ -8,6 +8,7 @@
 #include "engine/core/debug.hpp"
 #include "engine/math/types.hpp"
 #include <cfloat>
+#include <glm/geometric.hpp>
 #include <glm/gtc/epsilon.hpp>
 #include <glm/trigonometric.hpp>
 
@@ -93,6 +94,11 @@ void FirstPersonCameraController::SetDefaultKeybinds() {
 }
 
 void FirstPersonCameraController::Move() {
+    const float dt = Engine::time.deltaTime;
+
+    camera.position += velocity * dt;
+    camera.target += velocity * dt;
+
     vec3 move = {0, 0, 0};
     // if (keybinds.IsKeyDown(CAM_UP))
     //     move.y += axisSpeed.y;
@@ -121,11 +127,13 @@ void FirstPersonCameraController::Move() {
     if (keyboard.Pressed(GLFW_KEY_S))
         move.z -= axisSpeed.z;
 
-    if (move.x == 0.0f && move.y == 0.0f && move.z == 0.0f)
+    if (move.x == 0.0f && move.y == 0.0f && move.z == 0.0f) {
+        velocity *= drag;
         return;
+    }
     if (fastMode)
         move *= fastModeMultiplier;
-    vec3 moveDelta = move * Engine::time.deltaTime;
+    vec3 moveDelta = move * dt;
     vec3 forward = glm::normalize(camera.target - camera.position);
     vec3 up = camera.up;
     vec3 right = glm::cross(up, forward);
@@ -135,8 +143,15 @@ void FirstPersonCameraController::Move() {
     up.x = up.z = 0;
     forward.y = right.y = 0;
     moveDelta = forward + up + right;
-    camera.position += moveDelta;
-    camera.target += moveDelta;
+
+    vec3 dir = glm::normalize(moveDelta);
+    float speed = glm::length(velocity);
+    velocity = dir * speed;
+    velocity += moveDelta;
+
+    if (speed > maxSpeed) {
+        velocity = maxSpeed * velocity / speed;
+    }
 }
 
 void FirstPersonCameraController::Zoom() {

@@ -4,6 +4,7 @@
 #define DEVELOP_MODE 1
 
 #define DEBUG_MODE !NDEBUG
+#define HOT_RELOAD DEBUG_MODE && 1
 
 #define VAR_NAME(var) #var
 

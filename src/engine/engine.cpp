@@ -99,16 +99,17 @@ void Loop() {
     {
         // debug.info("Engine:%s", __FUNCTION__);
         time.StartFrame();
-        // Input
-        keyboard.Update();
-        mouse.Update();
         // Logic
+        gameSystemManager.Update();
         sceneManager.Update();
         // Draw
         //----------------------------------------------------------------------------------
         sceneManager.Draw();
         
         window.SwapBuffers();
+        // Input
+        keyboard.Update();
+        mouse.Update();
         glfwPollEvents();
         //----------------------------------------------------------------------------------
         time.EndFrame();

@@ -6,6 +6,10 @@
 #include "debug.hpp"
 #include "engine/defines.hpp"
 
+#if HOT_RELOAD
+#include "input/keyboard_device.hpp"
+#endif
+
 #define JSON_PATH "json/scenes/scene_manager.json"
 
 namespace Engine {
@@ -30,6 +34,13 @@ void SceneManager::Free() {
 void SceneManager::Update() {
     if (currentScene == nullptr)
         return;
+#if HOT_RELOAD
+    if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
+        debug.info("HOT RELOAD");
+        currentScene->Free();
+        currentScene->Init();
+    }
+#endif
     currentScene->Update();
 }
 
@@ -48,7 +59,7 @@ void SceneManager::SetCurrentScene(const std::string &sceneName) {
 }
 bool SceneManager::AddSceneCreator(const std::string &key, CreateSceneFn fn) {
     const auto result = sceneCreatorMap.insert({key, fn});
-    if(!result.second){
+    if (!result.second) {
         printf("Scene with name '%s' could not be added to SceneManager", key.c_str());
     }
     return result.second;

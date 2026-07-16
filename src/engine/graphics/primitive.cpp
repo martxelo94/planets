@@ -92,8 +92,10 @@ void Primitive::Init() {
     _cube = Mesh3D::Cube({}, {1, 1, 1});
     const int SLICES = 24;
     const int RINGS = 16;
+    const int SLICES_3D = 64;
     _sphereSimple = Mesh3D::SphereSimple({}, 1.0f, RINGS, SLICES);
-    _circle = Mesh2D::Circle({}, 1, SLICES);
+    _circle3D = Mesh3D::Circle({}, 1.0f, SLICES_3D);
+    _circle2D = Mesh2D::Circle({}, 1, SLICES);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void Primitive::Free() {
@@ -112,9 +114,9 @@ void Primitive::Free() {
     _quad2D.Free();
     _cube.Free();
     _sphereSimple.Free();
-    _circle.Free();
+    _circle3D.Free();
+    _circle2D.Free();
 }
-
 #pragma region WORLD SPACE DRAW
 void Primitive::DrawPoint(const vec3 &point, float size, Color32 color) {
     DrawPoints(std::vector<vec3>{point}, size, color);
@@ -133,16 +135,17 @@ void Primitive::DrawPoints(const std::vector<vec3> &points, float size, Color32 
     glBufferSubData(GL_ARRAY_BUFFER, 0, points.size() * sizeof(vec3), points.data());
     glDrawArrays(GL_POINTS, 0, points.size());
 }
-void Primitive::DrawLine(const std::vector<vec3> &linePoints, Color32 color) {
+void Primitive::DrawLine(const std::vector<vec3> &linePoints, float lineWidth, Color32 color) {
     if (linePoints.empty())
         return;
+    glLineWidth(lineWidth);
     _shader3D.program.Use();
     SetUniform(_shader3D.transformLoc, _vp);
     color.SetUniformRGBA(_shader3D.colorLoc);
     glBindVertexArray(_shader3D.vao);
     glBindBuffer(GL_ARRAY_BUFFER, _shader3D.vbo);
     glBufferSubData(GL_ARRAY_BUFFER, 0, linePoints.size() * sizeof(vec3), linePoints.data());
-    glDrawArrays(GL_LINES, 0, linePoints.size());
+    glDrawArrays(GL_LINE_STRIP, 0, linePoints.size());
 }
 void Primitive::DrawQuad(const vec3 &pos, const vec3 &scale,
                          const vec3 &faceDirection, Color32 color, bool drawBackFace) {
@@ -154,10 +157,21 @@ void Primitive::DrawQuad(const vec3 &pos, const vec3 &scale,
     SetUniform(_shader3D.transformLoc, mvp);
     color.SetUniformRGBA(_shader3D.colorLoc);
     _quad3D.Bind();
-    _quad3D.Draw();
+    _quad3D.Draw(_glDrawMode);
     glCullFace(GL_FRONT);
 }
-
+void Primitive::DrawCircle(const vec3 &pos, float radius, const vec3 &faceDirection, Color32 color) {
+    glCullFace(GL_FRONT_AND_BACK);
+    mat4 mvp = _vp * glm::translate(pos) *
+               glm::lookAt(faceDirection, {}, {0, 0, 1}) *
+               glm::scale(vec3{radius});
+    _shader3D.program.Use();
+    SetUniform(_shader3D.transformLoc, mvp);
+    color.SetUniformRGBA(_shader3D.colorLoc);
+    _circle3D.Bind();
+    _circle3D.DrawArrays(_glDrawMode);
+    glCullFace(GL_FRONT);
+}
 void Primitive::DrawCube(const vec3 &pos, const vec3 &scale,
                          const vec3 &rotationRadianAngles, Color32 color) {
     mat4 mvp = _vp * glm::translate(pos) *
@@ -167,7 +181,7 @@ void Primitive::DrawCube(const vec3 &pos, const vec3 &scale,
     SetUniform(_shader3D.transformLoc, mvp);
     color.SetUniformRGBA(_shader3D.colorLoc);
     _cube.Bind();
-    _cube.Draw();
+    _cube.Draw(_glDrawMode);
 }
 
 void Primitive::DrawSphere(const vec3 &pos, float radius, Color32 color) {
@@ -176,7 +190,7 @@ void Primitive::DrawSphere(const vec3 &pos, float radius, Color32 color) {
     SetUniform(_shader3D.transformLoc, mvp);
     color.SetUniformRGBA(_shader3D.colorLoc);
     _sphereSimple.Bind();
-    _sphereSimple.Draw();
+    _sphereSimple.Draw(_glDrawMode);
 }
 
 void Primitive::DrawGrid(const Camera3D &camera, float cellSize, float gridSize, Color32 colorThick, Color32 colorThin) {
@@ -218,17 +232,17 @@ void Primitive::DrawPoints(const std::vector<vec2> &points, float size, Color32 
     glDrawArrays(GL_POINTS, 0, points.size());
 }
 
-void Primitive::DrawLine(const std::vector<vec2> &linePoints, Color32 color) {
+void Primitive::DrawLine(const std::vector<vec2> &linePoints, float lineWidth, Color32 color) {
     if (linePoints.empty())
         return;
-
+    glLineWidth(lineWidth);
     _shader2D.program.Use();
     SetUniform(_shader2D.transformLoc, window.Projection());
     color.SetUniformRGBA(_shader2D.colorLoc);
     glBindVertexArray(_shader2D.vao);
     glBindBuffer(GL_ARRAY_BUFFER, _shader2D.vbo);
     glBufferSubData(GL_ARRAY_BUFFER, 0, linePoints.size() * sizeof(vec2), linePoints.data());
-    glDrawArrays(GL_LINES, 0, linePoints.size());
+    glDrawArrays(GL_LINE_STRIP, 0, linePoints.size());
 }
 void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Color32 color) {
     _shader2D.program.Use();
@@ -238,7 +252,7 @@ void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Col
     SetUniform(_shader2D.transformLoc, transform);
     color.SetUniformRGBA(_shader2D.colorLoc);
     _quad2D.Bind();
-    _quad2D.Draw();
+    _quad2D.Draw(_glDrawMode);
 }
 void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, const TextureBuffer &texture) {
     _shaderTexture2D.program.Use();
@@ -248,7 +262,7 @@ void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, con
     SetUniform(_shaderTexture2D.transformLoc, transform);
     texture.Bind(0);
     _quad2D.Bind();
-    _quad2D.Draw();
+    _quad2D.Draw(_glDrawMode);
 }
 void Primitive::DrawCircle(const vec2 &pos, float radius, Color32 color) {
 
@@ -256,8 +270,8 @@ void Primitive::DrawCircle(const vec2 &pos, float radius, Color32 color) {
     const mat4 transform = window.Projection() * glm::translate(vec3{pos, 0.0f}) * glm::scale(vec3{radius, radius, 1.0f});
     SetUniform(_shader2D.transformLoc, transform);
     color.SetUniformRGBA(_shader2D.colorLoc);
-    _circle.Bind();
-    _circle.Draw();
+    _circle2D.Bind();
+    _circle2D.Draw(_glDrawMode);
 }
 
 #pragma endregion

@@ -7,7 +7,7 @@
 namespace Engine {
 template <unsigned LOW_BOUND, unsigned HIGH_BOUND> class InputDevice {
 public:
-  enum KeyState : bool { up = false, triggered = true };
+  enum KeyState : bool { up = false, press = true };
 
 protected:
   std::bitset<HIGH_BOUND - LOW_BOUND> devicePrev;
@@ -38,7 +38,7 @@ public:
     assert(keycode >= LOW_BOUND);
     assert(keycode <= HIGH_BOUND);
     keycode -= LOW_BOUND;
-    if (deviceCurr[keycode] == true && devicePrev[keycode] == true)
+    if (deviceCurr[keycode] == true)
       return true;
     return false;
   }

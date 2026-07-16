@@ -132,7 +132,7 @@ void PrimitiveRenderDemo::Draw() {
     primitive.DrawQuad({-100, -20, 100}, {10, 5, 1}, {1, 1, 1}, Color32::white, true);
     primitive.DrawSphere({-100, 0, -100}, 10);
     primitive.DrawPoints(randomWorldPoints, 2.0f, Color32::blue);
-    primitive.DrawLine(randomWorldPoints, Color32::yellow);
+    primitive.DrawLine(randomWorldPoints, 1.0f, Color32::yellow);
 
     // 2D primitives
     primitive.DrawPoint(mouse.GetPosition(), 5.f, colorThick);

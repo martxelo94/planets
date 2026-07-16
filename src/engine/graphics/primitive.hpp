@@ -7,6 +7,7 @@
 #include "shader_program.hpp"
 #include "color.hpp"
 #include <vector>
+#include <GLFW/glfw3.h>
 
 namespace Engine {
 
@@ -28,9 +29,11 @@ private:
     MeshBuffer _quad2D;
     MeshBuffer _cube;
     MeshBuffer _sphereSimple;
-    MeshBuffer _circle;
+    MeshBuffer _circle3D;
+    MeshBuffer _circle2D;
 
     mat4 _vp; // view projection matrix
+    uint32_t _glDrawMode = GL_TRIANGLES;
 
     struct {
         ShaderProgram program;
@@ -62,14 +65,18 @@ public:
     void Init();
     void Free();
 
+    inline uint32_t GetDrawMode() const { return _glDrawMode; }
+
     inline void SetViewProjection(const mat4 &vp) { _vp = vp; }
+    inline void SetDrawMode(uint32_t glDrawMode) { _glDrawMode = glDrawMode; }
     // void SetShaderProgram(const ShaderProgram &sh);
 
     // World space
     void DrawPoint(const vec3 &point, float size = 1.0f, Color32 color = Color32::white);
     void DrawPoints(const std::vector<vec3> &points, float size = 1.0f, Color32 color = Color32::white);
-    void DrawLine(const std::vector<vec3> &linePoints, Color32 color = Color32::white);
+    void DrawLine(const std::vector<vec3> &linePoints, float lineWidth = 1.0f, Color32 color = Color32::white);
     void DrawQuad(const vec3 &pos, const vec3 &scale, const vec3 &faceDirection, Color32 color = Color32::white, bool drawBackFace = true);
+    void DrawCircle(const vec3 &pos, float radius, const vec3 &faceDirection, Color32 color = Color32::white);
     void DrawCube(const vec3 &pos, const vec3 &scale, const vec3 &rotationRadianAngles, Color32 color = Color32::white);
     void DrawSphere(const vec3 &pos, float radius, Color32 color = Color32::white);
     void DrawGrid(const Camera3D &camera, float cellSize, float gridSize, Color32 colorThick = Color32::black, Color32 colorThin = Color32::grey);
@@ -77,9 +84,9 @@ public:
     // Screen space
     void DrawPoint(const vec2 &, float size = 1.0f, Color32 color = Color32::white);
     void DrawPoints(const std::vector<vec2> &, float size = 1.0f, Color32 color = Color32::white);
-    void DrawLine(const std::vector<vec2> &linePoints, Color32 color = Color32::white);
+    void DrawLine(const std::vector<vec2> &linePoints, float lineWidth = 1.0f, Color32 color = Color32::white);
     void DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Color32 color = Color32::white);
-    void DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, const TextureBuffer& texture);
+    void DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, const TextureBuffer &texture);
     void DrawCircle(const vec2 &pos, float radius, Color32 color = Color32::white);
 };
 extern Primitive primitive;

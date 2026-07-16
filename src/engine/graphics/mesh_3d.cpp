@@ -130,7 +130,7 @@ bool Mesh3D::FromFile(const char *path) {
     FromJson(jsonObject);
     return true;
 }
-
+#pragma region PRIMITIVE MESHES
 // Only positions and indices.
 // Last slice points do not overlap
 Mesh3D Mesh3D::SphereSimple(const vec3 &center, float radius, uint16_t rings, uint16_t slices) {
@@ -273,12 +273,12 @@ Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t
             const uint16_t curr = currentRingIdx + x;
             // quad
             indices.push_back(curr);
-            indices.push_back(curr + 1);
             indices.push_back(curr + slices + 1);
+            indices.push_back(curr + 1);
 
             indices.push_back(curr + 1);
-            indices.push_back(curr + slices + 2);
             indices.push_back(curr + slices + 1);
+            indices.push_back(curr + slices + 2);
         }
     }
     const TriangleIndexType topIdx = positions.size() - 2;
@@ -313,6 +313,21 @@ Mesh3D Mesh3D::Quad(const vec3 &center, float width, float height) {
     TriangleIndexType indices[6] = {3, 2, 0, 0, 2, 1};
     return Mesh3D{{positions, positions + 4}, {}, {}, {}, {}, {}, {}, {}, {indices, indices + 6}};
 }
+Mesh3D Mesh3D::Circle(const vec3 & center, float radius,int slices){
+    std::vector<vec3> positions;
+    positions.resize(slices);
+    const float radianStep = (M_PI * 2) / float(slices);
+    float currentRadians = 0.0f;
+    for(int i = 0; i < slices; ++i){
+        positions[i] = center + vec3{
+            cos(currentRadians) * radius,
+            sin(currentRadians) * radius,
+            0.0f
+        };
+        currentRadians += radianStep;
+    }
+    return Mesh3D{positions, {},{},{},{},{},{},{},{}};
+}
 Mesh3D Mesh3D::Cube(const vec3 &center, const vec3 &size) {
     const vec3 halfSize = size * 0.5f;
     vec3 positions[8];
@@ -344,5 +359,5 @@ Mesh3D Mesh3D::Cube(const vec3 &center, const vec3 &size) {
     };
     return Mesh3D{{positions, positions + 8}, {}, {}, {}, {}, {}, {}, {}, {indices, indices + 36}};
 }
-
+#pragma endregion
 } // namespace Engine

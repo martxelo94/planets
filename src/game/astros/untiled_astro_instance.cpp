@@ -30,9 +30,8 @@ void UntiledAstroInstance::Generate() {
     std::array<uint8_t, TEXTURE_SIZE> specular;
 
     // recorrer la esfera en coordenadas polares
-    const vec2 textureScale = config.textureScaleRange.GetRandomValue();
-    const float yStep = textureScale.y * M_PI / float(TEXTURE_HEIGHT);
-    const float xStep = textureScale.x * (M_PI * 2) / float(TEXTURE_WIDTH);
+    const float yStep = M_PI / float(TEXTURE_HEIGHT);
+    const float xStep = (M_PI * 2) / float(TEXTURE_WIDTH);
     float currentYRadians = yStep * 0.5f;
     vec3 spherePoint;
     Noise::Config randNoiseConf = config.surfaceNoiseConfigRanges.GetRandomValue();

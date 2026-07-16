@@ -18,6 +18,7 @@ public:
     static GameSystemManager &Instance();
 
     void Init();
+    void Update();
     void Free();
 
     bool AddGameSystem(GameSystem *gameSystem);

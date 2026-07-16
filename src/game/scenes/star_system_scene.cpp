@@ -117,6 +117,7 @@ void StarSystemScene::Free() {
     keybinds.RemoveKeyAction(SELECT_PREV_SIBLING);
 
     _astroShader.program.Free();
+    graphics.sphere.Free();
 
     Clear();
     ToFile(ResourcesPath(JSON_PATH).c_str());
@@ -159,24 +160,29 @@ void StarSystemScene::Draw() {
     // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
     // glEnable(GL_DEPTH_TEST);
     // glEnable(GL_CULL_FACE);
-    
+
     primitive.DrawGrid(camera, 1, 1000,
-        Color32::white,
-        Color32::grey);
-        
-        text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
-        text.DrawFPS({0, window.GetHeight() - 20}, 10);
+                       Color32::white,
+                       Color32::grey);
+
+    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
+    text.DrawFPS({0, window.GetHeight() - 20}, 10);
 
     const mat4 proj = camera.PerspectiveProjection();
     const mat4 view = camera.View();
     const mat4 vp = proj * view;
+    primitive.SetViewProjection(vp);
     _astroShader.program.Use();
     graphics.sphere.Bind();
     graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
     SetLightsUniforms();
 
     assert(astroModelTransforms.size() == astroInstances.size());
-    for (int i = 0; i < astroModelTransforms.size(); ++i) {
+    assert(systemModelAstros.size() == astroInstances.size());
+    for (int i = 0; i < systemModelAstros.size(); ++i) {
+        if (systemModelAstros[i].GetLevel() > showOrbitDepth)
+            continue;
+
         const mat4 mvp = vp * astroModelTransforms[i];
         const mat4 mv = view * astroModelTransforms[i];
         SetUniform(_astroShader.mvpLoc, mvp);
@@ -184,6 +190,15 @@ void StarSystemScene::Draw() {
         astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
         graphics.sphere.Draw();
     }
+    const uint32_t primitiveDrawMode = primitive.GetDrawMode();
+    primitive.SetDrawMode(GL_LINE_LOOP);
+    for (int i = 0; i < systemModelAstros.size(); ++i) {
+        if ((systemModelAstros[i].GetLevel() + 1) > showOrbitDepth)
+            continue;
+        systemModelAstros[i].DrawChildrenOrbitLines();
+    }
+    primitive.SetDrawMode(primitiveDrawMode);
+
     if (mainAstro != nullptr) {
 
         primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, astroInstances[0].GetMaterial().diffuseTexture);
@@ -305,16 +320,23 @@ void StarSystemScene::FocusAstro(const SystemModelAstro *systemModelAstro) {
     camera.target = astroPos;
 }
 void StarSystemScene::UpdateAstroModelTransforms() {
-    astroModelTransforms.clear();
-    UpdateAstroModelTransforms(*mainAstro);
-}
-void StarSystemScene::UpdateAstroModelTransforms(const SystemModelAstro &astro) {
-    astroModelTransforms.push_back(astro.instance.GetTransform());
-    for (int i = 0; i < astro.children.size(); ++i) {
-        const SystemModelAstro &child = *astro.children[i];
-        UpdateAstroModelTransforms(child);
+    for (int i = 0; i < systemModelAstros.size(); ++i) {
+        const SystemModelAstro &astro = systemModelAstros[i];
+        if (astro.GetLevel() > showOrbitDepth)
+            continue;
+        astroModelTransforms[i] = astro.instance.GetTransform();
     }
+    // UpdateAstroModelTransforms(*mainAstro);
 }
+// void StarSystemScene::UpdateAstroModelTransforms(const SystemModelAstro &astro) {
+//     if (astro.GetLevel() > showOrbitDepth)
+//         return;
+//     astroModelTransforms.push_back(astro.instance.GetTransform());
+//     for (int i = 0; i < astro.children.size(); ++i) {
+//         const SystemModelAstro &child = *astro.children[i];
+//         UpdateAstroModelTransforms(child);
+//     }
+// }
 #pragma endregion
 
 #pragma region GENERATION
@@ -325,8 +347,10 @@ void StarSystemScene::Generate() {
     int astroCount = astroData.GetTreeAstroCount();
     astroInstances.reserve(astroCount);
     systemModelAstros.reserve(astroCount);
-    astroModelTransforms.reserve(astroCount);
+    astroModelTransforms.resize(astroCount);
     mainAstro = &GenerateAstroTree(astroData);
+    assert(mainAstro != nullptr);
+    mainAstro->SetTreeLevelRecursive(1);
 
     lights.clear();
     lightSourceAstros.clear();
@@ -374,7 +398,7 @@ bool StarSystemScene::ToFile(const char *path) const {
         JsonUtility::ToJson(modelOrbitRadiusMultiplier);
     jsonObject[VAR_NAME(modelMiniatureSizeRatio)] =
         JsonUtility::ToJson(modelMiniatureSizeRatio);
-    jsonObject[VAR_NAME(showOrbitDepth)] = JsonUtility::ToJson(showOrbitDepth);
+    jsonObject[VAR_NAME(showOrbitDepth)] = JsonUtility::ToJson((int)showOrbitDepth);
     jsonObject[VAR_NAME(seed)] = JsonUtility::ToJson(seed);
     jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(graphics.backgroundColor);
     jsonObject[VAR_NAME(ambientColor)] = JsonUtility::ToJson(graphics.ambientColor);
@@ -397,7 +421,7 @@ bool StarSystemScene::FromFile(const char *path) {
                           modelOrbitRadiusMultiplier);
     JsonUtility::FromJson(jsonObject[VAR_NAME(modelMiniatureSizeRatio)],
                           modelMiniatureSizeRatio);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(showOrbitDepth)], showOrbitDepth);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(showOrbitDepth)], (int &)showOrbitDepth);
     JsonUtility::FromJson(jsonObject[VAR_NAME(seed)], seed);
     JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)],
                           graphics.backgroundColor);

@@ -10,7 +10,7 @@ namespace Engine {
 class MouseDevice
     : public InputDevice<GLFW_MOUSE_BUTTON_1, GLFW_MOUSE_BUTTON_LAST> {
 private:
-    static_assert(KeyState::triggered == GLFW_PRESS);
+    static_assert(KeyState::press == GLFW_PRESS);
     static_assert(KeyState::up == GLFW_RELEASE);
 
     vec2 _scrollOffset = {};     // scroll current offset

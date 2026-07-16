@@ -154,6 +154,11 @@ void MeshBuffer::Free() {
     glDeleteBuffers(VBO_SIZE, vbo);
     glDeleteBuffers(1, &ibo);
 
+    // erase data
+    vao = 0;
+    std::memset(vbo, 0, sizeof(GLuint) * VBO_SIZE);
+    ibo = 0;
+    
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,

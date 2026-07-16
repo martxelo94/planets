@@ -13,7 +13,10 @@ class BaseCameraController {
 protected:
     Engine::Camera3D &camera;
 
+    Engine::vec3 velocity = {};
     // speed
+    float maxSpeed = 0;
+    float drag = 0;
     Engine::vec3 axisSpeed = {1, 1, 1};
     // Zoom
     float zoomSpeed = 1.0f;

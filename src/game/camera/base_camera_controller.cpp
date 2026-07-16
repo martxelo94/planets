@@ -10,6 +10,8 @@ namespace Game{
 
 Json::Value BaseCameraController::ToJson() const {
   Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(maxSpeed)] = JsonUtility::ToJson(maxSpeed);
+      jsonObject[VAR_NAME(drag)] = JsonUtility::ToJson(drag);
   jsonObject[VAR_NAME(axisSpeed)] = JsonUtility::ToJson(axisSpeed);
   jsonObject[VAR_NAME(zoomSpeed)] = JsonUtility::ToJson(zoomSpeed);
   jsonObject[VAR_NAME(minZoom)] = JsonUtility::ToJson(minZoom);
@@ -19,6 +21,8 @@ Json::Value BaseCameraController::ToJson() const {
   return jsonObject;
 }
 void BaseCameraController::FromJson(const Json::Value &jsonObject) {
+  JsonUtility::FromJson(jsonObject[VAR_NAME(maxSpeed)], maxSpeed);
+  JsonUtility::FromJson(jsonObject[VAR_NAME(drag)], drag);
   JsonUtility::FromJson(jsonObject[VAR_NAME(axisSpeed)], axisSpeed);
   JsonUtility::FromJson(jsonObject[VAR_NAME(zoomSpeed)], zoomSpeed);
   JsonUtility::FromJson(jsonObject[VAR_NAME(minZoom)], minZoom);

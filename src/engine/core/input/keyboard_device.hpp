@@ -10,9 +10,12 @@
 
 namespace Engine {
 class KeyboardDevice : public InputDevice<KEYS_LOW_BOUND, KEYS_HIGH_BOUND> {
+    int _modFlag = 0;
 public:
     void Init();
     void Free();
+
+    bool Mod(int modFlag)const;
 
     friend void KeyboardCallback(GLFWwindow* windowHandle, int key, int scancode, int action, int mods);
 };

@@ -31,6 +31,8 @@ struct Mesh3D {
     static Mesh3D Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices);
     // 3D quad in XY plane
     static Mesh3D Quad(const vec3 &center, float width, float height);
+    // 3D circle in XY plane
+    static Mesh3D Circle(const vec3 & center, float radius, int slices);
     static Mesh3D Cube(const vec3 &center, const vec3 &size);
 };
 } // namespace Engine

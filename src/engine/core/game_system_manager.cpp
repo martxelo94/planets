@@ -1,7 +1,12 @@
 #include "game_system_manager.hpp"
 #include "game_system.hpp"
+#include "engine/defines.hpp"
 
 #include <algorithm>
+
+#if HOT_RELOAD
+#include "input/keyboard_device.hpp"
+#endif
 
 namespace Engine {
 
@@ -11,13 +16,21 @@ GameSystemManager &GameSystemManager::Instance() {
 }
 
 void GameSystemManager::Init() {
-    for (int i = 0; i < gameSystems.size(); ++i)
-        gameSystems[i]->Init();
+    for (GameSystem* gs : gameSystems)
+        gs->Init();
+}
+void GameSystemManager::Update(){
+#if HOT_RELOAD
+    if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
+        Free();
+        Init();
+    }
+#endif
 }
 
 void GameSystemManager::Free() {
-    for (int i = 0; i < gameSystems.size(); ++i)
-        gameSystems[i]->Free();
+    for (GameSystem* gs : gameSystems)
+        gs->Free();
 }
 
 bool GameSystemManager::AddGameSystem(GameSystem *gameSystem) {

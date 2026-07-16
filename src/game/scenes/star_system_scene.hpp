@@ -47,7 +47,7 @@ class StarSystemScene : public Engine::Scene {
     float distanceLogaritmicScale = 10;
     float modelOrbitRadiusMultiplier = 1;
     float modelMiniatureSizeRatio = 0.1f;
-    int showOrbitDepth = 1;
+    uint32_t showOrbitDepth = -1;
     const static int SEED_MAX_LENGTH = 16;
     char seedBuffer[SEED_MAX_LENGTH] = {'\0'};
     std::string seed;
@@ -81,7 +81,7 @@ private:
     void SelectFocusAstro();
     void FocusAstro(const SystemModelAstro *systemModelAstro);
     void UpdateAstroModelTransforms();
-    void UpdateAstroModelTransforms(const SystemModelAstro &astro);
+    // void UpdateAstroModelTransforms(const SystemModelAstro &astro);
     void Generate();
     SystemModelAstro &GenerateAstroTree(const AstroData &data);
     void Clear();

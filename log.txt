@@ -2,3 +2,34 @@
 [Working directory] /home/trabajo/Proyectos/planets
 [Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
 Generating Astro TYPE:STAR
+Generating Astro TYPE:GAS_GIANT
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:GAS_GIANT
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+N4Game15StarSystemSceneE:Init
+HOT RELOAD
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources/json/scenes/star_system_scene.json' - SUCCESS
+[ToFile] path: '/home/trabajo/Proyectos/planets/resources_test/json/star_system_scene_astoData.json' - SUCCESS
+Generating Astro TYPE:STAR
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+N4Game15StarSystemSceneE:Init
