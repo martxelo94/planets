@@ -71,7 +71,7 @@ void main()
     for(int i = 0; i < lightCount; i++)
         ComputePointLight(pointLights[i], view, normal_tex, diffuse, specular);
     
-	specular *= texture2D(material.specularTexture, uv).r;
+	// specular *= texture2D(material.specularTexture, uv).r;
     
     //texColor *= vec4(LAmbient * material.ambient + diffuse + specular, 1);
     // do not apply SPECULAR and MATERIAL to match DEFERRED SHADING output
@@ -82,6 +82,6 @@ void main()
     // DEBUG
     // finalColor = vec4(position, 1);
     // finalColor = vec4(1, 0, 0, 1);
-    finalColor = texColor;
+    // finalColor = texColor;
     // finalColor = vec4(uv, 0, 1);
 }

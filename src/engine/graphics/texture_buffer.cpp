@@ -66,19 +66,18 @@ void TextureBuffer::Load(const char *path) {
         debug.error("[TextureBuffer::Load] image path not found: '%s'", fPath.c_str());
         return;
     }
-    png_byte* buffer = NULL;
+    png_byte *buffer = NULL;
     image.format = PNG_FORMAT_RGBA;
-    buffer = (png_byte*)malloc(PNG_IMAGE_SIZE(image));
-    if(buffer == NULL){
+    buffer = (png_byte *)malloc(PNG_IMAGE_SIZE(image));
+    if (buffer == NULL) {
         png_image_free(&image);
         debug.error("[TextureBuffer::Load] Failed to allocate memory");
         return;
     }
     int result = png_image_finish_read(&image, NULL, buffer, 0, NULL);
-    if(result != 0){
+    if (result != 0) {
         assert(image.opaque == NULL);
-    }
-    else {
+    } else {
         png_image_free(&image);
     }
 
@@ -165,5 +164,31 @@ std::ofstream outputFile(path, std::ios::trunc | std::ios::out);
     TextureBuffer tb;
     tb.Init(size, data.data(), colorByteSize);
     return tb;
+}
+TextureBuffer TextureBuffer::CreateNormalMapFromHeightMap(const ivec2 &size, const std::vector<uint8_t> &heightMap) {
+    std::vector<vec3> normalMap;
+    normalMap.resize(heightMap.size());
+    const float scale = 1.0f;
+    const mat3 sobelX{-1, 0, 1,
+                -2, 0, 2,
+                -1, 0, 1};
+    const mat3 sobelY{-1, -2, -1,
+                0, 0, 0,
+                1, 2, 1};
+    vec3 n;
+    // sobel de los pixeles excepto los bordes
+    for (int y = 1; y < size.y - 1; ++y) {
+        const int yIdx0 = y * (size.x - 1);
+        const int yIdx1 = y * size.x;
+        const int yIdx2 = y * (size.x + 1);
+        for (int x = 1; size.x - 1; ++x) {
+            const glm::imat3x3 {
+                yIdx0 + x - 1, yIdx0 + x, yIdx0 + x + 1,
+                yIdx0 + x - 1, yIdx0 + x, yIdx0 + x + 1,
+                yIdx0 + x - 1, yIdx0 + x, yIdx0 + x + 1,
+            };
+n.x = scale * -()
+        }
+    }
 }
 } // namespace Engine

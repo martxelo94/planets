@@ -22,7 +22,7 @@ void GameSystemManager::Init() {
 void GameSystemManager::Update(){
 #if HOT_RELOAD
     if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
-        Free();
+        // Free();  // no queremos guardar
         Init();
     }
 #endif

@@ -28,7 +28,7 @@ void UntiledAstroInstance::Generate() {
     std::array<Color32, TEXTURE_SIZE> diffuse;
     std::array<glm::vec<3, uint8_t>, TEXTURE_SIZE> normals;
     std::array<uint8_t, TEXTURE_SIZE> specular;
-
+    const vec2 textureScale = config.textureScaleRange.GetRandomValue();
     // recorrer la esfera en coordenadas polares
     const float yStep = M_PI / float(TEXTURE_HEIGHT);
     const float xStep = (M_PI * 2) / float(TEXTURE_WIDTH);
@@ -41,8 +41,8 @@ void UntiledAstroInstance::Generate() {
         currentYRadians += yStep;
         float currentXRadians = xStep * 0.5f;
         for (int x = 0; x < TEXTURE_WIDTH; ++x) {
-            spherePoint.x = hRadius * cos(currentXRadians);
-            spherePoint.z = hRadius * sin(currentXRadians);
+            spherePoint.x = hRadius * cos(currentXRadians) * textureScale.x;
+            spherePoint.z = hRadius * sin(currentXRadians) * textureScale.x;
             currentXRadians += xStep;
             // const vec3 offset = (spherePoint + position) * 0.01f;
             const vec3 offset = (spherePoint + position);
