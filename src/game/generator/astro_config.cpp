@@ -1,21 +1,10 @@
 #include "astro_config.hpp"
 #include "engine/core/json_utility.hpp"
 #include "engine/defines.hpp"
-#include "engine/graphics/color.hpp"
 
 using namespace Engine;
 
 namespace Game {
-Engine::Color32 AstroConfig::GetHeightColor(float height) const {
-    // return Color32::white;  // TODO borrar
-    Color32 c = heightColors[0].second;
-    for (int i = 0; i < heightColors.size(); ++i) {
-        if (heightColors[i].first > height)
-            break;
-        c = heightColors[i].second;
-    }
-    return c;
-}
 
 Json::Value AstroConfig::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);

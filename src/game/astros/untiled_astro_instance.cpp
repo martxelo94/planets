@@ -10,6 +10,7 @@
 #include "engine/graphics/primitive.hpp"
 #include "engine/math/noise.hpp"
 #include "engine/core/debug.hpp"
+#include "engine/graphics/texture.hpp"
 
 #include <noise/module/perlin.h>
 
@@ -25,9 +26,7 @@ void UntiledAstroInstance::Generate() {
     debug.info("Generating Astro TYPE:%s", nameAstroType[data.type]);
     const AstroConfig &config = generator.GetAstroConfig(data.type);
     // create material textures
-    std::array<Color32, TEXTURE_SIZE> diffuse;
-    std::array<glm::vec<3, uint8_t>, TEXTURE_SIZE> normals;
-    std::array<uint8_t, TEXTURE_SIZE> specular;
+    std::array<float, TEXTURE_SIZE> heightMap;
     const vec2 textureScale = config.textureScaleRange.GetRandomValue();
     // recorrer la esfera en coordenadas polares
     const float yStep = M_PI / float(TEXTURE_HEIGHT);
@@ -52,12 +51,17 @@ void UntiledAstroInstance::Generate() {
             // assert(noiseValue >= 0 && noiseValue <= 1);
             noiseValue = glm::clamp(noiseValue, 0.0f, 1.0f);
             const int idx = y * TEXTURE_WIDTH + x;
-            diffuse[idx] = config.GetHeightColor(noiseValue);
-            normals[idx] = {0, 0, noiseValue * 255};
-            specular[idx] = noiseValue * 255;
+            heightMap[idx] = noiseValue;
         }
     }
+    std::array<Color32, TEXTURE_SIZE> diffuse;
+    std::array<u8vec3, TEXTURE_SIZE> normals;
+    std::array<uint8_t, TEXTURE_SIZE> specular;
     const ivec2 textureSize = {TEXTURE_WIDTH, TEXTURE_HEIGHT};
+
+    Texture::HeightMapToGradientColors(heightMap.data(), diffuse.data(), textureSize, config.heightColors);
+    Texture::HeightMapToNormalMap(heightMap.data(), normals.data(), textureSize);
+
     material.diffuseTexture.Init(textureSize, diffuse.data(), 4, false);
     // material.diffuseTexture = TextureBuffer::CreateCheckerPattern({20, 20}, 4);
     // material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::yellow);

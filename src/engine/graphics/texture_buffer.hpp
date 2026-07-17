@@ -27,7 +27,6 @@ public:
 
     static TextureBuffer CreateColorTextureBuffer(const Color32 &color);
     static TextureBuffer CreateCheckerPattern(const ivec2 &size, uint8_t channels);
-    static TextureBuffer CreateNormalMapFromHeightMap(const ivec2 &size, const std::vector<uint8_t> &heightMap);
 };
 } // namespace Engine
 

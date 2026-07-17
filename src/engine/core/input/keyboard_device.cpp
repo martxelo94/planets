@@ -2,7 +2,7 @@
 #include "engine/core/window.hpp"
 #include <GLFW/glfw3.h>
 
-#define DEBUG_INPUT 1
+#define DEBUG_INPUT 0
 #if DEBUG_INPUT
 #include "engine/core/debug.hpp"
 #endif

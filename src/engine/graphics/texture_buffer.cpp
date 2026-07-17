@@ -1,7 +1,10 @@
 #include "texture_buffer.hpp"
 #include "engine/core/debug.hpp"
+#include "color.hpp"
+
 #include <cstddef>
 #include <glad/gl.h>
+#include <glm/geometric.hpp>
 #include <png.h>
 #include <filesystem>
 
@@ -31,7 +34,9 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
                                   : colorChannels == 2 ? GL_RG8
                                                        : GL_R8;
 
-    // glPixelStorei(GL_UNPACK_ALIGNMENT, colorChannels);
+    const uint8_t unpackAlignment = colorChannels > 1 ? 0 : 1;
+    glPixelStorei(GL_UNPACK_ALIGNMENT, unpackAlignment);
+
     glGenTextures(1, &_id);
     // glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, _id);
@@ -134,61 +139,8 @@ TextureBuffer TextureBuffer::CreateCheckerPattern(const ivec2 &size, uint8_t cha
             }
         }
     }
-#if 0
-    const char * path = "checkers.png";
-std::ofstream outputFile(path, std::ios::trunc | std::ios::out);
-    if (!outputFile.is_open()) {
-        debug.error("[%s] path: '%s' - FAIL", __FUNCTION__, path);
-    }
-    std::string buffer(size.x * size.y * 4, 0);
-
-    uint8_t tga_header[18] = {0};
-    // Data code type -- 2 - uncompressed RGB image.
-    tga_header[2] = 2;
-    // Image width - low byte
-    tga_header[12] = size.x & 0xFF;
-    // Image width - high byte
-    tga_header[13] = (size.x >> 8) & 0xFF;
-    // Image height - low byte
-    tga_header[14] = size.y & 0xFF;
-    // Image height - high byte
-    tga_header[15] = (size.y >> 8) & 0xFF;
-    // Color bit depth
-    tga_header[16] = 24;
-
-    outputFile << tga_header;
-    outputFile << buffer;
-
-    outputFile.close();
-#endif
     TextureBuffer tb;
     tb.Init(size, data.data(), colorByteSize);
     return tb;
-}
-TextureBuffer TextureBuffer::CreateNormalMapFromHeightMap(const ivec2 &size, const std::vector<uint8_t> &heightMap) {
-    std::vector<vec3> normalMap;
-    normalMap.resize(heightMap.size());
-    const float scale = 1.0f;
-    const mat3 sobelX{-1, 0, 1,
-                -2, 0, 2,
-                -1, 0, 1};
-    const mat3 sobelY{-1, -2, -1,
-                0, 0, 0,
-                1, 2, 1};
-    vec3 n;
-    // sobel de los pixeles excepto los bordes
-    for (int y = 1; y < size.y - 1; ++y) {
-        const int yIdx0 = y * (size.x - 1);
-        const int yIdx1 = y * size.x;
-        const int yIdx2 = y * (size.x + 1);
-        for (int x = 1; size.x - 1; ++x) {
-            const glm::imat3x3 {
-                yIdx0 + x - 1, yIdx0 + x, yIdx0 + x + 1,
-                yIdx0 + x - 1, yIdx0 + x, yIdx0 + x + 1,
-                yIdx0 + x - 1, yIdx0 + x, yIdx0 + x + 1,
-            };
-n.x = scale * -()
-        }
-    }
 }
 } // namespace Engine

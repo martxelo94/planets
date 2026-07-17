@@ -6,6 +6,7 @@
 #include "engine/core/json_utility.hpp"
 #include "engine/graphics/color.hpp"
 #include "engine/math/types.hpp"
+#include "engine/graphics/color_gradient.hpp"
 #include <vector>
 #include <utility>
 
@@ -17,9 +18,7 @@ struct AstroConfig {
     Engine::Range<Engine::vec2> textureScaleRange;
     Engine::Noise::ConfigRanges surfaceNoiseConfigRanges; // NoiseConfig para crear las superficies de los astros
     
-    std::vector<std::pair<float, Engine::Color32>> heightColors;
-
-    Engine::Color32 GetHeightColor(float height) const;
+    Engine::ColorGradient heightColors;
 
     JSON_PARSE_DECL(AstroConfig)
 };
