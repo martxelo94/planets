@@ -8,6 +8,7 @@
 namespace Engine {
 
 struct Color32;
+struct Texture;
 
 struct TextureBuffer {
 private:
@@ -20,6 +21,7 @@ public:
     TextureBuffer &operator=(TextureBuffer &&rhs);
     ~TextureBuffer();
 
+    void Init(const Texture& texture, bool generateMipmaps = true);
     void Init(const ivec2 &size, const void *data, uint8_t colorChannels, bool generateMipmaps = true);
     void Load(const char* path);
     void Bind(uint8_t bindLocation) const;

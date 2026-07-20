@@ -227,8 +227,9 @@ void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
 // update on shader
 void StarSystemScene::UpdateLights() {
     assert(lights.size() == lightSourceAstros.size());
+    const mat4& view = camera.View();
     for (int i = 0; i < lights.size(); ++i) {
-        lights[i].position = lightSourceAstros[i]->position;
+        lights[i].position = view * vec4{lightSourceAstros[i]->position, 1};
     }
 }
 void StarSystemScene::SetLightsUniforms() const {

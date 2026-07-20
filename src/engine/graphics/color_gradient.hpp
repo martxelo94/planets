@@ -8,7 +8,8 @@
 
 namespace Engine {
 struct ColorGradient {
-    using GradientValue = std::pair<float, Color32>;
+    using ColorType = Color32;
+    using GradientValue = std::pair<float, ColorType>;
     using Array = std::vector<GradientValue>;
 
 private:
@@ -17,10 +18,10 @@ private:
 public:
     inline size_t size() const { return _gradient.size(); }
     
-    Color32 Get(float t) const;
-    Color32 GetLow(float t) const;
-    Color32 GetHigh(float t) const;
-    void Add(float t, Color32 c);
+    ColorType Get(float t) const;
+    ColorType GetLower(float t) const;
+    ColorType GetUpper(float t) const;
+    void Add(float t, ColorType c);
     JSON_PARSE_DECL(ColorGradient)
 };
 } // namespace Engine

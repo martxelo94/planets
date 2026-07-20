@@ -62,12 +62,19 @@ void UntiledAstroInstance::Generate() {
     Texture::HeightMapToGradientColors(heightMap.data(), diffuse.data(), textureSize, config.heightColors);
     Texture::HeightMapToNormalMap(heightMap.data(), normals.data(), textureSize);
 
-    material.diffuseTexture.Init(textureSize, diffuse.data(), 4, false);
+    Texture texture;
+    // material.diffuseTexture.Init(textureSize, diffuse.data(), 4, false);
+    texture.FromFile(ResourcesPath("images/earthwowater.jpg").c_str());
+    material.diffuseTexture.Init(texture);
     // material.diffuseTexture = TextureBuffer::CreateCheckerPattern({20, 20}, 4);
     // material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::yellow);
     // material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::white);
     // material.diffuseTexture.Load(ResourcesPath("images/awesomeface.png").c_str());
-    material.normalsTexture.Init(textureSize, normals.data(), 3, true);
+
+    // material.normalsTexture.Init(textureSize, normals.data(), 3, true);
+    texture.FromFile(ResourcesPath("images/earthwowater_normal.jpg").c_str());
+    material.normalsTexture.Init(texture);
+
     material.specularTexture.Init(textureSize, specular.data(), 1, true);
     material.diffuseColor = Color32::white;
     material.specularColor = Color32::white;

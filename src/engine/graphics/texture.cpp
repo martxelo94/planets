@@ -3,9 +3,19 @@
 #include "color_gradient.hpp"
 #include "engine/core/debug.hpp"
 
+#include <ios>
+#include <png.h>
+#include <jpeglib.h>
 #include <fstream>
+#include <filesystem>
+#include <vector>
 
 namespace Engine {
+
+Texture::Texture(Texture &&rhs)
+    : data(std::move(rhs.data))
+    , size(std::exchange(rhs.size, {}))
+    , channels(std::exchange(rhs.channels, 0)) {}
 
 void Texture::HeightMapToNormalMap(const float *source, u8vec3 *dest, const ivec2 &size, float scale) {
     vec3 n{};
@@ -73,6 +83,76 @@ bool Texture::ToFile(const char *path, const Color32 *source, const ivec2 &size)
     outputFile << buffer;
 
     outputFile.close();
+    return true;
+}
+
+bool Texture::FromFile(const char *path) {
+    std::filesystem::path fPath = path;
+    assert(fPath.has_extension());
+    const std::string extension = fPath.extension().c_str();
+    if (extension.compare(".png") == 0) {
+        return LoadFilePng(path);
+    } else if (extension.compare(".jpg") == 0) {
+        return LoadFileJpeg(path);
+    }
+    debug.error("[Texture::FromFile] Unkown file extension '%s'", extension.c_str());
+    return false;
+}
+
+bool Texture::LoadFilePng(const char *path) {
+    png_image image;
+    memset(&image, 0, sizeof(image));
+    image.version = PNG_IMAGE_VERSION;
+    if (png_image_begin_read_from_file(&image, path) == 0) {
+        debug.error("[Texture::FromFile] image path not found: '%s'", path);
+        return false;
+    }
+    size = {image.width, image.height};
+    channels = 4;
+    data.resize(size.x * size.y * channels, 0);
+
+    image.format = PNG_FORMAT_RGBA;
+    int result = png_image_finish_read(&image, NULL, data.data(), 0, NULL);
+    if (result != 0) {
+        assert(image.opaque == NULL);
+    } else {
+        png_image_free(&image);
+    }
+    return true;
+}
+
+bool Texture::LoadFileJpeg(const char *path) {
+    // https://www.tspi.at/2020/03/20/libjpegexample.html#gsc.tab=0
+
+    FILE *fHandle;
+    fHandle = fopen(path, "rb");
+    if (fHandle == NULL) {
+        debug.error("[LoadFileJpeg] Couldn't open file '%s'", path);
+        return false;
+    }
+    struct jpeg_decompress_struct info;
+    struct jpeg_error_mgr err;
+    info.err = jpeg_std_error(&err);
+    jpeg_create_decompress(&info);
+
+    jpeg_stdio_src(&info, fHandle);
+    jpeg_read_header(&info, TRUE);
+
+    jpeg_start_decompress(&info);
+
+    size = {info.output_width, info.output_height};
+    channels = 3;
+    data.resize(size.x * size.y * channels, 0);
+
+    uint8_t *lpRowBuffer[1];
+    while (info.output_scanline < info.output_height) {
+        lpRowBuffer[0] = data.data() + channels * size.x * info.output_scanline;
+        jpeg_read_scanlines(&info, lpRowBuffer, 1);
+    }
+    jpeg_finish_decompress(&info);
+    jpeg_destroy_decompress(&info);
+    fclose(fHandle);
+
     return true;
 }
 } // namespace Engine

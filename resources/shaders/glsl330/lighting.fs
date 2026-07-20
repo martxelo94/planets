@@ -77,11 +77,15 @@ void main()
     // do not apply SPECULAR and MATERIAL to match DEFERRED SHADING output
     //texColor *= vec4(LAmbient + diffuse, 1);
     float intensity = 1.0f;
-	finalColor = vec4( texColor.rgb * (intensity  * (diffuse + specular) + ambientColor), texColor.a);
-
+    specular = vec3(0,0,0);
+	// finalColor = vec4( texColor.rgb * (intensity  * (diffuse + specular) + ambientColor), texColor.a);
+finalColor = vec4( texColor.rgb * (diffuse + specular), texColor.a);
     // DEBUG
     // finalColor = vec4(position, 1);
     // finalColor = vec4(1, 0, 0, 1);
     // finalColor = texColor;
     // finalColor = vec4(uv, 0, 1);
+    // finalColor = vec4(normal_tex, 1);
+    // finalColor = texture2D(material.normalsTexture, uv);
+    // finalColor = vec4(specular, 1);
 }

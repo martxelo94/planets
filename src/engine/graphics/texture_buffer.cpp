@@ -1,6 +1,7 @@
 #include "texture_buffer.hpp"
 #include "engine/core/debug.hpp"
 #include "color.hpp"
+#include "texture.hpp"
 
 #include <cstddef>
 #include <glad/gl.h>
@@ -20,6 +21,10 @@ TextureBuffer &TextureBuffer::operator=(TextureBuffer &&rhs) {
 }
 TextureBuffer::~TextureBuffer() {
     Free();
+}
+
+void TextureBuffer::Init(const Texture &texture, bool generateMipmaps) {
+    Init(texture.size, texture.data.data(), texture.channels, generateMipmaps);
 }
 
 void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChannels, bool generateMipmaps) {

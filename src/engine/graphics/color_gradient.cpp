@@ -8,7 +8,7 @@ bool CompareLowerBound(const ColorGradient::GradientValue &p, float v) {
     return p.first < v;
 }
 bool CompareUpperBound(float v, const ColorGradient::GradientValue &p) {
-    return p.first < v;
+    return v < p.first;
 }
 bool CompareSort(const ColorGradient::GradientValue &l, const ColorGradient::GradientValue &r) {
     return l.first < r.first;
@@ -16,21 +16,36 @@ bool CompareSort(const ColorGradient::GradientValue &l, const ColorGradient::Gra
 } // namespace
 
 // Gets lower bound
-Color32 ColorGradient::Get(float t) const {
-    return GetLow(t);
+ColorGradient::ColorType ColorGradient::Get(float t) const {
+    Array::const_iterator it0 = std::lower_bound(_gradient.cbegin(), _gradient.cend(), t, CompareLowerBound);
+    Array::const_iterator it1 = std::upper_bound(_gradient.cbegin(), _gradient.cend(), t, CompareUpperBound);
+    if (it0 == it1) {
+        it0 = std::clamp(it0, _gradient.cbegin(), std::prev(_gradient.cend()));
+        return it0->second;
+    }
+    it0 = std::clamp(it0, _gradient.cbegin(), std::prev(_gradient.cend()));
+    it1 = std::clamp(it1, _gradient.cbegin(), std::prev(_gradient.cend()));
+    float range = it1->first - it0->first;
+    t = (t - it0->first) / range;
+    return glm::mix((ColorType::vec)it0->second, it1->second, t);
 }
 
-Color32 ColorGradient::GetLow(float t) const {
-    const auto it = std::lower_bound(_gradient.cbegin(), _gradient.cend(), t, CompareLowerBound);
+ColorGradient::ColorType ColorGradient::GetLower(float t) const {
+    auto it = std::lower_bound(_gradient.cbegin(), _gradient.cend(), t, CompareLowerBound);
+    if (t < it->first)
+        it = std::prev(it);
+    it = std::clamp(it, _gradient.begin(), std::prev(_gradient.end()));
     return it->second;
 }
 
-Color32 ColorGradient::GetHigh(float t) const {
-    const auto it = std::upper_bound(_gradient.cbegin(), _gradient.cend(), t, CompareUpperBound);
+ColorGradient::ColorType ColorGradient::GetUpper(float t) const {
+    // auto it = std::upper_bound(_gradient.cbegin(), _gradient.cend(), t, CompareUpperBound);
+    auto it = std::lower_bound(_gradient.cbegin(), _gradient.cend(), t, CompareLowerBound);
+    it = std::clamp(it, _gradient.begin(), std::prev(_gradient.end()));
     return it->second;
 }
 
-void ColorGradient::Add(float t, Color32 c) {
+void ColorGradient::Add(float t, ColorType c) {
     Array::iterator matchIt = _gradient.end();
     for (Array::iterator it = _gradient.begin(); it != _gradient.end(); it++) {
         float f = it->first;

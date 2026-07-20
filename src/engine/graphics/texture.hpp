@@ -2,16 +2,30 @@
 #define TEXTURE_HPP
 
 #include "engine/math/types.hpp"
+#include <vector>
 
 namespace Engine {
 struct Color32;
 struct ColorGradient;
 
 struct Texture {
+    std::vector<uint8_t> data;
+    ivec2 size{};
+    uint8_t channels = 0;
+
+    Texture() = default;
+    Texture(const Texture &) = delete;
+    Texture(Texture &&rhs);
 
     static void HeightMapToNormalMap(const float *source, u8vec3 *dest, const ivec2 &size, float scale = 1.0f);
-    static void HeightMapToGradientColors(const float *source, Color32* dest, const ivec2& size, const ColorGradient& gradient);
-    static bool ToFile(const char* path, const Color32* source, const ivec2& size);
+    static void HeightMapToGradientColors(const float *source, Color32 *dest, const ivec2 &size, const ColorGradient &gradient);
+    static bool ToFile(const char *path, const Color32 *source, const ivec2 &size);
+
+    bool FromFile(const char *path);
+
+private:
+    bool LoadFilePng(const char *path);
+    bool LoadFileJpeg(const char *path);
 };
 } // namespace Engine
 
