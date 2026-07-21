@@ -79,7 +79,7 @@ void main()
     float intensity = 1.0f;
     specular = vec3(0,0,0);
 	// finalColor = vec4( texColor.rgb * (intensity  * (diffuse + specular) + ambientColor), texColor.a);
-finalColor = vec4( texColor.rgb * (diffuse + specular), texColor.a);
+finalColor = vec4( texColor.rgb * (diffuse + specular) + ambientColor, texColor.a);
     // DEBUG
     // finalColor = vec4(position, 1);
     // finalColor = vec4(1, 0, 0, 1);
