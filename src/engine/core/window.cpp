@@ -16,13 +16,15 @@ Window window;
 #pragma region CALLBACKS
 void FrameBufferSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     glViewport(0, 0, xSize, ySize);
-    // postprocessing.ResizeBuffers(xSize, ySize);
+    postprocessing.ResizeBuffers(xSize, ySize);
+
+    debug.info("[FrameBufferSizeCallback]={%i,%i}",xSize,ySize);
 }
 void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     window._size = {xSize, ySize};
     window._aspectRatio = float(xSize) / ySize;
 
-    // debug.info("Window Size={%i,%i}",xSize,ySize);
+    debug.info("[WindowSizeCallback]={%i,%i}",xSize,ySize);
 }
 void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset) {
     window._position = {xoffset, yoffset};

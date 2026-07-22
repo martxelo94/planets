@@ -6,7 +6,7 @@ uniform sampler2D edges_texture;
 
 void main()
 {
-	float edge = texture2D(edges_texture, uv).r;
+	float edge = texture(edges_texture, uv).r;
 	if(edge > 0){
 		vec3 color = vec3(0,0,0);
 		for(int i = -1; i <= 1; i++){
@@ -17,6 +17,6 @@ void main()
 		color /= 9;
 		FragColor = vec4(color, 1);
 	}else{
-		FragColor = texture2D(color_texture, uv);
+		FragColor = texture(color_texture, uv);
 	}
 }

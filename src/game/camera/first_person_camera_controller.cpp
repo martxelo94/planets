@@ -171,9 +171,10 @@ void FirstPersonCameraController::FastMode() {
 }
 
 void FirstPersonCameraController::LookAt() {
+#if 0
     if (!mouse.IsOverWindow())
         return;
-#if 0
+
     // TODO: GLFW_CURSOR_DISABLE no funciona bien
     // deberia ocultar el cursor y bloquearlo en el centro de la pantalla
     if (!glm::epsilonEqual(glm::length2(mouse.GetDeltaPosition()), 0.0f, FLT_EPSILON)) {

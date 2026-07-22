@@ -1,5 +1,6 @@
 #include <filesystem>
 #include <glad/gl.h>
+#include <GLFW/glfw3.h>
 
 #include "engine.hpp"
 #include "engine/core/input/keyboard_device.hpp"
@@ -26,8 +27,7 @@ void FreeImGui();
 void glfwErrorCallback(int code, const char *description) {
     debug.error("[ERROR:%i] %s", code, description);
 }
-void glad_errorCallback(void *ret, const char *name, GLADapiproc apiproc, int len_args, ...){
-
+void glad_errorCallback(void *ret, const char *name, GLADapiproc apiproc, int len_args, ...) {
 }
 } // namespace
 
@@ -70,6 +70,7 @@ void Init() {
         // glEnable(GL_DEPTH_TEST);
         // glEnable(GL_CULL_FACE);
     }
+    glfwPollEvents(); // poll window events only
     {
         // Application info
         const std::string workingDir = std::filesystem::current_path();
@@ -107,7 +108,7 @@ void Loop() {
         // Draw
         //----------------------------------------------------------------------------------
         sceneManager.Draw();
-        
+
         window.SwapBuffers();
         // Input
         keyboard.Update();
@@ -122,7 +123,7 @@ void Free() {
     // Game Scenes
     sceneManager.Free();
     gameSystemManager.Free();
-    
+
     // ENGINE SYSTEMS
     postprocessing.Free();
     text.Free();

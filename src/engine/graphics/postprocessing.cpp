@@ -39,6 +39,9 @@ void CreateFramebuffer(GLuint &framebuffer, GLuint &texture, GLuint internalForm
     glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, GL_RGB, format, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
 
     // tell OpenGL which color attachments we'll use for rendering
@@ -131,9 +134,11 @@ void Postprocessing::Init() {
         shaders[1].Compile(ResourcesPath("shaders/glsl330/bloom.fs").c_str(), GL_FRAGMENT_SHADER);
         _bloom.program.Compile(shaders, 2);
         shaders[1].Free();
+        _bloom.exposureLoc = _bloom.program.GetUniformLocation("exposure");
         _bloom.program.Use();
         SetUniform(_bloom.program.GetUniformLocation("color_texture"), 0);
-        SetUniform(_bloom.program.GetUniformLocation("hdr_texture"), 1);
+        SetUniform(_bloom.program.GetUniformLocation("blur_texture"), 1);
+        SetUniform(_bloom.exposureLoc, _config.exposure);
     }
     Mesh2D quadMesh = Mesh2D::Quad({}, 2, 2); // NDC QUAD
     // quadMesh.indices.clear();
@@ -150,6 +155,7 @@ void Postprocessing::Free() {
 }
 void Postprocessing::InitBuffers() {
     const ivec2 size = window.GetSize();
+    debug.info("[Postprocessing::InitBuffers]={%i,%i}", size.x, size.y);
 
     // CreateFramebuffer(_framebuffer, _texture, GL_RGB, GL_UNSIGNED_BYTE, size.x, size.y); // TEST
     CreateFramebuffer(_framebuffer, _texture, GL_RGB16F, GL_FLOAT, size.x, size.y);
@@ -184,12 +190,12 @@ void Postprocessing::ResizeBuffers(int width, int height) {
 bool Postprocessing::DEBUG_Draw() {
     if (keyboard.Mod(GLFW_MOD_CONTROL)) {
         if (keyboard.Triggered(GLFW_KEY_LEFT)) {
-            DEBUG_drawPass = DebugPass(((int)DEBUG_drawPass - 1) % (int)DebugPass::COUNT);
+            DEBUG_drawPass = DebugPass(((uint32_t)DEBUG_drawPass - 1) % (uint32_t)DebugPass::COUNT);
             DEBUG_drawPass = (DebugPass)glm::clamp((int)DEBUG_drawPass, (int)DebugPass::NONE, (int)DebugPass::COUNT - 1);
             debug.info("Selected DebugPass:%s", debugPassNames[(int)DEBUG_drawPass]);
         }
         if (keyboard.Triggered(GLFW_KEY_RIGHT)) {
-            DEBUG_drawPass = DebugPass(((int)DEBUG_drawPass + 1) % (int)DebugPass::COUNT);
+            DEBUG_drawPass = DebugPass(((uint32_t)DEBUG_drawPass + 1) % (uint32_t)DebugPass::COUNT);
             DEBUG_drawPass = (DebugPass)glm::clamp((int)DEBUG_drawPass, (int)DebugPass::NONE, (int)DebugPass::COUNT - 1);
             debug.info("Selected DebugPass:%s", debugPassNames[(int)DEBUG_drawPass]);
         }
@@ -206,18 +212,20 @@ bool Postprocessing::DEBUG_Draw() {
             }
         }
     }
+    // const GLuint outputFramebuffer = 0;  // DEBUG
+    const GLuint outputFramebuffer = _auxFrameBuffers[0];
     switch (DEBUG_drawPass) {
     case DebugPass::DEPTH:
-        DepthPass(_auxFrameBuffers[0], _depthbuffer);
+        DepthPass(outputFramebuffer, _depthbuffer);
         break;
     case DebugPass::SOBEL:
-        SobelPass(_auxFrameBuffers[0], _depthbuffer);
+        SobelPass(outputFramebuffer, _depthbuffer);
         break;
     case DebugPass::BLUR:
-        BlurPass(_auxFrameBuffers[0], _texture);
+        BlurPass(outputFramebuffer, _texture);
         break;
     case DebugPass::HDR:
-        HdrPass(_auxFrameBuffers[0], _texture);
+        HdrPass(outputFramebuffer, _texture);
         break;
     default:
         break;
@@ -236,7 +244,7 @@ bool Postprocessing::DEBUG_Draw() {
 
 void Postprocessing::Draw() {
 
-    GLuint outputTexture = _texture;    // hack para dibujar la textura correcta
+    GLuint outputTexture = _texture; // hack para dibujar la textura correcta
 
     glDisable(GL_DEPTH_TEST);
     _quad.Bind();
@@ -263,6 +271,7 @@ void Postprocessing::Draw() {
     glBindTexture(GL_TEXTURE_2D, outputTexture);
     _quad.Draw();
     glEnable(GL_DEPTH_TEST);
+    BlitFramebuffers(_framebuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT);
 }
 
 void Postprocessing::DrawAntialiasing() const {
@@ -276,6 +285,10 @@ void Postprocessing::DrawAntialiasing() const {
 }
 
 void Postprocessing::DrawBloom() const {
+    //     HdrPass(_auxFrameBuffers[1], _texture);
+    // // BLUR PASS
+    // BlurPass(_auxFrameBuffers[0], _auxTextures[1]);
+    // return;
 
     // HDR PASS
     HdrPass(_auxFrameBuffers[0], _texture);
@@ -335,17 +348,17 @@ void Postprocessing::BlurPass(const GLuint drawFbo, const GLuint colorTextureId)
     _quad.Draw();
 }
 void Postprocessing::BloomPass(const GLuint drawFbo, const GLuint colorTextureId, const GLuint blurTextureId) const {
-    glBlendFunc(GL_ONE, GL_ONE);
-    _basic.program.Use();
+    // glBlendFunc(GL_ONE, GL_ONE);
+    _bloom.program.Use();
     glBindFramebuffer(GL_FRAMEBUFFER, drawFbo);
     glClear(GL_COLOR_BUFFER_BIT);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, colorTextureId);
-    _quad.Draw();
-    glActiveTexture(GL_TEXTURE0);
+    // _quad.Draw();
+    glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, blurTextureId);
     _quad.Draw();
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 #pragma endregion
 
@@ -379,6 +392,11 @@ void Postprocessing::SetCameraNear(float near) const {
     _depth.program.Use();
     SetUniform(_depth.nearLoc, near);
 }
+void Postprocessing::SetExposure(float exposure) {
+    _config.exposure = exposure;
+    _bloom.program.Use();
+    SetUniform(_bloom.exposureLoc, exposure);
+}
 void Postprocessing::SetBlurRadius(int radius) {
     _config.blurRadius = radius;
     _blur.program.Use();
@@ -390,6 +408,7 @@ bool Postprocessing::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(flags)] = JsonUtility::ToJson((uint32_t)_config.flags);
     jsonObject[VAR_NAME(blurRadius)] = JsonUtility::ToJson(_config.blurRadius);
+    jsonObject[VAR_NAME(exposure)] = JsonUtility::ToJson(_config.exposure);
     return JsonUtility::ToFile(path, jsonObject);
 }
 bool Postprocessing::FromFile(const char *path) {
@@ -398,6 +417,7 @@ bool Postprocessing::FromFile(const char *path) {
         return false;
     JsonUtility::FromJson(jsonObject[VAR_NAME(flags)], (uint32_t &)_config.flags);
     JsonUtility::FromJson(jsonObject[VAR_NAME(blurRadius)], _config.blurRadius);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(exposure)], _config.exposure);
     return true;
 }
 

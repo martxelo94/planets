@@ -19,5 +19,6 @@ CompileFlags:
     - -Wuninitialized
     - -Wunused-label
     - -Wunused-lambda-capture
+    - -header-insertion=never
 
 # Press Ctrl+Space to bring up completion suggestions

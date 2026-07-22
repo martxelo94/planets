@@ -174,12 +174,9 @@ void StarSystemScene::Draw() {
     Postprocessing::UnbindFrameBuffer();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     postprocessing.StartFrameBuffer();
-    graphics.backgroundColor.SetClearColor();
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     // glClear(GL_COLOR_BUFFER_BIT );
     // glEnable(GL_DEPTH_TEST);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
 
     // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -224,32 +221,30 @@ void StarSystemScene::Draw() {
         graphics.sphere.Draw();
     }
 
-    const uint32_t primitiveDrawMode = primitive.GetDrawMode();
-    primitive.SetDrawMode(GL_LINE_LOOP);
-    for (int i = 0; i < systemModelAstros.size(); ++i) {
-        if ((systemModelAstros[i].GetLevel() + 1) > showOrbitDepth)
-            continue;
-        systemModelAstros[i].DrawChildrenOrbitLines();
-    }
-    
-    
     postprocessing.Draw();
-    
-    primitive.SetDrawMode(primitiveDrawMode);
+    {
+        // Draw orbits
+        const uint32_t primitiveDrawMode = primitive.GetDrawMode();
+        primitive.SetDrawMode(GL_LINE_LOOP);
+        for (int i = 0; i < systemModelAstros.size(); ++i) {
+            if ((systemModelAstros[i].GetLevel() + 1) > showOrbitDepth)
+                continue;
+            systemModelAstros[i].DrawChildrenOrbitLines();
+        }
+        primitive.SetDrawMode(primitiveDrawMode);
+    }
+
     if (mainAstro != nullptr) {
-        
+
         primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, astroInstances[0].GetMaterial().diffuseTexture);
     }
-    
-    
-    
+
     // primitive.DrawSphere({}, 20, Color32::red);
     // primitive.DrawCube({0, 0, 30}, {10, 10, 10}, Color32::yellow);
-    
-    
-    primitive.DrawGrid(camera, 1, 1000, Color32::white, Color32::grey);
-    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
+
+    // primitive.DrawGrid(camera, 1, 1000, Color32::white, Color32::grey);
     text.DrawFPS({0, window.GetHeight() - 20}, 10);
+    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
 
     // primitive.DrawGrid({100, 100}, 1);
 }
@@ -266,7 +261,7 @@ void StarSystemScene::CreateLights() {
             continue;
         PointLight l; // TODO
         l.position = astroInstances[i].position;
-        l.diffuse = l.specular = Color{Color32::white} * 2.0f;
+        l.diffuse = l.specular = Color{Color32::white} * 5.0f;
         l.attenuation = {};
         lights.push_back(l);
         lightSourceAstroIndices.push_back(i);

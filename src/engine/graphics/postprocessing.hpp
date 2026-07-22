@@ -17,7 +17,7 @@ class Postprocessing {
                                       BLUR,
                                       HDR,
                                       COUNT };
-    const char *debugPassNames[(int)DebugPass::COUNT] = {"NONE", "DEPTH","SOBEL", "BLUR", "HDR"};
+    const char *debugPassNames[(int)DebugPass::COUNT] = {"NONE", "DEPTH", "SOBEL", "BLUR", "HDR"};
     DebugPass DEBUG_drawPass = DebugPass::NONE;
 #endif
 public:
@@ -43,12 +43,17 @@ private:
     } _blur;
     struct {
         ShaderProgram program;
-    } _antialiasing, _hdr, _bloom, _basic;
+    } _antialiasing, _hdr, _basic;
+    struct {
+        ShaderProgram program;
+        int exposureLoc;
+    } _bloom;
     MeshBuffer _quad;
 
     struct {
         Type flags = Type::NONE;
         int blurRadius = 0;
+        float exposure = 1.0f;
     } _config;
 
 public:
@@ -61,12 +66,13 @@ private:
     void ResizeBuffers(int width, int height);
 
 public:
-    #if !NDEBUG
+#if !NDEBUG
     bool DEBUG_Draw();
-    #endif
+#endif
     void Draw();
     void DrawAntialiasing() const;
     void DrawBloom() const;
+
 private:
     void DepthPass(const GLuint drawFbo, const GLuint depthTextureId) const;
 
@@ -76,6 +82,7 @@ private:
     void HdrPass(const GLuint drawFbo, const GLuint hdrTextureId) const;
     void BlurPass(const GLuint drawFbo, const GLuint colorTextureId) const;
     void BloomPass(const GLuint drawFbo, const GLuint colorTextureId, const GLuint blurTextureId) const;
+
 public:
     void StartFrameBuffer() const;
     static void UnbindFrameBuffer();
@@ -84,7 +91,9 @@ public:
 
     void SetCameraFar(float far) const;
     void SetCameraNear(float near) const;
+    void SetExposure(float exposure);
     void SetBlurRadius(int radius);
+
 
 public:
     JSON_FILE_IO_DECL(Postprocessing)

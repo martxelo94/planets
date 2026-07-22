@@ -1,3 +1,23 @@
 ------------------------------------------------------
-[Working directory] /home/trabajo/Proyectos/planets
-[Application directory] /home/trabajo/Proyectos/planets/build/Debug/planetas
+[Working directory] /home/martxelo/Proyectos/planets
+[Application directory] /home/martxelo/Proyectos/planets/build/Debug/planetas
+[Postprocessing::InitBuffers]={1144,692}
+Shader compile error: '/home/martxelo/Proyectos/planets/resources/shaders/glsl330/bloom.fs'
+0(16) : error C1503: undefined variable "result"
+
+#version 330
+
+in vec2 uv;
+out vec4 FragColor;
+
+uniform sampler2D color_texture;
+uniform sampler2D blur_texture;
+u
+[CheckGlProgramLinkErrors] Program link error: 
+Fragment info
+-------------
+0(16) : error C1503: undefined variable "result"
+(0) : error C2003: incompatible options for link
+
+[CheckGlProgramValidateErrors] Program validate error: 
+

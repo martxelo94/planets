@@ -1,4 +1,5 @@
 {
-	"blurRadius" : 5,
-	"flags" : 0
+	"blurRadius" : 20,
+	"exposure" : 0.30000001192092896,
+	"flags" : 3
 }

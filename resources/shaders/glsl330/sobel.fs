@@ -27,8 +27,11 @@ float linearize_depth(float z)
 
 void main()
 {
-	float depth = texture2D(depth_texture, uv).r;
+	float depth = texture(depth_texture, uv).r;
+	// float depth = texelFetch(depth_texture, ivec2(gl_FragCoord), 0).r;
     depth = linearize_depth(depth);
+	// FragColor = vec4(vec3(depth), 1);
+	// return;
 	mat3 I;
 	for(int i = 0; i < 3; i++){
 		for(int j = 0; j < 3; j++){
@@ -42,4 +45,10 @@ void main()
 	float g = sqrt(gx * gx + gy * gy);
 	g = depth - g;
 	FragColor = vec4(vec3(depth - g), 1.0);
+
+	// if(uv.x >= 0.9)
+	// 	FragColor = vec4(1, 0,0,1);
+	// if(uv.x <= 0.1)
+	// 	FragColor = vec4(0, 0,1,1);
+
 }
