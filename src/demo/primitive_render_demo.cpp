@@ -15,6 +15,7 @@
 #include "engine/core/input/mouse_device.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/graphics/text.hpp"
+#include "engine/graphics/postprocessing.hpp"
 
 namespace Demo {
 
@@ -86,6 +87,7 @@ void PrimitiveRenderDemo::Update() {
 
 void PrimitiveRenderDemo::Draw() {
 
+    postprocessing.StartFrameBuffer();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     primitive.SetViewProjection(camera.PerspectiveProjection() * camera.View());
@@ -146,6 +148,8 @@ void PrimitiveRenderDemo::Draw() {
     // primitive.DrawLine(randomScreenPoints, Color32::yellow);
     text.Draw(typeid(PrimitiveRenderDemo).name(), {0, window.GetHeight()}, 20, Color32::white);
     text.DrawFPS({0, window.GetHeight() - 20}, 20.f);
+
+    postprocessing.Draw();
 }
 
 bool PrimitiveRenderDemo::ToFile(const char *path) const {

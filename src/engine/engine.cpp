@@ -13,6 +13,7 @@
 #include "engine/defines.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "engine/graphics/text.hpp"
+#include "engine/graphics/postprocessing.hpp"
 
 namespace Engine {
 
@@ -89,6 +90,7 @@ void Init() {
     // Graphics
     primitive.Init();
     text.Init();
+    postprocessing.Init();
     // Game Scenes
     gameSystemManager.Init();
     sceneManager.Init();
@@ -122,6 +124,7 @@ void Free() {
     gameSystemManager.Free();
     
     // ENGINE SYSTEMS
+    postprocessing.Free();
     text.Free();
     primitive.Free();
     keybinds.Free();

@@ -3,6 +3,7 @@
 // #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/scene_manager.hpp"
 #include "engine/core/time.hpp"
+#include "engine/core/window.hpp"
 #include "engine/defines.hpp"
 #include "engine/graphics/light.hpp"
 #include "engine/graphics/shader.hpp"
@@ -12,7 +13,8 @@
 #include "engine/graphics/mesh_3d.hpp"
 #include "engine/graphics/utility.hpp"
 #include "engine/graphics/text.hpp"
-#include "engine/core/window.hpp"
+#include "engine/graphics/postprocessing.hpp"
+
 #include "star_system_scene.hpp"
 #include "game/astros/system_model_astro.hpp"
 #include "game/generator/generator.hpp"
@@ -86,6 +88,8 @@ void StarSystemScene::Init() {
         shaders[0].Compile(ResourcesPath("shaders/glsl330/lighting.vs").c_str(), GL_VERTEX_SHADER);
         shaders[1].Compile(ResourcesPath("shaders/glsl330/lighting.fs").c_str(), GL_FRAGMENT_SHADER);
         _astroShader.program.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[1].Free();
         _astroShader.mvpLoc = _astroShader.program.GetUniformLocation(UNIFORM_MVP);
         _astroShader.mvLoc = _astroShader.program.GetUniformLocation(UNIFORM_MV);
         _astroShader.ambientColorLoc = _astroShader.program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
@@ -96,12 +100,24 @@ void StarSystemScene::Init() {
 
         _astroShader.program.Use();
         graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
+
         ShaderProgram::Unuse();
+
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_texture_3d.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/star.fs").c_str(), GL_FRAGMENT_SHADER);
+        _starShader.program.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[1].Free();
+        _starShader.transformLoc = _starShader.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        _starShader.colorLoc = _starShader.program.GetUniformLocation(UNIFORM_COLOR);
 
         // MESHES
         graphics.sphere = Mesh3D::Sphere({}, 1.0f, 24, 32);
     }
+    graphics.backgroundColor.SetClearColor();
     // DEFAULT CAMERA
+    postprocessing.SetCameraFar(camera.far);
+    postprocessing.SetCameraNear(camera.near);
     // camera.fovy = 45;
     // camera.position = {0, 10, -50};
     // camera.up = {0, 1, 0};
@@ -117,6 +133,7 @@ void StarSystemScene::Free() {
     keybinds.RemoveKeyAction(SELECT_PREV_SIBLING);
 
     _astroShader.program.Free();
+    _starShader.program.Free();
     graphics.sphere.Free();
 
     Clear();
@@ -151,27 +168,32 @@ void StarSystemScene::Update() {
 }
 
 void StarSystemScene::Draw() {
+
     // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
     // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    Postprocessing::UnbindFrameBuffer();
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    postprocessing.StartFrameBuffer();
     graphics.backgroundColor.SetClearColor();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
+    // glClear(GL_COLOR_BUFFER_BIT );
     // glEnable(GL_DEPTH_TEST);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+
+    // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
     // glEnable(GL_CULL_FACE);
-
-    primitive.DrawGrid(camera, 1, 1000,
-                       Color32::white,
-                       Color32::grey);
-
-    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
-    text.DrawFPS({0, window.GetHeight() - 20}, 10);
+    glDisable(GL_CULL_FACE);
+    glCullFace(GL_FRONT_AND_BACK);
 
     const mat4 proj = camera.PerspectiveProjection();
     const mat4 view = camera.View();
     const mat4 vp = proj * view;
     primitive.SetViewProjection(vp);
+
+    // Draw astros (exclude light emmiters)
     _astroShader.program.Use();
     graphics.sphere.Bind();
     graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
@@ -182,6 +204,8 @@ void StarSystemScene::Draw() {
     for (int i = 0; i < systemModelAstros.size(); ++i) {
         if (systemModelAstros[i].GetLevel() > showOrbitDepth)
             continue;
+        if (systemModelAstros[i].instance.data.type == AstroType::STAR)
+            continue;
 
         const mat4 mvp = vp * astroModelTransforms[i];
         const mat4 mv = view * astroModelTransforms[i];
@@ -190,6 +214,16 @@ void StarSystemScene::Draw() {
         astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
         graphics.sphere.Draw();
     }
+    // Draw stars (light emmiters)
+    _starShader.program.Use();
+    for (int i = 0; i < lightSourceAstroIndices.size(); ++i) {
+        const uint32_t astroIdx = lightSourceAstroIndices[i];
+        const mat4 mvp = vp * astroModelTransforms[astroIdx];
+        SetUniform(_starShader.transformLoc, mvp);
+        lights[i].diffuse.SetUniformRGB(_starShader.colorLoc);
+        graphics.sphere.Draw();
+    }
+
     const uint32_t primitiveDrawMode = primitive.GetDrawMode();
     primitive.SetDrawMode(GL_LINE_LOOP);
     for (int i = 0; i < systemModelAstros.size(); ++i) {
@@ -197,14 +231,25 @@ void StarSystemScene::Draw() {
             continue;
         systemModelAstros[i].DrawChildrenOrbitLines();
     }
+    
+    
+    postprocessing.Draw();
+    
     primitive.SetDrawMode(primitiveDrawMode);
-
     if (mainAstro != nullptr) {
-
+        
         primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, astroInstances[0].GetMaterial().diffuseTexture);
-        // mainAstro->Draw(showOrbitDepth);
-        // mainAstro->DrawOrbitLine(showOrbitDepth);
     }
+    
+    
+    
+    // primitive.DrawSphere({}, 20, Color32::red);
+    // primitive.DrawCube({0, 0, 30}, {10, 10, 10}, Color32::yellow);
+    
+    
+    primitive.DrawGrid(camera, 1, 1000, Color32::white, Color32::grey);
+    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
+    text.DrawFPS({0, window.GetHeight() - 20}, 10);
 
     // primitive.DrawGrid({100, 100}, 1);
 }
@@ -212,28 +257,32 @@ void StarSystemScene::Draw() {
 #pragma endregion
 
 #pragma region UTILITY
-void StarSystemScene::CreateLights(const SystemModelAstro &astro) {
-    if (astro.instance.data.type == AstroType::STAR) {
+void StarSystemScene::CreateLights() {
+    lights.clear();
+    lightSourceAstroIndices.clear();
+
+    for (int i = 0; i < astroInstances.size(); ++i) {
+        if (astroInstances[i].data.type != AstroType::STAR)
+            continue;
         PointLight l; // TODO
-        l.position = astro.instance.position;
-        l.diffuse = l.specular = Color32::white;
+        l.position = astroInstances[i].position;
+        l.diffuse = l.specular = Color{Color32::white} * 2.0f;
         l.attenuation = {};
         lights.push_back(l);
-        lightSourceAstros.push_back(&astro.instance);
+        lightSourceAstroIndices.push_back(i);
     }
-    for (int i = 0; i < astro.children.size(); ++i)
-        CreateLights(*astro.children[i]);
 }
 // update on shader
 void StarSystemScene::UpdateLights() {
-    assert(lights.size() == lightSourceAstros.size());
-    const mat4& view = camera.View();
+    assert(lights.size() == lightSourceAstroIndices.size());
+    const mat4 &view = camera.View();
     for (int i = 0; i < lights.size(); ++i) {
-        lights[i].position = view * vec4{lightSourceAstros[i]->position, 1};
+        const uint32_t astroIdx = lightSourceAstroIndices[i];
+        lights[i].position = view * vec4{astroInstances[astroIdx].position, 1};
     }
 }
 void StarSystemScene::SetLightsUniforms() const {
-    assert(lights.size() == lightSourceAstros.size());
+    assert(lights.size() == lightSourceAstroIndices.size());
     SetUniform(_astroShader.lightCountLoc, (int)lights.size());
     for (int i = 0; i < lights.size(); ++i) {
         lights[i].SetUniforms(_astroShader.lightsLocs[i]);
@@ -353,9 +402,7 @@ void StarSystemScene::Generate() {
     assert(mainAstro != nullptr);
     mainAstro->SetTreeLevelRecursive(1);
 
-    lights.clear();
-    lightSourceAstros.clear();
-    CreateLights(*mainAstro);
+    CreateLights();
 }
 SystemModelAstro &StarSystemScene::GenerateAstroTree(const AstroData &data) {
     astroInstances.push_back(UntiledAstroInstance(data));
@@ -377,7 +424,7 @@ void StarSystemScene::Clear() {
     mainAstro = nullptr;
     focusedAstro = nullptr;
     lights.clear();
-    lightSourceAstros.clear();
+    lightSourceAstroIndices.clear();
 }
 // void StarSystemScene::DrawAstroTree(const SystemModelAstro &astroModel) const
 // {}

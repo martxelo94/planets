@@ -34,6 +34,8 @@ struct Mesh3D {
     // 3D circle in XY plane
     static Mesh3D Circle(const vec3 & center, float radius, int slices);
     static Mesh3D Cube(const vec3 &center, const vec3 &size);
+    // 24 vertices, each face 4 vertices
+    static Mesh3D CubeFlat(const vec3 &center, const vec3 &size);
 };
 } // namespace Engine
 

@@ -40,7 +40,11 @@ bool CheckGlProgramValidateErrors(GLuint id) {
 ShaderProgram::ShaderProgram(ShaderProgram &&other)
     : _id(std::exchange(other._id, 0)) {}
 
+ShaderProgram::~ShaderProgram() {
+    Free();
+}
 bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
+    assert(_id == 0);
     _id = glCreateProgram();
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
     bool result = true;
@@ -64,7 +68,11 @@ bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
     return result;
 }
 
-void ShaderProgram::Free() { glDeleteProgram(_id); }
+void ShaderProgram::Free() {
+    glDeleteProgram(_id);
+    _id = 0;
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+}
 
 int ShaderProgram::GetUniformLocation(const char *name) const {
     return glGetUniformLocation(_id, name);

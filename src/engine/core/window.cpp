@@ -1,6 +1,7 @@
 #include "window.hpp"
 #include "debug.hpp"
 #include "engine/defines.hpp"
+#include "engine/graphics/postprocessing.hpp"
 
 #include <GLFW/glfw3.h>
 #include <fstream>
@@ -15,6 +16,7 @@ Window window;
 #pragma region CALLBACKS
 void FrameBufferSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     glViewport(0, 0, xSize, ySize);
+    // postprocessing.ResizeBuffers(xSize, ySize);
 }
 void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     window._size = {xSize, ySize};

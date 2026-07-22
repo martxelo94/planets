@@ -7,6 +7,6 @@ uniform sampler2D texture;
 void main()
 {
     FragColor = texture2D(texture, uv);
-    // FragColor = texture(diffuse, uv) * vec4(uv, 0, 1);
-    // FragColor = vec4(uv, 0, 1);
+    // FragColor = vec4(1);
+    // FragColor = vec4(uv, 0, 1) * FragColor;
 } 

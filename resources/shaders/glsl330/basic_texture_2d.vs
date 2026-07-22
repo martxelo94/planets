@@ -9,5 +9,5 @@ uniform mat4 transform;
 void main()
 {
     uv = _uv;
-    gl_Position = transform * vec4(_position.x, _position.y, 0.0, 1.0);
+    gl_Position = transform * vec4(_position.xy, 0.0, 1.0);
 }

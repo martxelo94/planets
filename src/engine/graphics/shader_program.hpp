@@ -12,6 +12,7 @@ public:
   ShaderProgram() = default;
   ShaderProgram(ShaderProgram &&other);
   ShaderProgram(const ShaderProgram &) = delete;
+  ~ShaderProgram();
   bool Compile(const Shader *shaders, int shaderCount);
   void Free();
   int GetUniformLocation(const char *name) const;

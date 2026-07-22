@@ -1,0 +1,95 @@
+#ifndef POSTPROCESSING_HPP
+#define POSTPROCESSING_HPP
+
+#include "shader_program.hpp"
+#include "mesh_buffer.hpp"
+#include "engine/core/json_utility.hpp"
+#include <GLFW/glfw3.h>
+
+namespace Engine {
+class Postprocessing {
+    friend void FrameBufferSizeCallback(GLFWwindow *, int, int);
+
+#if !NDEBUG
+    enum class DebugPass : uint32_t { NONE,
+                                      DEPTH,
+                                      SOBEL,
+                                      BLUR,
+                                      HDR,
+                                      COUNT };
+    const char *debugPassNames[(int)DebugPass::COUNT] = {"NONE", "DEPTH","SOBEL", "BLUR", "HDR"};
+    DebugPass DEBUG_drawPass = DebugPass::NONE;
+#endif
+public:
+    enum Type : uint32_t { NONE = 0,
+                           ANTIALIASING = 1,
+                           BLOOM = 2,
+                           COUNT };
+
+private:
+    GLuint _framebuffer = 0;
+    GLuint _texture = 0;
+    GLuint _depthbuffer = 0;
+    static const int AUXILIAR_BUFFER_COUNT = 2;
+    GLuint _auxFrameBuffers[AUXILIAR_BUFFER_COUNT] = {0};
+    GLuint _auxTextures[AUXILIAR_BUFFER_COUNT] = {0};
+    struct {
+        ShaderProgram program;
+        int farLoc, nearLoc;
+    } _sobel, _depth;
+    struct {
+        ShaderProgram program;
+        int radiusLoc;
+    } _blur;
+    struct {
+        ShaderProgram program;
+    } _antialiasing, _hdr, _bloom, _basic;
+    MeshBuffer _quad;
+
+    struct {
+        Type flags = Type::NONE;
+        int blurRadius = 0;
+    } _config;
+
+public:
+    void Init();
+    void Free();
+
+private:
+    void InitBuffers();
+    void FreeBuffers();
+    void ResizeBuffers(int width, int height);
+
+public:
+    #if !NDEBUG
+    bool DEBUG_Draw();
+    #endif
+    void Draw();
+    void DrawAntialiasing() const;
+    void DrawBloom() const;
+private:
+    void DepthPass(const GLuint drawFbo, const GLuint depthTextureId) const;
+
+    void SobelPass(const GLuint drawFbo, const GLuint textureId) const;
+    void AntialiasingPass(const GLuint drawFbo, const GLuint colorTextureId, const GLuint edgesTextureId) const;
+
+    void HdrPass(const GLuint drawFbo, const GLuint hdrTextureId) const;
+    void BlurPass(const GLuint drawFbo, const GLuint colorTextureId) const;
+    void BloomPass(const GLuint drawFbo, const GLuint colorTextureId, const GLuint blurTextureId) const;
+public:
+    void StartFrameBuffer() const;
+    static void UnbindFrameBuffer();
+    void SetFlag(Type flag);
+    bool HasFlag(Type flag) const;
+
+    void SetCameraFar(float far) const;
+    void SetCameraNear(float near) const;
+    void SetBlurRadius(int radius);
+
+public:
+    JSON_FILE_IO_DECL(Postprocessing)
+};
+extern Postprocessing postprocessing;
+} // namespace Engine
+
+#endif

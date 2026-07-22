@@ -30,7 +30,7 @@ class StarSystemScene : public Engine::Scene {
     std::vector<SystemModelAstro> systemModelAstros;
     std::vector<mat4> astroModelTransforms;
     SystemModelAstro *mainAstro = nullptr;
-    std::vector<const UntiledAstroInstance *> lightSourceAstros;
+    std::vector<uint32_t> lightSourceAstroIndices;   // index to astroInstances, systemModelAstros, astroModelTransforms
     std::vector<PointLight> lights;
 
     vec3 focusedAstroMovement = {0, 0, 0};
@@ -61,6 +61,10 @@ class StarSystemScene : public Engine::Scene {
         std::array<PointLight::ShaderProgramLocations, 16> lightsLocs;
         int lightCountLoc;
     } _astroShader;
+    struct{
+        ShaderProgram program;
+        int transformLoc, colorLoc;
+    } _starShader;
     struct {
         Color32 backgroundColor = 0x000000ff;
         Color32 ambientColor = 0x888888ff;
@@ -74,7 +78,7 @@ public:
     void Draw() override;
 
 private:
-    void CreateLights(const SystemModelAstro &astro);
+    void CreateLights();
     void UpdateLights(); // update on shader
     void SetLightsUniforms() const;
     void UpdateCameraOrbit();

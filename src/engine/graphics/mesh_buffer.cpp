@@ -11,8 +11,6 @@ namespace Engine {
 MeshBuffer::MeshBuffer(const Mesh2D &mesh) {
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
-    // generate buffers
-    glGenBuffers(VBO_SIZE, &vbo[0]);
 
     // load positions buffer
     if (!mesh.positions.empty())
@@ -55,8 +53,6 @@ MeshBuffer::MeshBuffer(const Mesh2D &mesh) {
 MeshBuffer::MeshBuffer(const Mesh3D &mesh) {
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
-    // generate buffers
-    glGenBuffers(VBO_SIZE, &vbo[0]);
 
     // load positions buffer
     if (!mesh.positions.empty())
@@ -158,12 +154,13 @@ void MeshBuffer::Free() {
     vao = 0;
     std::memset(vbo, 0, sizeof(GLuint) * VBO_SIZE);
     ibo = 0;
-    
+
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                                        int attributeCount, int vertexCount,
                                        GLenum type, GLboolean normalized) {
+    glGenBuffers(1, &vbo[index]);
     glBindBuffer(GL_ARRAY_BUFFER, vbo[index]);
     glBufferData(GL_ARRAY_BUFFER, attributeSize * vertexCount, data,
                  GL_STATIC_DRAW);

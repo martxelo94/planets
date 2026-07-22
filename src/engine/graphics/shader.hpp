@@ -13,6 +13,7 @@ public:
   Shader() = default;
   Shader(Shader &&other);
   Shader(const Shader &) = delete;
+  ~Shader();
   bool Compile(const char *file, unsigned int type);
   void Free();
 };
