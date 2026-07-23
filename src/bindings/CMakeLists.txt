@@ -1,5 +1,5 @@
-set(TARGET bindings)
-set(LIBRARY "lib_${TARGET}")
+set(NAME bindings)
+set(LIBRARY ${NAME})
 
 file(GLOB_RECURSE SOURCES_CPP "*.cpp")
 

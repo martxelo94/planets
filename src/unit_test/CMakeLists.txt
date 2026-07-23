@@ -1,4 +1,5 @@
-set(TARGET tests)
+set(NAME tests)
+set(TARGET "${NAME}_launcher")
 
 file(GLOB_RECURSE SOURCES_CPP "./*.cpp")
 
@@ -9,8 +10,8 @@ find_package(CppUTest REQUIRED)
 add_executable(${TARGET} ${SOURCES_CPP})
 
 target_link_libraries(${TARGET} PRIVATE cpputest::cpputest)
-target_link_libraries(${TARGET} PRIVATE lib_engine)
-target_link_libraries(${TARGET} PRIVATE lib_game)
+target_link_libraries(${TARGET} PRIVATE engine)
+target_link_libraries(${TARGET} PRIVATE game)
 
 add_test(NAME ${TARGET} COMMAND ${TARGET})
 

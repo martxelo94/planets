@@ -1,18 +1,18 @@
-set(TARGET engine)
-set(LIBRARY "lib_${TARGET}")
+set(NAME engine)
+set(LIBRARY ${NAME})
 
 file(GLOB_RECURSE SOURCES_CPP "*.cpp")
 
-include_directories("." "${PROJECT_SOURCE_DIR}/bindings/src")
+include_directories("." "${PROJECT_SOURCE_DIR}/src/bindings")
 
-find_package(jsoncpp REQUIRED)
-find_package(glm REQUIRED)
-find_package(glad REQUIRED)
-find_package(glfw3 REQUIRED)
-find_package(Freetype REQUIRED)
-find_package(PNG REQUIRED)
-find_package(JPEG REQUIRED)
-find_package(libnoise REQUIRED)
+find_package(jsoncpp QUIET)
+find_package(glm QUIET)
+find_package(glad QUIET)
+find_package(glfw3 QUIET)
+find_package(Freetype QUIET)
+find_package(PNG QUIET)
+find_package(JPEG QUIET)
+find_package(libnoise QUIET)
 
 add_library(${LIBRARY} SHARED ${SOURCES_CPP})
 
@@ -25,7 +25,7 @@ target_link_libraries(${LIBRARY} PRIVATE PNG::PNG)
 target_link_libraries(${LIBRARY} PRIVATE JPEG::JPEG)
 target_link_libraries(${LIBRARY} PUBLIC libnoise::libnoise)
 
-target_link_libraries(${LIBRARY} PRIVATE lib_bindings)
+target_link_libraries(${LIBRARY} PRIVATE bindings)
 
 target_include_directories(${LIBRARY} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

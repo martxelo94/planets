@@ -3,7 +3,6 @@
 
 #include "texture_buffer.hpp"
 #include "color.hpp"
-#include <array>
 
 namespace Engine {
 
