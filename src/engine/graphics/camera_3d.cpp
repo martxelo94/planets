@@ -1,6 +1,6 @@
 #include "camera_3d.hpp"
-#include "engine/core/window.hpp"
-#include "engine/defines.hpp"
+#include "core/window.hpp"
+#include "defines.hpp"
 
 namespace Engine {
 

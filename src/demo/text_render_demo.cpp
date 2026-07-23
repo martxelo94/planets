@@ -14,7 +14,7 @@ ADD_SCENE(TextRenderDemo)
 void TextRenderDemo::Init() {
     
     Engine::time.isControlledFrameRate = true;
-    window.SetVSync(false);
+    window.SetVsync(false);
     
     glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

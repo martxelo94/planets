@@ -1,5 +1,5 @@
 #include "keybinds.hpp"
-#include "engine/core/debug.hpp"
+#include "core/debug.hpp"
 #include "keyboard_device.hpp"
 #include "mouse_device.hpp"
 #include <algorithm>

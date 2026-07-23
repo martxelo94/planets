@@ -1,7 +1,7 @@
 #include "texture.hpp"
 #include "color.hpp"
 #include "color_gradient.hpp"
-#include "engine/core/debug.hpp"
+#include "core/debug.hpp"
 
 #include <ios>
 #include <png.h>

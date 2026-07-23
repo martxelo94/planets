@@ -1,29 +1,25 @@
+// #include <glad/gl.h>
+// #include <GLFW/glfw3.h>
 #include <filesystem>
-#include <glad/gl.h>
-#include <GLFW/glfw3.h>
 
 #include "engine.hpp"
-#include "engine/core/input/keyboard_device.hpp"
-#include "engine/core/input/mouse_device.hpp"
-#include "engine/core/input/keybinds.hpp"
-#include "engine/core/debug.hpp"
-#include "engine/core/time.hpp"
-#include "engine/core/window.hpp"
-#include "engine/core/scene_manager.hpp"
-#include "engine/core/game_system_manager.hpp"
-#include "engine/defines.hpp"
-#include "engine/graphics/primitive.hpp"
-#include "engine/graphics/text.hpp"
-#include "engine/graphics/postprocessing.hpp"
+#include "core/input/keyboard_device.hpp"
+#include "core/input/mouse_device.hpp"
+#include "core/input/keybinds.hpp"
+#include "core/debug.hpp"
+#include "core/time.hpp"
+#include "core/window.hpp"
+#include "core/scene_manager.hpp"
+#include "core/game_system_manager.hpp"
+#include "defines.hpp"
+#include "graphics/primitive.hpp"
+#include "graphics/text.hpp"
+#include "graphics/postprocessing.hpp"
+#include "editor/imgui_utility.hpp" // Only for DEBUG_MODE
 
 namespace Engine {
 
 namespace {
-
-void InitImGui();
-void UpdateImGui();
-void FreeImGui();
-
 void glfwErrorCallback(int code, const char *description) {
     debug.error("[ERROR:%i] %s", code, description);
 }
@@ -52,25 +48,8 @@ void Init() {
     }
     // Window
     window.Init();
-    {
-        // GLAD SYSTEM
-        int errorCode = gladLoadGL(glfwGetProcAddress);
-        if (!errorCode) {
-            debug.fatal("gladLoadGLLoader failed with code '%i'", errorCode);
-        }
-        // errorCode = gladLoaderLoadGL();
-        // if (!errorCode) {
-        //     debug.fatal("gladLoadGL failed with code '%i'", errorCode);
-        // }
-        // glfwSwapInterval(1);
 
-        // openGL alpha blending
-        // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
-        // glEnable(GL_DEPTH_TEST);
-        // glEnable(GL_CULL_FACE);
-    }
-    glfwPollEvents(); // poll window events only
+    window.PollEvents(); // poll window events only
     {
         // Application info
         const std::string workingDir = std::filesystem::current_path();
@@ -88,7 +67,10 @@ void Init() {
     keyboard.Init();
     mouse.Init();
     keybinds.Init();
-    // Graphics
+// Graphics
+#if DEBUG_MODE
+    // ImguiUtility::Init(window._window);
+#endif
     primitive.Init();
     text.Init();
     postprocessing.Init();
@@ -113,7 +95,7 @@ void Loop() {
         // Input
         keyboard.Update();
         mouse.Update();
-        glfwPollEvents();
+        window.PollEvents(); // poll events
         //----------------------------------------------------------------------------------
         time.EndFrame();
     }

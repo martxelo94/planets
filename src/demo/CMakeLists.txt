@@ -1,0 +1,16 @@
+set(TARGET demo)
+
+file(GLOB_RECURSE SOURCES_CPP "./*.cpp")
+
+include_directories("${PROJECT_SOURCE_DIR}/src")
+
+add_executable(${TARGET} ${SOURCES_CPP})
+
+target_link_libraries(${TARGET} PRIVATE lib_engine)
+target_link_libraries(${TARGET} PRIVATE lib_game)
+
+install(TARGETS ${TARGET} DESTINATION "."
+        RUNTIME DESTINATION bin
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+)

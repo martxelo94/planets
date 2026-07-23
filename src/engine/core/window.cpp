@@ -1,9 +1,9 @@
 #include "window.hpp"
 #include "debug.hpp"
-#include "engine/defines.hpp"
-#include "engine/graphics/postprocessing.hpp"
+#include "defines.hpp"
+#include "graphics/postprocessing.hpp"
 
-#include <GLFW/glfw3.h>
+// // #include <GLFW/glfw3.h>
 #include <fstream>
 #include <glm/ext/matrix_clip_space.hpp>
 
@@ -18,13 +18,13 @@ void FrameBufferSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     glViewport(0, 0, xSize, ySize);
     postprocessing.ResizeBuffers(xSize, ySize);
 
-    debug.info("[FrameBufferSizeCallback]={%i,%i}",xSize,ySize);
+    debug.info("[FrameBufferSizeCallback]={%i,%i}", xSize, ySize);
 }
 void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     window._size = {xSize, ySize};
     window._aspectRatio = float(xSize) / ySize;
 
-    debug.info("[WindowSizeCallback]={%i,%i}",xSize,ySize);
+    debug.info("[WindowSizeCallback]={%i,%i}", xSize, ySize);
 }
 void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset) {
     window._position = {xoffset, yoffset};
@@ -83,15 +83,21 @@ void Window::Init() {
     glfwGetWindowPos(_window, &_position.x, &_position.y);
 
     glfwMakeContextCurrent(_window);
+    glfwSwapInterval(_isVsync);
 
     glfwSetWindowSizeCallback(_window, WindowSizeCallback);
     glfwSetWindowPosCallback(_window, WindowPosCallback);
     glfwSetWindowFocusCallback(_window, WindowFocusCallback);
     glfwSetFramebufferSizeCallback(_window, FrameBufferSizeCallback);
-
+    {
+        // GLAD SYSTEM
+        int errorCode = gladLoadGL(glfwGetProcAddress);
+        if (!errorCode) {
+            debug.fatal("gladLoadGLLoader failed with code '%i'", errorCode);
+        }
+    }
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-void Window::Update() { glfwPollEvents(); }
 void Window::Free() {
     glfwDestroyWindow(_window);
     _window = nullptr;
@@ -102,6 +108,7 @@ void Window::Free() {
 #pragma endregion
 
 #pragma region METHODS
+void Window::PollEvents() { glfwPollEvents(); }
 void Window::SetFullScreen(bool isFullScreen) {
     if (isFullScreen == _isFullScreen)
         return;
@@ -158,7 +165,8 @@ void Window::Screenshot(const char *path) const {
     outputFile.close();
 }
 
-void Window::SetVSync(bool value) const {
+void Window::SetVsync(bool value) {
+    _isVsync = value;
     glfwSwapInterval(value);
 }
 #pragma endregion
@@ -204,24 +212,24 @@ Json::Value Window::ToJson() const {
     jsonObject[VAR_NAME(_size)] = JsonUtility::ToJson(_size);
     jsonObject[VAR_NAME(_position)] = JsonUtility::ToJson(_position);
     jsonObject[VAR_NAME(_isFullScreen)] = JsonUtility::ToJson(_isFullScreen);
+    jsonObject[VAR_NAME(_isVsync)] = JsonUtility::ToJson(_isVsync);
     jsonObject[VAR_NAME(_name)] = JsonUtility::ToJson(_name);
     jsonObject[VAR_NAME(_isResizable)] = JsonUtility::ToJson(_isResizable);
     jsonObject[VAR_NAME(_isDecorated)] = JsonUtility::ToJson(_isDecorated);
     jsonObject[VAR_NAME(_isMaximized)] = JsonUtility::ToJson(_isMaximized);
-    jsonObject[VAR_NAME(_saveChangesToFile)] =
-        JsonUtility::ToJson(_saveChangesToFile);
+    jsonObject[VAR_NAME(_saveChangesToFile)] = JsonUtility::ToJson(_saveChangesToFile);
     return jsonObject;
 }
 void Window::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(_size)], _size);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_position)], _position);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isFullScreen)], _isFullScreen);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_isVsync)], _isVsync);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_name)], _name);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isResizable)], _isResizable);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isDecorated)], _isDecorated);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isMaximized)], _isMaximized);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_saveChangesToFile)],
-                          _saveChangesToFile);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_saveChangesToFile)], _saveChangesToFile);
 }
 bool Window::ToFile(const char *path) const {
     Json::Value jsonObject = ToJson();

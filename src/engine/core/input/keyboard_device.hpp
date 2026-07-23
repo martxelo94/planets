@@ -2,7 +2,7 @@
 #define KEYBOARD_DEVICE_HPP
 
 #include "input_device.hpp"
-#include <GLFW/glfw3.h>
+// #include <GLFW/glfw3.h>
 
 #define KEYS_LOW_BOUND GLFW_KEY_SPACE
 #define KEYS_HIGH_BOUND GLFW_KEY_LAST

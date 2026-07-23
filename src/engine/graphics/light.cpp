@@ -1,8 +1,8 @@
 #include "light.hpp"
 #include "shader_program.hpp"
-#include "engine/defines.hpp"
-#include "engine/core/debug.hpp"
-#include <glad/gl.h>
+#include "defines.hpp"
+#include "core/debug.hpp"
+// #include <glad/gl.h>
 
 namespace Engine {
 

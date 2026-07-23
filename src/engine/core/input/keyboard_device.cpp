@@ -1,10 +1,10 @@
 #include "keyboard_device.hpp"
-#include "engine/core/window.hpp"
-#include <GLFW/glfw3.h>
+#include "core/window.hpp"
+// #include <GLFW/glfw3.h>
 
 #define DEBUG_INPUT 0
 #if DEBUG_INPUT
-#include "engine/core/debug.hpp"
+#include "core/debug.hpp"
 #endif
 
 namespace Engine {

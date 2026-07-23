@@ -1,7 +1,7 @@
 #ifndef GRAPHICS_UTILITY_HPP
 #define GRAPHICS_UTILITY_HPP
 
-#include "engine/math/types.hpp"
+#include "math/types.hpp"
 
 namespace Engine{
     void SetUniform(int location, int i);

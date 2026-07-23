@@ -1,5 +1,4 @@
 #include "untiled_astro_instance.hpp"
-#include "assets/asset_library.hpp"
 #include "engine/graphics/texture_buffer.hpp"
 #include "game/astros/astro_instance.hpp"
 #include "game/astros/astro_type.hpp"

@@ -7,8 +7,8 @@
 #include <sys/types.h>
 #include <vector>
 #include <functional>
-#include "engine/core/json_utility.hpp"
-#include "engine/defines.hpp"
+#include "core/json_utility.hpp"
+#include "defines.hpp"
 
 #define FN_CALLBACK_COUNT 4
 

@@ -1,9 +1,9 @@
 #ifndef MOUSE_DEVICE_HPP
 #define MOUSE_DEVICE_HPP
 
-#include "engine/math/types.hpp"
+#include "math/types.hpp"
 #include "input_device.hpp"
-#include <GLFW/glfw3.h>
+// #include <GLFW/glfw3.h>
 
 namespace Engine {
 

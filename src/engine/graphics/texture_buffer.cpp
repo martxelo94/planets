@@ -1,10 +1,10 @@
 #include "texture_buffer.hpp"
-#include "engine/core/debug.hpp"
+#include "core/debug.hpp"
 #include "color.hpp"
 #include "texture.hpp"
 
 #include <cstddef>
-#include <glad/gl.h>
+// #include <glad/gl.h>
 #include <glm/geometric.hpp>
 #include <png.h>
 #include <filesystem>

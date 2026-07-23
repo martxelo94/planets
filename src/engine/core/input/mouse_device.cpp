@@ -1,6 +1,6 @@
 #include "mouse_device.hpp"
-#include "engine/core/debug.hpp"
-#include "engine/core/window.hpp"
+#include "core/debug.hpp"
+#include "core/window.hpp"
 
 namespace Engine {
 MouseDevice mouse;

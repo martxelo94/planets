@@ -1,0 +1,19 @@
+#ifndef STDAFX_HPP
+#define STDAFX_HPP
+
+// Standard library
+#include <array>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+// Third party dependencies
+#include <glad/gl.h>
+#include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+
+// Engine fundamentals
+#include "defines.hpp"
+#include "math/types.hpp"
+
+#endif

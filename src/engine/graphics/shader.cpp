@@ -1,6 +1,6 @@
 #include "shader.hpp"
-#include "engine/core/debug.hpp"
-#include <glad/gl.h>
+#include "core/debug.hpp"
+// #include <glad/gl.h>
 
 namespace Engine {
 

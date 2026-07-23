@@ -1,9 +1,9 @@
 #ifndef CAMERA_3D_HPP
 #define CAMERA_3D_HPP
 
-#include "engine/core/json_utility.hpp"
-// #include "engine/core/range.hpp"
-#include "engine/math/types.hpp"
+#include "core/json_utility.hpp"
+// #include "core/range.hpp"
+#include "math/types.hpp"
 
 namespace Engine {
 struct Camera3D {

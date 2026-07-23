@@ -1,8 +1,8 @@
 #ifndef TEXT_FONT_HPP
 #define TEXT_FONT_HPP
 
-#include "engine/math/types.hpp"
-#include "engine/core/json_utility.hpp"
+#include "math/types.hpp"
+#include "core/json_utility.hpp"
 #include <sys/types.h>
 #include <string>
 

@@ -1,6 +1,6 @@
 #include "mesh_2d.hpp"
-#include "engine/defines.hpp"
-#include "engine/graphics/types.hpp"
+#include "defines.hpp"
+#include "graphics/types.hpp"
 
 namespace Engine {
 bool Mesh2D::Validate() const {

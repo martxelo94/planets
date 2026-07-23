@@ -1,10 +1,10 @@
 #ifndef MESH_3D_HPP
 #define MESH_3D_HPP
 
-#include "engine/graphics/types.hpp"
+#include "graphics/types.hpp"
 #include "color.hpp"
-#include "engine/math/types.hpp"
-#include "engine/core/json_utility.hpp"
+#include "math/types.hpp"
+#include "core/json_utility.hpp"
 #include <array>
 #include <vector>
 namespace Engine {

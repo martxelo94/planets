@@ -1,16 +1,16 @@
-#include <glad/gl.h>
+// #include <glad/gl.h>
 
 #include "postprocessing.hpp"
-#include "engine/core/json_utility.hpp"
+#include "core/json_utility.hpp"
 #include "utility.hpp"
 #include "shader.hpp"
 #include "mesh_2d.hpp"
-#include "engine/core/window.hpp"
-#include "engine/core/debug.hpp"
-#include "engine/defines.hpp"
+#include "core/window.hpp"
+#include "core/debug.hpp"
+#include "defines.hpp"
 
 #if DEBUG_MODE
-#include "engine/core/input/keyboard_device.hpp"
+#include "core/input/keyboard_device.hpp"
 #endif
 
 #define JSON_PATH "json/singleton/postprocessing.json"

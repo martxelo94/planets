@@ -1,20 +1,20 @@
 #if 1
-#include "engine/defines.hpp"
-#include "engine/engine.hpp"
-#include "engine/core/debug.hpp"
+#include "defines.hpp"
+#include "engine.hpp"
+#include "core/debug.hpp"
 
-#if DEBUG_MODE
-#include <CppUTest/CommandLineTestRunner.h>
-#endif
+// #if DEBUG_MODE
+// #include "unit_test/run.hpp"
+// #endif
 
 int main(int ac, char **av) {
-#if DEBUG_MODE
-    {
-        int result = CommandLineTestRunner::RunAllTests(ac, av);
-        if (result != 0)
-            return result;
-    }
-#endif
+// #if DEBUG_MODE
+//     {
+//         int result = UnitTests::RunAllTests(ac, av);
+//         if (result != 0)
+//             return result;
+//     }
+// #endif
     Engine::Init();
     //--------------------------------------------------------------------------------------
     Engine::debug.log(Engine::Debug::NONE, PRINT_SEPARATOR_STR);
@@ -32,8 +32,8 @@ int main(int ac, char **av) {
 }
 #else
 
-#include <glad/gl.h>
-#include <GLFW/glfw3.h>
+// #include <glad/gl.h>
+// #include <GLFW/glfw3.h>
 
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/shader_program.hpp"

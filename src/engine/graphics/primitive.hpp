@@ -1,13 +1,13 @@
 #ifndef PRIMITIVE_HPP
 #define PRIMITIVE_HPP
 
-#include "engine/math/types.hpp"
-#include "engine/math/plane.hpp"
+#include "math/types.hpp"
+#include "math/plane.hpp"
 #include "mesh_buffer.hpp"
 #include "shader_program.hpp"
 #include "color.hpp"
 #include <vector>
-#include <GLFW/glfw3.h>
+// #include <GLFW/glfw3.h>
 
 namespace Engine {
 

@@ -1,13 +1,13 @@
-#include "engine/core/json_utility.hpp"
+#include "core/json_utility.hpp"
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
-#include <glad/gl.h>
+// #include <glad/gl.h>
 #include <limits>
 
 #include "text_font.hpp"
-#include "engine/core/debug.hpp"
-#include "engine/defines.hpp"
+#include "core/debug.hpp"
+#include "defines.hpp"
 
 #define FT_SHIFT_VALUE 6
 

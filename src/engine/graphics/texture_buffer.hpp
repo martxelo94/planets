@@ -1,7 +1,7 @@
 #ifndef TEXTURE_BUFFER_HPP
 #define TEXTURE_BUFFER_HPP
 
-#include "engine/math/types.hpp"
+#include "math/types.hpp"
 
 #include <vector>
 

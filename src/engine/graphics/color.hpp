@@ -2,7 +2,7 @@
 #define COLOR32_HPP
 
 #include <glm/glm.hpp>
-#include "engine/core/json_utility.hpp"
+#include "core/json_utility.hpp"
 
 #define DEFAULT_COLOR 0xffffffff // white
 
@@ -17,7 +17,7 @@ struct Color32 : public glm::vec<4, uint8_t> {
   Color32(uint32_t hexCode);
   Color32(const Color &c);
   Color32(const vec& v);
-  Color32(const vec4& v);
+  Color32(const glm::vec4& v);
 
   void SetUniformR(int location) const;
   void SetUniformRG(int location) const;
@@ -38,7 +38,7 @@ struct Color32 : public glm::vec<4, uint8_t> {
 };
 
 struct Color : public glm::vec4 {
-  typedef vec4 vec;
+  typedef glm::vec4 vec;
   Color() = default;
   Color(const vec& v);
   Color(uint32_t hexCode);

@@ -1,5 +1,5 @@
-#include <glad/gl.h>
-#include <GLFW/glfw3.h>
+// #include <glad/gl.h>
+// #include <GLFW/glfw3.h>
 #include "primitive_render_demo.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/json_utility.hpp"

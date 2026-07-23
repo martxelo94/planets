@@ -4,7 +4,7 @@
 #include "scene_manager.hpp"
 #include "scene.hpp"
 #include "debug.hpp"
-#include "engine/defines.hpp"
+#include "defines.hpp"
 
 #if HOT_RELOAD
 #include "input/keyboard_device.hpp"

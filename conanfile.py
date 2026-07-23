@@ -20,15 +20,15 @@ class planetasRecipe(ConanFile):
     settings = "os", "compiler", "build_type", "arch"
 
     # Sources are located in the same place as this recipe, copy them to the recipe
-    exports_sources = "CMakeLists.txt", "src/*"
+    exports_sources = "CMakeLists.txt"
 
     def layout(self):
         cmake_layout(self)
 
     def generate(self):
         # make imgui/res copy in project
-        copy(self, "*glfw*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings"), os.path.join(self.source_folder, "bindings"))
-        copy(self, "*opengl3*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings"), os.path.join(self.source_folder, "bindings"))
+        copy(self, "*glfw*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings/src"), os.path.join(self.source_folder, "bindings/src"))
+        copy(self, "*opengl3*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings/src"), os.path.join(self.source_folder, "bindings/src"))
 
         deps = CMakeDeps(self)
         deps.generate()

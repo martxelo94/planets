@@ -2,8 +2,8 @@
 #define NOISE_HPP
 
 #include "types.hpp"
-#include "engine/core/json_utility.hpp"
-#include "engine/core/range.hpp"
+#include "core/json_utility.hpp"
+#include "core/range.hpp"
 #include <vector>
 
 namespace Engine {

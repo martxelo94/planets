@@ -1,6 +1,6 @@
-#include <glad/gl.h>
+// #include <glad/gl.h>
 #include "primitive.hpp"
-#include "engine/math/types.hpp"
+#include "math/types.hpp"
 #include "mesh_2d.hpp"
 #include "mesh_3d.hpp"
 #include "shader.hpp"
@@ -8,8 +8,8 @@
 #include "utility.hpp"
 #include "camera_3d.hpp"
 #include "texture_buffer.hpp"
-#include "engine/core/window.hpp"
-#include "engine/core/debug.hpp"
+#include "core/window.hpp"
+#include "core/debug.hpp"
 
 #define MAX_POINT_BUFFER_SIZE 1024
 

@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "engine/core/json_utility.hpp"
+#include "core/json_utility.hpp"
 #include "types.hpp"
 
 namespace Engine::Math {

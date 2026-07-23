@@ -2,7 +2,7 @@
 #define COLOR_GRADIENT_HPP
 
 #include "color.hpp"
-#include "engine/core/json_utility.hpp"
+#include "core/json_utility.hpp"
 
 #include <vector>
 

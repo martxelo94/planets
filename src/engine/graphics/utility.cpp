@@ -1,5 +1,5 @@
 #include "utility.hpp"
-#include <glad/gl.h>
+// #include <glad/gl.h>
 
 namespace Engine {
 

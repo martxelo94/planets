@@ -1,5 +1,5 @@
 #include "noise.hpp"
-#include "engine/defines.hpp"
+#include "defines.hpp"
 #include <noise/module/perlin.h>
 #include <noise/noisegen.h>
 

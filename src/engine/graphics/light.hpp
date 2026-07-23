@@ -2,8 +2,8 @@
 #define LIGHT_HPP
 
 #include "color.hpp"
-#include "engine/math/types.hpp"
-#include "engine/core/json_utility.hpp"
+#include "math/types.hpp"
+#include "core/json_utility.hpp"
 
 #include <array>
 

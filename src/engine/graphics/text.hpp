@@ -1,11 +1,11 @@
 #ifndef TEXT_HPP
 #define TEXT_HPP
 
-#include "engine/math/types.hpp"
+#include "math/types.hpp"
 #include "shader_program.hpp"
 #include "mesh_buffer.hpp"
 #include "text_font.hpp"
-#include "engine/core/json_utility.hpp"
+#include "core/json_utility.hpp"
 #include <cstdint>
 #include <string>
 

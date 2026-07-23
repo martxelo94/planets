@@ -1,6 +1,6 @@
 #include "mesh_3d.hpp"
-#include "engine/defines.hpp"
-#include "engine/graphics/types.hpp"
+#include "defines.hpp"
+#include "graphics/types.hpp"
 
 namespace Engine {
 

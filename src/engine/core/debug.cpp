@@ -1,7 +1,7 @@
 #include "debug.hpp"
-#include "engine/defines.hpp"
+#include "defines.hpp"
 
-#include <GLFW/glfw3.h>
+// #include <GLFW/glfw3.h>
 #include <cstdarg>
 #include <cstdio>
 #include <iostream>

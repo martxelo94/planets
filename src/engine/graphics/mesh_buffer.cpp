@@ -1,6 +1,6 @@
-#include <glad/gl.h>
+// #include <glad/gl.h>
 #include "mesh_buffer.hpp"
-#include "engine/core/debug.hpp"
+#include "core/debug.hpp"
 #include "mesh_2d.hpp"
 #include "mesh_3d.hpp"
 #include <cassert>

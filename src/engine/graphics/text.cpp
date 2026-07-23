@@ -1,19 +1,19 @@
 #include <string>
 #include <vector>
-#include <glad/gl.h>
+// #include <glad/gl.h>
 
 #include "text.hpp"
 #include "color.hpp"
-#include "engine/core/json_utility.hpp"
-#include "engine/math/types.hpp"
+#include "core/json_utility.hpp"
+#include "math/types.hpp"
 #include "shader.hpp"
 #include "types.hpp"
 #include "mesh_2d.hpp"
 #include "utility.hpp"
-#include "engine/core/window.hpp"
-#include "engine/core/debug.hpp"
-#include "engine/defines.hpp"
-#include "engine/core/time.hpp"
+#include "core/window.hpp"
+#include "core/debug.hpp"
+#include "defines.hpp"
+#include "core/time.hpp"
 
 #define JSON_PATH "json/singleton/text.json"
 

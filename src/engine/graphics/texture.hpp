@@ -1,7 +1,7 @@
 #ifndef TEXTURE_HPP
 #define TEXTURE_HPP
 
-#include "engine/math/types.hpp"
+#include "math/types.hpp"
 #include <vector>
 
 namespace Engine {

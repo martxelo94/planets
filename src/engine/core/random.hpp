@@ -1,7 +1,7 @@
 #ifndef RANDOM_C
 #define RANDOM_C
 
-#include "engine/math/types.hpp"
+#include "math/types.hpp"
 #include <string>
 
 namespace Engine {

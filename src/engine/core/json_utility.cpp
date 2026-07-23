@@ -1,6 +1,6 @@
 #include "json_utility.hpp"
-#include "engine/core/debug.hpp"
-#include "engine/graphics/color.hpp"
+#include "core/debug.hpp"
+#include "graphics/color.hpp"
 #include <filesystem>
 #include <fstream>
 #include <json/reader.h>

@@ -1,6 +1,6 @@
 #include "spherical_delaunay.hpp"
-#include "engine/core/debug.hpp"
-#include "engine/defines.hpp"
+#include "core/debug.hpp"
+#include "defines.hpp"
 #include "plane.hpp"
 #include <algorithm>
 #include <glm/gtx/vector_angle.hpp>

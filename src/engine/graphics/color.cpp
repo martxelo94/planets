@@ -1,5 +1,5 @@
 #include "color.hpp"
-#include <glad/gl.h>
+// #include <glad/gl.h>
 #include <limits>
 
 namespace Engine {

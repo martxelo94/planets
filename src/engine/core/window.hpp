@@ -1,21 +1,23 @@
 #ifndef WINDOW_HPP
 #define WINDOW_HPP
 
-#include "engine/math/types.hpp"
+#include "math/types.hpp"
 #include "json_utility.hpp"
 
-#include <GLFW/glfw3.h>
+// // #include <GLFW/glfw3.h>
 #include <string>
 
 namespace Engine {
 
 class Window {
     GLFWwindow *_window = nullptr;
+    float _aspectRatio = 800.f / 450;
+    bool _isFocus = false;
+    // settings
     ivec2 _size = {800, 450};
     ivec2 _position = {0, 0};
-    float _aspectRatio = 800.f / 450;
     bool _isFullScreen = false;
-    bool _isFocus = false;
+    bool _isVsync = false;
     std::string _name = "WINDOW NAME";
 
     // flags
@@ -28,18 +30,19 @@ class Window {
 public:
     Window() = default;
     ~Window();
+
     void Init();
-    void Update();
     void Free();
 
 #pragma region METHODS
-
+public:
+    static void PollEvents();
     void SetFullScreen(bool isFullScreen);
     void Resize(const ivec2 &size);
     void SwapBuffers() const;
     // void MakeContextCurrent() const;
     void Screenshot(const char *path) const;
-    void SetVSync(bool value) const;
+    void SetVsync(bool value);
 
 #pragma endregion
 
@@ -71,7 +74,7 @@ public:
     friend void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize);
     friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);
     friend void WindowFocusCallback(GLFWwindow *handle, int focus);
-
+    
     void SetKeyCallback(void (*callback)(GLFWwindow *, int, int, int, int)) const;
     void SetMouseButtonsCallback(void (*callback)(GLFWwindow *, int, int, int)) const;
     void SetCursorPosCallback(void (*callback)(GLFWwindow *, double, double)) const;

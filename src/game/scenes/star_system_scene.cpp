@@ -20,7 +20,7 @@
 #include "game/generator/generator.hpp"
 
 #include <GL/gl.h>
-#include <GLFW/glfw3.h>
+// #include <GLFW/glfw3.h>
 #include <algorithm>
 
 #define SELECT_PARENT_ASTRO "sel.up"

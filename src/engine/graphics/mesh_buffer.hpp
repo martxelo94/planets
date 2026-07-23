@@ -1,8 +1,8 @@
 #ifndef MESH_BUFFER_HPP
 #define MESH_BUFFER_HPP
 
-#include "engine/graphics/types.hpp"
-#include <GLFW/glfw3.h>
+#include "graphics/types.hpp"
+// #include <GLFW/glfw3.h>
 
 namespace Engine {
 struct Mesh2D;
