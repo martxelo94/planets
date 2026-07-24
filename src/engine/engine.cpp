@@ -69,7 +69,7 @@ void Init() {
     keybinds.Init();
 // Graphics
 #if DEBUG_MODE
-    // ImguiUtility::Init(window._window);
+    window.WindowHandleFunctionCall(ImguiUtility::Init);
 #endif
     primitive.Init();
     text.Init();
@@ -87,9 +87,17 @@ void Loop() {
         // Logic
         gameSystemManager.Update();
         sceneManager.Update();
-        // Draw
-        //----------------------------------------------------------------------------------
+// Draw
+//----------------------------------------------------------------------------------
+#if DEBUG_MODE
+        ImguiUtility::StartFrame();
+#endif
         sceneManager.Draw();
+
+#if DEBUG_MODE
+        sceneManager.EditorGui();
+        ImguiUtility::EndFrame();
+#endif
 
         window.SwapBuffers();
         // Input
@@ -110,6 +118,9 @@ void Free() {
     postprocessing.Free();
     text.Free();
     primitive.Free();
+#if DEBUG_MODE
+    ImguiUtility::Free();
+#endif
     keybinds.Free();
     keyboard.Free();
     mouse.Free();

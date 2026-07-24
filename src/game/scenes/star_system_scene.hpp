@@ -1,6 +1,7 @@
 #ifndef STAR_SYSTEM_SCENE_HPP
 #define STAR_SYSTEM_SCENE_HPP
 
+#include "core/json_utility.hpp"
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/graphics/camera_3d.hpp"
 #include "engine/core/scene.hpp"
@@ -30,7 +31,7 @@ class StarSystemScene : public Engine::Scene {
     std::vector<SystemModelAstro> systemModelAstros;
     std::vector<mat4> astroModelTransforms;
     SystemModelAstro *mainAstro = nullptr;
-    std::vector<uint32_t> lightSourceAstroIndices;   // index to astroInstances, systemModelAstros, astroModelTransforms
+    std::vector<uint32_t> lightSourceAstroIndices; // index to astroInstances, systemModelAstros, astroModelTransforms
     std::vector<PointLight> lights;
 
     vec3 focusedAstroMovement = {0, 0, 0};
@@ -61,7 +62,7 @@ class StarSystemScene : public Engine::Scene {
         std::array<PointLight::ShaderProgramLocations, 16> lightsLocs;
         int lightCountLoc;
     } _astroShader;
-    struct{
+    struct {
         ShaderProgram program;
         int transformLoc, colorLoc;
     } _starShader;
@@ -76,6 +77,7 @@ public:
     void Free() override;
     void Update() override;
     void Draw() override;
+    EDITOR_GUI_DECL
 
 private:
     void CreateLights();
@@ -92,6 +94,7 @@ private:
     // void DrawAstroTree(const SystemModelAstro& astroModel) const;
 
 public:
+    JSON_PARSE_DECL(StarSystemScene)
     JSON_FILE_IO_DECL(StarSystemScene)
 };
 } // namespace Game

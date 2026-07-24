@@ -22,13 +22,18 @@ class planetasRecipe(ConanFile):
     # Sources are located in the same place as this recipe, copy them to the recipe
     exports_sources = "CMakeLists.txt"
 
+    bindings_cpp_folder = "src/bindings/impl"
+    bindings_hpp_folder = "src/bindings/include"
+
     def layout(self):
         cmake_layout(self)
 
     def generate(self):
         # make imgui/res copy in project
-        copy(self, "*glfw*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings/src"), os.path.join(self.source_folder, "bindings/src"))
-        copy(self, "*opengl3*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings/src"), os.path.join(self.source_folder, "bindings/src"))
+        copy(self, "*glfw*.cpp", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings"), os.path.join(self.source_folder, self.bindings_cpp_folder))
+        copy(self, "*opengl3*.cpp", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings"), os.path.join(self.source_folder, self.bindings_cpp_folder))
+        copy(self, "*glfw*.h*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings"), os.path.join(self.source_folder, self.bindings_hpp_folder))
+        copy(self, "*opengl3*.h*", os.path.join(self.dependencies["imgui"].package_folder, "res", "bindings"), os.path.join(self.source_folder, self.bindings_hpp_folder))
 
         deps = CMakeDeps(self)
         deps.generate()

@@ -14,7 +14,7 @@ find_package(PNG QUIET)
 find_package(JPEG QUIET)
 find_package(libnoise QUIET)
 
-add_library(${LIBRARY} SHARED ${SOURCES_CPP})
+add_library(${LIBRARY} STATIC ${SOURCES_CPP})
 
 target_link_libraries(${LIBRARY} PRIVATE JsonCpp::JsonCpp)
 target_link_libraries(${LIBRARY} PUBLIC glm::glm)
@@ -25,7 +25,7 @@ target_link_libraries(${LIBRARY} PRIVATE PNG::PNG)
 target_link_libraries(${LIBRARY} PRIVATE JPEG::JPEG)
 target_link_libraries(${LIBRARY} PUBLIC libnoise::libnoise)
 
-target_link_libraries(${LIBRARY} PRIVATE bindings)
+target_link_libraries(${LIBRARY} PUBLIC bindings)
 
 target_include_directories(${LIBRARY} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

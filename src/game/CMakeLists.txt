@@ -6,7 +6,7 @@ file(GLOB_RECURSE SOURCES_CPP "./*.cpp")
 
 include_directories("${PROJECT_SOURCE_DIR}/src")
 
-add_library(${LIBRARY} ${SOURCES_CPP})
+add_library(${LIBRARY} STATIC ${SOURCES_CPP})
 target_link_libraries(${LIBRARY} PRIVATE engine)
 
 

@@ -49,7 +49,13 @@ void SceneManager::Draw() {
         return;
     currentScene->Draw();
 }
-
+#if !NDEBUG
+void SceneManager::EditorGui() {
+    if (currentScene == nullptr)
+        return;
+    currentScene->EditorGui();
+}
+#endif
 void SceneManager::SetCurrentScene(const std::string &sceneName) {
     if (sceneName == currentSceneName)
         return;

@@ -169,6 +169,9 @@ void Window::SetVsync(bool value) {
     _isVsync = value;
     glfwSwapInterval(value);
 }
+void Window::WindowHandleFunctionCall(void (fn)(GLFWwindow*)) const{
+    fn(_window);
+}
 #pragma endregion
 
 #pragma region GETTORS

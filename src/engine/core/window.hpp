@@ -43,7 +43,8 @@ public:
     // void MakeContextCurrent() const;
     void Screenshot(const char *path) const;
     void SetVsync(bool value);
-
+    // Calls a function passing the GLFWwindow pointer as parameter
+    void WindowHandleFunctionCall(void (fn)(GLFWwindow*)) const;
 #pragma endregion
 
 #pragma region GETTORS

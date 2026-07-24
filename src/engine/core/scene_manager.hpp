@@ -34,7 +34,9 @@ public:
     void Free();
     void Update();
     void Draw();
-
+#if !NDEBUG
+    void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
+#endif
     void SetCurrentScene(const std::string &sceneName);
     bool AddSceneCreator(const std::string &key, CreateSceneFn fn);
 

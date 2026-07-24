@@ -1,3 +1,4 @@
+#include "core/json_utility.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/input/keybinds.hpp"
 // #include "engine/core/input/keyboard_device.hpp"
@@ -14,6 +15,9 @@
 #include "engine/graphics/utility.hpp"
 #include "engine/graphics/text.hpp"
 #include "engine/graphics/postprocessing.hpp"
+
+#include "engine/editor/imgui_utility.hpp"
+#include <imgui.h>
 
 #include "star_system_scene.hpp"
 #include "game/astros/system_model_astro.hpp"
@@ -34,7 +38,7 @@ namespace Game {
 
 ADD_SCENE(StarSystemScene)
 
-#pragma region SCENE
+#pragma region SETUP
 
 void StarSystemScene::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());
@@ -145,6 +149,9 @@ void StarSystemScene::Free() {
                         astroData.ToJson());
 #endif
 }
+#pragma endregion
+
+#pragma region UPDATE
 
 void StarSystemScene::Update() {
     // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
@@ -166,6 +173,9 @@ void StarSystemScene::Update() {
 
     UpdateLights();
 }
+#pragma endregion
+
+#pragma region DRAW
 
 void StarSystemScene::Draw() {
 
@@ -248,7 +258,19 @@ void StarSystemScene::Draw() {
 
     // primitive.DrawGrid({100, 100}, 1);
 }
+#pragma endregion
 
+#pragma region EDITOR GUI
+
+EDITOR_GUI_IMPL(StarSystemScene, {
+    ImGui::Begin(typeid(StarSystemScene).name());
+    Json::Value jsonObject = ToJson();
+    float value = jsonObject[VAR_NAME(sizeLogaritmicScale)].asFloat();
+    ImGui::InputFloat(VAR_NAME(sizeLogaritmicScale), &value);
+    jsonObject[VAR_NAME(sizeLogaritmicScale)] = JsonUtility::ToJson(value);
+    FromJson(jsonObject);
+    ImGui::End();
+})
 #pragma endregion
 
 #pragma region UTILITY
@@ -426,7 +448,7 @@ void StarSystemScene::Clear() {
 #pragma endregion
 
 #pragma region FILE IO
-bool StarSystemScene::ToFile(const char *path) const {
+Json::Value StarSystemScene::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(camera)] = JsonUtility::ToJson(camera);
     jsonObject[VAR_NAME(orbitCamera)] =
@@ -445,12 +467,10 @@ bool StarSystemScene::ToFile(const char *path) const {
     jsonObject[VAR_NAME(seed)] = JsonUtility::ToJson(seed);
     jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(graphics.backgroundColor);
     jsonObject[VAR_NAME(ambientColor)] = JsonUtility::ToJson(graphics.ambientColor);
-    return JsonUtility::ToFile(path, jsonObject);
+
+    return jsonObject;
 }
-bool StarSystemScene::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
+void StarSystemScene::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
     JsonUtility::FromJson(jsonObject[VAR_NAME(orbitCamera)],
                           orbitCamera);
@@ -469,6 +489,16 @@ bool StarSystemScene::FromFile(const char *path) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)],
                           graphics.backgroundColor);
     JsonUtility::FromJson(jsonObject[VAR_NAME(ambientColor)], graphics.ambientColor);
+}
+bool StarSystemScene::ToFile(const char *path) const {
+    Json::Value jsonObject = ToJson();
+    return JsonUtility::ToFile(path, jsonObject);
+}
+bool StarSystemScene::FromFile(const char *path) {
+    Json::Value jsonObject = JsonUtility::FromFile(path);
+    if (jsonObject.isNull())
+        return false;
+    FromJson(jsonObject);
     return true;
 }
 #pragma endregion

@@ -1,8 +1,10 @@
 # Features
 0. Application
     - [x] Contained main loop
-    - [ ] Precompiled headers
-    - [ ] Build to static library
+    - [x] Precompiled headers
+    - [x] Build to static library
+    - [ ] Build to dynamic library
+    - [x] Separate bindings to another library
 1. Core
     - [x] JSON write/read
     - [x] Keyboard & mouse input

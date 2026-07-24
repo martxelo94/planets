@@ -26,7 +26,7 @@
             "name": "C/C++ Debug (gdb Launch)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/Debug/planetas",
+            "program": "${workspaceFolder}/build/Debug/src/game/game_launcher",
             "args": [],
             "stopAtEntry": true,
             "cwd": "${workspaceFolder}",
