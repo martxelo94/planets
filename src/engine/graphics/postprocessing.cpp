@@ -1,5 +1,3 @@
-// #include <glad/gl.h>
-
 #include "postprocessing.hpp"
 #include "core/json_utility.hpp"
 #include "utility.hpp"

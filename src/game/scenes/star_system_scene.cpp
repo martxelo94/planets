@@ -263,13 +263,9 @@ void StarSystemScene::Draw() {
 #pragma region EDITOR GUI
 
 EDITOR_GUI_IMPL(StarSystemScene, {
-    ImGui::Begin(typeid(StarSystemScene).name());
     Json::Value jsonObject = ToJson();
-    float value = jsonObject[VAR_NAME(sizeLogaritmicScale)].asFloat();
-    ImGui::InputFloat(VAR_NAME(sizeLogaritmicScale), &value);
-    jsonObject[VAR_NAME(sizeLogaritmicScale)] = JsonUtility::ToJson(value);
+    ImguiUtility::Edit("StarSystemScene", jsonObject);
     FromJson(jsonObject);
-    ImGui::End();
 })
 #pragma endregion
 
