@@ -201,26 +201,26 @@ void EditVector4Int(const char *key, Json::Value &jsonObject) {
 void EditColor32RGB(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 3);
     float v[3];
-    v[0] = jsonObject[0].asInt();
-    v[1] = jsonObject[1].asInt();
-    v[2] = jsonObject[2].asInt();
+    v[0] = (float)jsonObject[0].asInt() / 255;
+    v[1] = (float)jsonObject[1].asInt() / 255;
+    v[2] = (float)jsonObject[2].asInt() / 255;
     ImGui::ColorEdit3(key, v);
-    jsonObject[0] = (int)v[0];
-    jsonObject[1] = (int)v[1];
-    jsonObject[2] = (int)v[2];
+    jsonObject[0] = int(v[0] * 255);
+    jsonObject[1] = int(v[1] * 255);
+    jsonObject[2] = int(v[2] * 255);
 }
 void EditColor32RGBA(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 4);
     float v[4];
-    v[0] = jsonObject[0].asInt();
-    v[1] = jsonObject[1].asInt();
-    v[2] = jsonObject[2].asInt();
-    v[3] = jsonObject[3].asInt();
+    v[0] = (float)jsonObject[0].asInt() / 255;
+    v[1] = (float)jsonObject[1].asInt() / 255;
+    v[2] = (float)jsonObject[2].asInt() / 255;
+    v[3] = (float)jsonObject[3].asInt() / 255;
     ImGui::ColorEdit4(key, v);
-    jsonObject[0] = (int)v[0];
-    jsonObject[1] = (int)v[1];
-    jsonObject[2] = (int)v[2];
-    jsonObject[3] = (int)v[3];
+    jsonObject[0] = int(v[0] * 255);
+    jsonObject[1] = int(v[1] * 255);
+    jsonObject[2] = int(v[2] * 255);
+    jsonObject[3] = int(v[3] * 255);
 }
 void EditString(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.isString());
@@ -254,21 +254,36 @@ void EditArray(const char *key, Json::Value &jsonObject) {
         if (jsonObject[0].isNumeric())
             return vectorFloatFn[size - 2](key, jsonObject);
     }
-    ImGui::BeginChild(key);
-    for (int i = 0; i < size; ++i) {
-        Edit(TextFormat("[%i]", i), jsonObject[i]);
+    if (ImGui::TreeNode(key)){
+        if(ImGui::Button("Push back")){
+            // jsonObject.append(Json::Value(Json::nullValue));
+            jsonObject.resize(size + 1);
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Pop back")){
+            jsonObject.resize(size - 1);
+        }
+        for (int i = 0; i < size; ++i) {
+            Edit(TextFormat("[%i]", i), jsonObject[i]);
+            ImGui::SameLine();
+            if(ImGui::Button("[X]")){
+                jsonObject.removeIndex(i, nullptr);
+                break;
+            }
+        }
+        ImGui::TreePop();
     }
-    ImGui::EndChild();
 }
 
 void EditObject(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.isObject());
-    ImGui::BeginChild(key);
-    const std::vector<std::string> members = jsonObject.getMemberNames();
-    for (int i = 0; i < members.size(); ++i) {
-        Edit(members[i].c_str(), jsonObject[members[i]]);
+    if (ImGui::TreeNode(key)) {
+        const std::vector<std::string> members = jsonObject.getMemberNames();
+        for (int i = 0; i < members.size(); ++i) {
+            Edit(members[i].c_str(), jsonObject[members[i]]);
+        }
+        ImGui::TreePop();
     }
-    ImGui::EndChild();
 }
 } // namespace
 } // namespace Engine::ImguiUtility

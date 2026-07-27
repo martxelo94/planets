@@ -2,7 +2,7 @@
 #include "engine/core/debug.hpp"
 #include "engine/core/input/keybinds.hpp"
 // #include "engine/core/input/keyboard_device.hpp"
-#include "engine/core/scene_manager.hpp"
+#include "engine/core/layer_manager.hpp"
 #include "engine/core/time.hpp"
 #include "engine/core/window.hpp"
 #include "engine/defines.hpp"
@@ -36,7 +36,7 @@
 
 namespace Game {
 
-ADD_SCENE(StarSystemScene)
+ADD_LAYER(StarSystemScene)
 
 #pragma region SETUP
 

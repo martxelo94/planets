@@ -1,5 +1,5 @@
 #include "text_render_demo.hpp"
-#include "engine/core/scene_manager.hpp"
+#include "engine/core/layer_manager.hpp"
 #include "engine/graphics/text.hpp"
 #include "engine/graphics/color.hpp"
 #include "engine/core/window.hpp"
@@ -9,7 +9,7 @@ using namespace Engine;
 
 namespace Demo {
 
-ADD_SCENE(TextRenderDemo)
+ADD_LAYER(TextRenderDemo)
 
 void TextRenderDemo::Init() {
     

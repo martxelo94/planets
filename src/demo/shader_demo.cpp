@@ -3,7 +3,7 @@
 #include "shader_demo.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/json_utility.hpp"
-#include "engine/core/scene_manager.hpp"
+#include "engine/core/layer_manager.hpp"
 #include "engine/graphics/color.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "engine/core/window.hpp"
@@ -23,7 +23,7 @@ namespace Demo {
 
 using namespace Engine;
 
-ADD_SCENE(ShaderDemo)
+ADD_LAYER(ShaderDemo)
 
 void ShaderDemo::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());

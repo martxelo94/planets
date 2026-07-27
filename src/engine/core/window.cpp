@@ -6,6 +6,7 @@
 // // #include <GLFW/glfw3.h>
 #include <fstream>
 #include <glm/ext/matrix_clip_space.hpp>
+#include <json/value.h>
 
 #define JSON_PATH "json/singleton/window.json"
 
@@ -104,6 +105,13 @@ void Window::Free() {
     if (_saveChangesToFile)
         ToFile(ResourcesPath(JSON_PATH).c_str());
 }
+#if DEBUG_MODE
+void Window::EditorGui() {
+    Json::Value jsonObject = ToJson();
+    ImguiUtility::Edit("Window", jsonObject);
+    FromJson(jsonObject);
+}
+#endif
 
 #pragma endregion
 
@@ -169,7 +177,7 @@ void Window::SetVsync(bool value) {
     _isVsync = value;
     glfwSwapInterval(value);
 }
-void Window::WindowHandleFunctionCall(void (fn)(GLFWwindow*)) const{
+void Window::WindowHandleFunctionCall(void(fn)(GLFWwindow *)) const {
     fn(_window);
 }
 #pragma endregion

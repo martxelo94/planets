@@ -1,4 +1,6 @@
 #include "physics.hpp"
+#include "core/json_utility.hpp"
+#include "editor/imgui_utility.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
 #include "engine/core/game_system_manager.hpp"
@@ -18,26 +20,44 @@ void Physics::Init() {
 void Physics::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
+#if DEBUG_MODE
+void Physics::EditorGui() {
+    Json::Value jsonObject = ToJson();
+    ImguiUtility::Edit("Physics", jsonObject);
+    FromJson(jsonObject);
+}
+#endif
+
 float Physics::ComputeEscapeSpeedSq(float mass, float invRadius) {
     return 2.0f * gravityConstant * mass * invRadius;
 }
 float Physics::ComputeEscapeSpeed(float mass, float invRadius) {
     return sqrt(ComputeEscapeSpeedSq(mass, invRadius));
 }
+
+#pragma region JSON
+Json::Value Physics::ToJson() const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(maxVelocity)] = JsonUtility::ToJson(maxVelocity);
+    jsonObject[VAR_NAME(gravityConstant)] = JsonUtility::ToJson(gravityConstant);
+    return jsonObject;
+}
+void Physics::FromJson(const Json::Value &jsonObject) {
+    JsonUtility::FromJson(jsonObject[VAR_NAME(maxVelocity)], maxVelocity);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(gravityConstant)],
+                          gravityConstant);
+}
+bool Physics::ToFile(const char *path) const {
+    Json::Value jsonObject = ToJson();
+    return JsonUtility::ToFile(path, jsonObject);
+}
 bool Physics::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
         return false;
-    JsonUtility::FromJson(jsonObject[VAR_NAME(maxVelocity)], maxVelocity);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(gravityConstant)],
-                          gravityConstant);
+    FromJson(jsonObject);
     return true;
 }
-bool Physics::ToFile(const char *path) const {
-    Json::Value jsonObject = Json::Value(Json::objectValue);
-    jsonObject[VAR_NAME(maxVelocity)] = JsonUtility::ToJson(maxVelocity);
-    jsonObject[VAR_NAME(gravityConstant)] = JsonUtility::ToJson(gravityConstant);
-    return JsonUtility::ToFile(path, jsonObject);
-}
+#pragma endregion
 
 } // namespace Game

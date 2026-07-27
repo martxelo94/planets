@@ -33,6 +33,10 @@ public:
 
     // void Init();
     // void Free();
+    
+    #if DEBUG_MODE
+        void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
+    #endif
 private:
     void log(Level level, const char *msg, va_list args);
 
@@ -50,7 +54,8 @@ public:
 private:
     void SetConsoleColor(Level level) const;
 
-    JSON_FILE_IO_DECL(Log)
+    JSON_PARSE_DECL(Debug)
+    JSON_FILE_IO_DECL(Debug)
 };
 extern Debug debug;
 const char *TextFormat(const char *fmt, ...);

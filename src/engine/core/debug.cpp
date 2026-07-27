@@ -1,4 +1,5 @@
 #include "debug.hpp"
+#include "core/json_utility.hpp"
 #include "defines.hpp"
 
 // #include <GLFW/glfw3.h>
@@ -48,6 +49,14 @@ Debug::~Debug() {
 // _buffer = nullptr;
 // ToFile(ResourcesPath(JSON_PATH).c_str());
 // }
+#if DEBUG_MODE
+    void Debug::EditorGui(){
+        Json::Value jsonObject = ToJson();
+        ImguiUtility::Edit("Debug", jsonObject);
+        FromJson(jsonObject);
+    }
+#endif
+
 void Debug::log(Level level, const char *msg, va_list args) {
     if (level >= NONE)
         return;
@@ -116,7 +125,8 @@ void Debug::SetLogLevel(Level level) { _currentLogLevel = level; }
 void Debug::SetConsoleColor(Level level) const {
     std::cout << "\033[" << (int)_levelColorAnsiCodes[level] << ";0;0m";
 }
-bool Debug::ToFile(const char *path) const {
+#pragma region JSON
+Json::Value Debug::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_outputPath)] = JsonUtility::ToJson(_outputPath);
     jsonObject[VAR_NAME(_bufferSize)] = JsonUtility::ToJson(_bufferSize);
@@ -124,21 +134,30 @@ bool Debug::ToFile(const char *path) const {
         JsonUtility::ToJson((int)_currentLogLevel);
     jsonObject[VAR_NAME(_levelColorAnsiCodes)] =
         JsonUtility::ToJson(_levelColorAnsiCodes);
-    return JsonUtility::ToFile(path, jsonObject);
+    return jsonObject;
 }
-bool Debug::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
+void Debug::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(_outputPath)], _outputPath);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_bufferSize)], _bufferSize);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_currentLogLevel)],
                           (int &)_currentLogLevel);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_levelColorAnsiCodes)],
                           _levelColorAnsiCodes);
+}
+bool Debug::ToFile(const char *path) const {
+    Json::Value jsonObject = ToJson();
+    return JsonUtility::ToFile(path, jsonObject);
+}
+bool Debug::FromFile(const char *path) {
+    Json::Value jsonObject = JsonUtility::FromFile(path);
+    if (jsonObject.isNull())
+        return false;
+    FromJson(jsonObject);
     return true;
 }
+#pragma endregion
 
+#pragma region UTILITY
 const char *TextFormat(const char *fmt, ...) {
     const size_t SIZE = 256;
     static char buffer[SIZE];
@@ -197,4 +216,5 @@ std::string TestResourcesPath(const char *relativePath) {
 std::string TestResourcesPath(const std::string &relativePath) {
     return TestResourcesPath() + relativePath;
 }
+#pragma endregion
 } // namespace Engine

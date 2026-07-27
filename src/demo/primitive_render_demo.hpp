@@ -1,7 +1,7 @@
 #ifndef PRIMITIVE_RENDER_DEMO_HPP
 #define PRIMITIVE_RENDER_DEMO_HPP
 
-#include "engine/core/scene.hpp"
+#include "engine/core/layer.hpp"
 #include "engine/graphics/color.hpp"
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/graphics/shader_program.hpp"
@@ -10,7 +10,7 @@
 #include "game/camera/first_person_camera_controller.hpp"
 
 namespace Demo {
-class PrimitiveRenderDemo : public Engine::Scene {
+class PrimitiveRenderDemo : public Engine::Layer {
 
   Engine::Color32 backgroundColor = Engine::Color32::black;
 

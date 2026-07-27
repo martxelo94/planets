@@ -31,6 +31,9 @@ public:
 
     void Init() override final;
     void Free() override final;
+#if DEBUG_MODE
+    void EditorGui() override final;
+#endif
 
     inline const AstroConfig &GetAstroConfig(AstroType type) const {
         return astroConfigs[type];
@@ -42,6 +45,8 @@ public:
 
     AstroInstance *CreateAstroInstance(AstroType type, const AstroData &data) const;
 
+private:
+    JSON_PARSE_DECL(Generator)
     JSON_FILE_IO_DECL(Generator)
 };
 extern Generator generator;

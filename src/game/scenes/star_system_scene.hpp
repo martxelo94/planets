@@ -4,7 +4,7 @@
 #include "core/json_utility.hpp"
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/graphics/camera_3d.hpp"
-#include "engine/core/scene.hpp"
+#include "engine/core/layer.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/types.hpp"
 #include "engine/graphics/light.hpp"
@@ -24,7 +24,7 @@ using namespace Engine;
 
 namespace Game {
 
-class StarSystemScene : public Engine::Scene {
+class StarSystemScene : public Engine::Layer {
     // ASTROS
     AstroData astroData;
     std::vector<UntiledAstroInstance> astroInstances;

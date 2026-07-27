@@ -59,6 +59,9 @@ private:
 public:
     void Init();
     void Free();
+#if DEBUG_MODE
+    void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
+#endif
 
 private:
     void InitBuffers();
@@ -94,8 +97,8 @@ public:
     void SetExposure(float exposure);
     void SetBlurRadius(int radius);
 
-
-public:
+private:
+    JSON_PARSE_DECL(Postprocessing)
     JSON_FILE_IO_DECL(Postprocessing)
 };
 extern Postprocessing postprocessing;

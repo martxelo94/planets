@@ -2,7 +2,7 @@
 #include "engine/core/debug.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/spherical_delaunay.hpp"
-#include "engine/core/scene_manager.hpp"
+#include "engine/core/layer_manager.hpp"
 
 #include <functional>
 
@@ -12,7 +12,7 @@ namespace Game {
 
 #pragma region SCENE
 
-ADD_SCENE(DelaunayDataGenerationScene)
+ADD_LAYER(DelaunayDataGenerationScene)
 
 void DelaunayDataGenerationScene::Init() {
 

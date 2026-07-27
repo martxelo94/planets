@@ -33,6 +33,9 @@ public:
 
     void Init();
     void Free();
+#if DEBUG_MODE
+    void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
+#endif
 
 #pragma region METHODS
 public:

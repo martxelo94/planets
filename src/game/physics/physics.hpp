@@ -12,10 +12,15 @@ public:
 
     void Init() override final;
     void Free() override final;
+#if DEBUG_MODE
+    void EditorGui() override final;
+#endif
 
     float ComputeEscapeSpeedSq(float mass, float invRadius);
     float ComputeEscapeSpeed(float mass, float invRadius);
 
+private:
+    JSON_PARSE_DECL(Physics)
     JSON_FILE_IO_DECL(Physics)
 };
 extern Physics physics;

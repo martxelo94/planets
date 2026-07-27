@@ -16,10 +16,10 @@ GameSystemManager &GameSystemManager::Instance() {
 }
 
 void GameSystemManager::Init() {
-    for (GameSystem* gs : gameSystems)
+    for (GameSystem *gs : gameSystems)
         gs->Init();
 }
-void GameSystemManager::Update(){
+void GameSystemManager::Update() {
 #if HOT_RELOAD
     if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
         // Free();  // no queremos guardar
@@ -29,10 +29,17 @@ void GameSystemManager::Update(){
 }
 
 void GameSystemManager::Free() {
-    for (GameSystem* gs : gameSystems)
+    for (GameSystem *gs : gameSystems)
         gs->Free();
 }
-
+#if DEBUG_MODE
+void GameSystemManager::InspectorEditorGui() const {
+    ImGui::Begin("Game Systems Inspector");
+    for (GameSystem *gs : gameSystems)
+        gs->EditorGui();
+    ImGui::End();
+}
+#endif
 bool GameSystemManager::AddGameSystem(GameSystem *gameSystem) {
     if (std::find(gameSystems.cbegin(), gameSystems.cend(), gameSystem) != gameSystems.cend()) {
         return false;

@@ -151,6 +151,18 @@ void Postprocessing::Free() {
 
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
+#if DEBUG_MODE
+    void Postprocessing::EditorGui(){
+        Json::Value jsonObject = ToJson();
+        ImguiUtility::Edit("Postprocessing", jsonObject);
+        FromJson(jsonObject);
+        if(ImGui::Button("update postprocessing config")){
+            SetExposure(_config.exposure);
+            SetBlurRadius(_config.blurRadius);
+        }
+    }
+#endif
+
 void Postprocessing::InitBuffers() {
     const ivec2 size = window.GetSize();
     debug.info("[Postprocessing::InitBuffers]={%i,%i}", size.x, size.y);
@@ -402,21 +414,29 @@ void Postprocessing::SetBlurRadius(int radius) {
 }
 #pragma endregion
 
-bool Postprocessing::ToFile(const char *path) const {
+#pragma region JSON
+Json::Value Postprocessing::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(flags)] = JsonUtility::ToJson((uint32_t)_config.flags);
     jsonObject[VAR_NAME(blurRadius)] = JsonUtility::ToJson(_config.blurRadius);
     jsonObject[VAR_NAME(exposure)] = JsonUtility::ToJson(_config.exposure);
+    return jsonObject;
+}
+void Postprocessing::FromJson(const Json::Value &jsonObject) {
+    JsonUtility::FromJson(jsonObject[VAR_NAME(flags)], (uint32_t &)_config.flags);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(blurRadius)], _config.blurRadius);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(exposure)], _config.exposure);
+}
+bool Postprocessing::ToFile(const char *path) const {
+    Json::Value jsonObject = ToJson();
     return JsonUtility::ToFile(path, jsonObject);
 }
 bool Postprocessing::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
         return false;
-    JsonUtility::FromJson(jsonObject[VAR_NAME(flags)], (uint32_t &)_config.flags);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(blurRadius)], _config.blurRadius);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(exposure)], _config.exposure);
+    FromJson(jsonObject);
     return true;
 }
-
+#pragma endregion
 } // namespace Engine

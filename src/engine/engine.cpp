@@ -9,14 +9,16 @@
 #include "core/debug.hpp"
 #include "core/time.hpp"
 #include "core/window.hpp"
-#include "core/scene_manager.hpp"
+#include "core/layer_manager.hpp"
 #include "core/game_system_manager.hpp"
 #include "defines.hpp"
 #include "graphics/primitive.hpp"
 #include "graphics/text.hpp"
 #include "graphics/postprocessing.hpp"
+#if DEBUG_MODE
 #include "editor/imgui_utility.hpp" // Only for DEBUG_MODE
-
+#include <imgui.h>
+#endif
 namespace Engine {
 
 namespace {
@@ -25,6 +27,9 @@ void glfwErrorCallback(int code, const char *description) {
 }
 void glad_errorCallback(void *ret, const char *name, GLADapiproc apiproc, int len_args, ...) {
 }
+#if DEBUG_MODE
+void EditorGui();
+#endif
 } // namespace
 
 void Init() {
@@ -76,7 +81,7 @@ void Init() {
     postprocessing.Init();
     // Game Scenes
     gameSystemManager.Init();
-    sceneManager.Init();
+    layerManager.Init();
 }
 
 void Loop() {
@@ -86,16 +91,18 @@ void Loop() {
         time.StartFrame();
         // Logic
         gameSystemManager.Update();
-        sceneManager.Update();
+        layerManager.Update();
 // Draw
 //----------------------------------------------------------------------------------
 #if DEBUG_MODE
         ImguiUtility::StartFrame();
 #endif
-        sceneManager.Draw();
+        layerManager.Draw();
 
 #if DEBUG_MODE
-        sceneManager.EditorGui();
+        gameSystemManager.InspectorEditorGui();
+        layerManager.InpectorEditorGui();
+        EditorGui();
         ImguiUtility::EndFrame();
 #endif
 
@@ -111,7 +118,7 @@ void Loop() {
 
 void Free() {
     // Game Scenes
-    sceneManager.Free();
+    layerManager.Free();
     gameSystemManager.Free();
 
     // ENGINE SYSTEMS
@@ -134,6 +141,15 @@ void Free() {
 }
 
 namespace {
-
+#if DEBUG_MODE
+void EditorGui() {
+    ImGui::Begin("Engine");
+    layerManager.EditorGui();
+    debug.EditorGui();
+    window.EditorGui();
+    postprocessing.EditorGui();
+    ImGui::End();
 }
+#endif
+} // namespace
 } // namespace Engine

@@ -1,6 +1,6 @@
 
-#ifndef SCENE_HPP
-#define SCENE_HPP
+#ifndef LAYER_HPP
+#define LAYER_HPP
 
 #if !NDEBUG
 #define EDITOR_GUI_DECL void EditorGui() override;
@@ -12,10 +12,9 @@
 #endif
 
 namespace Engine {
-class Scene {
+class Layer {
 public:
-    // Scene() = default;
-    virtual ~Scene() = default;
+    virtual ~Layer() = default;
 
     virtual void Init() = 0;
     virtual void Free() = 0;

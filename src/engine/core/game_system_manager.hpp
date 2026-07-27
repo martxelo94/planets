@@ -20,6 +20,9 @@ public:
     void Init();
     void Update();
     void Free();
+#if DEBUG_MODE
+    void InspectorEditorGui() const;
+#endif
 
     bool AddGameSystem(GameSystem *gameSystem);
 };

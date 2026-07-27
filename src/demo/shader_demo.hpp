@@ -1,7 +1,7 @@
 #ifndef SHADER_DEMO_HPP
 #define SHADER_DEMO_HPP
 
-#include "engine/core/scene.hpp"
+#include "engine/core/layer.hpp"
 #include "engine/graphics/color.hpp"
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/graphics/shader_program.hpp"
@@ -10,7 +10,7 @@
 #include "game/camera/first_person_camera_controller.hpp"
 
 namespace Demo {
-class ShaderDemo : public Engine::Scene {
+class ShaderDemo : public Engine::Layer {
 
     Engine::Color32 backgroundColor = Engine::Color32::black;
 
