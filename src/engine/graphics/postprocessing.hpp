@@ -15,9 +15,12 @@ class Postprocessing {
                                       DEPTH,
                                       SOBEL,
                                       BLUR,
+                                      GAUSS_BLUR_H,
+                                      GAUSS_BLUR_V,
+                                      GAUSS_BLUR,
                                       HDR,
                                       COUNT };
-    const char *debugPassNames[(int)DebugPass::COUNT] = {"NONE", "DEPTH", "SOBEL", "BLUR", "HDR"};
+    const char *debugPassNames[(int)DebugPass::COUNT] = {"NONE", "DEPTH", "SOBEL", "BLUR", "GAUSS_BLUR_H", "GAUSS_BLUR_V", "GAUSS_BLUR", "HDR"};
     DebugPass DEBUG_drawPass = DebugPass::NONE;
 #endif
 public:
@@ -43,6 +46,10 @@ private:
     } _blur;
     struct {
         ShaderProgram program;
+        int directionLoc;
+    } _gaussianBlur;
+    struct {
+        ShaderProgram program;
     } _antialiasing, _hdr, _basic;
     struct {
         ShaderProgram program;
@@ -54,6 +61,8 @@ private:
         Type flags = Type::NONE;
         int blurRadius = 0;
         float exposure = 1.0f;
+        float gaussianDeviation = 1.0f;
+        uint32_t gaussBlurPassCount = 1;
     } _config;
 
 public:
@@ -84,6 +93,13 @@ private:
 
     void HdrPass(const GLuint drawFbo, const GLuint hdrTextureId) const;
     void BlurPass(const GLuint drawFbo, const GLuint colorTextureId) const;
+    void GaussianBlurPass(const GLuint drawFbo, const GLuint colorTextureId, const vec2& direction) const;
+    inline void GaussianBlurHorizontalPass(const GLuint drawFbo, const GLuint colorTextureId) const {
+        GaussianBlurPass(drawFbo, colorTextureId, {1, 0});
+    }
+    inline void GaussianBlurVerticalPass(const GLuint drawFbo, const GLuint colorTextureId) const {
+        GaussianBlurPass(drawFbo, colorTextureId, {0, 1});
+    }
     void BloomPass(const GLuint drawFbo, const GLuint colorTextureId, const GLuint blurTextureId) const;
 
 public:
@@ -96,6 +112,7 @@ public:
     void SetCameraNear(float near) const;
     void SetExposure(float exposure);
     void SetBlurRadius(int radius);
+    void SetGaussianBlurRadius(int radius, float deviation);
 
 private:
     JSON_PARSE_DECL(Postprocessing)

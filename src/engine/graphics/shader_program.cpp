@@ -2,6 +2,7 @@
 #include "core/debug.hpp"
 #include "shader.hpp"
 // #include <glad/gl.h>
+#include <glad/gl.h>
 #include <string>
 
 namespace Engine {
@@ -77,6 +78,14 @@ void ShaderProgram::Free() {
 int ShaderProgram::GetUniformLocation(const char *name) const {
     return glGetUniformLocation(_id, name);
 }
+#if OPEN_GL_CONTEXT_VERSION_MAJOR >= 4
+int ShaderProgram::GetSubroutineIndex(unsigned int shaderType, const char *name) const {
+    return glGetSubroutineIndex(_id, shaderType, name);
+}
+int ShaderProgram::GetSubroutineUniformLocation(unsigned int shaderType, const char *name) const {
+    return glGetSubroutineUniformLocation(_id, shaderType, name);
+}
+#endif
 void ShaderProgram::Use() const {
     glUseProgram(_id);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);

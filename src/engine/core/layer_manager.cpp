@@ -38,7 +38,7 @@ void LayerManager::Free() {
 void LayerManager::Update() {
 #if HOT_RELOAD
     if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
-        debug.info("HOT RELOAD");
+        debug.info("[LayerManager] HOT RELOAD");
         ClearActiveLayers();
         AddScene(startScene);
     }
@@ -51,7 +51,7 @@ void LayerManager::Draw() const {
     for (const ActiveLayer &al : activeLayers)
         al.second->Draw();
 }
-#if !NDEBUG
+#if DEBUG_MODE
 void LayerManager::InpectorEditorGui() const {
     ImGui::Begin("Inspector");
     for (const ActiveLayer &al : activeLayers)

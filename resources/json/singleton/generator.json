@@ -28,14 +28,14 @@
 			10000.0
 		],
 		"massDistributionCurve" : null,
-		"maxRecursionDepth" : 1,
-		"radiusDistMultiplier" : 1.0,
+		"maxRecursionDepth" : 2,
+		"radiusDistMultiplier" : 0.0,
 		"seed" : ""
 	},
-	"lowOrbitRadiusMultiplier" : 1.0,
+	"lowOrbitRadiusMultiplier" : 0.10000000149011612,
 	"minMassToHaveOrbits" : 0.0,
 	"minOrbitableOffsetDistance" : 0.0,
-	"orbitScale" : 1.0,
+	"orbitScale" : 0.0099999997764825821,
 	"orbitSpeedMultiplier" : 1.0,
 	"tileArea" : 1.0
 }

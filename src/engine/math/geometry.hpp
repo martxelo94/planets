@@ -19,6 +19,7 @@ float ComputeMassFromSphereRadiusAndDensity(const float radius,
                                             const float density);
 float ComputeDensityFromSphereRadiusAndMass(const float radius,
                                             const float mass);
+std::vector<float> GaussianDistribution(size_t count, float deviation);
 } // namespace Engine::Math
 
 #endif

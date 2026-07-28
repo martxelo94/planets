@@ -99,11 +99,13 @@ void StarSystemScene::Init() {
         _astroShader.ambientColorLoc = _astroShader.program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
         _astroShader.lightCountLoc = _astroShader.program.GetUniformLocation("lightCount");
         Material::GetUniformLocations(_astroShader.program, _astroShader.materialLocs);
+        _astroShader.heightTextureLoc = _astroShader.program.GetUniformLocation("heightTexture");
         for (int i = 0; i < lights.size(); ++i)
             PointLight::GetUniformLocations(_astroShader.program, i, _astroShader.lightsLocs[i]);
 
         _astroShader.program.Use();
         graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
+        SetUniform(_astroShader.heightTextureLoc, 3);
 
         ShaderProgram::Unuse();
 
@@ -219,6 +221,7 @@ void StarSystemScene::Draw() {
         SetUniform(_astroShader.mvpLoc, mvp);
         SetUniform(_astroShader.mvLoc, mv);
         astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
+        astroInstances[i].heightTexture.Bind(3);
         graphics.sphere.Draw();
     }
     // Draw stars (light emmiters)
@@ -228,6 +231,7 @@ void StarSystemScene::Draw() {
         const mat4 mvp = vp * astroModelTransforms[astroIdx];
         SetUniform(_starShader.transformLoc, mvp);
         lights[i].diffuse.SetUniformRGB(_starShader.colorLoc);
+        astroInstances[astroIdx].GetMaterial().diffuseTexture.Bind(0);
         graphics.sphere.Draw();
     }
 

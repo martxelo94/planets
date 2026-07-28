@@ -16,6 +16,10 @@ public:
   bool Compile(const Shader *shaders, int shaderCount);
   void Free();
   int GetUniformLocation(const char *name) const;
+  #if OPEN_GL_CONTEXT_VERSION_MAJOR >= 4
+  int GetSubroutineIndex(unsigned int shaderType, const char* name) const;
+  int GetSubroutineUniformLocation(unsigned int shaderType, const char* name) const;
+  #endif
   void Use() const;
   static void Unuse();
 

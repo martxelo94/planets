@@ -1,12 +1,19 @@
 #include "postprocessing.hpp"
 #include "core/json_utility.hpp"
+#include "math/types.hpp"
 #include "utility.hpp"
 #include "shader.hpp"
 #include "mesh_2d.hpp"
 #include "core/window.hpp"
 #include "core/debug.hpp"
 #include "defines.hpp"
+#include "math/geometry.hpp"
+#include <cstring>
+#include <glm/gtc/epsilon.hpp>
 
+#if HOT_RELOAD
+#include "core/input/keyboard_device.hpp"
+#endif
 #if DEBUG_MODE
 #include "core/input/keyboard_device.hpp"
 #endif
@@ -81,7 +88,7 @@ void Postprocessing::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());
 
     InitBuffers();
-
+    // SHADER INITIALIZATION
     {
         Shader shaders[2];
         shaders[0].Compile(ResourcesPath("shaders/glsl330/screen_texture.vs").c_str(), GL_VERTEX_SHADER);
@@ -115,6 +122,14 @@ void Postprocessing::Init() {
         _blur.program.Use();
         SetUniform(_blur.program.GetUniformLocation("color_texture"), 0);
         SetUniform(_blur.radiusLoc, _config.blurRadius);
+        // GAUSSIAN BLUR
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/gaussian_blur.fs").c_str(), GL_FRAGMENT_SHADER);
+        _gaussianBlur.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _gaussianBlur.directionLoc = _gaussianBlur.program.GetUniformLocation("direction");
+        _gaussianBlur.program.Use();
+        SetUniform(_gaussianBlur.program.GetUniformLocation("color_texture"), 0);
+        SetGaussianBlurRadius(_config.blurRadius, _config.gaussianDeviation);
         // ANTIALIASING
         shaders[1].Compile(ResourcesPath("shaders/glsl330/antialiasing.fs").c_str(), GL_FRAGMENT_SHADER);
         _antialiasing.program.Compile(shaders, 2);
@@ -149,18 +164,30 @@ void Postprocessing::Init() {
 void Postprocessing::Free() {
     FreeBuffers();
 
+    _sobel.program.Free();
+    _depth.program.Free();
+    _blur.program.Free();
+    _gaussianBlur.program.Free();
+    _antialiasing.program.Free();
+    _hdr.program.Free();
+    _basic.program.Free();
+    _bloom.program.Free();
+
+    _quad.Free();
+
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 #if DEBUG_MODE
-    void Postprocessing::EditorGui(){
-        Json::Value jsonObject = ToJson();
-        ImguiUtility::Edit("Postprocessing", jsonObject);
-        FromJson(jsonObject);
-        if(ImGui::Button("update postprocessing config")){
-            SetExposure(_config.exposure);
-            SetBlurRadius(_config.blurRadius);
-        }
+void Postprocessing::EditorGui() {
+    Json::Value jsonObject = ToJson();
+    ImguiUtility::Edit("Postprocessing", jsonObject);
+    FromJson(jsonObject);
+    if (ImGui::Button("update postprocessing config")) {
+        SetExposure(_config.exposure);
+        SetBlurRadius(_config.blurRadius);
+        SetGaussianBlurRadius(_config.blurRadius, _config.gaussianDeviation);
     }
+}
 #endif
 
 void Postprocessing::InitBuffers() {
@@ -176,10 +203,15 @@ void Postprocessing::InitBuffers() {
 }
 void Postprocessing::FreeBuffers() {
     glDeleteFramebuffers(1, &_framebuffer);
+    _framebuffer = 0;
     glDeleteTextures(1, &_texture);
+    _texture = 0;
     glDeleteTextures(1, &_depthbuffer);
+    _depthbuffer = 0;
     glDeleteFramebuffers(AUXILIAR_BUFFER_COUNT, _auxFrameBuffers);
+    std::memset(_auxFrameBuffers, 0, sizeof(_auxFrameBuffers));
     glDeleteTextures(AUXILIAR_BUFFER_COUNT, _auxTextures);
+    std::memset(_auxTextures, 0, sizeof(_auxTextures));
 }
 void Postprocessing::ResizeBuffers(int width, int height) {
     glBindTexture(GL_TEXTURE_2D, _texture);
@@ -234,6 +266,16 @@ bool Postprocessing::DEBUG_Draw() {
     case DebugPass::BLUR:
         BlurPass(outputFramebuffer, _texture);
         break;
+    case DebugPass::GAUSS_BLUR_H:
+        GaussianBlurHorizontalPass(outputFramebuffer, _texture);
+        break;
+    case DebugPass::GAUSS_BLUR_V:
+        GaussianBlurVerticalPass(outputFramebuffer, _texture);
+        break;
+    case DebugPass::GAUSS_BLUR:
+        GaussianBlurHorizontalPass(_auxFrameBuffers[1], _texture);
+        GaussianBlurVerticalPass(outputFramebuffer, _auxTextures[1]);
+        break;
     case DebugPass::HDR:
         HdrPass(outputFramebuffer, _texture);
         break;
@@ -253,7 +295,13 @@ bool Postprocessing::DEBUG_Draw() {
 #pragma region DRAW
 
 void Postprocessing::Draw() {
-
+#if HOT_RELOAD
+    if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
+        debug.info("[Postprocessing] HOT RELOAD");
+        Free();
+        Init();
+    }
+#endif
     GLuint outputTexture = _texture; // hack para dibujar la textura correcta
 
     glDisable(GL_DEPTH_TEST);
@@ -301,9 +349,18 @@ void Postprocessing::DrawBloom() const {
     // return;
 
     // HDR PASS
-    HdrPass(_auxFrameBuffers[0], _texture);
+    HdrPass(_auxFrameBuffers[1], _texture);
+    // HdrPass(_auxFrameBuffers[0], _texture);
+
     // BLUR PASS
-    BlurPass(_auxFrameBuffers[1], _auxTextures[0]);
+    const int blurPasses = _config.gaussBlurPassCount * 2;
+    const vec2 directions[2] = {{1, 0}, {0, 1}};
+    for (int i = 0; i < blurPasses; ++i) {
+        const int currentIdx = i % 2;
+        const int nextIdx = (i + 1) % 2;
+        GaussianBlurPass(_auxFrameBuffers[currentIdx], _auxTextures[nextIdx], directions[currentIdx]);
+    }
+    // BlurPass(_auxFrameBuffers[1], _auxTextures[0]);
     // BLOOM PASS
     BloomPass(_auxFrameBuffers[0], _texture, _auxTextures[1]);
 
@@ -355,6 +412,17 @@ void Postprocessing::BlurPass(const GLuint drawFbo, const GLuint colorTextureId)
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, colorTextureId);
     SetUniform(_blur.radiusLoc, _config.blurRadius);
+    _quad.Draw();
+}
+void Postprocessing::GaussianBlurPass(const GLuint drawFbo, const GLuint colorTextureId, const vec2 &direction) const {
+    assert(direction.x == 1 || direction.y == 1);
+    assert(glm::epsilonEqual(glm::length2(direction), 1.0f, glm::epsilon<float>()));
+    _gaussianBlur.program.Use();
+    glBindFramebuffer(GL_FRAMEBUFFER, drawFbo);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, colorTextureId);
+    SetUniform(_gaussianBlur.directionLoc, direction);
     _quad.Draw();
 }
 void Postprocessing::BloomPass(const GLuint drawFbo, const GLuint colorTextureId, const GLuint blurTextureId) const {
@@ -412,6 +480,20 @@ void Postprocessing::SetBlurRadius(int radius) {
     _blur.program.Use();
     SetUniform(_blur.radiusLoc, radius);
 }
+void Postprocessing::SetGaussianBlurRadius(int radius, float deviation) {
+    if (deviation <= 0) {
+        debug.warning("[Postprocessing::SetGaussianBlurRadius] Deviation <= 0");
+        return;
+    }
+    std::vector<float> distribution = Math::GaussianDistribution(radius, deviation);
+    _gaussianBlur.program.Use();
+    int kernelSizeLoc = _gaussianBlur.program.GetUniformLocation("kernelSize");
+    SetUniform(kernelSizeLoc, radius);
+    for (int i = 0; i < radius; ++i) {
+        int kernelLoc = _gaussianBlur.program.GetUniformLocation(TextFormat("kernel[%i]", i));
+        SetUniform(kernelLoc, distribution[i]);
+    }
+}
 #pragma endregion
 
 #pragma region JSON
@@ -420,12 +502,16 @@ Json::Value Postprocessing::ToJson() const {
     jsonObject[VAR_NAME(flags)] = JsonUtility::ToJson((uint32_t)_config.flags);
     jsonObject[VAR_NAME(blurRadius)] = JsonUtility::ToJson(_config.blurRadius);
     jsonObject[VAR_NAME(exposure)] = JsonUtility::ToJson(_config.exposure);
+    jsonObject[VAR_NAME(gaussianDeviation)] = JsonUtility::ToJson(_config.gaussianDeviation);
+    jsonObject[VAR_NAME(gaussBlurPassCount)] = JsonUtility::ToJson(_config.gaussBlurPassCount);
     return jsonObject;
 }
 void Postprocessing::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(flags)], (uint32_t &)_config.flags);
     JsonUtility::FromJson(jsonObject[VAR_NAME(blurRadius)], _config.blurRadius);
     JsonUtility::FromJson(jsonObject[VAR_NAME(exposure)], _config.exposure);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(gaussianDeviation)], _config.gaussianDeviation);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(gaussBlurPassCount)], _config.gaussBlurPassCount);
 }
 bool Postprocessing::ToFile(const char *path) const {
     Json::Value jsonObject = ToJson();

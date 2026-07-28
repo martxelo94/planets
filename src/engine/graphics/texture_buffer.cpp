@@ -33,18 +33,20 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
     const GLuint format = colorChannels == 4   ? GL_RGBA
                           : colorChannels == 3 ? GL_RGB
                           : colorChannels == 2 ? GL_RG
-                                               : GL_R;
+                                               : GL_RED;
     const GLuint internalFormat = colorChannels == 4   ? GL_RGBA8
                                   : colorChannels == 3 ? GL_RGB8
                                   : colorChannels == 2 ? GL_RG8
                                                        : GL_R8;
 
-    const uint8_t unpackAlignment = colorChannels > 1 ? 0 : 1;
-    glPixelStorei(GL_UNPACK_ALIGNMENT, unpackAlignment);
+    // const uint8_t unpackAlignment = colorChannels > 1 ? 0 : 1;
+    // if (colorChannels == 1)
+        // glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
     glGenTextures(1, &_id);
     // glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, _id);
+    glTexImage2D(GL_TEXTURE_2D, 0, format, size.x, size.y, 0, format, GL_UNSIGNED_BYTE, data);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, generateMipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -53,7 +55,6 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, size.x, size.y, 0, format, GL_UNSIGNED_BYTE, data);
 
     if (generateMipmaps) {
         // const int mipmapLevels = log2(glm::max(size.x, size.y));

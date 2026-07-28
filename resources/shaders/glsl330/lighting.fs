@@ -19,6 +19,7 @@ struct Material {
 	float shininess;
 };
 uniform Material material;
+uniform sampler2D heightTexture;
 
 #define     MAX_LIGHTS              16
 #define     LIGHT_DIRECTIONAL       0
@@ -79,13 +80,17 @@ void main()
     float intensity = 1.0f;
     specular = vec3(0,0,0);
 	// finalColor = vec4( texColor.rgb * (intensity  * (diffuse + specular) + ambientColor), texColor.a);
-finalColor = vec4( texColor.rgb * (diffuse + specular) + ambientColor, texColor.a);
+    finalColor = vec4( texColor.rgb * (diffuse + specular) + ambientColor, texColor.a);
     // DEBUG
     // finalColor = vec4(position, 1);
     // finalColor = vec4(1, 0, 0, 1);
     // finalColor = texColor;
     // finalColor = vec4(uv, 0, 1);
     // finalColor = vec4(normal_tex, 1);
-    // finalColor = texture2D(material.normalsTexture, uv);
+    float h = texture(heightTexture, uv).r;
+    finalColor = vec4(h,h,h,1);
+    // finalColor = texture(material.diffuseTexture, uv);
+    // finalColor = texture(material.normalsTexture, uv);
+    // finalColor = texture(material.specularTexture, uv);
     // finalColor = vec4(specular, 1);
 }

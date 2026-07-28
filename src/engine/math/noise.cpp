@@ -234,7 +234,7 @@ float Noise::Noise3D(Function3D noiseFn, const vec3 &point, float freq,
     perlin.SetLacunarity(lacunarity);
     perlin.SetPersistence(persistence);
     perlin.SetOctaveCount(oct);
-    perlin.SetNoiseQuality(noise::QUALITY_STD);
+    perlin.SetNoiseQuality(noise::QUALITY_FAST);
     return perlin.GetValue(point.x, point.y, point.z);
     // float sum = noiseFn(point, freq);
     // float amplitude = 1.f;

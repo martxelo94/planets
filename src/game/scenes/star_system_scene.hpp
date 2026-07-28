@@ -59,6 +59,7 @@ class StarSystemScene : public Engine::Layer {
         int mvpLoc, mvLoc;
         int ambientColorLoc;
         Material::ShaderProgramLocations materialLocs;
+        int heightTextureLoc;
         std::array<PointLight::ShaderProgramLocations, 16> lightsLocs;
         int lightCountLoc;
     } _astroShader;
