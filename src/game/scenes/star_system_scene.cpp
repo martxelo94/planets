@@ -193,9 +193,12 @@ void StarSystemScene::Draw() {
     // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
-    // glEnable(GL_CULL_FACE);
-    glDisable(GL_CULL_FACE);
-    glCullFace(GL_FRONT_AND_BACK);
+
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
+    glFrontFace(GL_CCW);
+    // glCullFace(GL_FRONT);
+    // glFrontFace(GL_CW);
 
     const mat4 proj = camera.PerspectiveProjection();
     const mat4 view = camera.View();

@@ -273,12 +273,12 @@ Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t
             const uint16_t curr = currentRingIdx + x;
             // quad
             indices.push_back(curr);
-            indices.push_back(curr + slices + 1);
             indices.push_back(curr + 1);
+            indices.push_back(curr + slices + 1);
 
             indices.push_back(curr + 1);
-            indices.push_back(curr + slices + 1);
             indices.push_back(curr + slices + 2);
+            indices.push_back(curr + slices + 1);
         }
     }
     const TriangleIndexType topIdx = positions.size() - 2;
@@ -287,11 +287,11 @@ Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t
     for (uint16_t s = 0; s < slices; ++s) {
         // top
         indices.push_back(topIdx);
-        indices.push_back(s);
         indices.push_back(s + 1);
+        indices.push_back(s);
         // bot
-        indices.push_back((rings - 1) * slices + s);
         indices.push_back(botIdx);
+        indices.push_back((rings - 1) * slices + s);
         indices.push_back((rings - 1) * slices + s + 1);
     }
     ComputeTangentBasis(tangents, bitangents, positions, normals, uvs, indices);
