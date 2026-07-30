@@ -3,9 +3,11 @@
 #include "color_gradient.hpp"
 #include "core/debug.hpp"
 
-#include <ios>
 #include <png.h>
 #include <jpeglib.h>
+#include <tiffio.h>
+
+#include <ios>
 #include <fstream>
 #include <filesystem>
 #include <vector>
@@ -95,6 +97,9 @@ bool Texture::FromFile(const char *path) {
     } else if (extension.compare(".jpg") == 0) {
         return LoadFileJpeg(path);
     }
+    else if(extension.compare(".tiff") == 0){
+        return LoadFileTiff(path);
+    }
     debug.error("[Texture::FromFile] Unkown file extension '%s'", extension.c_str());
     return false;
 }
@@ -104,7 +109,7 @@ bool Texture::LoadFilePng(const char *path) {
     memset(&image, 0, sizeof(image));
     image.version = PNG_IMAGE_VERSION;
     if (png_image_begin_read_from_file(&image, path) == 0) {
-        debug.error("[Texture::FromFile] image path not found: '%s'", path);
+        debug.error("[Texture::LoadFilePng] image path not found: '%s'", path);
         return false;
     }
     size = {image.width, image.height};
@@ -127,7 +132,7 @@ bool Texture::LoadFileJpeg(const char *path) {
     FILE *fHandle;
     fHandle = fopen(path, "rb");
     if (fHandle == NULL) {
-        debug.error("[LoadFileJpeg] Couldn't open file '%s'", path);
+        debug.error("[Texture::LoadFileJpeg] Couldn't open file '%s'", path);
         return false;
     }
     struct jpeg_decompress_struct info;
@@ -154,5 +159,23 @@ bool Texture::LoadFileJpeg(const char *path) {
     fclose(fHandle);
 
     return true;
+}
+bool Texture::LoadFileTiff(const char *path) {
+    TIFF* tif = TIFFOpen(path, "r");
+    if(tif){
+        TIFFGetField(tif, TIFFTAG_IMAGEWIDTH, &size.x);
+        TIFFGetField(tif, TIFFTAG_IMAGELENGTH, &size.y);
+        TIFFGetField(tif, TIFFTAG_SAMPLESPERPIXEL, &channels);
+        
+        data.resize(size.x * size.y * channels);
+        uint32_t row;
+        for(row = 0; row < size.y; row++)
+            TIFFReadScanline(tif, data.data(), row);
+
+        TIFFClose(tif);
+        return true;
+    }
+    debug.error("[Texture::LoadFileTiff] Couldn't open file '%s'", path);
+    return false;
 }
 } // namespace Engine

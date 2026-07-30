@@ -56,12 +56,14 @@ class StarSystemScene : public Engine::Layer {
     // GRAPHICS
     struct {
         ShaderProgram program;
-        int mvpLoc, mvLoc;
+        int mvpLoc, mLoc;
+        int viewPosLoc;
         int ambientColorLoc;
         Material::ShaderProgramLocations materialLocs;
         int heightTextureLoc;
         std::array<PointLight::ShaderProgramLocations, 16> lightsLocs;
         int lightCountLoc;
+        int heightScaleLoc;
     } _astroShader;
     struct {
         ShaderProgram program;
@@ -70,6 +72,7 @@ class StarSystemScene : public Engine::Layer {
     struct {
         Color32 backgroundColor = 0x000000ff;
         Color32 ambientColor = 0x888888ff;
+        float astroHeightScale = 1.0f;
         Engine::MeshBuffer sphere;
     } graphics;
 

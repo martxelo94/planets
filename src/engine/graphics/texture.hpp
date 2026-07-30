@@ -26,6 +26,7 @@ struct Texture {
 private:
     bool LoadFilePng(const char *path);
     bool LoadFileJpeg(const char *path);
+    bool LoadFileTiff(const char *path);
 };
 } // namespace Engine
 

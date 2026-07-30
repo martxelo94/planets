@@ -9,9 +9,12 @@ class Physics : public Engine::GameSystem {
 public:
     float maxVelocity = 300.0f;
     float gravityConstant = 1.0f;
+    double time = 0.0f;
+    float timeScale = 1.0f;
 
     void Init() override final;
     void Free() override final;
+    void Update() override final;
 #if DEBUG_MODE
     void EditorGui() override final;
 #endif

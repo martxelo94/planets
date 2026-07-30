@@ -17,6 +17,7 @@ using TriangleIndexType = uint8_t;
 #define UNIFORM_MVP "mvp"   // projection * view * model
 #define UNIFORM_MV "mv"     // view * model
 #define UNIFORM_MP "mp"     // projection * model
+#define UNIFORM_M "m"        // model
 #define UNIFORM_PROJECTION "proj"   // projection matrix
 #define UNIFORM_AMBIENT_COLOR "ambientColor"
 #define UNIFORM_COLOR "color"

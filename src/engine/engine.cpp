@@ -146,6 +146,7 @@ void EditorGui() {
     ImGui::Begin("Engine");
     layerManager.EditorGui();
     debug.EditorGui();
+    time.EditorGui();
     window.EditorGui();
     postprocessing.EditorGui();
     ImGui::End();

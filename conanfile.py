@@ -50,6 +50,7 @@ class planetasRecipe(ConanFile):
         cmake.install()
 
     def requirements(self):
+        self.requires("libtiff/[>=4.7.2 <5]")
         self.requires("libjpeg/9f")
         self.requires("libpng/[>=1.6.58 <2]")
         self.requires("libnoise/[>=1.0.0 <2]")

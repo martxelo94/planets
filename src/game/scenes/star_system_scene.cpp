@@ -22,6 +22,7 @@
 #include "star_system_scene.hpp"
 #include "game/astros/system_model_astro.hpp"
 #include "game/generator/generator.hpp"
+#include "game/physics/physics.hpp"
 
 #include <GL/gl.h>
 // #include <GLFW/glfw3.h>
@@ -48,60 +49,65 @@ void StarSystemScene::Init() {
     debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
 
     // KEYBINDS
-    if (!keybinds.HasAction(SELECT_PARENT_ASTRO)) {
-        keybinds.AddKeyCombination(
-            SELECT_PARENT_ASTRO,
-            {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
-             {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_UP}});
-        keybinds.AddKeyCombination(
-            SELECT_PARENT_ASTRO,
-            {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_I}});
-    }
-    if (!keybinds.HasAction(SELECT_CHILD_ASTRO)) {
-        keybinds.AddKeyCombination(
-            SELECT_CHILD_ASTRO,
-            {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
-             {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_DOWN}});
-        keybinds.AddKeyCombination(
-            SELECT_CHILD_ASTRO,
-            {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_K}});
-    }
-    if (!keybinds.HasAction(SELECT_NEXT_SIBLING)) {
-        keybinds.AddKeyCombination(
-            SELECT_NEXT_SIBLING,
-            {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
-             {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_RIGHT}});
-        keybinds.AddKeyCombination(
-            SELECT_NEXT_SIBLING,
-            {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_L}});
-    }
-    if (!keybinds.HasAction(SELECT_PREV_SIBLING)) {
-        keybinds.AddKeyCombination(
-            SELECT_PREV_SIBLING,
-            {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
-             {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT}});
-        keybinds.AddKeyCombination(
-            SELECT_PREV_SIBLING,
-            {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_J}});
+    {
+
+        if (!keybinds.HasAction(SELECT_PARENT_ASTRO)) {
+            keybinds.AddKeyCombination(
+                SELECT_PARENT_ASTRO,
+                {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
+                 {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_UP}});
+            keybinds.AddKeyCombination(
+                SELECT_PARENT_ASTRO,
+                {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_I}});
+        }
+        if (!keybinds.HasAction(SELECT_CHILD_ASTRO)) {
+            keybinds.AddKeyCombination(
+                SELECT_CHILD_ASTRO,
+                {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
+                 {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_DOWN}});
+            keybinds.AddKeyCombination(
+                SELECT_CHILD_ASTRO,
+                {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_K}});
+        }
+        if (!keybinds.HasAction(SELECT_NEXT_SIBLING)) {
+            keybinds.AddKeyCombination(
+                SELECT_NEXT_SIBLING,
+                {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
+                 {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_RIGHT}});
+            keybinds.AddKeyCombination(
+                SELECT_NEXT_SIBLING,
+                {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_L}});
+        }
+        if (!keybinds.HasAction(SELECT_PREV_SIBLING)) {
+            keybinds.AddKeyCombination(
+                SELECT_PREV_SIBLING,
+                {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT_CONTROL},
+                 {Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_LEFT}});
+            keybinds.AddKeyCombination(
+                SELECT_PREV_SIBLING,
+                {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_J}});
+        }
     }
     // GRAPHICS INITIALIZATION
     {
         // SHADER
 
         Shader shaders[2];
-        shaders[0].Compile(ResourcesPath("shaders/glsl330/lighting.vs").c_str(), GL_VERTEX_SHADER);
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/lighting.fs").c_str(), GL_FRAGMENT_SHADER);
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/system_model_planet.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/system_model_planet.fs").c_str(), GL_FRAGMENT_SHADER);
         _astroShader.program.Compile(shaders, 2);
         shaders[0].Free();
         shaders[1].Free();
         _astroShader.mvpLoc = _astroShader.program.GetUniformLocation(UNIFORM_MVP);
-        _astroShader.mvLoc = _astroShader.program.GetUniformLocation(UNIFORM_MV);
+        _astroShader.mLoc = _astroShader.program.GetUniformLocation(UNIFORM_M);
+        _astroShader.viewPosLoc = _astroShader.program.GetUniformLocation("viewPos");
         _astroShader.ambientColorLoc = _astroShader.program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
-        _astroShader.lightCountLoc = _astroShader.program.GetUniformLocation("lightCount");
         Material::GetUniformLocations(_astroShader.program, _astroShader.materialLocs);
         _astroShader.heightTextureLoc = _astroShader.program.GetUniformLocation("heightTexture");
         for (int i = 0; i < lights.size(); ++i)
             PointLight::GetUniformLocations(_astroShader.program, i, _astroShader.lightsLocs[i]);
+        _astroShader.lightCountLoc = _astroShader.program.GetUniformLocation("lightCount");
+        _astroShader.heightScaleLoc = _astroShader.program.GetUniformLocation("heightScale");
 
         _astroShader.program.Use();
         graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
@@ -165,8 +171,7 @@ void StarSystemScene::Update() {
     if (focusedAstro != nullptr)
         currentFocusedPos = focusedAstro->instance.position;
     if (mainAstro != nullptr) {
-        mainAstro->UpdateOrbitPosition(showOrbitDepth, Engine::time.time,
-                                       vec3_zero);
+        mainAstro->UpdateOrbitPosition(showOrbitDepth, physics.time, vec3_zero);
         UpdateAstroModelTransforms();
     }
     if (focusedAstro != nullptr)
@@ -210,6 +215,8 @@ void StarSystemScene::Draw() {
     graphics.sphere.Bind();
     graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
     SetLightsUniforms();
+    SetUniform(_astroShader.viewPosLoc, camera.position);
+    SetUniform(_astroShader.heightScaleLoc, graphics.astroHeightScale);
 
     assert(astroModelTransforms.size() == astroInstances.size());
     assert(systemModelAstros.size() == astroInstances.size());
@@ -220,9 +227,8 @@ void StarSystemScene::Draw() {
             continue;
 
         const mat4 mvp = vp * astroModelTransforms[i];
-        const mat4 mv = view * astroModelTransforms[i];
         SetUniform(_astroShader.mvpLoc, mvp);
-        SetUniform(_astroShader.mvLoc, mv);
+        SetUniform(_astroShader.mLoc, astroModelTransforms[i]);
         astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
         astroInstances[i].heightTexture.Bind(3);
         graphics.sphere.Draw();
@@ -295,10 +301,11 @@ void StarSystemScene::CreateLights() {
 // update on shader
 void StarSystemScene::UpdateLights() {
     assert(lights.size() == lightSourceAstroIndices.size());
-    const mat4 &view = camera.View();
+    // const mat4 &view = camera.View();
     for (int i = 0; i < lights.size(); ++i) {
         const uint32_t astroIdx = lightSourceAstroIndices[i];
-        lights[i].position = view * vec4{astroInstances[astroIdx].position, 1};
+        // lights[i].position = view * vec4{astroInstances[astroIdx].position, 1};
+        lights[i].position = astroInstances[astroIdx].position;
     }
 }
 void StarSystemScene::SetLightsUniforms() const {
@@ -470,6 +477,7 @@ Json::Value StarSystemScene::ToJson() const {
     jsonObject[VAR_NAME(seed)] = JsonUtility::ToJson(seed);
     jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(graphics.backgroundColor);
     jsonObject[VAR_NAME(ambientColor)] = JsonUtility::ToJson(graphics.ambientColor);
+    jsonObject[VAR_NAME(astroHeightScale)] = JsonUtility::ToJson(graphics.astroHeightScale);
 
     return jsonObject;
 }
@@ -492,6 +500,7 @@ void StarSystemScene::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)],
                           graphics.backgroundColor);
     JsonUtility::FromJson(jsonObject[VAR_NAME(ambientColor)], graphics.ambientColor);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(astroHeightScale)], graphics.astroHeightScale);
 }
 bool StarSystemScene::ToFile(const char *path) const {
     Json::Value jsonObject = ToJson();

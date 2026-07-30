@@ -12,42 +12,59 @@ Creation date: 5/16/2019
 ----------------------------------------------------------------------------------------------------------*/
 
 #include "time.hpp"
+#include "core/json_utility.hpp"
 // #include <GLFW/glfw3.h>
 
-namespace Engine{
+namespace Engine {
 
 Time time;
 
-void Time::Reset()
-{
-	_deltaTime = 0.f;
-	_frameTime = _frameStartTime = _time = _realTime = 0.0;
-	_frameRate = _targetFrameRate;
-	_frames = 0;
+void Time::Reset() {
+    _deltaTime = 0.f;
+    _frameTime = _frameStartTime = _time = _realTime = 0.0;
+    _frameRate = _targetFrameRate;
+    _frames = 0;
     _targetFrameTime = 1.0f / _targetFrameRate;
 }
-void Time::StartFrame()
-{
-	_frameStartTime = glfwGetTime();
+void Time::StartFrame() {
+    _frameStartTime = glfwGetTime();
 }
-void Time::EndFrame()
-{
-	_frameTime = glfwGetTime() - _frameStartTime;
-	if (isControlledFrameRate)
-	{
-		// lock the application until frame reaches desired time
-		while (_frameTime < _targetFrameTime)
-			_frameTime = glfwGetTime() - _frameStartTime;
-	}
-	_frames++;
-	_frameRate = 1.0 / _frameTime;
+void Time::EndFrame() {
+    _frameTime = glfwGetTime() - _frameStartTime;
+    if (isControlledFrameRate) {
+        // lock the application until frame reaches desired time
+        while (_frameTime < _targetFrameTime)
+            _frameTime = glfwGetTime() - _frameStartTime;
+    }
+    _frames++;
+    _frameRate = 1.0 / _frameTime;
     _realTime += _frameTime;
-	_time += _frameTime * timeScale;
-	_deltaTime = (float)_frameTime * timeScale;
+    _time += _frameTime * timeScale;
+    _deltaTime = (float)_frameTime * timeScale;
 }
-void Time::SetTargetFrameRate(uint32_t value){
+void Time::SetTargetFrameRate(uint32_t value) {
     _targetFrameRate = value;
     _targetFrameTime = 1.0 / _targetFrameRate;
 }
-
+#if DEBUG_MODE
+void Time::EditorGui() {
+    Json::Value jsonObject = ToJson();
+    ImguiUtility::Edit("Time", jsonObject);
+    FromJson(jsonObject);
 }
+#endif
+
+Json::Value Time::ToJson() const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(timeScale)] = JsonUtility::ToJson(timeScale);
+    jsonObject[VAR_NAME(isControlledFrameRate)] = JsonUtility::ToJson(isControlledFrameRate);
+    jsonObject[VAR_NAME(targetFrameRate)] = JsonUtility::ToJson(_targetFrameRate);
+    return jsonObject;
+}
+void Time::FromJson(const Json::Value &jsonObject) {
+    JsonUtility::FromJson(jsonObject[VAR_NAME(timeScale)], timeScale);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(isControlledFrameRate)], isControlledFrameRate);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(targetFrameRate)], _targetFrameRate);
+    SetTargetFrameRate(_targetFrameRate);
+}
+} // namespace Engine

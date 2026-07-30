@@ -26,6 +26,8 @@ void GameSystemManager::Update() {
         Init();
     }
 #endif
+for (GameSystem *gs : gameSystems)
+        gs->Update();
 }
 
 void GameSystemManager::Free() {
