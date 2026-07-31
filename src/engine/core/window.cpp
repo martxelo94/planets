@@ -105,13 +105,9 @@ void Window::Free() {
     if (_saveChangesToFile)
         ToFile(ResourcesPath(JSON_PATH).c_str());
 }
-#if DEBUG_MODE
-void Window::EditorGui() {
-    Json::Value jsonObject = ToJson();
-    ImguiUtility::Edit("Window", jsonObject);
-    FromJson(jsonObject);
-}
-#endif
+
+EDITOR_GUI_IMPL(Window, {EDITOR_GUI_COLLAPSING_HEADER(Window)
+                             EDITOR_GUI_JSON})
 
 #pragma endregion
 

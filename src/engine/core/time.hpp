@@ -30,9 +30,7 @@ public:
 
     void SetTargetFrameRate(uint32_t value);
 
-#if DEBUG_MODE
-    void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
-#endif
+    EDITOR_GUI_DECL
 
     // gettors
     const float &deltaTime = _deltaTime;                // delta time in seconds
@@ -44,7 +42,7 @@ public:
     const double &realTime = _realTime; // unscaled time since launch in seconds
     const uint64_t &frames = _frames;   // (is this good practice?)
 
-    JSON_PARSE_DECL(Time)
+    JSON_PARSE_DECL
 };
 
 // Frame Rate Controller

@@ -24,13 +24,9 @@ void Physics::Free() {
 void Physics::Update() {
     time += Engine::time.deltaTime * timeScale;
 }
-#if DEBUG_MODE
-void Physics::EditorGui() {
-    Json::Value jsonObject = ToJson();
-    ImguiUtility::Edit("Physics", jsonObject);
-    FromJson(jsonObject);
-}
-#endif
+
+EDITOR_GUI_IMPL(Physics, {EDITOR_GUI_COLLAPSING_HEADER(Physics)
+                              EDITOR_GUI_JSON})
 
 float Physics::ComputeEscapeSpeedSq(float mass, float invRadius) {
     return 2.0f * gravityConstant * mass * invRadius;

@@ -16,6 +16,8 @@
 #include "engine/core/debug.hpp"
 #include "engine/graphics/text.hpp"
 #include "engine/graphics/postprocessing.hpp"
+#include "graphics/mesh_buffer.hpp"
+#include <glad/gl.h>
 
 namespace Demo {
 
@@ -26,21 +28,34 @@ ADD_LAYER(PrimitiveRenderDemo)
 void PrimitiveRenderDemo::Init() {
     FromFile(ResourcesPath("json/scenes/primitive_render_demo.json").c_str());
 
-    // glDisable(GL_CULL_FACE);
-    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    // MESHES
+    {
+        _basicShape2D = Mesh2D::Circle(vec3{-1, 0, 0}, 0.5f, 32);
+        _basicShape3D = Mesh3D::Cube({}, {1, 1, 1});
 
-    _basicShape2D = Mesh2D::Circle(vec3{-1, 0, 0}, 0.5f, 32);
-    _basicShape3D = Mesh3D::Cube({}, {1, 1, 1});
+        _cubes[0] = Mesh3D::Cube({1, 0, 0}, {2, 1, 1});
+        _cubes[1] = Mesh3D::Cube({-1, 0, 0}, {2, 1, 1});
+        _cubes[2] = Mesh3D::Cube({0, 1, 0}, {1, 2, 1});
+        _cubes[3] = Mesh3D::Cube({0, -1, 0}, {1, 2, 1});
+        _cubes[4] = Mesh3D::Cube({0, 0, 1}, {1, 1, 2});
+        _cubes[5] = Mesh3D::Cube({0, 0, -1}, {1, 1, 2});
 
-    Shader shaders[2];
-    shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_3d.vs").c_str(), GL_VERTEX_SHADER);
-    shaders[1].Compile(ResourcesPath("shaders/glsl330/basic.fs").c_str(), GL_FRAGMENT_SHADER);
-    _basicShader3D.Compile(shaders, 2);
-    shaders[0].Free();
-    shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_2d.vs").c_str(), GL_VERTEX_SHADER);
-    _basicShader2D.Compile(shaders, 2);
-    shaders[0].Free();
-    shaders[1].Free();
+        for (int i = 0; i < _sphereCubeMaps.size(); ++i) {
+            _sphereCubeMaps[i] = Mesh3D::SphereCubemap({}, 1, i + 1);
+        }
+    }
+    // SHADERS
+    {
+        Shader shaders[2];
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_3d.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/basic.fs").c_str(), GL_FRAGMENT_SHADER);
+        _basicShader3D.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_2d.vs").c_str(), GL_VERTEX_SHADER);
+        _basicShader2D.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[1].Free();
+    }
 
     {
         const float width = window.GetWidth();
@@ -78,6 +93,11 @@ void PrimitiveRenderDemo::Free() {
     _basicShader3D.Free();
     _basicShape3D.Free();
 
+    for (auto &m : _cubes)
+        m.Free();
+    for (auto &m : _sphereCubeMaps)
+        m.Free();
+
     ToFile(ResourcesPath("json/scenes/primitive_render_demo.json").c_str());
 }
 
@@ -88,7 +108,6 @@ void PrimitiveRenderDemo::Update() {
 void PrimitiveRenderDemo::Draw() {
 
     postprocessing.StartFrameBuffer();
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     primitive.SetViewProjection(camera.PerspectiveProjection() * camera.View());
     // _basicShader3D.Use();
@@ -132,10 +151,20 @@ void PrimitiveRenderDemo::Draw() {
     primitive.DrawQuad({-100, 0, 100}, {10, 5, 1}, {1, 0, 0}, Color32::red, true);
     primitive.DrawQuad({-100, 20, 100}, {10, 5, 1}, {1, 1, 0}, Color32::yellow, true);
     primitive.DrawQuad({-100, -20, 100}, {10, 5, 1}, {1, 1, 1}, Color32::white, true);
-    primitive.DrawSphere({-100, 0, -100}, 10);
+    primitive.DrawSphere({-110, 0, -110}, 10, Color32(Color32::vec{110, 0, 110, 255}));
     primitive.DrawPoints(randomWorldPoints, 2.0f, Color32::blue);
     primitive.DrawLine(randomWorldPoints, 1.0f, Color32::yellow);
 
+    // glDisable(GL_CULL_FACE);
+    const GLuint primitiveMode = primitive.GetDrawMode();
+    // primitive.SetDrawMode(GL_POINTS);
+    for (int i = 0; i < sizeof(_cubes) / sizeof(MeshBuffer); ++i)
+        primitive.DrawMesh(_cubes[i], {0, (i + 1) * 3, 0}, {1, 1, 1}, {}, glm::mix((Color32::vec)Color32::white, Color32::black, float(i) / (sizeof(_cubes) / sizeof(MeshBuffer))));
+
+    for (int i = 0; i < sizeof(_sphereCubeMaps) / sizeof(MeshBuffer); ++i)
+        primitive.DrawMesh(_sphereCubeMaps[i], {0, -(i + 1) * 3, 0}, {1, 1, 1}, {}, glm::mix((Color32::vec)Color32::white, Color32::black, float(i) / (sizeof(_sphereCubeMaps) / sizeof(MeshBuffer))));
+    primitive.SetDrawMode(primitiveMode);
+    glEnable(GL_CULL_FACE);
     // 2D primitives
     primitive.DrawPoint(mouse.GetPosition(), 5.f, colorThick);
     for (int i = 0; i < range; ++i) {
@@ -152,20 +181,34 @@ void PrimitiveRenderDemo::Draw() {
     postprocessing.Draw();
 }
 
-bool PrimitiveRenderDemo::ToFile(const char *path) const {
+EDITOR_GUI_IMPL(PrimitiveRenderDemo, {EDITOR_GUI_COLLAPSING_HEADER(PrimitiveRenderDemo)
+                                          EDITOR_GUI_JSON})
+
+#pragma region JSON
+
+Json::Value PrimitiveRenderDemo::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(backgroundColor);
     jsonObject[VAR_NAME(camera)] = JsonUtility::ToJson(camera);
     jsonObject[VAR_NAME(cameraController)] = JsonUtility::ToJson(cameraController);
+    return jsonObject;
+}
+void PrimitiveRenderDemo::FromJson(const Json::Value &jsonObject) {
+    JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)], backgroundColor);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)], cameraController);
+}
+
+bool PrimitiveRenderDemo::ToFile(const char *path) const {
+    Json::Value jsonObject = ToJson();
     return JsonUtility::ToFile(path, jsonObject);
 }
 bool PrimitiveRenderDemo::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
         return false;
-    JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)], backgroundColor);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)], cameraController);
+    FromJson(jsonObject);
     return true;
 }
+#pragma endregion
 } // namespace Demo

@@ -34,7 +34,7 @@ namespace Game
     std::vector<float> GetOrbitMassDistribution(int elementCount) const;
     int GetRandomAstroCountFromRange(AstroType type) const;
 
-    JSON_PARSE_DECL(StarSystemConfig)
+    JSON_PARSE_DECL
   };
 } // namespace TP
 #endif

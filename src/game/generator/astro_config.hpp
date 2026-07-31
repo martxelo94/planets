@@ -20,7 +20,7 @@ struct AstroConfig {
     
     Engine::ColorGradient heightColors;
 
-    JSON_PARSE_DECL(AstroConfig)
+    JSON_PARSE_DECL
 };
 } // namespace Game
 

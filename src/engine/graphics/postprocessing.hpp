@@ -115,8 +115,8 @@ public:
     void SetGaussianBlurRadius(int radius, float deviation);
 
 private:
-    JSON_PARSE_DECL(Postprocessing)
-    JSON_FILE_IO_DECL(Postprocessing)
+    JSON_PARSE_DECL
+    JSON_FILE_IO_DECL
 };
 extern Postprocessing postprocessing;
 } // namespace Engine

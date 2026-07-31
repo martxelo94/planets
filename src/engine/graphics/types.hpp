@@ -21,6 +21,7 @@ using TriangleIndexType = uint8_t;
 #define UNIFORM_PROJECTION "proj"   // projection matrix
 #define UNIFORM_AMBIENT_COLOR "ambientColor"
 #define UNIFORM_COLOR "color"
+#define UNIFORM_DIFFUSE_TEXTURE "diffuseTexture"
 
 } // namespace Engine
 

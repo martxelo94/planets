@@ -47,7 +47,7 @@ private:
 
 public:
     bool IsKeyPressed(const std::string &keyAction) const;
-    bool IsKeyDown(const std::string &keyAction) const;
+    bool IsKeyTriggered(const std::string &keyAction) const;
     bool IsKeyReleased(const std::string &keyAction) const;
     bool IsKeyUp(const std::string &keyAction) const;
 
@@ -56,7 +56,7 @@ public:
     bool RemoveKeyAction(const std::string &keyAction);
     bool HasAction(const std::string &keyAction) const;
 
-    JSON_FILE_IO_DECL(Keybinds)
+    JSON_FILE_IO_DECL
 };
 
 extern Keybinds keybinds;

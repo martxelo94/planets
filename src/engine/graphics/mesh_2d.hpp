@@ -23,9 +23,9 @@ namespace Engine{
 
     bool Validate() const;
 
-    JSON_PARSE_DECL(Mesh2D)
+    JSON_PARSE_DECL
 
-    JSON_FILE_IO_DECL(Mesh2D)
+    JSON_FILE_IO_DECL
 
     static Mesh2D Circle(const vec2 &center, float radius, uint16_t slices);
     static Mesh2D Quad(const vec2 &center, float width, float height);

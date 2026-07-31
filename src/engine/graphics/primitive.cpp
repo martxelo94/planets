@@ -10,6 +10,7 @@
 #include "texture_buffer.hpp"
 #include "core/window.hpp"
 #include "core/debug.hpp"
+#include <glad/gl.h>
 
 #define MAX_POINT_BUFFER_SIZE 1024
 
@@ -25,15 +26,16 @@ void Primitive::Init() {
         shaders[1].Compile(ResourcesPath("shaders/glsl330/primitive.fs").c_str(), GL_FRAGMENT_SHADER);
         _shader2D.program.Compile(shaders, 2);
         shaders[0].Free();
+        _shader2D.colorLoc = _shader2D.program.GetUniformLocation(UNIFORM_COLOR);
+        _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        
         shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_3d.vs").c_str(), GL_VERTEX_SHADER);
         _shader3D.program.Compile(shaders, 2);
         shaders[0].Free();
-        shaders[1].Free();
-
-        _shader2D.colorLoc = _shader2D.program.GetUniformLocation(UNIFORM_COLOR);
-        _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
         _shader3D.colorLoc = _shader3D.program.GetUniformLocation(UNIFORM_COLOR);
         _shader3D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        
+        shaders[1].Free();
     }
     {
         // TEXTURE
@@ -43,9 +45,9 @@ void Primitive::Init() {
         shaders[0].Free();
         shaders[1].Free();
         _shaderTexture2D.transformLoc = _shaderTexture2D.program.GetUniformLocation(UNIFORM_TRANSFORM);
-        _shaderTexture2D.textureLoc = _shaderTexture2D.program.GetUniformLocation("texture");
+        _shaderTexture2D.textureLoc = _shaderTexture2D.program.GetUniformLocation(UNIFORM_DIFFUSE_TEXTURE);
         _shaderTexture2D.program.Use();
-        glUniform1i(_shaderTexture2D.textureLoc, 0);
+        SetUniform(_shaderTexture2D.textureLoc, 0);
     }
     {
         // GRID
@@ -87,7 +89,7 @@ void Primitive::Init() {
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
     }
 
-    _quad3D = Mesh3D::Quad({}, 1.0f, 1.0f);
+    _quad3D = Mesh3D::Quad({}, {0, 0, 1}, {1, 1});
     _quad2D = Mesh2D::Quad({}, 1, 1);
     _cube = Mesh3D::Cube({}, {1, 1, 1});
     const int SLICES = 24;
@@ -118,6 +120,18 @@ void Primitive::Free() {
     _circle2D.Free();
 }
 #pragma region WORLD SPACE DRAW
+
+void Primitive::DrawMesh(const MeshBuffer& mb, const vec3& pos, const vec3& scale, const vec3& rotation, Color32 color){
+    mat4 mvp = _vp * glm::translate(pos) *
+               mat4(quat(rotation)) *
+               glm::scale(scale);
+    _shader3D.program.Use();
+    SetUniform(_shader3D.transformLoc, mvp);
+    color.SetUniformRGBA(_shader3D.colorLoc);
+    mb.Bind();
+    mb.Draw(_glDrawMode);
+}
+
 void Primitive::DrawPoint(const vec3 &point, float size, Color32 color) {
     DrawPoints(std::vector<vec3>{point}, size, color);
 }
@@ -149,7 +163,7 @@ void Primitive::DrawLine(const std::vector<vec3> &linePoints, float lineWidth, C
 }
 void Primitive::DrawQuad(const vec3 &pos, const vec3 &scale,
                          const vec3 &faceDirection, Color32 color, bool drawBackFace) {
-    glCullFace(drawBackFace ? GL_FRONT_AND_BACK : GL_FRONT);
+    glDisable(GL_CULL_FACE);
     mat4 mvp = _vp * glm::translate(pos) *
                glm::lookAt(faceDirection, {}, {0, 1, 0}) *
                glm::scale(scale);
@@ -158,10 +172,10 @@ void Primitive::DrawQuad(const vec3 &pos, const vec3 &scale,
     color.SetUniformRGBA(_shader3D.colorLoc);
     _quad3D.Bind();
     _quad3D.Draw(_glDrawMode);
-    glCullFace(GL_FRONT);
+    glEnable(GL_CULL_FACE);
 }
 void Primitive::DrawCircle(const vec3 &pos, float radius, const vec3 &faceDirection, Color32 color) {
-    glCullFace(GL_FRONT_AND_BACK);
+    glDisable(GL_CULL_FACE);
     mat4 mvp = _vp * glm::translate(pos) *
                glm::lookAt(faceDirection, {}, {0, 0, 1}) *
                glm::scale(vec3{radius});
@@ -170,7 +184,7 @@ void Primitive::DrawCircle(const vec3 &pos, float radius, const vec3 &faceDirect
     color.SetUniformRGBA(_shader3D.colorLoc);
     _circle3D.Bind();
     _circle3D.DrawArrays(_glDrawMode);
-    glCullFace(GL_FRONT);
+    glEnable(GL_CULL_FACE);
 }
 void Primitive::DrawCube(const vec3 &pos, const vec3 &scale,
                          const vec3 &rotationRadianAngles, Color32 color) {

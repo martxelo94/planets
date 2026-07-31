@@ -257,9 +257,9 @@ void StarSystemScene::Draw() {
         primitive.SetDrawMode(primitiveDrawMode);
     }
 
-    if (mainAstro != nullptr) {
+    if (focusedAstro != nullptr) {
 
-        primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, astroInstances[0].GetMaterial().diffuseTexture);
+        primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, focusedAstro->instance.GetMaterial().diffuseTexture);
     }
 
     // primitive.DrawSphere({}, 20, Color32::red);
@@ -276,9 +276,7 @@ void StarSystemScene::Draw() {
 #pragma region EDITOR GUI
 
 EDITOR_GUI_IMPL(StarSystemScene, {
-    Json::Value jsonObject = ToJson();
-    ImguiUtility::Edit("StarSystemScene", jsonObject);
-    FromJson(jsonObject);
+    EDITOR_GUI_JSON
 })
 #pragma endregion
 
@@ -323,7 +321,7 @@ void StarSystemScene::UpdateCameraOrbit() {
 }
 void StarSystemScene::SelectFocusAstro() {
     const SystemModelAstro *currentFocusedAstro = focusedAstro;
-    if (keybinds.IsKeyPressed(SELECT_PARENT_ASTRO)) {
+    if (keybinds.IsKeyTriggered(SELECT_PARENT_ASTRO)) {
         if (currentFocusedAstro == nullptr) {
             currentFocusedAstro = mainAstro;
         } else {
@@ -332,7 +330,7 @@ void StarSystemScene::SelectFocusAstro() {
                                       : currentFocusedAstro;
         }
     }
-    if (keybinds.IsKeyPressed(SELECT_CHILD_ASTRO)) {
+    if (keybinds.IsKeyTriggered(SELECT_CHILD_ASTRO)) {
         if (currentFocusedAstro == nullptr) {
             currentFocusedAstro = mainAstro;
         } else {
@@ -341,7 +339,7 @@ void StarSystemScene::SelectFocusAstro() {
                                       : currentFocusedAstro->children.front();
         }
     }
-    if (keybinds.IsKeyPressed(SELECT_NEXT_SIBLING)) {
+    if (keybinds.IsKeyTriggered(SELECT_NEXT_SIBLING)) {
         if (currentFocusedAstro == nullptr) {
             currentFocusedAstro = mainAstro;
         } else {
@@ -356,7 +354,7 @@ void StarSystemScene::SelectFocusAstro() {
             }
         }
     }
-    if (keybinds.IsKeyPressed(SELECT_PREV_SIBLING)) {
+    if (keybinds.IsKeyTriggered(SELECT_PREV_SIBLING)) {
         if (currentFocusedAstro == nullptr) {
             currentFocusedAstro = mainAstro;
         } else {

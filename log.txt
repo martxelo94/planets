@@ -1,7 +1,0 @@
-------------------------------------------------------
-[FrameBufferSizeCallback]={1461,752}
-[WindowSizeCallback]={1461,752}
-[Working directory] /home/trabajo/Proyectos/planets
-[Application directory] /home/trabajo/Proyectos/planets/build/Debug/src/game/game_launcher
-[Postprocessing::InitBuffers]={1461,752}
-Generating Astro TYPE:STAR

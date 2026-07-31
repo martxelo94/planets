@@ -43,7 +43,7 @@ private:
     vec2 DrawSegment(const std::string &str, int strStart, int strEnd, const vec2 &pos, float fontSize, Color32 color);
 
 public:
-    JSON_FILE_IO_DECL(Text)
+    JSON_FILE_IO_DECL
 };
 extern Text text;
 } // namespace Engine

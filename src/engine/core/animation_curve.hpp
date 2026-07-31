@@ -8,7 +8,7 @@ class AnimationCurve {
 public:
   float Evaluate(float t) const;
 
-  JSON_PARSE_DECL(AnimationCurve)
+  JSON_PARSE_DECL
 };
 } // namespace Engine
 #endif

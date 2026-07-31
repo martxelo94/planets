@@ -94,8 +94,8 @@ void main()
     vec3 viewDir = normalize(fs_in.TangentViewPos - fs_in.TangentFragPos);
     vec2 texCoords = ParallaxMapping(fs_in.TexCoords, viewDir);
 
-    if(texCoords.x > 1.0 || texCoords.y > 1.0 || texCoords.x < 0.0 || texCoords.y < 0.0)
-        discard;
+    // if(texCoords.x > 1.0 || texCoords.y > 1.0 || texCoords.x < 0.0 || texCoords.y < 0.0)
+        // discard;
     
     // obtain normal from normal map
     vec3 normal = texture(material.normalsTexture, texCoords).rgb;
@@ -115,5 +115,7 @@ void main()
 
     // FragColor = vec4(texture(heightTexture, texCoords).rrr, 1.0);
     // FragColor = color;
-    FragColor = vec4(texture(material.normalsTexture, fs_in.TexCoords).rgb, 1.0);
+    // FragColor = vec4(texture(material.specularTexture, fs_in.TexCoords).rrr, 1.0);
+    // FragColor = vec4(texture(material.normalsTexture, fs_in.TexCoords).rgb, 1.0);
+    // FragColor = vec4(texture(material.diffuseTexture, fs_in.TexCoords).rgb, 1.0);
 }

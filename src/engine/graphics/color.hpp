@@ -26,7 +26,7 @@ struct Color32 : public glm::vec<4, uint8_t> {
 
   void SetClearColor() const;
 
-  JSON_PARSE_DECL(Color32)
+  JSON_PARSE_DECL
 
   static const Color32 white;
   static const Color32 black;
@@ -51,7 +51,7 @@ struct Color : public glm::vec4 {
 
   void SetClearColor() const;
 
-  JSON_PARSE_DECL(Color)
+  JSON_PARSE_DECL
 };
 } // namespace Engine::Graphics
 

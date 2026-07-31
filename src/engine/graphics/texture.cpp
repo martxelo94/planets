@@ -3,6 +3,8 @@
 #include "color_gradient.hpp"
 #include "core/debug.hpp"
 
+#include <cstring>
+#include <limits>
 #include <png.h>
 #include <jpeglib.h>
 #include <tiffio.h>
@@ -19,6 +21,69 @@ Texture::Texture(Texture &&rhs)
     , size(std::exchange(rhs.size, {}))
     , channels(std::exchange(rhs.channels, 0)) {}
 
+Texture Texture::CreateColorPixel(const Color32 &color) {
+    Texture texture;
+    texture.channels = 4;
+    texture.size = {1, 1};
+    texture.data.resize(4);
+    std::memcpy(texture.data.data(), &color, 4);
+    return texture;
+}
+Texture Texture::CreateCheckerPattern(const ivec2 &size, const ivec2 &gridSize, uint8_t channels) {
+    const uint16_t widthBytes = size.x * channels;
+    Texture texture;
+    texture.channels = channels;
+    texture.size = size;
+    texture.data.resize(size.y * widthBytes, 0);
+    SetCheckerPattern(texture.data.data(), size, gridSize, channels);
+    return texture;
+}
+void Texture::SetCheckerPattern(uint8_t *dest, const ivec2 &size, const ivec2 &gridSize, uint8_t channels) {
+    assert(channels > 0);
+    assert(channels <= 4);
+
+    const uint32_t colors[] = {
+        0x00000000 /*black*/, 0xffffffff /*white*/
+    };
+    const uint8_t colorCount = sizeof(colors) / sizeof(uint32_t);
+    const uint16_t widthBytes = size.x * channels;
+
+    const ivec2 chunkSize = {size.x / gridSize.x, size.y / gridSize.y};
+
+    for (uint16_t y = 0; y < size.y; ++y) {
+        const uint16_t yChunk = (float(y) / size.y) * gridSize.y;
+
+        for (uint16_t x = 0; x < size.x; x += chunkSize.x) {
+            const uint16_t xChunk = (float(x) / size.x) * gridSize.x;
+            const uint16_t colorIdx = (xChunk + yChunk) % colorCount;
+            const uint32_t idx = y * widthBytes + x * channels;
+            std::memset(dest + idx, colors[colorIdx], chunkSize.x * channels);
+        }
+    }
+}
+
+void Texture::UnsignedIntegerToFloat(const uint8_t *source, float *dest, const ivec2 &size, uint8_t channels) {
+    const uint32_t widthBytes = size.x * channels;
+    const float invDiv = 1.0f / std::numeric_limits<uint8_t>::max();
+    for(int y = 0; y < size.y; ++y){
+        const uint32_t rowIdx = y * widthBytes;
+        for(int x = 0; x < widthBytes; ++x){
+            const uint32_t idx = rowIdx + x;
+            dest[idx] = float(source[idx])* invDiv;
+        }
+    }
+}
+void Texture::FloatToUnsignedInteger(const float *source, uint8_t *dest, const ivec2 &size, uint8_t channels) {
+    const uint32_t widthBytes = size.x * channels;
+    const float mul = std::numeric_limits<uint8_t>::max();
+    for(int y = 0; y < size.y; ++y){
+        const uint32_t rowIdx = y * widthBytes;
+        for(int x = 0; x < widthBytes; ++x){
+            const uint32_t idx = rowIdx + x;
+            dest[idx] = (uint8_t)std::clamp(source[idx] * mul, (float)std::numeric_limits<uint8_t>::min(), (float)std::numeric_limits<uint8_t>::max());
+        }
+    }
+}
 void Texture::HeightMapToNormalMap(const float *source, u8vec3 *dest, const ivec2 &size, float scale) {
     vec3 n{};
     for (int y = 0; y < size.y; ++y) {
@@ -96,8 +161,7 @@ bool Texture::FromFile(const char *path) {
         return LoadFilePng(path);
     } else if (extension.compare(".jpg") == 0) {
         return LoadFileJpeg(path);
-    }
-    else if(extension.compare(".tiff") == 0){
+    } else if (extension.compare(".tiff") == 0) {
         return LoadFileTiff(path);
     }
     debug.error("[Texture::FromFile] Unkown file extension '%s'", extension.c_str());
@@ -161,15 +225,15 @@ bool Texture::LoadFileJpeg(const char *path) {
     return true;
 }
 bool Texture::LoadFileTiff(const char *path) {
-    TIFF* tif = TIFFOpen(path, "r");
-    if(tif){
+    TIFF *tif = TIFFOpen(path, "r");
+    if (tif) {
         TIFFGetField(tif, TIFFTAG_IMAGEWIDTH, &size.x);
         TIFFGetField(tif, TIFFTAG_IMAGELENGTH, &size.y);
         TIFFGetField(tif, TIFFTAG_SAMPLESPERPIXEL, &channels);
-        
+
         data.resize(size.x * size.y * channels);
         uint32_t row;
-        for(row = 0; row < size.y; row++)
+        for (row = 0; row < size.y; row++)
             TIFFReadScanline(tif, data.data(), row);
 
         TIFFClose(tif);

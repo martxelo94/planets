@@ -13,7 +13,7 @@ template <typename T> struct Range {
   // returns a random value in the range [start, end]
   T GetRandomValue() const { return Engine::GetRandomValue(start, end); }
 
-  JSON_PARSE_DECL(Range)
+  JSON_PARSE_DECL
 };
 
 template <typename T> Json::Value Range<T>::ToJson() const {

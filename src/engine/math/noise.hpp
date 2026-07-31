@@ -15,7 +15,7 @@ public:
         float persistence;
         uint32_t octals;
 
-        JSON_PARSE_DECL(Config)
+        JSON_PARSE_DECL
     };
 
     struct ConfigRanges {
@@ -26,7 +26,7 @@ public:
 
         Config GetRandomValue() const;
 
-        JSON_PARSE_DECL(ConfigRanges)
+        JSON_PARSE_DECL
     };
     using Function2D = float (*)(const vec2 &, float);
     using Function3D = float (*)(const vec3 &, float);

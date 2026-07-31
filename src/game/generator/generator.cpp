@@ -18,13 +18,11 @@ void Generator::Init() {
 void Generator::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
-#if DEBUG_MODE
-void Generator::EditorGui() {
-    Json::Value jsonObject = ToJson();
-    ImguiUtility::Edit("Generator", jsonObject);
-    FromJson(jsonObject);
-}
-#endif
+
+EDITOR_GUI_IMPL(Generator, {
+    EDITOR_GUI_COLLAPSING_HEADER(Generator)
+    EDITOR_GUI_JSON
+})
 
 AstroType Generator::GetAstroTypeFromMass(float mass) const {
     AstroType type = (AstroType)0;

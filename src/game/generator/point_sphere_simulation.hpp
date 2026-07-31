@@ -65,9 +65,9 @@ public:
     bool FromFile(int pointCount);
     bool ToFile() const;
 
-    JSON_FILE_IO_DECL(PointSphereSimulation)
+    JSON_FILE_IO_DECL
 
-    JSON_PARSE_DECL(PointSphereSimulation)
+    JSON_PARSE_DECL
 };
 } // namespace Game
 #endif

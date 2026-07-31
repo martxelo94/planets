@@ -1,9 +1,11 @@
 #include "mesh_3d.hpp"
 #include "defines.hpp"
 #include "graphics/types.hpp"
+#include "math/types.hpp"
 
 namespace Engine {
 
+#pragma region UTILITY
 namespace {
 void ComputeTangentBasis(std::vector<vec3> &tangents, std::vector<vec3> &bitangents,
                          const std::vector<vec3> &positions, const std::vector<vec3> &normals, const std::vector<vec2> &uvs,
@@ -69,7 +71,15 @@ void ComputeTangentBasis(std::vector<vec3> &tangents, std::vector<vec3> &bitange
         bitangents[i] = B;
     }
 }
+template <typename T>
+void AppendVector(std::vector<T> &dest, const std::vector<T> &other) {
+    dest.reserve(dest.size() + other.size());
+    dest.insert(dest.end(), other.begin(), other.end());
+}
 } // namespace
+#pragma endregion
+
+#pragma region MESH3D
 
 bool Mesh3D::Validate() const {
     const size_t vertexCount = positions.size();
@@ -93,6 +103,25 @@ bool Mesh3D::Validate() const {
     //     return false;
     return true;
 }
+
+void Mesh3D::Add(const Mesh3D &other) {
+    const TriangleIndexType vertexCount = positions.size();
+    AppendVector(positions, other.positions);
+    AppendVector(normals, other.normals);
+    AppendVector(tangents, other.bitangents);
+    AppendVector(uvs, other.uvs);
+    AppendVector(colors, other.colors);
+    AppendVector(boneIndices, other.boneIndices);
+    AppendVector(boneWeights, other.boneWeights);
+    const TriangleIndexType indexCount = indices.size();
+    AppendVector(indices, other.indices);
+    for (int i = indexCount; i < indices.size(); ++i)
+        indices[i] += vertexCount;
+}
+
+#pragma endregion
+
+#pragma region JSON
 
 Json::Value Mesh3D::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
@@ -130,6 +159,8 @@ bool Mesh3D::FromFile(const char *path) {
     FromJson(jsonObject);
     return true;
 }
+#pragma endregion
+
 #pragma region PRIMITIVE MESHES
 // Only positions and indices.
 // Last slice points do not overlap
@@ -302,16 +333,80 @@ Mesh3D Mesh3D::Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t
 #endif
     return Mesh3D{positions, normals, tangents, bitangents, uvs, {}, {}, {}, indices};
 }
-Mesh3D Mesh3D::Quad(const vec3 &center, float width, float height) {
-    const float halfWidth = width * 0.5f;
-    const float halfHeight = height * 0.5f;
-    vec3 positions[4];
-    positions[0] = center + vec3{halfWidth, halfHeight, 0};
-    positions[1] = center + vec3{halfWidth, -halfHeight, 0};
-    positions[2] = center + vec3{-halfWidth, -halfHeight, 0};
-    positions[3] = center + vec3{-halfWidth, halfHeight, 0};
-    TriangleIndexType indices[6] = {3, 2, 0, 0, 2, 1};
-    return Mesh3D{{positions, positions + 4}, {}, {}, {}, {}, {}, {}, {}, {indices, indices + 6}};
+Mesh3D Mesh3D::SphereCubemap(const vec3 &center, float radius, int subdivisions) {
+    const vec2 size(2.0f * radius);
+    const ivec2 subs(subdivisions);
+    // +X
+    Mesh3D left = Quad({1, 0, 0}, {1, 0, 0}, size, subs);
+    // -X
+    Mesh3D right = Quad({-1, 0, 0}, {-1, 0, 0}, size, subs);
+    // +Y
+    Mesh3D top = Quad({0, 1, 0}, {0, 1, 0}, size, subs);
+    // -Y
+    Mesh3D bottom = Quad({0, -1, 0}, {0, -1, 0}, size, subs);
+    // +Z
+    Mesh3D front = Quad({0, 0, 1}, {0, 0, 1}, size, subs);
+    // -Z
+    Mesh3D back = Quad({0, 0, -1}, {0, 0, -1}, size, subs);
+    // final mesh
+    Mesh3D mesh;
+    mesh.Add(left);
+    mesh.Add(right);
+    mesh.Add(top);
+    mesh.Add(bottom);
+    mesh.Add(front);
+    mesh.Add(back);
+
+    // normalize sphere
+    for (int i = 0; i < mesh.positions.size(); ++i) {
+        vec3 normal = glm::normalize(mesh.positions[i]);
+        mesh.normals[i] = normal;
+        mesh.positions[i] = normal * radius;
+    }
+
+    return mesh;
+}
+Mesh3D Mesh3D::Quad(const vec3 &center, const vec3 &normal, const vec2 &size, const ivec2 &subdivisions) {
+    const float halfWidth = size.x * 0.5f;
+    const float halfHeight = size.y * 0.5f;
+    const int rowSize = subdivisions.x + 1;
+    const TriangleIndexType vertexCount = rowSize * (subdivisions.y + 1);
+    Mesh3D mesh;
+    mesh.positions.resize(vertexCount);
+    mesh.uvs.resize(vertexCount);
+    mesh.normals.resize(vertexCount, normal);
+
+    const vec3 defaultDirection = {0, 0, 1};
+    quat rotation = glm::rotation(defaultDirection, normal);
+    mat4 transform = glm::translate(center) * mat4(rotation);
+    for (int y = 0; y <= subdivisions.y; ++y) {
+        float u = float(y) / subdivisions.y;
+        float yPos = glm::mix(-halfHeight, halfHeight, u);
+        int rowIdx = y * rowSize;
+        for (int x = 0; x <= subdivisions.x; ++x) {
+            float t = float(x) / subdivisions.x;
+            float xPos = glm::mix(-halfWidth, halfWidth, t);
+            int idx = rowIdx + x;
+            vec4 pos{xPos, yPos, 0, 1};
+            mesh.positions[idx] = transform * pos;
+            mesh.uvs[idx] = {t, u};
+        }
+    }
+    mesh.indices.reserve(subdivisions.x * subdivisions.y * 6);
+    for (int y = 0; y < subdivisions.y; ++y) {
+        int rowIdx = y * rowSize;
+        for (int x = 0; x < subdivisions.x; ++x) {
+            int idx = rowIdx + x;
+            mesh.indices.push_back(idx);
+            mesh.indices.push_back(idx + rowSize);
+            mesh.indices.push_back(idx + 1);
+
+            mesh.indices.push_back(idx + 1);
+            mesh.indices.push_back(idx + rowSize);
+            mesh.indices.push_back(idx + rowSize + 1);
+        }
+    }
+    return mesh;
 }
 Mesh3D Mesh3D::Circle(const vec3 &center, float radius, int slices) {
     std::vector<vec3> positions;
@@ -359,89 +454,28 @@ Mesh3D Mesh3D::Cube(const vec3 &center, const vec3 &size) {
 }
 // 24 vertices, each face 4 vertices
 Mesh3D Mesh3D::CubeFlat(const vec3 &center, const vec3 &size) {
-    const vec3 halfSize = size * 0.5f;
-    const size_t VERTEX_COUNT = 24;
-    vec3 positions[VERTEX_COUNT];
-    {
-        // top (+Y)
-        positions[0] = center + vec3(halfSize.x, halfSize.y, halfSize.z);
-        positions[1] = center + vec3(halfSize.x, halfSize.y, -halfSize.z);
-        positions[2] = center + vec3(-halfSize.x, halfSize.y, halfSize.z);
-        positions[3] = center + vec3(-halfSize.x, halfSize.y, -halfSize.z);
-        // bot (-Y)
-        positions[4] = center + vec3(halfSize.x, -halfSize.y, halfSize.z);
-        positions[5] = center + vec3(halfSize.x, -halfSize.y, -halfSize.z);
-        positions[6] = center + vec3(-halfSize.x, -halfSize.y, halfSize.z);
-        positions[7] = center + vec3(-halfSize.x, -halfSize.y, -halfSize.z);
-        // left (+X)
-        positions[8] = positions[0];
-        positions[9] = positions[1];
-        positions[10] = positions[4];
-        positions[11] = positions[5];
-        // right (-X)
-        positions[12] = positions[2];
-        positions[13] = positions[3];
-        positions[14] = positions[6];
-        positions[15] = positions[7];
-        // front (+Z)
-        positions[16] = positions[2];
-        positions[17] = positions[0];
-        positions[18] = positions[6];
-        positions[19] = positions[4];
-        // back (-Z)
-        positions[20] = positions[1];
-        positions[21] = positions[3];
-        positions[22] = positions[5];
-        positions[23] = positions[7];
-    }
-    vec3 normals[VERTEX_COUNT];
-    {
-        // top (+Y)
-        normals[0] = vec3(0, 1, 0);
-        normals[1] = vec3(0, 1, 0);
-        normals[2] = vec3(0, 1, 0);
-        normals[3] = vec3(0, 1, 0);
-        // bot (-Y)
-        normals[4] = vec3(0, -1, 0);
-        normals[5] = vec3(0, -1, 0);
-        normals[6] = vec3(0, -1, 0);
-        normals[7] = vec3(0, -1, 0);
-        // left (+X)
-        normals[8] = vec3(1, 0, 0);
-        normals[9] = vec3(1, 0, 0);
-        normals[10] = vec3(1, 0, 0);
-        normals[11] = vec3(1, 0, 0);
-        // right (-X)
-        normals[12] = vec3(-1, 0, 0);
-        normals[13] = vec3(-1, 0, 0);
-        normals[14] = vec3(-1, 0, 0);
-        normals[15] = vec3(-1, 0, 0);
-        // front (+Z)
-        normals[16] = vec3(0, 0, 1);
-        normals[17] = vec3(0, 0, 1);
-        normals[18] = vec3(0, 0, 1);
-        normals[19] = vec3(0, 0, 1);
-        // back (-Z)
-        normals[20] = vec3(0, 0, -1);
-        normals[21] = vec3(0, 0, -1);
-        normals[22] = vec3(0, 0, -1);
-        normals[23] = vec3(0, 0, -1);
-    }
-    const size_t INDEX_COUNT = 36;
-    TriangleIndexType indices[INDEX_COUNT] = {
-        // top (+Y)
-        0, 2, 1, 1, 2, 3,
-        // bot (-Y)
-        4, 6, 5, 5, 6, 7,
-        // left (+X)
-        8, 10, 9, 9, 10, 11,
-        // right (-X)
-        12, 14, 13, 13, 14, 15,
-        // front (+Z)
-        16, 18, 17, 17, 18, 19,
-        // back (-Z)
-        20, 22, 21, 21, 22, 23};
-    return Mesh3D{{positions, positions + VERTEX_COUNT}, {normals, normals + VERTEX_COUNT}, {}, {}, {}, {}, {}, {}, {indices, indices + INDEX_COUNT}};
+    // +X
+    Mesh3D left = Quad({size.x, 0, 0}, {1, 0, 0}, {size.z, size.y});
+    // -X
+    Mesh3D right = Quad({-size.x, 0, 0}, {-1, 0, 0}, {size.z, size.y});
+    // +Y
+    Mesh3D top = Quad({0, size.y, 0}, {0, 1, 0}, {size.x, size.z});
+    // -Y
+    Mesh3D bottom = Quad({0, -size.y, 0}, {0, -1, 0}, {size.x, size.z});
+    // +Z
+    Mesh3D front = Quad({0, 0, size.z}, {0, 0, 1}, {size.x, size.y});
+    // -Z
+    Mesh3D back = Quad({0, 0, -size.z}, {0, 0, -1}, {size.x, size.y});
+    // final mesh
+    Mesh3D mesh;
+    mesh.Add(left);
+    mesh.Add(right);
+    mesh.Add(top);
+    mesh.Add(bottom);
+    mesh.Add(front);
+    mesh.Add(back);
+
+    return mesh;
 }
 #pragma endregion
 } // namespace Engine

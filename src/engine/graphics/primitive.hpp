@@ -71,7 +71,8 @@ public:
     inline void SetDrawMode(uint32_t glDrawMode) { _glDrawMode = glDrawMode; }
     // void SetShaderProgram(const ShaderProgram &sh);
 
-    // World space
+    // World 
+    void DrawMesh(const MeshBuffer& mb, const vec3& pos, const vec3& scale, const vec3& rotation, Color32 color = Color32::white);
     void DrawPoint(const vec3 &point, float size = 1.0f, Color32 color = Color32::white);
     void DrawPoints(const std::vector<vec3> &points, float size = 1.0f, Color32 color = Color32::white);
     void DrawLine(const std::vector<vec3> &linePoints, float lineWidth = 1.0f, Color32 color = Color32::white);

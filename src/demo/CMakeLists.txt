@@ -1,5 +1,5 @@
 set(NAME demo)
-set(TARGET "${demo}_launcher")
+set(TARGET "${NAME}_launcher")
 
 file(GLOB_RECURSE SOURCES_CPP "./*.cpp")
 

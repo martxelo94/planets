@@ -7,8 +7,8 @@
 #include <memory>
 #include <vector>
 
-#define ADD_LAYER(TYPE)                                         \
-    Engine::Layer *Create##TYPE##Layer() { return new TYPE(); } \
+#define ADD_LAYER(TYPE)                                                                       \
+    Engine::LayerManager::LayerPtr Create##TYPE##Layer() { return std::make_unique<TYPE>(); } \
     static bool isAddedToLayerManager = Engine::LayerManager::Instance().AddLayerCreator(#TYPE, Create##TYPE##Layer);
 
 // admito que esto es un poco chapuza, pero no quiero llamar a Instance todo el rato...
@@ -20,11 +20,12 @@ class Layer;
 
 class LayerManager {
 public:
-    using CreateLayerFn = Layer *(*)(void);
+    using LayerPtr = std::unique_ptr<Layer>;
+    using CreateLayerFn = LayerPtr (*)(void);
     using Scene = std::vector<std::string>;
 
 private:
-    using ActiveLayer = std::pair<std::string, std::unique_ptr<Layer>>;
+    using ActiveLayer = std::pair<std::string, LayerPtr>;
     using ActiveLayerVector = std::vector<ActiveLayer>;
     ActiveLayerVector activeLayers;
     Scene startScene;
@@ -41,7 +42,7 @@ public:
     void Draw() const;
 #if DEBUG_MODE
     void InpectorEditorGui() const;
-    void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
+    EDITOR_GUI_DECL
 #endif
     void SetCurrentScene(const Scene &scene, bool resetCurrentLayers = false);
     bool AddLayerCreator(const std::string &key, CreateLayerFn fn);
@@ -60,8 +61,8 @@ private:
 
     void ClearActiveLayers();
 
-    JSON_PARSE_DECL(LayerManager);
-    JSON_FILE_IO_DECL(LayerManager);
+    JSON_PARSE_DECL;
+    JSON_FILE_IO_DECL;
 };
 // extern SceneManager sceneManager;    // Substituido por Singleton
 } // namespace Engine

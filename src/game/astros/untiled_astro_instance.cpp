@@ -15,7 +15,7 @@
 
 using namespace Engine;
 
-#define TEXTURE_SCALE_MUL 2
+#define TEXTURE_SCALE_MUL 1
 #define TEXTURE_WIDTH     256 * TEXTURE_SCALE_MUL
 #define TEXTURE_HEIGHT    128 * TEXTURE_SCALE_MUL
 #define TEXTURE_SIZE      TEXTURE_HEIGHT *TEXTURE_WIDTH
@@ -48,6 +48,7 @@ void UntiledAstroInstance::Generate() {
             float noiseValue = Noise::Noise3D(Noise::Perlin3D, offset, randNoiseConf);
             // float noiseValue = Noise::Noise2D(Noise::Value2D, {x, y}, randNoiseConf);
             noiseValue = (noiseValue + 1) * 0.5f;
+            noiseValue = std::clamp(noiseValue, 0.0f, 1.0f);
             // assert(noiseValue >= 0 && noiseValue <= 1);
             // noiseValue = glm::clamp(noiseValue, 0.0f, 1.0f);
             const int idx = y * TEXTURE_WIDTH + x;
@@ -59,23 +60,18 @@ void UntiledAstroInstance::Generate() {
     std::array<uint8_t, TEXTURE_SIZE> specular;
     const ivec2 textureSize = {TEXTURE_WIDTH, TEXTURE_HEIGHT};
 
+    // uso el array specular como auxiliar para copiar los valores del heightMap
+    // Texture::FloatToUnsignedInteger(heightMap.data(), specular.data(), textureSize, 1);
+    // Texture::SetCheckerPattern(specular.data(), textureSize, {32, 24}, 1);
+    // Texture::UnsignedIntegerToFloat(specular.data(), heightMap.data(), textureSize, 1);
+
     Texture::HeightMapToGradientColors(heightMap.data(), diffuse.data(), textureSize, config.heightColors);
     Texture::HeightMapToNormalMap(heightMap.data(), normals.data(), textureSize);
 
     material.diffuseTexture.Init(textureSize, diffuse.data(), 4, true);
-    // Texture texture;
-    // texture.FromFile(ResourcesPath("images/earthwowater.jpg").c_str());
-    // material.diffuseTexture.Init(texture);
-    // material.diffuseTexture = TextureBuffer::CreateCheckerPattern({20, 20}, 4);
-    // material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::yellow);
-    // material.diffuseTexture = TextureBuffer::CreateColorTextureBuffer(Color32::white);
-    // material.diffuseTexture.Load(ResourcesPath("images/awesomeface.png").c_str());
-
     material.normalsTexture.Init(textureSize, normals.data(), 3, true);
-    // texture.FromFile(ResourcesPath("images/earthwowater_normal.jpg").c_str());
-    // material.normalsTexture.Init(texture);
-
     material.specularTexture.Init(textureSize, specular.data(), 1, true);
+    
     material.diffuseColor = Color32::white;
     material.specularColor = Color32::white;
 

@@ -12,13 +12,19 @@ struct Texture {
     std::vector<uint8_t> data;
     ivec2 size{};
     uint8_t channels = 0;
-
+    
     Texture() = default;
     Texture(const Texture &) = delete;
     Texture(Texture &&rhs);
 
+    static Texture CreateColorPixel(const Color32 &color);
+    static Texture CreateCheckerPattern(const ivec2 &size, const ivec2 &gridSize, uint8_t channels);
+    static void SetCheckerPattern(uint8_t* dest, const ivec2 &size, const ivec2 &gridSize, uint8_t channels);
+    static void UnsignedIntegerToFloat(const uint8_t* source, float* dest, const ivec2& size, uint8_t channels);
+    static void FloatToUnsignedInteger(const float* source, uint8_t* dest, const ivec2& size, uint8_t channels);
     static void HeightMapToNormalMap(const float *source, u8vec3 *dest, const ivec2 &size, float scale = 1.0f);
     static void HeightMapToGradientColors(const float *source, Color32 *dest, const ivec2 &size, const ColorGradient &gradient);
+    
     static bool ToFile(const char *path, const Color32 *source, const ivec2 &size);
 
     bool FromFile(const char *path);

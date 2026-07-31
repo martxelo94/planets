@@ -58,11 +58,27 @@ void LayerManager::InpectorEditorGui() const {
         al.second->EditorGui();
     ImGui::End();
 }
-void LayerManager::EditorGui() {
-    Json::Value jsonObject = ToJson();
-    ImguiUtility::Edit("LayerManager", jsonObject);
-    FromJson(jsonObject);
-}
+
+EDITOR_GUI_IMPL(LayerManager, {
+    EDITOR_GUI_COLLAPSING_HEADER(LayerManager)
+    EDITOR_GUI_JSON
+    if (ImGui::BeginMenu("Add Scene")) {
+        for (auto &p : layerCreatorMap) {
+            if (!ImGui::MenuItem(p.first.c_str()))
+                continue;
+            AddLayer(p.first);
+        }
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Remove Scene")) {
+        for (auto &p : activeLayers) {
+            if (!ImGui::MenuItem(p.first.c_str()))
+                continue;
+            RemoveLayer(p.first);
+        }
+        ImGui::EndMenu();
+    }
+})
 #endif
 void LayerManager::SetCurrentScene(const Scene &scene, bool resetCurrentLayers) {
     if (resetCurrentLayers) {

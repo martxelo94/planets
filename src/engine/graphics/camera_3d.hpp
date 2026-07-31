@@ -31,7 +31,7 @@ struct Camera3D {
     vec3 NdcToWorld(const vec3 &ndcPos) const;
     vec3 ScreenToWorld(const vec2 &screenPos, float distanceFromCamera) const;
 
-    JSON_PARSE_DECL(Camera3D)
+    JSON_PARSE_DECL
 };
 } // namespace Engine
 

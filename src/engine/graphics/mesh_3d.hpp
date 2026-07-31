@@ -22,17 +22,19 @@ struct Mesh3D {
     std::vector<TriangleIndexType> indices;
 
     bool Validate() const;
+    void Add(const Mesh3D& other);
 
-    JSON_PARSE_DECL(Mesh3D)
+    JSON_PARSE_DECL
 
-    JSON_FILE_IO_DECL(Mesh3D)
+    JSON_FILE_IO_DECL
 
     static Mesh3D SphereSimple(const vec3 &center, float radius, uint16_t rings, uint16_t slices);
     static Mesh3D Sphere(const vec3 &center, float radius, uint16_t rings, uint16_t slices);
+    static Mesh3D SphereCubemap(const vec3 &center, float radius, int subdivisions);
     // 3D quad in XY plane
-    static Mesh3D Quad(const vec3 &center, float width, float height);
+    static Mesh3D Quad(const vec3 &center, const vec3 &normal, const vec2 &size, const ivec2 &subdivisions = {1,1});
     // 3D circle in XY plane
-    static Mesh3D Circle(const vec3 & center, float radius, int slices);
+    static Mesh3D Circle(const vec3 &center, float radius, int slices);
     static Mesh3D Cube(const vec3 &center, const vec3 &size);
     // 24 vertices, each face 4 vertices
     static Mesh3D CubeFlat(const vec3 &center, const vec3 &size);

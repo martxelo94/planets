@@ -49,13 +49,11 @@ Debug::~Debug() {
 // _buffer = nullptr;
 // ToFile(ResourcesPath(JSON_PATH).c_str());
 // }
-#if DEBUG_MODE
-    void Debug::EditorGui(){
-        Json::Value jsonObject = ToJson();
-        ImguiUtility::Edit("Debug", jsonObject);
-        FromJson(jsonObject);
-    }
-#endif
+
+EDITOR_GUI_IMPL(Debug,{
+    EDITOR_GUI_COLLAPSING_HEADER(Debug)
+    EDITOR_GUI_JSON
+})
 
 void Debug::log(Level level, const char *msg, va_list args) {
     if (level >= NONE)

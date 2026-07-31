@@ -40,7 +40,7 @@ private:
     void RemakeAllTriangulations();
 #pragma endregion
 public:
-    JSON_FILE_IO_DECL(DelaunayDataGenerationScene)
+    JSON_FILE_IO_DECL
 };
 } // namespace Game
 

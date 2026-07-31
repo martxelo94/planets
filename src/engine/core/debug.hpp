@@ -1,6 +1,7 @@
 #ifndef DEBUG_HPP
 #define DEBUG_HPP
 
+#include "core/layer.hpp"
 #include "json_utility.hpp"
 #include <fstream>
 #include <string>
@@ -33,10 +34,8 @@ public:
 
     // void Init();
     // void Free();
+    EDITOR_GUI_DECL
     
-    #if DEBUG_MODE
-        void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
-    #endif
 private:
     void log(Level level, const char *msg, va_list args);
 
@@ -54,8 +53,8 @@ public:
 private:
     void SetConsoleColor(Level level) const;
 
-    JSON_PARSE_DECL(Debug)
-    JSON_FILE_IO_DECL(Debug)
+    JSON_PARSE_DECL
+    JSON_FILE_IO_DECL
 };
 extern Debug debug;
 const char *TextFormat(const char *fmt, ...);

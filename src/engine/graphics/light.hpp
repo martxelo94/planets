@@ -21,7 +21,7 @@ struct AmbientLight {
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, ShaderProgramLocations &locs);
 
-    JSON_PARSE_DECL(AmbientLight)
+    JSON_PARSE_DECL
 };
 struct DirectionalLight {
     typedef std::array<int, 3> ShaderProgramLocations;
@@ -35,7 +35,7 @@ struct DirectionalLight {
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc, int &specularLoc, int &directionLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, ShaderProgramLocations &locs);
 
-    JSON_PARSE_DECL(DirectionalLight)
+    JSON_PARSE_DECL
 };
 struct PointLight {
     typedef std::array<int, 4> ShaderProgramLocations;
@@ -53,7 +53,7 @@ struct PointLight {
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int index, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int index, ShaderProgramLocations &locs);
 
-    JSON_PARSE_DECL(PointLight)
+    JSON_PARSE_DECL
 };
 } // namespace Engine
 

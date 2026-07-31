@@ -68,7 +68,7 @@ bool Keybinds::IsKeyPressed(const std::string &keyAction) const {
     return IsKey(keyAction, PRESSED_CALLBACK_IDX);
 }
 
-bool Keybinds::IsKeyDown(const std::string &keyAction) const {
+bool Keybinds::IsKeyTriggered(const std::string &keyAction) const {
     return IsKey(keyAction, DOWN_CALLBACK_IDX);
 }
 

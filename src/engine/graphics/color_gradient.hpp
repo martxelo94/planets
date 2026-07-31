@@ -22,7 +22,7 @@ public:
     ColorType GetLower(float t) const;
     ColorType GetUpper(float t) const;
     void Add(float t, ColorType c);
-    JSON_PARSE_DECL(ColorGradient)
+    JSON_PARSE_DECL
 };
 } // namespace Engine
 

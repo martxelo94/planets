@@ -73,13 +73,13 @@ void OrbitCameraController::SetDefaultKeybinds() {
 
 void OrbitCameraController::MoveOrbit() {
   vec2 move = {0, 0};
-  if (keybinds.IsKeyDown(CAM_UP))
+  if (keybinds.IsKeyTriggered(CAM_UP))
     move.y += axisSpeed.y;
-  if (keybinds.IsKeyDown(CAM_DOWN))
+  if (keybinds.IsKeyTriggered(CAM_DOWN))
     move.y -= axisSpeed.y;
-  if (keybinds.IsKeyDown(CAM_RIGHT))
+  if (keybinds.IsKeyTriggered(CAM_RIGHT))
     move.x += axisSpeed.x;
-  if (keybinds.IsKeyDown(CAM_LEFT))
+  if (keybinds.IsKeyTriggered(CAM_LEFT))
     move.x -= axisSpeed.x;
   if (move.x == 0.0f && move.y == 0.0f)
     return;
@@ -106,9 +106,9 @@ void OrbitCameraController::MoveOrbit() {
 
 void OrbitCameraController::Zoom() {
   float zoom = 0.0f;
-  if (keybinds.IsKeyDown(CAM_ZOOM_IN))
+  if (keybinds.IsKeyTriggered(CAM_ZOOM_IN))
     zoom += zoomSpeed;
-  if (keybinds.IsKeyDown(CAM_ZOOM_OUT))
+  if (keybinds.IsKeyTriggered(CAM_ZOOM_OUT))
     zoom -= zoomSpeed;
 
   zoom += mouse.GetScroll().x * zoomSpeed;
@@ -130,6 +130,6 @@ void OrbitCameraController::Zoom() {
 }
 
 void OrbitCameraController::FastMode() {
-  fastMode = keybinds.IsKeyDown(CAM_FAST_MODE);
+  fastMode = keybinds.IsKeyTriggered(CAM_FAST_MODE);
 }
 } // namespace Game

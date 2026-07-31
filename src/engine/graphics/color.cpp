@@ -5,20 +5,20 @@
 namespace Engine {
 #pragma region COLOR32
 Color32::Color32(uint32_t hexCode)
-    : Color32::vec({uint8_t((hexCode & 0xFF000000) >> 24),
-                    uint8_t((hexCode & 0x00FF0000) >> 16),
-                    uint8_t((hexCode & 0x0000FF00) >> 8),
-                    uint8_t(hexCode & 0x000000FF)}) {}
+    : Color32::vec(uint8_t((hexCode & 0xFF000000) >> 24),
+                   uint8_t((hexCode & 0x00FF0000) >> 16),
+                   uint8_t((hexCode & 0x0000FF00) >> 8),
+                   uint8_t(hexCode & 0x000000FF)) {}
 
 Color32::Color32(const Color &c)
     : Color32::vec(c * (float)std::numeric_limits<uint8_t>::max()) {}
 Color32::Color32(const Color32::vec &v)
     : Color32::vec(v) {}
 Color32::Color32(const vec4 &v)
-    : Color32::vec({v.r * std::numeric_limits<uint8_t>::max(),
-                    v.g * std::numeric_limits<uint8_t>::max(),
-                    v.b * std::numeric_limits<uint8_t>::max(),
-                    v.a * std::numeric_limits<uint8_t>::max()}) {}
+    : Color32::vec(v.r * std::numeric_limits<uint8_t>::max(),
+                   v.g * std::numeric_limits<uint8_t>::max(),
+                   v.b * std::numeric_limits<uint8_t>::max(),
+                   v.a * std::numeric_limits<uint8_t>::max()) {}
 void Color32::SetUniformR(int location) const {
     glUniform1f(location,
                 (GLfloat)r / std::numeric_limits<uint8_t>::max());

@@ -38,7 +38,7 @@ private:
     void DrawScene2D();
 
 public:
-    JSON_FILE_IO_DECL(PrimitiveRenderDemo)
+    JSON_FILE_IO_DECL
 };
 } // namespace Demo
 

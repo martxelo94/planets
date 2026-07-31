@@ -23,10 +23,28 @@
             "scriptPath": "${workspaceFolder}/build/cmake_install.cmake"
         },
         {
-            "name": "C/C++ Debug (gdb Launch)",
+            "name": "C/C++ Debug (GAME)",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/build/Debug/src/game/game_launcher",
+            "args": [],
+            "stopAtEntry": true,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "C/C++ Debug (DEMO)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Debug/src/demo/demo_launcher",
             "args": [],
             "stopAtEntry": true,
             "cwd": "${workspaceFolder}",

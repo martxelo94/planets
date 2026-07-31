@@ -177,18 +177,17 @@ void Postprocessing::Free() {
 
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
-#if DEBUG_MODE
-void Postprocessing::EditorGui() {
-    Json::Value jsonObject = ToJson();
-    ImguiUtility::Edit("Postprocessing", jsonObject);
-    FromJson(jsonObject);
+
+EDITOR_GUI_IMPL(Postprocessing, {
+    EDITOR_GUI_COLLAPSING_HEADER(Postprocessing)
+    EDITOR_GUI_JSON
+
     if (ImGui::Button("update postprocessing config")) {
         SetExposure(_config.exposure);
         SetBlurRadius(_config.blurRadius);
         SetGaussianBlurRadius(_config.blurRadius, _config.gaussianDeviation);
     }
-}
-#endif
+})
 
 void Postprocessing::InitBuffers() {
     const ivec2 size = window.GetSize();

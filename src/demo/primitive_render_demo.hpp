@@ -22,6 +22,9 @@ class PrimitiveRenderDemo : public Engine::Layer {
   Engine::MeshBuffer _basicShape2D;
   Engine::MeshBuffer _basicShape3D;
 
+  std::array<Engine::MeshBuffer, 6> _cubes;
+  std::array<Engine::MeshBuffer, 10> _sphereCubeMaps;
+
   std::vector<Engine::vec2> randomScreenPoints;
   std::vector<Engine::vec3> randomWorldPoints;
 
@@ -33,7 +36,10 @@ class PrimitiveRenderDemo : public Engine::Layer {
 
     void Draw() override;
 
-    JSON_FILE_IO_DECL(PrimitiveRenderDemo)
+    EDITOR_GUI_DECL_OVERRIDE
+
+    JSON_PARSE_DECL
+    JSON_FILE_IO_DECL
 };
 } // namespace Demo
 

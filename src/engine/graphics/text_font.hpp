@@ -36,7 +36,7 @@ public:
     static int GetGlyphIndex(u_char character);
     const Glyph &GetGlyph(u_char character) const;
 
-    JSON_PARSE_DECL(TextFont)
+    JSON_PARSE_DECL
 };
 } // namespace Engine
 

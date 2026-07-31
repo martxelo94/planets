@@ -33,9 +33,7 @@ public:
 
     void Init();
     void Free();
-#if DEBUG_MODE
-    void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
-#endif
+    EDITOR_GUI_DECL
 
 #pragma region METHODS
 public:
@@ -47,7 +45,7 @@ public:
     void Screenshot(const char *path) const;
     void SetVsync(bool value);
     // Calls a function passing the GLFWwindow pointer as parameter
-    void WindowHandleFunctionCall(void (fn)(GLFWwindow*)) const;
+    void WindowHandleFunctionCall(void(fn)(GLFWwindow *)) const;
 #pragma endregion
 
 #pragma region GETTORS
@@ -78,7 +76,7 @@ public:
     friend void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize);
     friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);
     friend void WindowFocusCallback(GLFWwindow *handle, int focus);
-    
+
     void SetKeyCallback(void (*callback)(GLFWwindow *, int, int, int, int)) const;
     void SetMouseButtonsCallback(void (*callback)(GLFWwindow *, int, int, int)) const;
     void SetCursorPosCallback(void (*callback)(GLFWwindow *, double, double)) const;
@@ -88,8 +86,8 @@ public:
 #pragma endregion
 
 #pragma region JSON
-    JSON_PARSE_DECL(Window)
-    JSON_FILE_IO_DECL(Window)
+    JSON_PARSE_DECL
+    JSON_FILE_IO_DECL
 #pragma endregion
 };
 extern Window window;

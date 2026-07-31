@@ -31,7 +31,7 @@ public:
     virtual void Update() = 0;
 
 public:
-    JSON_PARSE_DECL(BaseCameraController)
+    JSON_PARSE_DECL
 };
 } // namespace Game
 

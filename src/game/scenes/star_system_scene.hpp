@@ -81,7 +81,7 @@ public:
     void Free() override;
     void Update() override;
     void Draw() override;
-    EDITOR_GUI_DECL
+    EDITOR_GUI_DECL_OVERRIDE
 
 private:
     void CreateLights();
@@ -98,8 +98,8 @@ private:
     // void DrawAstroTree(const SystemModelAstro& astroModel) const;
 
 public:
-    JSON_PARSE_DECL(StarSystemScene)
-    JSON_FILE_IO_DECL(StarSystemScene)
+    JSON_PARSE_DECL
+    JSON_FILE_IO_DECL
 };
 } // namespace Game
 
