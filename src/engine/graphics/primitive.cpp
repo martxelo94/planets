@@ -28,13 +28,13 @@ void Primitive::Init() {
         shaders[0].Free();
         _shader2D.colorLoc = _shader2D.program.GetUniformLocation(UNIFORM_COLOR);
         _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
-        
+
         shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_3d.vs").c_str(), GL_VERTEX_SHADER);
         _shader3D.program.Compile(shaders, 2);
         shaders[0].Free();
         _shader3D.colorLoc = _shader3D.program.GetUniformLocation(UNIFORM_COLOR);
         _shader3D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
-        
+
         shaders[1].Free();
     }
     {
@@ -121,7 +121,7 @@ void Primitive::Free() {
 }
 #pragma region WORLD SPACE DRAW
 
-void Primitive::DrawMesh(const MeshBuffer& mb, const vec3& pos, const vec3& scale, const vec3& rotation, Color32 color){
+void Primitive::DrawMesh(const MeshBuffer &mb, const vec3 &pos, const vec3 &scale, const vec3 &rotation, Color32 color) {
     mat4 mvp = _vp * glm::translate(pos) *
                mat4(quat(rotation)) *
                glm::scale(scale);
@@ -164,8 +164,9 @@ void Primitive::DrawLine(const std::vector<vec3> &linePoints, float lineWidth, C
 void Primitive::DrawQuad(const vec3 &pos, const vec3 &scale,
                          const vec3 &faceDirection, Color32 color, bool drawBackFace) {
     glDisable(GL_CULL_FACE);
+    const vec3 quadDefaultDirection = {0, 0, 1};
     mat4 mvp = _vp * glm::translate(pos) *
-               glm::lookAt(faceDirection, {}, {0, 1, 0}) *
+               mat4(quat(quadDefaultDirection, faceDirection)) *
                glm::scale(scale);
     _shader3D.program.Use();
     SetUniform(_shader3D.transformLoc, mvp);
@@ -176,8 +177,9 @@ void Primitive::DrawQuad(const vec3 &pos, const vec3 &scale,
 }
 void Primitive::DrawCircle(const vec3 &pos, float radius, const vec3 &faceDirection, Color32 color) {
     glDisable(GL_CULL_FACE);
+    const vec3 circleDefaultDirection = {0, 0, 1};
     mat4 mvp = _vp * glm::translate(pos) *
-               glm::lookAt(faceDirection, {}, {0, 0, 1}) *
+               mat4(quat(circleDefaultDirection, faceDirection)) *
                glm::scale(vec3{radius});
     _shader3D.program.Use();
     SetUniform(_shader3D.transformLoc, mvp);

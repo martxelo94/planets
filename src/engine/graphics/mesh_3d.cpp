@@ -337,25 +337,25 @@ Mesh3D Mesh3D::SphereCubemap(const vec3 &center, float radius, int subdivisions)
     const vec2 size(2.0f * radius);
     const ivec2 subs(subdivisions);
     // +X
-    Mesh3D left = Quad({1, 0, 0}, {1, 0, 0}, size, subs);
+    Mesh3D right = Quad({1, 0, 0}, {1, 0, 0}, size, subs);
     // -X
-    Mesh3D right = Quad({-1, 0, 0}, {-1, 0, 0}, size, subs);
+    Mesh3D left = Quad({-1, 0, 0}, {-1, 0, 0}, size, subs);
     // +Y
     Mesh3D top = Quad({0, 1, 0}, {0, 1, 0}, size, subs);
     // -Y
     Mesh3D bottom = Quad({0, -1, 0}, {0, -1, 0}, size, subs);
     // +Z
-    Mesh3D front = Quad({0, 0, 1}, {0, 0, 1}, size, subs);
+    Mesh3D back = Quad({0, 0, 1}, {0, 0, 1}, size, subs);
     // -Z
-    Mesh3D back = Quad({0, 0, -1}, {0, 0, -1}, size, subs);
+    Mesh3D front = Quad({0, 0, -1}, {0, 0, -1}, size, subs);
     // final mesh
     Mesh3D mesh;
-    mesh.Add(left);
     mesh.Add(right);
+    mesh.Add(left);
     mesh.Add(top);
     mesh.Add(bottom);
-    mesh.Add(front);
     mesh.Add(back);
+    mesh.Add(front);
 
     // normalize sphere
     for (int i = 0; i < mesh.positions.size(); ++i) {
@@ -454,26 +454,27 @@ Mesh3D Mesh3D::Cube(const vec3 &center, const vec3 &size) {
 }
 // 24 vertices, each face 4 vertices
 Mesh3D Mesh3D::CubeFlat(const vec3 &center, const vec3 &size) {
+    const vec3 halfSize = size * 0.5f;
     // +X
-    Mesh3D left = Quad({size.x, 0, 0}, {1, 0, 0}, {size.z, size.y});
+    Mesh3D right = Quad({halfSize.x, 0, 0}, {1, 0, 0}, {size.z, size.y});
     // -X
-    Mesh3D right = Quad({-size.x, 0, 0}, {-1, 0, 0}, {size.z, size.y});
+    Mesh3D left = Quad({-halfSize.x, 0, 0}, {-1, 0, 0}, {size.z, size.y});
     // +Y
-    Mesh3D top = Quad({0, size.y, 0}, {0, 1, 0}, {size.x, size.z});
+    Mesh3D top = Quad({0, halfSize.y, 0}, {0, 1, 0}, {size.x, size.z});
     // -Y
-    Mesh3D bottom = Quad({0, -size.y, 0}, {0, -1, 0}, {size.x, size.z});
+    Mesh3D bottom = Quad({0, -halfSize.y, 0}, {0, -1, 0}, {size.x, size.z});
     // +Z
-    Mesh3D front = Quad({0, 0, size.z}, {0, 0, 1}, {size.x, size.y});
+    Mesh3D back = Quad({0, 0, halfSize.z}, {0, 0, 1}, {size.x, size.y});
     // -Z
-    Mesh3D back = Quad({0, 0, -size.z}, {0, 0, -1}, {size.x, size.y});
+    Mesh3D front = Quad({0, 0, -halfSize.z}, {0, 0, -1}, {size.x, size.y});
     // final mesh
     Mesh3D mesh;
-    mesh.Add(left);
     mesh.Add(right);
+    mesh.Add(left);
     mesh.Add(top);
     mesh.Add(bottom);
-    mesh.Add(front);
     mesh.Add(back);
+    mesh.Add(front);
 
     return mesh;
 }

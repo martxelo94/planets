@@ -17,6 +17,7 @@
 #include "game/astros/untiled_astro_instance.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
 #include "game/camera/first_person_camera_controller.hpp"
+#include "graphics/texture_buffer.hpp"
 
 #include <vector>
 
@@ -70,10 +71,17 @@ class StarSystemScene : public Engine::Layer {
         int transformLoc, colorLoc;
     } _starShader;
     struct {
+        ShaderProgram program;
+        int transformLoc;
+    } _skyboxShader;
+    struct {
         Color32 backgroundColor = 0x000000ff;
         Color32 ambientColor = 0x888888ff;
         float astroHeightScale = 1.0f;
         Engine::MeshBuffer sphere;
+        Engine::MeshBuffer flatCube;
+        Engine::TextureBuffer skyboxCubemap;
+        Engine::TextureBuffer DEBUG_texture;
     } graphics;
 
 public:
@@ -84,6 +92,7 @@ public:
     EDITOR_GUI_DECL_OVERRIDE
 
 private:
+    void DrawSkybox(const mat4 &proj, const mat4 &view) const;
     void CreateLights();
     void UpdateLights(); // update on shader
     void SetLightsUniforms() const;

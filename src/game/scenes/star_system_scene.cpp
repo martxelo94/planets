@@ -9,6 +9,7 @@
 #include "engine/graphics/light.hpp"
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/texture_buffer.hpp"
+#include "engine/graphics/texture.hpp"
 #include "engine/graphics/types.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "engine/graphics/mesh_3d.hpp"
@@ -17,6 +18,7 @@
 #include "engine/graphics/postprocessing.hpp"
 
 #include "engine/editor/imgui_utility.hpp"
+#include <glad/gl.h>
 #include <imgui.h>
 
 #include "star_system_scene.hpp"
@@ -88,9 +90,8 @@ void StarSystemScene::Init() {
                 {{Keybinds::InputDeviceType::KEYBOARD, GLFW_KEY_J}});
         }
     }
-    // GRAPHICS INITIALIZATION
+    // SHADER
     {
-        // SHADER
 
         Shader shaders[2];
         shaders[0].Compile(ResourcesPath("shaders/glsl330/system_model_planet.vs").c_str(), GL_VERTEX_SHADER);
@@ -113,8 +114,6 @@ void StarSystemScene::Init() {
         graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
         SetUniform(_astroShader.heightTextureLoc, 3);
 
-        ShaderProgram::Unuse();
-
         shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_texture_3d.vs").c_str(), GL_VERTEX_SHADER);
         shaders[1].Compile(ResourcesPath("shaders/glsl330/star.fs").c_str(), GL_FRAGMENT_SHADER);
         _starShader.program.Compile(shaders, 2);
@@ -123,8 +122,44 @@ void StarSystemScene::Init() {
         _starShader.transformLoc = _starShader.program.GetUniformLocation(UNIFORM_TRANSFORM);
         _starShader.colorLoc = _starShader.program.GetUniformLocation(UNIFORM_COLOR);
 
-        // MESHES
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/skybox.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/skybox.fs").c_str(), GL_FRAGMENT_SHADER);
+        _skyboxShader.program.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[1].Free();
+        _skyboxShader.transformLoc = _skyboxShader.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        _skyboxShader.program.Use();
+        SetUniform(_skyboxShader.program.GetUniformLocation("skybox"), 0);
+
+        ShaderProgram::Unuse();
+    }
+    // MESHES
+    {
         graphics.sphere = Mesh3D::Sphere({}, 1.0f, 24, 32);
+        graphics.flatCube = Mesh3D::CubeFlat({}, vec3(1.0f));
+    }
+    // TEXTURES
+    {
+        int texIdx = 0;
+        std::array<Texture, TEXTURE_CUBEMAP_FACE_COUNT> skyboxTextures;
+        skyboxTextures[texIdx++].FromFile(ResourcesPath("images/skybox/space_right.png").c_str());
+        skyboxTextures[texIdx++].FromFile(ResourcesPath("images/skybox/space_left.png").c_str());
+        skyboxTextures[texIdx++].FromFile(ResourcesPath("images/skybox/space_top.png").c_str());
+        skyboxTextures[texIdx++].FromFile(ResourcesPath("images/skybox/space_bot.png").c_str());
+        skyboxTextures[texIdx++].FromFile(ResourcesPath("images/skybox/space_front.png").c_str());
+        skyboxTextures[texIdx++].FromFile(ResourcesPath("images/skybox/space_back.png").c_str());
+        // std::array<const void *, TEXTURE_CUBEMAP_FACE_COUNT> skyboxTextureRawData;
+        const void* skyboxTextureRawData[TEXTURE_CUBEMAP_FACE_COUNT];
+        for (int i = 0; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
+            skyboxTextureRawData[i] = skyboxTextures[i].data.data();
+        const ivec2 faceSize = skyboxTextures[0].size;
+        assert(faceSize.x >= 0 && faceSize.x <= GL_MAX_TEXTURE_SIZE);
+        assert(faceSize.y >= 0 && faceSize.y <= GL_MAX_TEXTURE_SIZE);
+        for(int i = 1; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
+            assert(skyboxTextures[i].size == faceSize);
+        graphics.skyboxCubemap.InitCubemap(skyboxTextures[0].size, skyboxTextureRawData, skyboxTextures[0].channels);
+
+        graphics.DEBUG_texture.Init(skyboxTextures[0]);
     }
     graphics.backgroundColor.SetClearColor();
     // DEFAULT CAMERA
@@ -244,6 +279,8 @@ void StarSystemScene::Draw() {
         graphics.sphere.Draw();
     }
 
+    DrawSkybox(proj, view);
+
     postprocessing.Draw();
     {
         // Draw orbits
@@ -262,6 +299,8 @@ void StarSystemScene::Draw() {
         primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, focusedAstro->instance.GetMaterial().diffuseTexture);
     }
 
+    primitive.DrawQuad({256 / 2, 128 + 128 / 2}, {256, 128}, 0, graphics.DEBUG_texture);
+
     // primitive.DrawSphere({}, 20, Color32::red);
     // primitive.DrawCube({0, 0, 30}, {10, 10, 10}, Color32::yellow);
 
@@ -275,12 +314,28 @@ void StarSystemScene::Draw() {
 
 #pragma region EDITOR GUI
 
-EDITOR_GUI_IMPL(StarSystemScene, {
-    EDITOR_GUI_JSON
-})
+EDITOR_GUI_IMPL(StarSystemScene, {EDITOR_GUI_JSON})
 #pragma endregion
 
 #pragma region UTILITY
+
+void StarSystemScene::DrawSkybox(const mat4 &proj, const mat4 &view) const {
+    glDisable(GL_CULL_FACE);
+    glFrontFace(GL_CW);
+    glDepthMask(GL_FALSE);
+    glDepthFunc(GL_LEQUAL);
+    const mat4 transform = proj * mat4(mat3(view));
+    _skyboxShader.program.Use();
+    SetUniform(_skyboxShader.transformLoc, transform);
+    graphics.skyboxCubemap.Bind(0, GL_TEXTURE_CUBE_MAP);
+    graphics.flatCube.Bind();
+    graphics.flatCube.Draw();
+    glFrontFace(GL_CCW);
+    glDepthMask(GL_TRUE);
+    glDepthFunc(GL_LESS);
+    glEnable(GL_CULL_FACE);
+}
+
 void StarSystemScene::CreateLights() {
     lights.clear();
     lightSourceAstroIndices.clear();

@@ -1,0 +1,24 @@
+------------------------------------------------------
+[FrameBufferSizeCallback]={1646,833}
+[WindowSizeCallback]={1646,833}
+[Working directory] /home/martxelo/Proyectos/planets
+[Application directory] /home/martxelo/Proyectos/planets/build/Debug/src/game/game_launcher
+[Postprocessing::InitBuffers]={1646,833}
+[LayerManager::AddLayer] 'PrimitiveRenderDemo' named Layer creator not found
+Generating Astro TYPE:STAR
+Generating Astro TYPE:GAS_GIANT
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:GAS_GIANT
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+N4Game15StarSystemSceneE:Init
