@@ -30,6 +30,7 @@ void Primitive::Init() {
         _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
 
         shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_3d.vs").c_str(), GL_VERTEX_SHADER);
+        debug.info("AQUI 2");
         _shader3D.program.Compile(shaders, 2);
         shaders[0].Free();
         _shader3D.colorLoc = _shader3D.program.GetUniformLocation(UNIFORM_COLOR);
@@ -89,15 +90,15 @@ void Primitive::Init() {
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
     }
 
-    _quad3D = Mesh3D::Quad({}, {0, 0, 1}, {1, 1});
-    _quad2D = Mesh2D::Quad({}, 1, 1);
-    _cube = Mesh3D::Cube({}, {1, 1, 1});
+    _quad3D.Init(Mesh3D::Quad({}, {0, 0, 1}, {1, 1}));
+    _quad2D.Init(Mesh2D::Quad({}, 1, 1));
+    _cube.Init(Mesh3D::Cube({}, {1, 1, 1}));
     const int SLICES = 24;
     const int RINGS = 16;
     const int SLICES_3D = 64;
-    _sphereSimple = Mesh3D::SphereSimple({}, 1.0f, RINGS, SLICES);
-    _circle3D = Mesh3D::Circle({}, 1.0f, SLICES_3D);
-    _circle2D = Mesh2D::Circle({}, 1, SLICES);
+    _sphereSimple.Init(Mesh3D::SphereSimple({}, 1.0f, RINGS, SLICES));
+    _circle3D.Init(Mesh3D::Circle({}, 1.0f, SLICES_3D));
+    _circle2D.Init(Mesh2D::Circle({}, 1, SLICES));
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void Primitive::Free() {

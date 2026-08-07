@@ -91,7 +91,15 @@ void Edit(const char *key, Json::Value &jsonObject) {
 
 namespace {
 bool HasColorName(const char *name) {
+#if _WIN32
+    // putas strings de windows...
+    char nameToLower[128] = {'\0'};
+    for (int i = 0; i < strlen(name); ++i)
+        nameToLower[i] = tolower(name[i]);
+    return strstr(nameToLower, "color");
+#else
     return strcasestr(name, "color") != NULL;
+#endif
 }
 void EditBool(const char *key, Json::Value &jsonObject) {
     bool v = jsonObject.asBool();
@@ -254,19 +262,19 @@ void EditArray(const char *key, Json::Value &jsonObject) {
         if (jsonObject[0].isNumeric())
             return vectorFloatFn[size - 2](key, jsonObject);
     }
-    if (ImGui::TreeNode(key)){
-        if(ImGui::Button("Push back")){
+    if (ImGui::TreeNode(key)) {
+        if (ImGui::Button("Push back")) {
             // jsonObject.append(Json::Value(Json::nullValue));
             jsonObject.resize(size + 1);
         }
         ImGui::SameLine();
-        if(ImGui::Button("Pop back")){
+        if (ImGui::Button("Pop back")) {
             jsonObject.resize(size - 1);
         }
         for (int i = 0; i < size; ++i) {
             Edit(TextFormat("[%i]", i), jsonObject[i]);
             ImGui::SameLine();
-            if(ImGui::Button("[X]")){
+            if (ImGui::Button("[X]")) {
                 jsonObject.removeIndex(i, nullptr);
                 break;
             }

@@ -5,6 +5,12 @@
 
 namespace Engine {
 
+void Material::Free() {
+    diffuseTexture.Free();
+    normalsTexture.Free();
+    specularTexture.Free();
+}
+
 void Material::SetUniforms(int diffuseTextureLoc, int normalsTextureLoc,
                            int specularTextureLoc, int diffuseColorLoc,
                            int specularColorLoc, int shininessLoc) const {
@@ -17,7 +23,7 @@ void Material::SetUniforms(int diffuseTextureLoc, int normalsTextureLoc,
 
     diffuseColor.SetUniformRGB(diffuseColorLoc);
     specularColor.SetUniformRGB(specularColorLoc);
-    
+
     glUniform1f(shininessLoc, shininess);
 }
 

@@ -22,11 +22,7 @@
 namespace Engine {
 
 namespace {
-void glfwErrorCallback(int code, const char *description) {
-    debug.error("[ERROR:%i] %s", code, description);
-}
-void glad_errorCallback(void *ret, const char *name, GLADapiproc apiproc, int len_args, ...) {
-}
+
 #if DEBUG_MODE
 void EditorGui();
 #endif
@@ -40,12 +36,9 @@ void Init() {
         // GLFW SYSTEM
         int waylandSupport = glfwPlatformSupported(GLFW_PLATFORM_WAYLAND);
         int x11Support = glfwPlatformSupported(GLFW_PLATFORM_X11);
-        glfwSetErrorCallback(glfwErrorCallback);
         // glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
         int success = glfwInit();
-        // debug.PopGlErrors(__FUNCTION__);
         if (!success) {
-            // assert(false);
             const char *description;
             int errorCode = glfwGetError(&description);
             debug.fatal("[%s] glfwInit failed with code '%x': %s", __FILE__, errorCode, description);
@@ -53,25 +46,27 @@ void Init() {
     }
     // Window
     window.Init();
+    // Input
+    keyboard.Init();
+    mouse.Init();
+    keybinds.Init();
 
     window.PollEvents(); // poll window events only
+
+    debug.SetGlDebugCallback();
     {
         // Application info
-        const std::string workingDir = std::filesystem::current_path();
+        const std::string workingDir(std::filesystem::current_path().u8string());
         const std::string appDir = GetApplicationDirectory();
-        debug.log(Debug::INFO, "[Working directory] %s",
-                  workingDir.c_str());
-        debug.log(Debug::INFO, "[Application directory] %s",
-                  appDir.c_str());
+        const std::string resourcesDir = ResourcesPath();
+        debug.log(Debug::INFO, "[Working directory] %s", workingDir.c_str());
+        debug.log(Debug::INFO, "[Application directory] %s", appDir.c_str());
+        debug.log(Debug::INFO, "[Resources directory] %s", resourcesDir.c_str());
     }
 
     // ENGINE SYSTEMS
     time.Reset();
     time.SetTargetFrameRate(60);
-    // Input
-    keyboard.Init();
-    mouse.Init();
-    keybinds.Init();
 // Graphics
 #if DEBUG_MODE
     window.WindowHandleFunctionCall(ImguiUtility::Init);

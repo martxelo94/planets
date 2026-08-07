@@ -8,14 +8,17 @@
 namespace Game {
 class UntiledAstroInstance : public AstroInstance {
     Engine::Material material;
-    public:
     Engine::TextureBuffer heightTexture;
+
+public:
     using AstroInstance::AstroInstance;
+    ~UntiledAstroInstance();
     void Generate() override;
     void Draw() const override;
 
     Engine::mat4 GetTransform() const;
     inline const Engine::Material &GetMaterial() const { return material; }
+    inline const Engine::TextureBuffer &GetHeightTexture() const { return heightTexture; }
 };
 } // namespace Game
 

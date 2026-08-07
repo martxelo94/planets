@@ -22,6 +22,11 @@ using namespace Engine;
 
 namespace Game {
 
+UntiledAstroInstance::~UntiledAstroInstance() {
+    material.Free();
+    heightTexture.Free();
+}
+
 void UntiledAstroInstance::Generate() {
     debug.info("Generating Astro TYPE:%s", nameAstroType[data.type]);
     const AstroConfig &config = generator.GetAstroConfig(data.type);
@@ -71,7 +76,7 @@ void UntiledAstroInstance::Generate() {
     material.diffuseTexture.Init(textureSize, diffuse.data(), 4, true);
     material.normalsTexture.Init(textureSize, normals.data(), 3, true);
     material.specularTexture.Init(textureSize, specular.data(), 1, true);
-    
+
     material.diffuseColor = Color32::white;
     material.specularColor = Color32::white;
 

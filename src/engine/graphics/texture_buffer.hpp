@@ -23,9 +23,9 @@ public:
     TextureBuffer &operator=(TextureBuffer &&rhs);
     ~TextureBuffer();
 
-    void Init(const Texture& texture, bool generateMipmaps = true);
+    void Init(const Texture &texture, bool generateMipmaps = true);
     void Init(const ivec2 &size, const void *data, uint8_t colorChannels, bool generateMipmaps = true);
-    void InitCubemap(const ivec2& size, const void* data[TEXTURE_CUBEMAP_FACE_COUNT], uint8_t colorChannels, bool generateMipmaps = true);
+    void InitCubemap(const ivec2 &size, const void *data[TEXTURE_CUBEMAP_FACE_COUNT], uint8_t colorChannels, bool generateMipmaps = true);
     void Bind(uint8_t bindLocation, GLenum target = GL_TEXTURE_2D) const;
     void Free();
 

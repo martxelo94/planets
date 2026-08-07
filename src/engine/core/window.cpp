@@ -75,10 +75,18 @@ void Window::Init() {
     glfwWindowHint(GLFW_RESIZABLE, _isResizable);
     glfwWindowHint(GLFW_DECORATED, _isDecorated);
     glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
+    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, DEVELOP_MODE);
+#if DEVELOP_MODE
+    std::string windowName = _name;
 #if DEBUG_MODE
-    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);
+    windowName += " - DEBUG";
+#else
+    windowName += " - RELEASE";
 #endif
-    _window = glfwCreateWindow(_size.x, _size.y, _name.c_str(), NULL, NULL);
+#else
+    const std::string &windowName = _name;
+#endif
+    _window = glfwCreateWindow(_size.x, _size.y, windowName.c_str(), NULL, NULL);
     if (_window == NULL)
         return;
     glfwGetWindowPos(_window, &_position.x, &_position.y);
@@ -92,9 +100,10 @@ void Window::Init() {
     glfwSetFramebufferSizeCallback(_window, FrameBufferSizeCallback);
     {
         // GLAD SYSTEM
-        int errorCode = gladLoadGL(glfwGetProcAddress);
-        if (!errorCode) {
-            debug.fatal("gladLoadGLLoader failed with code '%i'", errorCode);
+        int version = gladLoadGL(glfwGetProcAddress);
+        debug.info("GL %d.%d\n", GLAD_VERSION_MAJOR(version), GLAD_VERSION_MINOR(version));
+        if (!version) {
+            debug.fatal("gladLoadGLLoader failed");
         }
     }
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);

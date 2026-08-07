@@ -17,6 +17,7 @@ public:
 
 public:
     AstroInstance(const AstroData &data);
+    virtual ~AstroInstance() {}
     Engine::mat4 GetTransform() const;
 
 public:

@@ -43,7 +43,7 @@ void Text::Init() {
     quadMesh.boneWeights.clear();
     quadMesh.colors.clear();
     quadMesh.uvs.clear();
-    _quad = MeshBuffer(quadMesh);
+    _quad.Init(quadMesh);
     glGenBuffers(1, &_matrixArrayBuffer);
     glBindBuffer(GL_ARRAY_BUFFER, _matrixArrayBuffer);
     glBufferData(GL_ARRAY_BUFFER, TEXT_RENDER_BUFFER_SIZE * sizeof(mat4), NULL, GL_DYNAMIC_DRAW);
@@ -78,6 +78,8 @@ void Text::Free() {
 // TUTORIAL: https://www.youtube.com/watch?v=S0PyZKX4lyI
 void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) {
     glDisable(GL_DEPTH_TEST);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_BLEND);
     int segments = str.length() / TEXT_RENDER_BUFFER_SIZE;
     int hondarra = str.length() % TEXT_RENDER_BUFFER_SIZE;
     int start = 0;

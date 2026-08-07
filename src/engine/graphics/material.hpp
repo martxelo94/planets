@@ -19,6 +19,8 @@ struct Material {
     Color specularColor;
     float shininess = 0.0f;
 
+    void Free();
+
     void SetUniforms(int diffuseTextureLoc, int normalsTextureLoc,
                      int specularTextureLoc, int diffuseColorLoc,
                      int specularColorLoc, int shininessLoc) const;

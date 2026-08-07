@@ -16,8 +16,8 @@
 #include "defines.hpp"
 #include "math/types.hpp"
 
-#if DEBUG_MODE
 #include "editor/imgui_utility.hpp"
+#if DEBUG_MODE
 #include <imgui.h>
 #endif
 

@@ -152,13 +152,14 @@ void Postprocessing::Init() {
         SetUniform(_bloom.program.GetUniformLocation("color_texture"), 0);
         SetUniform(_bloom.program.GetUniformLocation("blur_texture"), 1);
         SetUniform(_bloom.exposureLoc, _config.exposure);
+        shaders[0].Free();
     }
     Mesh2D quadMesh = Mesh2D::Quad({}, 2, 2); // NDC QUAD
     // quadMesh.indices.clear();
     quadMesh.boneIndices.clear();
     quadMesh.boneWeights.clear();
     quadMesh.colors.clear();
-    _quad = quadMesh;
+    _quad.Init(quadMesh);
 }
 
 void Postprocessing::Free() {

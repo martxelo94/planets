@@ -50,10 +50,15 @@ Debug::~Debug() {
 // ToFile(ResourcesPath(JSON_PATH).c_str());
 // }
 
-EDITOR_GUI_IMPL(Debug,{
-    EDITOR_GUI_COLLAPSING_HEADER(Debug)
-    EDITOR_GUI_JSON
-})
+EDITOR_GUI_IMPL(Debug, {EDITOR_GUI_COLLAPSING_HEADER(Debug)
+                            EDITOR_GUI_JSON})
+
+void Debug::SetLogLevel(Level level) { _currentLogLevel = level; }
+void Debug::SetConsoleColor(Level level) const {
+    std::cout << "\033[" << (int)_levelColorAnsiCodes[level] << ";0;0m";
+}
+
+#pragma region LOGGING
 
 void Debug::log(Level level, const char *msg, va_list args) {
     if (level >= NONE)
@@ -100,15 +105,112 @@ void Debug::fatal(const char *msg, ...) {
     va_end(args);
 }
 
+#pragma endregion
+
+#pragma region OPEN_GL ERROR LOGGING
+
+namespace {
+const char *GlErrorName(GLenum errorCode) {
+    switch (errorCode) {
+    case GL_INVALID_ENUM:
+        return "INVALID_ENUM";
+    case GL_INVALID_VALUE:
+        return "INVALID_VALUE";
+    case GL_INVALID_OPERATION:
+        return "INVALID_OPERATION";
+    case GL_STACK_OVERFLOW:
+        return "STACK_OVERFLOW";
+    case GL_STACK_UNDERFLOW:
+        return "STACK_UNDERFLOW";
+    case GL_OUT_OF_MEMORY:
+        return "OUT_OF_MEMORY";
+    case GL_INVALID_FRAMEBUFFER_OPERATION:
+        return "INVALID_FRAMEBUFFER_OPERATION";
+    }
+    return NULL;
+}
+const char *GlDebugSourceName(GLenum source) {
+    switch (source) {
+    case GL_DEBUG_SOURCE_API:
+        return "API";
+    case GL_DEBUG_SOURCE_WINDOW_SYSTEM:
+        return "Window System";
+    case GL_DEBUG_SOURCE_SHADER_COMPILER:
+        return "Shader Compiler";
+    case GL_DEBUG_SOURCE_THIRD_PARTY:
+        return "Third Party";
+    case GL_DEBUG_SOURCE_APPLICATION:
+        return "Application";
+    case GL_DEBUG_SOURCE_OTHER:
+        return "Other";
+    }
+    return NULL;
+}
+const char *GlDebugTypeName(GLenum type) {
+    switch (type) {
+    case GL_DEBUG_TYPE_ERROR:
+        return "Error";
+    case GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR:
+        return "Deprecated Behaviour";
+    case GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR:
+        return "Undefined Behaviour";
+    case GL_DEBUG_TYPE_PORTABILITY:
+        return "Portability";
+    case GL_DEBUG_TYPE_PERFORMANCE:
+        return "Performance";
+    case GL_DEBUG_TYPE_MARKER:
+        return "Marker";
+    case GL_DEBUG_TYPE_PUSH_GROUP:
+        return "Push Group";
+    case GL_DEBUG_TYPE_POP_GROUP:
+        return "Pop Group";
+    case GL_DEBUG_TYPE_OTHER:
+        return "Other";
+    }
+    return NULL;
+}
+const char *GlDebugSeverityName(GLenum severity) {
+    switch (severity) {
+    case GL_DEBUG_SEVERITY_HIGH:
+        return "high";
+    case GL_DEBUG_SEVERITY_MEDIUM:
+        return "medium";
+    case GL_DEBUG_SEVERITY_LOW:
+        return "low";
+    case GL_DEBUG_SEVERITY_NOTIFICATION:
+        return "notification";
+    }
+    return NULL;
+}
+void APIENTRY glDebugOutput(GLenum source,
+                            GLenum type,
+                            unsigned int id,
+                            GLenum severity,
+                            GLsizei length,
+                            const char *message,
+                            const void *userParam) {
+    if (id == 131169 || id == 131185 || id == 131218 || id == 131204)
+        return; // ignore these non-significant error codes
+
+    std::cout << "---------------" << std::endl;
+    std::cout << "Debug message (" << id << "): " << message << std::endl;
+    std::cout << "Source: " << GlDebugSourceName(source) << std::endl;
+    std::cout << "Type: " << GlDebugTypeName(type) << std::endl;
+    std::cout << "Severity: " << GlDebugSeverityName(severity) << std::endl;
+}
+} // namespace
+
 unsigned Debug::PopGlErrors(const char *msgHeader, ...) {
     va_list argptr;
     va_start(argptr, msgHeader);
     unsigned errorCount = 0;
     std::ostringstream errorCodes;
-    while (GLuint error = glGetError()) {
+    GLenum errorCode;
+    while ((errorCode = glGetError()) != GL_NO_ERROR) {
         errorCount++;
-        errorCodes << std::showbase << std::hex << error << ":"
-                   << glGetString(error) << std::endl;
+        const char *errorName = GlErrorName(errorCode);
+        errorCodes << std::showbase << std::hex << errorCode << ":"
+                   << errorName << std::endl;
     }
     if (errorCount > 0) {
         std::string errorMsg(msgHeader);
@@ -119,10 +221,19 @@ unsigned Debug::PopGlErrors(const char *msgHeader, ...) {
     va_end(argptr);
     return errorCount;
 }
-void Debug::SetLogLevel(Level level) { _currentLogLevel = level; }
-void Debug::SetConsoleColor(Level level) const {
-    std::cout << "\033[" << (int)_levelColorAnsiCodes[level] << ";0;0m";
+
+void Debug::SetGlDebugCallback() {
+    int flags;
+    glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+    if (!(flags & GL_CONTEXT_FLAG_DEBUG_BIT))
+        return;
+    glEnable(GL_DEBUG_OUTPUT);
+    glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+    glDebugMessageCallback(glDebugOutput, nullptr);
+    glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
 }
+#pragma endregion
+
 #pragma region JSON
 Json::Value Debug::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
@@ -168,7 +279,7 @@ const char *TextFormat(const char *fmt, ...) {
 }
 
 #include <stdio.h>
-#ifdef WINDOWS
+#ifdef _WIN32
 #include <windows.h>
 #else
 #include <unistd.h>
@@ -176,10 +287,12 @@ const char *TextFormat(const char *fmt, ...) {
 #endif
 // https://stackoverflow.com/questions/143174/how-do-i-get-the-directory-that-a-program-is-running-from
 std::string GetApplicationDirectory() {
-    char result[FILENAME_MAX];
-#if WINDOWS
-    return std::string(result, GetModuleFileName(NULL, result, FILENAME_MAX));
+#if _WIN32
+    std::array<TCHAR, FILENAME_MAX> result;
+    DWORD count = GetModuleFileName(NULL, result.data(), FILENAME_MAX);
+    return std::string(result.begin(), result.end());
 #else
+    char result[FILENAME_MAX];
     ssize_t count = readlink("/proc/self/exe", result, FILENAME_MAX);
     return std::string(result, (count > 0) ? count : 0);
 #endif

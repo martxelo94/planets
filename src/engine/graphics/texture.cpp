@@ -65,20 +65,20 @@ void Texture::SetCheckerPattern(uint8_t *dest, const ivec2 &size, const ivec2 &g
 void Texture::UnsignedIntegerToFloat(const uint8_t *source, float *dest, const ivec2 &size, uint8_t channels) {
     const uint32_t widthBytes = size.x * channels;
     const float invDiv = 1.0f / std::numeric_limits<uint8_t>::max();
-    for(int y = 0; y < size.y; ++y){
+    for (int y = 0; y < size.y; ++y) {
         const uint32_t rowIdx = y * widthBytes;
-        for(int x = 0; x < widthBytes; ++x){
+        for (int x = 0; x < widthBytes; ++x) {
             const uint32_t idx = rowIdx + x;
-            dest[idx] = float(source[idx])* invDiv;
+            dest[idx] = float(source[idx]) * invDiv;
         }
     }
 }
 void Texture::FloatToUnsignedInteger(const float *source, uint8_t *dest, const ivec2 &size, uint8_t channels) {
     const uint32_t widthBytes = size.x * channels;
     const float mul = std::numeric_limits<uint8_t>::max();
-    for(int y = 0; y < size.y; ++y){
+    for (int y = 0; y < size.y; ++y) {
         const uint32_t rowIdx = y * widthBytes;
-        for(int x = 0; x < widthBytes; ++x){
+        for (int x = 0; x < widthBytes; ++x) {
             const uint32_t idx = rowIdx + x;
             dest[idx] = (uint8_t)std::clamp(source[idx] * mul, (float)std::numeric_limits<uint8_t>::min(), (float)std::numeric_limits<uint8_t>::max());
         }
@@ -156,7 +156,7 @@ bool Texture::ToFile(const char *path, const Color32 *source, const ivec2 &size)
 bool Texture::FromFile(const char *path) {
     std::filesystem::path fPath = path;
     assert(fPath.has_extension());
-    const std::string extension = fPath.extension().c_str();
+    const std::string extension(fPath.extension().u8string());
     if (extension.compare(".png") == 0) {
         return LoadFilePng(path);
     } else if (extension.compare(".jpg") == 0) {

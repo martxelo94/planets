@@ -135,8 +135,8 @@ void StarSystemScene::Init() {
     }
     // MESHES
     {
-        graphics.sphere = Mesh3D::Sphere({}, 1.0f, 24, 32);
-        graphics.flatCube = Mesh3D::CubeFlat({}, vec3(1.0f));
+        graphics.sphere.Init(Mesh3D::Sphere({}, 1.0f, 24, 32));
+        graphics.flatCube.Init(Mesh3D::CubeFlat({}, vec3(1.0f)));
     }
     // TEXTURES
     {
@@ -149,13 +149,13 @@ void StarSystemScene::Init() {
         skyboxTextures[texIdx++].FromFile(ResourcesPath("images/skybox/space_front.png").c_str());
         skyboxTextures[texIdx++].FromFile(ResourcesPath("images/skybox/space_back.png").c_str());
         // std::array<const void *, TEXTURE_CUBEMAP_FACE_COUNT> skyboxTextureRawData;
-        const void* skyboxTextureRawData[TEXTURE_CUBEMAP_FACE_COUNT];
+        const void *skyboxTextureRawData[TEXTURE_CUBEMAP_FACE_COUNT];
         for (int i = 0; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
             skyboxTextureRawData[i] = skyboxTextures[i].data.data();
         const ivec2 faceSize = skyboxTextures[0].size;
         assert(faceSize.x >= 0 && faceSize.x <= GL_MAX_TEXTURE_SIZE);
         assert(faceSize.y >= 0 && faceSize.y <= GL_MAX_TEXTURE_SIZE);
-        for(int i = 1; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
+        for (int i = 1; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
             assert(skyboxTextures[i].size == faceSize);
         graphics.skyboxCubemap.InitCubemap(skyboxTextures[0].size, skyboxTextureRawData, skyboxTextures[0].channels);
 
@@ -181,6 +181,7 @@ void StarSystemScene::Free() {
 
     _astroShader.program.Free();
     _starShader.program.Free();
+    _skyboxShader.program.Free();
     graphics.sphere.Free();
 
     Clear();
@@ -221,14 +222,11 @@ void StarSystemScene::Update() {
 
 void StarSystemScene::Draw() {
 
-    // debug.info("%s:%s", typeid(StarSystemScene).name(), __FUNCTION__);
-    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-    Postprocessing::UnbindFrameBuffer();
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    // Postprocessing::UnbindFrameBuffer();
+    // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     postprocessing.StartFrameBuffer();
-    // glClear(GL_COLOR_BUFFER_BIT );
-    // glEnable(GL_DEPTH_TEST);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -265,7 +263,7 @@ void StarSystemScene::Draw() {
         SetUniform(_astroShader.mvpLoc, mvp);
         SetUniform(_astroShader.mLoc, astroModelTransforms[i]);
         astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
-        astroInstances[i].heightTexture.Bind(3);
+        astroInstances[i].GetHeightTexture().Bind(3);
         graphics.sphere.Draw();
     }
     // Draw stars (light emmiters)
@@ -278,8 +276,10 @@ void StarSystemScene::Draw() {
         astroInstances[astroIdx].GetMaterial().diffuseTexture.Bind(0);
         graphics.sphere.Draw();
     }
-
     DrawSkybox(proj, view);
+
+    text.DrawFPS({0, window.GetHeight() - 20}, 10);
+    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
 
     postprocessing.Draw();
     {
@@ -304,11 +304,7 @@ void StarSystemScene::Draw() {
     // primitive.DrawSphere({}, 20, Color32::red);
     // primitive.DrawCube({0, 0, 30}, {10, 10, 10}, Color32::yellow);
 
-    // primitive.DrawGrid(camera, 1, 1000, Color32::white, Color32::grey);
-    text.DrawFPS({0, window.GetHeight() - 20}, 10);
-    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
-
-    // primitive.DrawGrid({100, 100}, 1);
+    primitive.DrawGrid(camera, 1, 1000, Color32::white, Color32::grey);
 }
 #pragma endregion
 
@@ -347,7 +343,7 @@ void StarSystemScene::CreateLights() {
         l.position = astroInstances[i].position;
         l.diffuse = l.specular = Color{Color32::white} * 5.0f;
         l.attenuation = {};
-        lights.push_back(l);
+        lights.emplace_back(l);
         lightSourceAstroIndices.push_back(i);
     }
 }
@@ -456,17 +452,8 @@ void StarSystemScene::UpdateAstroModelTransforms() {
             continue;
         astroModelTransforms[i] = astro.instance.GetTransform();
     }
-    // UpdateAstroModelTransforms(*mainAstro);
 }
-// void StarSystemScene::UpdateAstroModelTransforms(const SystemModelAstro &astro) {
-//     if (astro.GetLevel() > showOrbitDepth)
-//         return;
-//     astroModelTransforms.push_back(astro.instance.GetTransform());
-//     for (int i = 0; i < astro.children.size(); ++i) {
-//         const SystemModelAstro &child = *astro.children[i];
-//         UpdateAstroModelTransforms(child);
-//     }
-// }
+
 #pragma endregion
 
 #pragma region GENERATION
@@ -485,10 +472,10 @@ void StarSystemScene::Generate() {
     CreateLights();
 }
 SystemModelAstro &StarSystemScene::GenerateAstroTree(const AstroData &data) {
-    astroInstances.push_back(UntiledAstroInstance(data));
+    astroInstances.emplace_back(data);
     UntiledAstroInstance &instance = astroInstances.back();
     instance.Generate();
-    systemModelAstros.push_back(SystemModelAstro(instance));
+    systemModelAstros.emplace_back(instance);
     SystemModelAstro &systemModel = systemModelAstros.back();
     systemModel.SetModelOrbitRadius(data.orbitRadius);
     for (int i = 0; i < data.children.size(); ++i) {

@@ -8,10 +8,10 @@
             "name": "(Windows) Launch",
             "type": "cppvsdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/Debug/planetas.exe",
+            "program": "${workspaceFolder}/build/src/game/Debug/game_launcher.exe",
             "args": [],
             "stopAtEntry": false,
-            "cwd": "${fileDirname}",
+            "cwd": "${workspaceFolder}",
             "environment": [],
             "console": "internalConsole"
         },
@@ -23,7 +23,7 @@
             "scriptPath": "${workspaceFolder}/build/cmake_install.cmake"
         },
         {
-            "name": "C/C++ Debug (GAME)",
+            "name": "GAME (Linux)",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/build/Debug/src/game/game_launcher",
@@ -41,10 +41,46 @@
             ]
         },
         {
-            "name": "C/C++ Debug (DEMO)",
+            "name": "DEMO (Linux)",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/build/Debug/src/demo/demo_launcher",
+            "args": [],
+            "stopAtEntry": true,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "GAME (Windows)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/src/game/Debug/game_launcher.exe",
+            "args": [],
+            "stopAtEntry": true,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "DEMO (Windows)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/src/demo/Release/demo_launcher.exe",
             "args": [],
             "stopAtEntry": true,
             "cwd": "${workspaceFolder}",

@@ -30,18 +30,18 @@ void PrimitiveRenderDemo::Init() {
 
     // MESHES
     {
-        _basicShape2D = Mesh2D::Circle(vec3{-1, 0, 0}, 0.5f, 32);
-        _basicShape3D = Mesh3D::Cube({}, {1, 1, 1});
+        _basicShape2D.Init(Mesh2D::Circle(vec3{-1, 0, 0}, 0.5f, 32));
+        _basicShape3D.Init(Mesh3D::Cube({}, {1, 1, 1}));
 
-        _cubes[0] = Mesh3D::Cube({1, 0, 0}, {2, 1, 1});
-        _cubes[1] = Mesh3D::Cube({-1, 0, 0}, {2, 1, 1});
-        _cubes[2] = Mesh3D::Cube({0, 1, 0}, {1, 2, 1});
-        _cubes[3] = Mesh3D::Cube({0, -1, 0}, {1, 2, 1});
-        _cubes[4] = Mesh3D::Cube({0, 0, 1}, {1, 1, 2});
-        _cubes[5] = Mesh3D::Cube({0, 0, -1}, {1, 1, 2});
+        _cubes[0].Init(Mesh3D::Cube({1, 0, 0}, {2, 1, 1}));
+        _cubes[1].Init(Mesh3D::Cube({-1, 0, 0}, {2, 1, 1}));
+        _cubes[2].Init(Mesh3D::Cube({0, 1, 0}, {1, 2, 1}));
+        _cubes[3].Init(Mesh3D::Cube({0, -1, 0}, {1, 2, 1}));
+        _cubes[4].Init(Mesh3D::Cube({0, 0, 1}, {1, 1, 2}));
+        _cubes[5].Init(Mesh3D::Cube({0, 0, -1}, {1, 1, 2}));
 
         for (int i = 0; i < _sphereCubeMaps.size(); ++i) {
-            _sphereCubeMaps[i] = Mesh3D::SphereCubemap({}, 1, i + 1);
+            _sphereCubeMaps[i].Init(Mesh3D::SphereCubemap({}, 1, i + 1));
         }
     }
     // SHADERS

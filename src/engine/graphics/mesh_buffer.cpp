@@ -8,7 +8,33 @@
 
 namespace Engine {
 
-MeshBuffer::MeshBuffer(const Mesh2D &mesh) {
+MeshBuffer::~MeshBuffer() {
+    assert(vao == 0);
+}
+MeshBuffer::MeshBuffer(MeshBuffer &&rhs)
+    : vao(std::exchange(rhs.vao, 0))
+    , ibo(std::exchange(rhs.ibo, 0))
+    , indexCount(std::exchange(rhs.indexCount, 0)) {
+    // pass data
+    std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
+    // erase data
+    std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
+}
+
+MeshBuffer &MeshBuffer::operator=(MeshBuffer &&rhs) {
+    assert(vao == 0);
+    // pass data
+    vao = std::exchange(rhs.vao, 0);
+    std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
+    ibo = std::exchange(rhs.ibo, 0);
+    indexCount = std::exchange(rhs.indexCount, 0);
+    // erase data
+    std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
+    return *this;
+}
+void MeshBuffer::Init(const Mesh2D &mesh) {
+    assert(vao == 0);
+
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
 
@@ -50,7 +76,9 @@ MeshBuffer::MeshBuffer(const Mesh2D &mesh) {
 
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-MeshBuffer::MeshBuffer(const Mesh3D &mesh) {
+void MeshBuffer::Init(const Mesh3D &mesh) {
+    assert(vao == 0);
+
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
 
@@ -107,27 +135,19 @@ MeshBuffer::MeshBuffer(const Mesh3D &mesh) {
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 
-MeshBuffer::MeshBuffer(MeshBuffer &&rhs)
-    : vao(std::exchange(rhs.vao, 0))
-    , ibo(std::exchange(rhs.ibo, 0))
-    , indexCount(std::exchange(rhs.indexCount, 0)) {
-    // pass data
-    std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
-    // erase data
-    std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
-}
+void MeshBuffer::Free() {
+    assert(vao != 0);
 
-MeshBuffer::~MeshBuffer() { Free(); }
-MeshBuffer &MeshBuffer::operator=(MeshBuffer &&rhs) {
-    assert(vao == 0);
-    // pass data
-    vao = std::exchange(rhs.vao, 0);
-    std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
-    ibo = std::exchange(rhs.ibo, 0);
-    indexCount = std::exchange(rhs.indexCount, 0);
+    glDeleteVertexArrays(1, &vao);
+    glDeleteBuffers(VBO_SIZE, vbo);
+    glDeleteBuffers(1, &ibo);
+
     // erase data
-    std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
-    return *this;
+    vao = 0;
+    std::memset(vbo, 0, sizeof(GLuint) * VBO_SIZE);
+    ibo = 0;
+
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void MeshBuffer::Bind() const { glBindVertexArray(vao); }
 
@@ -142,20 +162,6 @@ void MeshBuffer::DrawArrays(GLuint mode) const {
 }
 void MeshBuffer::DrawArraysInstanced(int count, GLuint mode) const {
     glDrawArraysInstanced(mode, 0, indexCount, count);
-}
-void MeshBuffer::Free() {
-    if (vao == 0)
-        return;
-    glDeleteVertexArrays(1, &vao);
-    glDeleteBuffers(VBO_SIZE, vbo);
-    glDeleteBuffers(1, &ibo);
-
-    // erase data
-    vao = 0;
-    std::memset(vbo, 0, sizeof(GLuint) * VBO_SIZE);
-    ibo = 0;
-
-    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                                        int attributeCount, int vertexCount,

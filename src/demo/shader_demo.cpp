@@ -31,8 +31,8 @@ void ShaderDemo::Init() {
     // glDisable(GL_CULL_FACE);
     // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-    _basicShape2D = Mesh2D::Circle(vec3{-1, 0, 0}, 0.5f, 32);
-    _basicShape3D = Mesh3D::Cube({}, {1, 1, 1});
+    _basicShape2D.Init(Mesh2D::Circle(vec3{-1, 0, 0}, 0.5f, 32));
+    _basicShape3D.Init(Mesh3D::Cube({}, {1, 1, 1}));
 
     Shader shaders[2];
     shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_3d.vs").c_str(), GL_VERTEX_SHADER);

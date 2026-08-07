@@ -16,6 +16,7 @@ struct TextFont {
         vec2 offset;
         float advance;
     };
+
 private:
     // generated data
     Glyph _glyphs[ASCII_PRINTABLE_CHAR_COUNT];
@@ -31,10 +32,10 @@ public:
     void Free();
     void Bind(uint8_t bindLocation) const;
 
-    float GetPixelSize() const; 
+    float GetPixelSize() const;
     long GetMaxGlyphHeight() const;
-    static int GetGlyphIndex(u_char character);
-    const Glyph &GetGlyph(u_char character) const;
+    static int GetGlyphIndex(uint8_t character);
+    const Glyph &GetGlyph(uint8_t character) const;
 
     JSON_PARSE_DECL
 };

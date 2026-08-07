@@ -12,6 +12,7 @@ add_executable(${TARGET} ${SOURCES_CPP})
 target_link_libraries(${TARGET} PRIVATE cpputest::cpputest)
 target_link_libraries(${TARGET} PRIVATE engine)
 target_link_libraries(${TARGET} PRIVATE game)
+target_link_libraries(${TARGET} PRIVATE demo)
 
 add_test(NAME ${TARGET} COMMAND ${TARGET})
 

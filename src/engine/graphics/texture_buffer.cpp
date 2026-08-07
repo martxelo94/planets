@@ -19,7 +19,7 @@ TextureBuffer &TextureBuffer::operator=(TextureBuffer &&rhs) {
     return *this;
 }
 TextureBuffer::~TextureBuffer() {
-    Free();
+    assert(_id == 0);
 }
 
 void TextureBuffer::Init(const Texture &texture, bool generateMipmaps) {
@@ -81,8 +81,8 @@ void TextureBuffer::Bind(uint8_t bindLocation, GLenum target) const {
 }
 
 void TextureBuffer::Free() {
-    if (_id == 0)
-        return;
+    assert(_id != 0);
+
     glDeleteTextures(1, &_id);
     _id = 0;
 }

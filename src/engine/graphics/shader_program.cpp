@@ -42,7 +42,7 @@ ShaderProgram::ShaderProgram(ShaderProgram &&other)
     : _id(std::exchange(other._id, 0)) {}
 
 ShaderProgram::~ShaderProgram() {
-    Free();
+    assert(_id == 0);
 }
 bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
     assert(_id == 0);
@@ -70,6 +70,8 @@ bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
 }
 
 void ShaderProgram::Free() {
+    assert(_id == 0);
+
     glDeleteProgram(_id);
     _id = 0;
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);

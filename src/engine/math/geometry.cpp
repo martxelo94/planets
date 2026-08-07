@@ -46,7 +46,7 @@ std::vector<float> GaussianDistribution(size_t count, float deviation) {
     std::vector<float> distribution;
     distribution.reserve(count);
     const float deviation2 = deviation * deviation;
-    const float c = 1.0f / sqrtf(2.0f * M_PIf * deviation2);
+    const float c = 1.0f / sqrtf(2.0f * glm::pi<float>() * deviation2);
     const float divisor = 2.0f * deviation2;
     const float invDivisor = 1.0f / divisor;
     for (int x = 0; x < count; ++x) {

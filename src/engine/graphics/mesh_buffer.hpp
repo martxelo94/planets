@@ -18,13 +18,14 @@ private:
 
 public:
     MeshBuffer() = default;
-    MeshBuffer(const Mesh2D &mesh);
-    MeshBuffer(const Mesh3D &mesh);
-    // Only move ctors
-    MeshBuffer(MeshBuffer &&rhs);
     MeshBuffer(const MeshBuffer &) = delete;
     ~MeshBuffer();
+    MeshBuffer(MeshBuffer &&rhs);
     MeshBuffer &operator=(MeshBuffer &&rhs);
+
+    void Init(const Mesh2D &mesh);
+    void Init(const Mesh3D &mesh);
+    void Free();
 
     void Bind() const;
     // glDrawElements wrapper
@@ -35,7 +36,6 @@ public:
     void DrawArrays(GLuint mode = GL_TRIANGLE_STRIP) const;
     // glDrawArraysInstanced wrapper
     void DrawArraysInstanced(int count, GLuint mode = GL_TRIANGLE_STRIP) const;
-    void Free();
 
 private:
     void CreateAttributeBuffer(void *data, int index, int attributeSize, int attributeCount, int vertexCount, GLenum type, GLboolean normalized);

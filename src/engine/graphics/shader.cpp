@@ -25,11 +25,11 @@ Shader::Shader(Shader &&other)
     : _id(std::exchange(other._id, 0))
     , _type(other._type) {}
 Shader::~Shader() {
-    Free();
+    assert(_id == 0);
 }
 bool Shader::Compile(const char *file, unsigned int type) {
     assert(_id == 0);
-    
+
     _type = type;
     _id = glCreateShader(type);
     std::string source = ReadShaderFile(file);
@@ -52,6 +52,8 @@ bool Shader::Compile(const char *file, unsigned int type) {
 }
 
 void Shader::Free() {
+    assert(_id != 0);
+
     glDeleteShader(_id);
     _id = 0;
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);

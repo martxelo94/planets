@@ -108,10 +108,10 @@ float TextFont::GetPixelSize() const {
 long TextFont::GetMaxGlyphHeight() const {
     return _maxGlyphHeight;
 }
-int TextFont::GetGlyphIndex(u_char character) {
+int TextFont::GetGlyphIndex(uint8_t character) {
     return character - ASCII_MIN_PRINTABLE_CHAR;
 }
-const TextFont::Glyph &TextFont::GetGlyph(u_char character) const {
+const TextFont::Glyph &TextFont::GetGlyph(uint8_t character) const {
     return _glyphs[TextFont::GetGlyphIndex(character)];
 }
 

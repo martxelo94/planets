@@ -7,7 +7,11 @@
 #include <string>
 #include <array>
 
-#define CODE_LOCATION_TEXT_FORMAT "%s Line %i", __FILE__, __LINE__
+#define CODE_LOCATION_TEXT_FORMAT "%s Line %d", __FILE__, __LINE__
+// #if DEBUG_MODE
+// #else
+// #define CODE_LOCATION_TEXT_FORMAT ""
+// #endif
 
 namespace Engine {
 class Debug {
@@ -35,8 +39,11 @@ public:
     // void Init();
     // void Free();
     EDITOR_GUI_DECL
-    
+    void SetLogLevel(Level level);
+    inline Level GetLogLevel() const { return _currentLogLevel; }
+
 private:
+    void SetConsoleColor(Level level) const;
     void log(Level level, const char *msg, va_list args);
 
 public:
@@ -47,12 +54,9 @@ public:
     void fatal(const char *msg, ...);
 
     unsigned PopGlErrors(const char *msgHeader, ...);
-    void SetLogLevel(Level level);
-    inline Level GetLogLevel() const { return _currentLogLevel; }
+    static void SetGlDebugCallback();
 
 private:
-    void SetConsoleColor(Level level) const;
-
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
 };

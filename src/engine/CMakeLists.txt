@@ -17,7 +17,7 @@ find_package(libnoise QUIET)
 
 add_library(${LIBRARY} STATIC ${SOURCES_CPP})
 
-target_link_libraries(${LIBRARY} PRIVATE JsonCpp::JsonCpp)
+target_link_libraries(${LIBRARY} PUBLIC JsonCpp::JsonCpp)
 target_link_libraries(${LIBRARY} PUBLIC glm::glm)
 target_link_libraries(${LIBRARY} PUBLIC glad::glad)
 target_link_libraries(${LIBRARY} PUBLIC glfw)
@@ -31,6 +31,6 @@ target_link_libraries(${LIBRARY} PUBLIC bindings)
 
 target_include_directories(${LIBRARY} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-target_precompile_headers(${LIBRARY} PUBLIC ./stdafx.hpp)
+target_precompile_headers(${LIBRARY} PUBLIC stdafx.hpp)
 
 add_definitions(-DPROJECT_DIR="${PROJECT_SOURCE_DIR}")
