@@ -9,12 +9,21 @@
 #include "engine/core/game_system.hpp"
 #include "engine/core/json_utility.hpp"
 
+#include "engine/math/spherical_delaunay.hpp"
+#include "engine/graphics/mesh_buffer.hpp"
+
 #include <array>
 #include <string>
 
 namespace Game {
 class Generator : public Engine::GameSystem {
 public:
+    struct PlanetData{
+        Math::SphericalDelaunay::Data delaunay;
+        std::vector<vec3> points;
+        MeshBuffer meshBuffer;
+    };
+
     StarSystemConfig config;
     std::string configFilePath;
 
@@ -29,6 +38,10 @@ public:
     std::array<std::string, AstroType::Count> astroConfigPaths;
     std::array<AstroConfig, AstroType::Count> astroConfigs;
 
+private:
+    std::vector<int> availablePlanetDataTileNumbers;
+    const char* PLANET_DATA_FOLDER_FORMAT = "planet_data/%i/";
+public:
     void Init() override final;
     void Free() override final;
     EDITOR_GUI_DECL_OVERRIDE
@@ -42,6 +55,11 @@ public:
     int ComputeTileCountFromRadius(float radius) const;
 
     AstroInstance *CreateAstroInstance(AstroType type, const AstroData &data) const;
+
+    int GetClosestAvailableTileNumberFromRadius(float radius) const;
+    std::string GetPlanetDataFolderPath(uint32_t pointCount) const;
+    std::string GetPlanetDataTriangulationPath(uint32_t pointCount) const;
+    std::string GetPlanetDataPointPath(uint32_t pointCount) const;
 
 private:
     JSON_PARSE_DECL

@@ -1,13 +1,15 @@
 #version 330 core
-in vec2 uv;
+in vec3 TexCoord;
 out vec4 FragColor;
 
-uniform sampler2D texture_color;
+uniform sampler2D colorGradient;
+uniform samplerCube heightMap;
 uniform vec3 color;
 
 void main()
 {
-    vec4 texColor = texture(texture_color, uv);
+    float height = texture(heightMap, TexCoord).r;
+    vec4 texColor = texture(colorGradient, vec2(height, 0));
     FragColor = vec4(texColor.xyz + color, texColor.a);
     float intensity = 10;
     FragColor = vec4(texColor.xyz * intensity, texColor.a);

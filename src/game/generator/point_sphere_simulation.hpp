@@ -60,11 +60,6 @@ private:
     void RepelPointStep(float delta);
 
 public:
-    static std::string GetDataPath(int pointCount);
-
-    bool FromFile(int pointCount);
-    bool ToFile() const;
-
     JSON_FILE_IO_DECL
 
     JSON_PARSE_DECL

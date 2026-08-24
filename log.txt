@@ -1,15 +1,11 @@
 ------------------------------------------------------
 GL 3.3
 
-[Working directory] C:\Users\marke\Proyectos\planets
-[Application directory] C:\Users\marke\Proyectos\planets\build\src\game\Debug\game_launcher.exe
-[Resources directory] C:/Users/marke/Proyectos/planets/resources/
+[FrameBufferSizeCallback]={1331,848}
+[WindowSizeCallback]={1331,848}
+[Working directory] /home/martxelo/Proyectos/planets
+[Application directory] /home/martxelo/Proyectos/planets/build/Debug/src/game/game_launcher
+[Resources directory] /home/martxelo/Proyectos/planets/resources/
 AQUI 2
-[Postprocessing::InitBuffers]={1144,692}
+[Postprocessing::InitBuffers]={1331,848}
 Generating Astro TYPE:STAR
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-class Game::StarSystemScene:Game::StarSystemScene::Init
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/scenes/star_system_scene.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources_test/json/star_system_scene_astoData.json' - SUCCESS

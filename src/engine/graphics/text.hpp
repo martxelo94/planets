@@ -1,7 +1,7 @@
 #ifndef TEXT_HPP
 #define TEXT_HPP
 
-#include "math/types.hpp"
+// #include "math/types.hpp"
 #include "shader_program.hpp"
 #include "mesh_buffer.hpp"
 #include "text_font.hpp"

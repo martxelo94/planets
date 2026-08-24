@@ -10,6 +10,8 @@
 #include "texture_buffer.hpp"
 #include "core/window.hpp"
 #include "core/debug.hpp"
+#include "core/file_system.hpp"
+
 #include <glad/gl.h>
 
 #define MAX_POINT_BUFFER_SIZE 1024
@@ -210,15 +212,14 @@ void Primitive::DrawSphere(const vec3 &pos, float radius, Color32 color) {
     _sphereSimple.Draw(_glDrawMode);
 }
 
-void Primitive::DrawGrid(const Camera3D &camera, float cellSize, float gridSize, Color32 colorThick, Color32 colorThin) {
+void Primitive::DrawGrid(const vec3 &cameraPos, float cellSize, float gridSize, Color32 colorThick, Color32 colorThin) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_CULL_FACE);
 
     _gridShader.program.Use();
-    mat4 vp = camera.PerspectiveProjection() * camera.View();
-    SetUniform(_gridShader.vpLoc, vp);
-    SetUniform(_gridShader.cameraPosLoc, camera.position);
+    SetUniform(_gridShader.vpLoc, _vp);
+    SetUniform(_gridShader.cameraPosLoc, cameraPos);
     SetUniform(_gridShader.cellSizeLoc, cellSize);
     SetUniform(_gridShader.gridSizeLoc, gridSize);
     SetUniform(_gridShader.alphaThresholdLoc, 0.1f);
@@ -262,6 +263,7 @@ void Primitive::DrawLine(const std::vector<vec2> &linePoints, float lineWidth, C
     glDrawArrays(GL_LINE_STRIP, 0, linePoints.size());
 }
 void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Color32 color) {
+    glDisable(GL_DEPTH_TEST);
     _shader2D.program.Use();
     const mat4 transform = window.Projection() * glm::translate(vec3{pos, 0.0f}) *
                            glm::rotate(mat4(1.0f), glm::radians(rotation), vec3{0, 0, 1}) *
@@ -270,8 +272,10 @@ void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Col
     color.SetUniformRGBA(_shader2D.colorLoc);
     _quad2D.Bind();
     _quad2D.Draw(_glDrawMode);
+    glEnable(GL_DEPTH_TEST);
 }
 void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, const TextureBuffer &texture) {
+    glDisable(GL_DEPTH_TEST);
     _shaderTexture2D.program.Use();
     const mat4 transform = window.Projection() * glm::translate(vec3{pos, 0.0f}) *
                            glm::rotate(mat4(1.0f), glm::radians(rotation), vec3{0, 0, 1}) *
@@ -280,15 +284,46 @@ void Primitive::DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, con
     texture.Bind(0);
     _quad2D.Bind();
     _quad2D.Draw(_glDrawMode);
+    glEnable(GL_DEPTH_TEST);
 }
 void Primitive::DrawCircle(const vec2 &pos, float radius, Color32 color) {
-
+    glDisable(GL_DEPTH_TEST);
     _shader2D.program.Use();
     const mat4 transform = window.Projection() * glm::translate(vec3{pos, 0.0f}) * glm::scale(vec3{radius, radius, 1.0f});
     SetUniform(_shader2D.transformLoc, transform);
     color.SetUniformRGBA(_shader2D.colorLoc);
     _circle2D.Bind();
     _circle2D.Draw(_glDrawMode);
+    glEnable(GL_DEPTH_TEST);
+}
+void Primitive::DrawWorldAxis(const mat3 &cameraView, const vec2 &screenPos, float axisLengthSreen, float axisWidthScreen) const {
+    glDisable(GL_DEPTH_TEST);
+    _shader3D.program.Use();
+    _cube.Bind();
+    mat4 translate, scale, mvp, proj;
+    proj = window.Projection(-axisLengthSreen, axisLengthSreen) * glm::translate(vec3{screenPos, 0}) * mat4(cameraView);
+    // X
+    translate = glm::translate(vec3{axisLengthSreen * 0.5f, 0, 0});
+    scale = glm::scale(vec3{axisLengthSreen, axisWidthScreen, axisWidthScreen});
+    mvp = proj * translate * scale;
+    SetUniform(_shader3D.transformLoc, mvp);
+    Color32::red.SetUniformRGBA(_shader3D.colorLoc);
+    _cube.Draw(_glDrawMode);
+    // Y
+    translate = glm::translate(vec3{0, axisLengthSreen * 0.5f, 0});
+    scale = glm::scale(vec3{axisWidthScreen, axisLengthSreen, axisWidthScreen});
+    mvp = proj * translate * scale;
+    SetUniform(_shader3D.transformLoc, mvp);
+    Color32::green.SetUniformRGBA(_shader3D.colorLoc);
+    _cube.Draw(_glDrawMode);
+    // Z
+    translate = glm::translate(vec3{0, 0, axisLengthSreen * 0.5f});
+    scale = glm::scale(vec3{axisWidthScreen, axisWidthScreen, axisLengthSreen});
+    mvp = proj * translate * scale;
+    SetUniform(_shader3D.transformLoc, mvp);
+    Color32::blue.SetUniformRGBA(_shader3D.colorLoc);
+    _cube.Draw(_glDrawMode);
+    glEnable(GL_DEPTH_TEST);
 }
 
 #pragma endregion

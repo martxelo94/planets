@@ -62,14 +62,17 @@ public:
 #pragma region TRANSFORMS
     static vec2 WindowToNdc(const vec2 &windowSize, const vec2 &windowPos);
     inline vec2 WindowToNdc(const vec2 &windowPos) { return WindowToNdc(_size, windowPos); }
+    static float WindowToNdcAxis(float windowAxisLength,float windowLength);
+    inline float WindowToNdcHorizontal(float windowLength){return WindowToNdcAxis(_size.x, windowLength);}
+    inline float WindowToNdcVertical(float windowLength){return WindowToNdcAxis(_size.y, windowLength);}
     static mat3 TransformWindowToNdc(const vec2 &windowSize);
     inline mat3 TransformWindowToNdc() const { return TransformWindowToNdc(_size); }
     static vec2 NdcToWindow(const vec2 &windowSize, const vec2 &ndcPos);
     inline vec2 NdcToWindow(const vec2 &ndcPos) { return NdcToWindow(_size, ndcPos); }
     static mat3 TransformNdcToWindow(const vec2 &windowSize);
     inline mat3 TransformNdcToWindow() const { return TransformNdcToWindow(_size); }
-    static mat4 Projection(const vec2 &windowSize);
-    inline mat4 Projection() const { return Projection(_size); }
+    static mat4 Projection(const vec2 &windowSize, float near = -1.0f, float far = 1.0f);
+    inline mat4 Projection(float near = -1.0f, float far = 1.0f) const { return Projection(_size, near, far); }
 #pragma endregion
 
 #pragma region CALLBACKS

@@ -16,6 +16,7 @@ find_package(TIFF QUIET)
 find_package(libnoise QUIET)
 
 add_library(${LIBRARY} STATIC ${SOURCES_CPP})
+# add_library(${LIBRARY} SHARED ${SOURCES_CPP})
 
 target_link_libraries(${LIBRARY} PUBLIC JsonCpp::JsonCpp)
 target_link_libraries(${LIBRARY} PUBLIC glm::glm)

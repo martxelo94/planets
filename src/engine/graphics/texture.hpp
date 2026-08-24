@@ -1,6 +1,7 @@
 #ifndef TEXTURE_HPP
 #define TEXTURE_HPP
 
+#include "graphics/texture_buffer.hpp"
 #include "math/types.hpp"
 #include <vector>
 
@@ -23,7 +24,9 @@ struct Texture {
     static void UnsignedIntegerToFloat(const uint8_t* source, float* dest, const ivec2& size, uint8_t channels);
     static void FloatToUnsignedInteger(const float* source, uint8_t* dest, const ivec2& size, uint8_t channels);
     static void HeightMapToNormalMap(const float *source, u8vec3 *dest, const ivec2 &size, float scale = 1.0f);
+    static void HeightToNormalCubemap(const float *source[TEXTURE_CUBEMAP_FACE_COUNT], u8vec3 *dest[TEXTURE_CUBEMAP_FACE_COUNT], int size, float scale = 1.0f);
     static void HeightMapToGradientColors(const float *source, Color32 *dest, const ivec2 &size, const ColorGradient &gradient);
+    static void ColorGradientArray(Color32* dest, const size_t size, const ColorGradient& gradient);
     
     static bool ToFile(const char *path, const Color32 *source, const ivec2 &size);
 

@@ -62,13 +62,6 @@ private:
 };
 extern Debug debug;
 const char *TextFormat(const char *fmt, ...);
-std::string GetApplicationDirectory();
-std::string ResourcesPath();
-std::string ResourcesPath(const char *relativePath);
-std::string ResourcesPath(const std::string &relativePath);
-std::string TestResourcesPath();
-std::string TestResourcesPath(const char *relativePath);
-std::string TestResourcesPath(const std::string &relativePath);
 } // namespace Engine
 
 #endif

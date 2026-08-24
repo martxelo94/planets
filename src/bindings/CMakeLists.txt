@@ -9,6 +9,7 @@ find_package(glad REQUIRED)
 find_package(glfw3 REQUIRED)
 
 add_library(${LIBRARY} STATIC ${SOURCES_CPP})
+# add_library(${LIBRARY} SHARED ${SOURCES_CPP})
 
 target_link_libraries(${LIBRARY} PRIVATE imgui::imgui)
 target_link_libraries(${LIBRARY} PUBLIC imguizmo::imguizmo)

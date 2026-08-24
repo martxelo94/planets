@@ -751,28 +751,16 @@ Json::Value Delaunay::Data::ToJson() const {
   return jsonObject;
 }
 
-std::string Delaunay::GetDataPath(IndexType pointCount) {
-  return TextFormat("resources/planet_data/%i_tiles/triangulation_%i.json",
-                    pointCount, pointCount);
-}
-bool Delaunay::FromFile(const char *path) {
+bool Delaunay::Data::FromFile(const char *path) {
   Json::Value jsonObject = JsonUtility::FromFile(path);
   if (jsonObject.isNull())
     return false;
-  JsonUtility::FromJson(jsonObject, data);
+  FromJson(jsonObject);
   return true;
 }
-bool Delaunay::ToFile(const char *path) const {
-  Json::Value jsonObject = JsonUtility::ToJson(data);
+bool Delaunay::Data::ToFile(const char *path) const {
+  Json::Value jsonObject = ToJson();
   return JsonUtility::ToFile(path, jsonObject);
 }
-
-bool Delaunay::FromFile(IndexType pointCount) {
-  return FromFile(GetDataPath(pointCount).c_str());
-}
-bool Delaunay::ToFile() const {
-  return ToFile(GetDataPath((IndexType)data.edges.size()).c_str());
-}
-
 #pragma endregion
 } // namespace Engine::Math

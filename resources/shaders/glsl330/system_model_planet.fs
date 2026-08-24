@@ -5,10 +5,11 @@ out vec4 FragColor;
 const int MAX_LIGHTS = 16;
 in VS_OUT {
     vec3 FragPos;
-    vec2 TexCoords;
+    vec3 TexCoords;
     vec3 TangentViewPos;
     vec3 TangentFragPos;
     vec3 TangentLightPos[MAX_LIGHTS];
+    vec2 uv;
 } fs_in;
 
 // Input uniform values
@@ -16,14 +17,14 @@ uniform vec3 ambientColor;
 
 struct Material {
     sampler2D diffuseTexture;
-    sampler2D normalsTexture;
+    samplerCube normalsTexture;
     sampler2D specularTexture;
 	vec3 diffuse;
 	vec3 specular;
 	float shininess;
 };
 uniform Material material;
-uniform sampler2D heightTexture;
+uniform samplerCube heightTexture;
 
 struct PointLight{
 	vec3 diffuse;
@@ -36,7 +37,10 @@ uniform int lightCount;
 
 uniform float heightScale;
 
-vec2 ParallaxMapping(vec2 texCoords, vec3 viewDir){
+#define PARALLAX_MAPPING 0
+
+#if PARALLAX_MAPPING
+vec2 ParallaxMapping(vec3 texCoords, vec3 viewDir){
     // number of depth layers
     const float minLayers = 8;
     const float maxLayers = 32;
@@ -50,7 +54,7 @@ vec2 ParallaxMapping(vec2 texCoords, vec3 viewDir){
     vec2 deltaTexCoords = P / numLayers;
 
     // get initial values
-    vec2 currentTexCoords = texCoords;
+    vec3 currentTexCoords = texCoords;
     float currentDepthMapValue = texture(heightTexture, currentTexCoords).r;
 
     while(currentLayerDepth < currentDepthMapValue){
@@ -75,7 +79,7 @@ vec2 ParallaxMapping(vec2 texCoords, vec3 viewDir){
 
     return finalTexCoords;
 }
-
+#endif
 void ComputePointLight(int idx, vec3 normal, vec3 viewDir, out vec3 diffuse, out vec3 specular){
     // diffuse
     vec3 lightDir = normalize(fs_in.TangentLightPos[idx] - fs_in.TangentFragPos);
@@ -92,16 +96,20 @@ void main()
 {
     // offset texture coordinates with Parallax Mapping
     vec3 viewDir = normalize(fs_in.TangentViewPos - fs_in.TangentFragPos);
+#if PARALLAX_MAPPING
     vec2 texCoords = ParallaxMapping(fs_in.TexCoords, viewDir);
-
+#else
+    vec3 texCoords = fs_in.TexCoords;
+#endif
     // if(texCoords.x > 1.0 || texCoords.y > 1.0 || texCoords.x < 0.0 || texCoords.y < 0.0)
         // discard;
     
     // obtain normal from normal map
     vec3 normal = texture(material.normalsTexture, texCoords).rgb;
-
+    // vec3 normal = normalize(fs_in.FragPos);
+    float height = texture(heightTexture, texCoords).r;
     // get diffuse color
-    vec4 color = texture(material.diffuseTexture, texCoords).rgba;
+    vec4 color = texture(material.diffuseTexture, vec2(height, 0)).rgba;
     // ambient
     vec3 ambient = ambientColor * color.rgb;
     // sum lights
@@ -109,10 +117,14 @@ void main()
     vec3 specular = vec3(0.0);
     for(int i = 0; i < lightCount; i++)
         ComputePointLight(i, normal, viewDir, diffuse, specular);
-    vec4 finalColor = vec4((diffuse * color.rgb ) + specular + ambient, color.a);
+    vec4 finalColor = vec4(color.rgb, color.a);
+    finalColor.xyz *= diffuse;
+    finalColor.xyz += ambient;
+    // finalColor.xyz += specular;
 
     FragColor = finalColor;
 
+    // FragColor = vec4(fs_in.uv, 0, 1);
     // FragColor = vec4(texture(heightTexture, texCoords).rrr, 1.0);
     // FragColor = color;
     // FragColor = vec4(texture(material.specularTexture, fs_in.TexCoords).rrr, 1.0);

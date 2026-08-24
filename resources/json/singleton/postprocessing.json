@@ -1,7 +1,7 @@
 {
-	"blurRadius" : 7,
+	"blurRadius" : 10,
 	"exposure" : 1.0,
 	"flags" : 3,
-	"gaussBlurPassCount" : 3,
-	"gaussianDeviation" : 5.0
+	"gaussBlurPassCount" : 10,
+	"gaussianDeviation" : 3.5
 }

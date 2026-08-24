@@ -1,5 +1,6 @@
 #include "window.hpp"
 #include "debug.hpp"
+#include "file_system.hpp"
 #include "defines.hpp"
 #include "graphics/postprocessing.hpp"
 
@@ -198,6 +199,9 @@ vec2 Window::WindowToNdc(const vec2 &windowSize, const vec2 &windowPos) {
         (2.0f / windowSize.x) * windowPos.x - 1.0f,
         (2.0f / windowSize.y) * windowPos.y - 1.0f};
 }
+float Window::WindowToNdcAxis(float windowAxisLength, float windowLength) {
+    return (2.0f / windowAxisLength) * windowLength - 1.0f;
+}
 mat3 Window::TransformWindowToNdc(const vec2 &windowSize) {
     // GLM is COLUMN MAYOR!
     return mat3(2.f / windowSize.x, 0, 0,
@@ -217,8 +221,8 @@ mat3 Window::TransformNdcToWindow(const vec2 &windowSize) {
                 0, hw.y, 0,
                 hw.x, hw.y, 0);
 }
-mat4 Window::Projection(const vec2 &windowSize) {
-    return glm::ortho(0.0f, (float)windowSize.x, 0.0f, (float)windowSize.y, 0.0f, 1000.0f);
+mat4 Window::Projection(const vec2 &windowSize, float near, float far) {
+    return glm::ortho(0.0f, (float)windowSize.x, 0.0f, (float)windowSize.y, near, far);
 }
 #pragma endregion
 

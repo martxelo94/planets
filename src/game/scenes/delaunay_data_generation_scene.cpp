@@ -1,8 +1,12 @@
 #include "delaunay_data_generation_scene.hpp"
+#include "game/generator/generator.hpp"
+
 #include "engine/core/debug.hpp"
+#include "engine/core/file_system.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/spherical_delaunay.hpp"
 #include "engine/core/layer_manager.hpp"
+
 
 #include <functional>
 
@@ -87,7 +91,7 @@ void DelaunayDataGenerationScene::OnSimulateCurrentStop() {
 
 bool DelaunayDataGenerationScene::GeneratePlanetPointData() {
     if (saveResults)
-        pointSphereSimulation.ToFile();
+        pointSphereSimulation.ToFile(generator.GetPlanetDataPointPath(pointSphereSimulation.pointCount).c_str());
     Math::SphericalDelaunay delaunay =
         Math::SphericalDelaunay(pointSphereSimulation.points);
 
@@ -105,14 +109,14 @@ bool DelaunayDataGenerationScene::GeneratePlanetPointData() {
         }
     }
     if (saveResults)
-        delaunay.ToFile();
+        delaunay.GetData().ToFile(generator.GetPlanetDataTriangulationPath(pointSphereSimulation.pointCount).c_str());
     // TODO: set debug planet to show final visuals
     return true;
 }
 
 void DelaunayDataGenerationScene::RemakeAllTriangulations() {
     for (int i = minPoints; i <= maxPoints; i += step) {
-        bool success = pointSphereSimulation.FromFile(i);
+        bool success = pointSphereSimulation.FromFile(generator.GetPlanetDataPointPath(pointSphereSimulation.pointCount).c_str());
         if (success)
             continue;
         const std::vector<vec3> &points = pointSphereSimulation.points;
@@ -130,7 +134,7 @@ void DelaunayDataGenerationScene::RemakeAllTriangulations() {
             }
         }
         if (saveResults)
-            delaunay.ToFile();
+            delaunay.GetData().ToFile(generator.GetPlanetDataTriangulationPath(pointSphereSimulation.pointCount).c_str());
     }
 }
 #pragma endregion

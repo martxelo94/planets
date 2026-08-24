@@ -7,7 +7,7 @@ private:
   friend class ShaderProgram;
 
   unsigned int _id = 0;
-  unsigned int _type;
+  unsigned int _type = 0;
 
 public:
   Shader() = default;

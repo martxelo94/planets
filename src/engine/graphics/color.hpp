@@ -1,7 +1,7 @@
 #ifndef COLOR32_HPP
 #define COLOR32_HPP
 
-#include <glm/glm.hpp>
+// #include <glm/glm.hpp>
 #include "core/json_utility.hpp"
 
 #define DEFAULT_COLOR 0xffffffff // white

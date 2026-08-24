@@ -38,6 +38,7 @@ struct Mesh3D {
     static Mesh3D Cube(const vec3 &center, const vec3 &size);
     // 24 vertices, each face 4 vertices
     static Mesh3D CubeFlat(const vec3 &center, const vec3 &size);
+    static Mesh3D CubeMap(const vec3 &center, float size, const ivec2 &subdivisions = {1,1});
 };
 } // namespace Engine
 

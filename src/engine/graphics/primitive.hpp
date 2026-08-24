@@ -2,12 +2,9 @@
 #define PRIMITIVE_HPP
 
 #include "math/types.hpp"
-#include "math/plane.hpp"
 #include "mesh_buffer.hpp"
 #include "shader_program.hpp"
 #include "color.hpp"
-#include <vector>
-// #include <GLFW/glfw3.h>
 
 namespace Engine {
 
@@ -71,8 +68,8 @@ public:
     inline void SetDrawMode(uint32_t glDrawMode) { _glDrawMode = glDrawMode; }
     // void SetShaderProgram(const ShaderProgram &sh);
 
-    // World 
-    void DrawMesh(const MeshBuffer& mb, const vec3& pos, const vec3& scale, const vec3& rotation, Color32 color = Color32::white);
+    // World
+    void DrawMesh(const MeshBuffer &mb, const vec3 &pos, const vec3 &scale, const vec3 &rotation, Color32 color = Color32::white);
     void DrawPoint(const vec3 &point, float size = 1.0f, Color32 color = Color32::white);
     void DrawPoints(const std::vector<vec3> &points, float size = 1.0f, Color32 color = Color32::white);
     void DrawLine(const std::vector<vec3> &linePoints, float lineWidth = 1.0f, Color32 color = Color32::white);
@@ -80,8 +77,7 @@ public:
     void DrawCircle(const vec3 &pos, float radius, const vec3 &faceDirection, Color32 color = Color32::white);
     void DrawCube(const vec3 &pos, const vec3 &scale, const vec3 &rotationRadianAngles, Color32 color = Color32::white);
     void DrawSphere(const vec3 &pos, float radius, Color32 color = Color32::white);
-    void DrawGrid(const Camera3D &camera, float cellSize, float gridSize, Color32 colorThick = Color32::black, Color32 colorThin = Color32::grey);
-
+    void DrawGrid(const vec3 &cameraPos, float cellSize, float gridSize, Color32 colorThick = Color32::black, Color32 colorThin = Color32::grey);
     // Screen space
     void DrawPoint(const vec2 &, float size = 1.0f, Color32 color = Color32::white);
     void DrawPoints(const std::vector<vec2> &, float size = 1.0f, Color32 color = Color32::white);
@@ -89,6 +85,7 @@ public:
     void DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, Color32 color = Color32::white);
     void DrawQuad(const vec2 &pos, const vec2 &scale, float rotation, const TextureBuffer &texture);
     void DrawCircle(const vec2 &pos, float radius, Color32 color = Color32::white);
+    void DrawWorldAxis(const mat3 &cameraView, const vec2 &screenPos, float axisLengthSreen = 10.0f, float axisWidthScreen = 1.0f) const;
 };
 extern Primitive primitive;
 } // namespace Engine

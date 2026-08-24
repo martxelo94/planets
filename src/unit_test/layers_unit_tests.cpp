@@ -1,14 +1,16 @@
-#include <CppUTest/TestHarness.h>
-#include <CppUTest/UtestMacros.h>
-#include <memory>
-
 #include "engine/core/layer.hpp"
+
 #include "game/scenes/star_system_scene.hpp"
 #include "game/scenes/delaunay_data_generation_scene.hpp"
 
 #include "demo/primitive_render_demo.hpp"
 #include "demo/shader_demo.hpp"
 #include "demo/text_render_demo.hpp"
+
+#include <CppUTest/TestHarness.h>
+#include <CppUTest/UtestMacros.h>
+#include <memory>
+
 
 using namespace Engine;
 

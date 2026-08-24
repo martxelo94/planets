@@ -17,10 +17,16 @@ private:
 
 public:
     inline size_t size() const { return _gradient.size(); }
-    
+
     ColorType Get(float t) const;
     ColorType GetLower(float t) const;
     ColorType GetUpper(float t) const;
+
+private:
+    Array::const_iterator GetLowerIterator(float t) const;
+    Array::const_iterator GetUpperIterator(float t) const;
+
+public:
     void Add(float t, ColorType c);
     JSON_PARSE_DECL
 };

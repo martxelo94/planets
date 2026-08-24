@@ -13,11 +13,10 @@
 #include "engine/defines.hpp"
 #include "engine/core/random.hpp"
 #include "engine/core/input/mouse_device.hpp"
-#include "engine/core/debug.hpp"
+#include "engine/core/file_system.hpp"
 #include "engine/graphics/text.hpp"
 #include "engine/graphics/postprocessing.hpp"
 #include "graphics/mesh_buffer.hpp"
-#include <glad/gl.h>
 
 namespace Demo {
 
@@ -128,7 +127,7 @@ void PrimitiveRenderDemo::Draw() {
     // GRID OF CUBES
     const Color32 colorThick = Color32::white - backgroundColor;
     const Color32 colorThin = Color{Color(colorThick) * 0.5f};
-    primitive.DrawGrid(camera, 1, 1000, colorThick, colorThin);
+    primitive.DrawGrid(camera.position, 1, 1000, colorThick, colorThin);
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

@@ -1,9 +1,12 @@
 #include "generator.hpp"
 #include "core/json_utility.hpp"
 #include "engine/core/debug.hpp"
+#include "engine/core/file_system.hpp"
 #include "engine/defines.hpp"
 #include "engine/math/geometry.hpp"
 #include "engine/core/game_system_manager.hpp"
+
+#include <cmath>
 
 #define JSON_PATH "json/singleton/generator.json"
 
@@ -14,15 +17,28 @@ ADD_GAME_SYSTEM(generator)
 
 void Generator::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());
+
+    std::vector<std::string> dirNames = GetDirectoryNames(ResourcesPath("planet_data").c_str());
+    availablePlanetDataTileNumbers.reserve(dirNames.size());
+    for (const auto &s : dirNames) {
+        try {
+            int n = std::stoi(s);
+            availablePlanetDataTileNumbers.push_back(n);
+        } catch (std::invalid_argument const &ex) {
+            debug.error("Folder 'planet_data/%s': %s", s.c_str(), ex.what());
+        } catch (std::out_of_range const &ex) {
+            debug.error("Folder 'planet_data/%s': %s", s.c_str(), ex.what());
+        }
+    }
+    bool isSorted = std::is_sorted(availablePlanetDataTileNumbers.cbegin(), availablePlanetDataTileNumbers.cend());
+    assert(isSorted);
 }
 void Generator::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
-EDITOR_GUI_IMPL(Generator, {
-    EDITOR_GUI_COLLAPSING_HEADER(Generator)
-    EDITOR_GUI_JSON
-})
+EDITOR_GUI_IMPL(Generator, {EDITOR_GUI_COLLAPSING_HEADER(Generator)
+                                EDITOR_GUI_JSON})
 
 AstroType Generator::GetAstroTypeFromMass(float mass) const {
     AstroType type = (AstroType)0;
@@ -58,6 +74,25 @@ AstroInstance *Generator::CreateAstroInstance(AstroType type,
     return nullptr;
 }
 
+int Generator::GetClosestAvailableTileNumberFromRadius(float radius) const {
+    // https://stackoverflow.com/questions/8647635/elegant-way-to-find-closest-value-in-a-vector-from-above
+    int tileCount = ComputeTileCountFromRadius(radius);
+    const auto it = std::min_element(availablePlanetDataTileNumbers.cbegin(), availablePlanetDataTileNumbers.cend(),
+                               [&](int x, int y) -> bool {
+                                   return std::abs(x - tileCount) < std::abs(y - tileCount);
+                               });
+    return *it;
+}
+std::string Generator::GetPlanetDataFolderPath(uint32_t pointCount) const {
+    return ResourcesPath() + TextFormat(PLANET_DATA_FOLDER_FORMAT, pointCount);
+    ;
+}
+std::string Generator::GetPlanetDataTriangulationPath(uint32_t pointCount) const {
+    return GetPlanetDataFolderPath(pointCount) + "triangulation.json";
+}
+std::string Generator::GetPlanetDataPointPath(uint32_t pointCount) const {
+    return GetPlanetDataFolderPath(pointCount) + "points.json";
+}
 #pragma region JSON
 Json::Value Generator::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);

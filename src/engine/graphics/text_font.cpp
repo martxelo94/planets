@@ -7,6 +7,7 @@
 
 #include "text_font.hpp"
 #include "core/debug.hpp"
+#include "core/file_system.hpp"
 #include "defines.hpp"
 
 #define FT_SHIFT_VALUE 6

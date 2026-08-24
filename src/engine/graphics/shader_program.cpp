@@ -38,12 +38,11 @@ bool CheckGlProgramValidateErrors(GLuint id) {
 }
 } // namespace
 
-ShaderProgram::ShaderProgram(ShaderProgram &&other)
-    : _id(std::exchange(other._id, 0)) {}
-
-ShaderProgram::~ShaderProgram() {
-    assert(_id == 0);
-}
+// ShaderProgram::ShaderProgram(ShaderProgram &&other)
+//     : _id(std::exchange(other._id, 0)) {}
+// ShaderProgram::~ShaderProgram() {
+//     assert(_id == 0);
+// }
 bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
     assert(_id == 0);
     _id = glCreateProgram();
@@ -70,7 +69,7 @@ bool ShaderProgram::Compile(const Shader *shaders, int shaderCount) {
 }
 
 void ShaderProgram::Free() {
-    assert(_id == 0);
+    assert(_id != 0);
 
     glDeleteProgram(_id);
     _id = 0;

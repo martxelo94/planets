@@ -11,7 +11,7 @@ mat4 Camera3D::PerspectiveProjection() const {
 }
 
 mat4 Camera3D::OrthogonalProjection() const {
-    const vec2 hs = window.GetSize() / 2;
+    const vec2 hs = orthoSize * 0.5f;
     return glm::orthoRH(-hs.x, hs.x, -hs.y, hs.y, near, far);
 }
 vec3 Camera3D::ScreenToNdc(const vec2 &screenPos, float distanceFromCamera) const {
@@ -35,6 +35,7 @@ Json::Value Camera3D::ToJson() const {
     jsonObject[VAR_NAME(position)] = JsonUtility::ToJson(position);
     jsonObject[VAR_NAME(target)] = JsonUtility::ToJson(target);
     jsonObject[VAR_NAME(up)] = JsonUtility::ToJson(up);
+    jsonObject[VAR_NAME(orthoSize)] = JsonUtility::ToJson(orthoSize);
     jsonObject[VAR_NAME(fovy)] = JsonUtility::ToJson(fovy);
     jsonObject[VAR_NAME(near)] = JsonUtility::ToJson(near);
     jsonObject[VAR_NAME(far)] = JsonUtility::ToJson(far);
@@ -44,6 +45,7 @@ void Camera3D::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(position)], position);
     JsonUtility::FromJson(jsonObject[VAR_NAME(target)], target);
     JsonUtility::FromJson(jsonObject[VAR_NAME(up)], up);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(orthoSize)], orthoSize);
     JsonUtility::FromJson(jsonObject[VAR_NAME(fovy)], fovy);
     JsonUtility::FromJson(jsonObject[VAR_NAME(near)], near);
     JsonUtility::FromJson(jsonObject[VAR_NAME(far)], far);

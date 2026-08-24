@@ -11,6 +11,7 @@ struct ShaderProgram;
 struct Material {
     typedef std::array<int, 6> ShaderProgramLocations;
 
+    // Puede o no tener ownership del buffer
     TextureBuffer diffuseTexture;
     TextureBuffer normalsTexture;
     TextureBuffer specularTexture;
@@ -19,7 +20,7 @@ struct Material {
     Color specularColor;
     float shininess = 0.0f;
 
-    void Free();
+    void Free();    // opcional
 
     void SetUniforms(int diffuseTextureLoc, int normalsTextureLoc,
                      int specularTextureLoc, int diffuseColorLoc,

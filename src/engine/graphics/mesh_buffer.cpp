@@ -8,30 +8,29 @@
 
 namespace Engine {
 
-MeshBuffer::~MeshBuffer() {
-    assert(vao == 0);
-}
-MeshBuffer::MeshBuffer(MeshBuffer &&rhs)
-    : vao(std::exchange(rhs.vao, 0))
-    , ibo(std::exchange(rhs.ibo, 0))
-    , indexCount(std::exchange(rhs.indexCount, 0)) {
-    // pass data
-    std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
-    // erase data
-    std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
-}
-
-MeshBuffer &MeshBuffer::operator=(MeshBuffer &&rhs) {
-    assert(vao == 0);
-    // pass data
-    vao = std::exchange(rhs.vao, 0);
-    std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
-    ibo = std::exchange(rhs.ibo, 0);
-    indexCount = std::exchange(rhs.indexCount, 0);
-    // erase data
-    std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
-    return *this;
-}
+// MeshBuffer::~MeshBuffer() {
+//     assert(vao == 0);
+// }
+// MeshBuffer::MeshBuffer(MeshBuffer &&rhs)
+//     : vao(std::exchange(rhs.vao, 0))
+//     , ibo(std::exchange(rhs.ibo, 0))
+//     , indexCount(std::exchange(rhs.indexCount, 0)) {
+//     // pass data
+//     std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
+//     // erase data
+//     std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
+// }
+// MeshBuffer &MeshBuffer::operator=(MeshBuffer &&rhs) {
+//     assert(vao == 0);
+//     // pass data
+//     vao = std::exchange(rhs.vao, 0);
+//     std::memcpy(vbo, rhs.vbo, sizeof(GLuint) * VBO_SIZE);
+//     ibo = std::exchange(rhs.ibo, 0);
+//     indexCount = std::exchange(rhs.indexCount, 0);
+//     // erase data
+//     std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
+//     return *this;
+// }
 void MeshBuffer::Init(const Mesh2D &mesh) {
     assert(vao == 0);
 

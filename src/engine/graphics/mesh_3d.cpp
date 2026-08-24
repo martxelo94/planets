@@ -2,6 +2,7 @@
 #include "defines.hpp"
 #include "graphics/types.hpp"
 #include "math/types.hpp"
+#include <array>
 
 namespace Engine {
 
@@ -363,7 +364,9 @@ Mesh3D Mesh3D::SphereCubemap(const vec3 &center, float radius, int subdivisions)
         mesh.normals[i] = normal;
         mesh.positions[i] = normal * radius;
     }
-
+    mesh.tangents.resize(mesh.positions.size());
+    mesh.bitangents.resize(mesh.positions.size());
+    ComputeTangentBasis(mesh.tangents, mesh.bitangents, mesh.positions, mesh.normals, mesh.uvs, mesh.indices);
     return mesh;
 }
 Mesh3D Mesh3D::Quad(const vec3 &center, const vec3 &normal, const vec2 &size, const ivec2 &subdivisions) {
@@ -373,8 +376,8 @@ Mesh3D Mesh3D::Quad(const vec3 &center, const vec3 &normal, const vec2 &size, co
     const TriangleIndexType vertexCount = rowSize * (subdivisions.y + 1);
     Mesh3D mesh;
     mesh.positions.resize(vertexCount);
-    mesh.uvs.resize(vertexCount);
     mesh.normals.resize(vertexCount, normal);
+    mesh.uvs.resize(vertexCount);
 
     const vec3 defaultDirection = {0, 0, 1};
     quat rotation = glm::rotation(defaultDirection, normal);
@@ -398,12 +401,12 @@ Mesh3D Mesh3D::Quad(const vec3 &center, const vec3 &normal, const vec2 &size, co
         for (int x = 0; x < subdivisions.x; ++x) {
             int idx = rowIdx + x;
             mesh.indices.push_back(idx);
-            mesh.indices.push_back(idx + rowSize);
             mesh.indices.push_back(idx + 1);
+            mesh.indices.push_back(idx + rowSize);
 
             mesh.indices.push_back(idx + 1);
-            mesh.indices.push_back(idx + rowSize);
             mesh.indices.push_back(idx + rowSize + 1);
+            mesh.indices.push_back(idx + rowSize);
         }
     }
     return mesh;
@@ -476,6 +479,61 @@ Mesh3D Mesh3D::CubeFlat(const vec3 &center, const vec3 &size) {
     mesh.Add(back);
     mesh.Add(front);
 
+    return mesh;
+}
+Mesh3D Mesh3D::CubeMap(const vec3 &center, float size, const ivec2 &subdivisions) {
+    const int FACE_COUNT = 6;
+    const vec3 cubemapFaceDir[FACE_COUNT] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+    const vec3 cubemapVerticalDir[FACE_COUNT] = {{0, -1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}, {0, -1, 0}};
+    const vec3 cubemapHorizontalDir[FACE_COUNT] = {{0, 0, -1}, {0, 0, 1}, {1, 0, 0}, {1, 0, 0}, {1, 0, 0}, {-1, 0, 0}};
+    const int rowSize = subdivisions.x + 1;
+    const TriangleIndexType faceVertexCount = rowSize * (subdivisions.y + 1);
+    const TriangleIndexType vertexCount = faceVertexCount * FACE_COUNT;
+    Mesh3D mesh;
+    mesh.positions.resize(vertexCount);
+    mesh.normals.resize(vertexCount);
+    mesh.tangents.resize(vertexCount);
+    mesh.bitangents.resize(vertexCount);
+    mesh.uvs.resize(vertexCount);
+    mesh.indices.reserve(subdivisions.x * subdivisions.y * 6 * FACE_COUNT);
+    const float halfSize = size * 0.5f;
+
+    for (int i = 0; i < FACE_COUNT; ++i) {
+        const vec3 h = cubemapHorizontalDir[i];
+        const vec3 hh = h * halfSize;
+        const vec3 v = cubemapVerticalDir[i];
+        const vec3 hv = v * halfSize;
+        const vec3 d = cubemapFaceDir[i];
+        const vec3 hd = d * halfSize;
+        const TriangleIndexType faceIdx = i * faceVertexCount;
+        for (int y = 0; y <= subdivisions.y; ++y) {
+            const float uvY = float(y) / subdivisions.y;
+            const vec3 yPos = glm::mix(-hv, hv, uvY);
+            const TriangleIndexType rowIdx = faceIdx + y * rowSize;
+            for (int x = 0; x <= subdivisions.x; ++x) {
+                const float uvX = float(x) / subdivisions.x;
+                const vec3 xPos = glm::mix(-hh, hh, uvX);
+                const TriangleIndexType idx = rowIdx + x;
+                mesh.positions[idx] = hd + yPos + xPos;
+                mesh.normals[idx] = d;
+                mesh.uvs[idx] = {uvX, uvY};
+            }
+        }
+        for (int y = 0; y < subdivisions.y; ++y) {
+            const TriangleIndexType rowIdx = faceIdx + y * rowSize;
+            for (int x = 0; x < subdivisions.x; ++x) {
+                const TriangleIndexType idx = rowIdx + x;
+                mesh.indices.push_back(idx);
+                mesh.indices.push_back(idx + 1);
+                mesh.indices.push_back(idx + rowSize);
+
+                mesh.indices.push_back(idx + 1);
+                mesh.indices.push_back(idx + rowSize + 1);
+                mesh.indices.push_back(idx + rowSize);
+            }
+        }
+    }
+    ComputeTangentBasis(mesh.tangents, mesh.bitangents, mesh.positions, mesh.normals, mesh.uvs, mesh.indices);
     return mesh;
 }
 #pragma endregion

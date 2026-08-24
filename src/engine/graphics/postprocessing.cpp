@@ -8,6 +8,8 @@
 #include "core/debug.hpp"
 #include "defines.hpp"
 #include "math/geometry.hpp"
+#include "core/file_system.hpp"
+
 #include <cstring>
 #include <glm/gtc/epsilon.hpp>
 

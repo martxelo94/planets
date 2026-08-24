@@ -17,15 +17,17 @@ private:
     TriangleIndexType indexCount = 0;
 
 public:
-    MeshBuffer() = default;
-    MeshBuffer(const MeshBuffer &) = delete;
-    ~MeshBuffer();
-    MeshBuffer(MeshBuffer &&rhs);
-    MeshBuffer &operator=(MeshBuffer &&rhs);
+    // MeshBuffer() = default;
+    // MeshBuffer(const MeshBuffer &) = delete;
+    // MeshBuffer(const MeshBuffer &) = default;
+    // ~MeshBuffer();
+    // MeshBuffer(MeshBuffer &&rhs);
+    // MeshBuffer &operator=(MeshBuffer &&rhs);
 
     void Init(const Mesh2D &mesh);
     void Init(const Mesh3D &mesh);
     void Free();
+    inline bool IsValid() const { return vao != 0;}
 
     void Bind() const;
     // glDrawElements wrapper

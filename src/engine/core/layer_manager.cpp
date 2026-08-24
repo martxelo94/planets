@@ -5,6 +5,7 @@
 #include "core/json_utility.hpp"
 #include "layer.hpp"
 #include "debug.hpp"
+#include "file_system.hpp"
 #include "defines.hpp"
 
 #if HOT_RELOAD

@@ -7,7 +7,8 @@ file(GLOB_RECURSE SOURCES_CPP "./*.cpp")
 include_directories("${PROJECT_SOURCE_DIR}/src")
 
 add_library(${LIBRARY} STATIC ${SOURCES_CPP})
-target_link_libraries(${LIBRARY} PRIVATE engine)
+# add_library(${LIBRARY} SHARED ${SOURCES_CPP})
+target_link_libraries(${LIBRARY} PUBLIC engine)
 
 
 add_executable(${TARGET} ${SOURCES_CPP})

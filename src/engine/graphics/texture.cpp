@@ -2,6 +2,7 @@
 #include "color.hpp"
 #include "color_gradient.hpp"
 #include "core/debug.hpp"
+#include "graphics/texture_buffer.hpp"
 
 #include <cstring>
 #include <limits>
@@ -84,6 +85,18 @@ void Texture::FloatToUnsignedInteger(const float *source, uint8_t *dest, const i
         }
     }
 }
+namespace {
+static vec3 HeightNormalKernel(const float kernel[9], float scale) {
+    return {
+        scale * -((kernel[2] - kernel[0]) +
+                  2 * (kernel[5] - kernel[3]) +
+                  (kernel[8] - kernel[6])),
+        scale * -(kernel[6] - kernel[0]) +
+            2 * (kernel[7] - kernel[1]) +
+            (kernel[8] - kernel[2]),
+        1.0f};
+}
+} // namespace
 void Texture::HeightMapToNormalMap(const float *source, u8vec3 *dest, const ivec2 &size, float scale) {
     vec3 n{};
     for (int y = 0; y < size.y; ++y) {
@@ -99,19 +112,17 @@ void Texture::HeightMapToNormalMap(const float *source, u8vec3 *dest, const ivec
                 source[yIdx0 + xPrev], source[yIdx0 + x], source[yIdx0 + xNext],
                 source[yIdx1 + xPrev], source[yIdx1 + x], source[yIdx1 + xNext],
                 source[yIdx2 + xPrev], source[yIdx2 + x], source[yIdx2 + xNext]};
-            n.x = scale * -((px[2] - px[0]) +
-                            2 * (px[5] - px[3]) +
-                            (px[8] - px[6]));
-            n.y = scale * -(px[6] - px[0]) +
-                  2 * (px[7] - px[1]) +
-                  (px[8] - px[2]);
-            n.z = 1.0f;
+            n = HeightNormalKernel(px, scale);
             n = glm::normalize(n);
             dest[yIdx1 + x] = n * 255.0f;
         }
     }
 }
-
+void Texture::HeightToNormalCubemap(const float *source[TEXTURE_CUBEMAP_FACE_COUNT], u8vec3 *dest[TEXTURE_CUBEMAP_FACE_COUNT], int size, float scale) {
+    for (int i = 0; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
+        HeightMapToNormalMap(source[i], dest[i], {size, size}, scale);
+    // TODO: corregir las aristas
+}
 void Texture::HeightMapToGradientColors(const float *source, Color32 *dest, const ivec2 &size, const ColorGradient &gradient) {
     for (int y = 0; y < size.y; ++y) {
         const int yIdx = y * size.x;
@@ -119,6 +130,13 @@ void Texture::HeightMapToGradientColors(const float *source, Color32 *dest, cons
             const int idx = yIdx + x;
             dest[idx] = gradient.Get(source[idx]);
         }
+    }
+}
+void Texture::ColorGradientArray(Color32 *dest, const size_t size, const ColorGradient &gradient) {
+    const float offset = 0.5f / size;
+    for (int i = 0; i < size; ++i) {
+        const float t = float(i) / size + offset;
+        dest[i] = gradient.Get(t);
     }
 }
 

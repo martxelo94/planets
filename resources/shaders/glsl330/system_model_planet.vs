@@ -11,10 +11,11 @@ layout(location = 5) in vec3 _bitangent;
 const int MAX_LIGHTS = 16;
 out VS_OUT {
     vec3 FragPos;
-    vec2 TexCoords;
+    vec3 TexCoords;
     vec3 TangentViewPos;
     vec3 TangentFragPos;
     vec3 TangentLightPos[MAX_LIGHTS];
+    vec2 uv;
 } vs_out;
 
 // Input uniform values
@@ -36,11 +37,12 @@ uniform int lightCount;
 
 void main()
 {
-
+    vs_out.uv = _uv;
+    
     gl_Position = mvp * vec4(_position, 1.f);
         
     vs_out.FragPos = vec3(m * vec4(_position, 1.0));
-    vs_out.TexCoords = _uv;
+    vs_out.TexCoords = _position;
 
     mat3 model = mat3(m);
     vec3 T = normalize(model * _tangent);

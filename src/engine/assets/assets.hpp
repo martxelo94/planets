@@ -2,22 +2,15 @@
 #define ASSETS_HPP
 
 #include <map>
+#include <stdexcept>
 
 #include "graphics/mesh_buffer.hpp"
 #include "graphics/texture_buffer.hpp"
 
 #define ADD_ASSET(TYPE)                                                                                                  \
 private:                                                                                                                 \
-    Map<TYPE> _##TYPE##Storage;                                                                                          \
-                                                                                                                         \
-public:                                                                                                                  \
-    template <>                                                                                                          \
-    inline bool Add<TYPE>(const std::string &key, TYPE &&value) { return Add(key, std::move(value), _##TYPE##Storage); } \
-    template <>                                                                                                          \
-    inline bool Remove<TYPE>(const std::string &key) { return Remove(key, _##TYPE##Storage); }                           \
-    template <>                                                                                                          \
-    inline const TYPE *Get<TYPE>(const std::string &key) const { return Get(key, _##TYPE##Storage); }
-
+    Map<TYPE> _##TYPE##Storage;                                                                                          
+                                                                                                                         
 #define NOT_IMPLEMENTED(RETURN_VALUE)                       \
     static_assert(0, "Make specific asset implementation"); \
     return RETURN_VALUE;
@@ -36,7 +29,7 @@ private:
     }
     template <typename T>
     static bool Add(const std::string &key, T &&value, Map<T> &storage) {
-        const auto result = storage.try_emplace(key, value);
+        const auto result = storage.try_emplace(key, std::move(value));
         return result.second;
     }
     template <typename T>

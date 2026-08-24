@@ -15,6 +15,7 @@ struct Camera3D {
     vec3 position = {};
     vec3 target = {0, 0, 1};
     vec3 up = {0, 1, 0};
+    vec2 orthoSize {1};
     float fovy = 45.0f; // angle view degrees
     float near = 0.1f, far = 100.0f;
     // union {

@@ -4,6 +4,7 @@
 #include "engine/core/time.hpp"
 #include "engine/core/input/keyboard_device.hpp"
 #include "engine/core/debug.hpp"
+#include "engine/core/file_system.hpp"
 #include "engine/graphics/color.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "generator.hpp"
@@ -148,19 +149,6 @@ void PointSphereSimulation::ApplyRepelForces(float delta) {
 void PointSphereSimulation::RepelPointStep(float delta) {
     ComputeForces();
     ApplyRepelForces(delta);
-}
-
-std::string PointSphereSimulation::GetDataPath(int pointCount) {
-    return TextFormat("%splanet_data/%i_tiles/points_%i.json", ResourcesPath().c_str(), pointCount,
-                      pointCount);
-}
-
-bool PointSphereSimulation::FromFile(int pointCount) {
-    return FromFile(GetDataPath(pointCount).c_str());
-}
-
-bool PointSphereSimulation::ToFile() const {
-    return ToFile(GetDataPath(pointCount).c_str());
 }
 
 bool PointSphereSimulation::FromFile(const char *path) {

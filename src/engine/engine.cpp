@@ -7,6 +7,7 @@
 #include "core/input/mouse_device.hpp"
 #include "core/input/keybinds.hpp"
 #include "core/debug.hpp"
+#include "core/file_system.hpp"
 #include "core/time.hpp"
 #include "core/window.hpp"
 #include "core/layer_manager.hpp"
