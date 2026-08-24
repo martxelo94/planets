@@ -110,10 +110,13 @@ void StarSystemScene::Init() {
             PointLight::GetUniformLocations(_astroShader.program, i, _astroShader.lightsLocs[i]);
         _astroShader.lightCountLoc = _astroShader.program.GetUniformLocation("lightCount");
         _astroShader.heightScaleLoc = _astroShader.program.GetUniformLocation("heightScale");
-
         _astroShader.program.Use();
         graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
+        SetUniform(_astroShader.materialLocs[0], 0);
+        SetUniform(_astroShader.materialLocs[1], 1);
+        SetUniform(_astroShader.materialLocs[2], 2);
         SetUniform(_astroShader.heightTextureLoc, 3);
+        assert(_astroShader.program.Validate());
 
         shaders[0].Compile(ResourcesPath("shaders/glsl330/star.vs").c_str(), GL_VERTEX_SHADER);
         shaders[1].Compile(ResourcesPath("shaders/glsl330/star.fs").c_str(), GL_FRAGMENT_SHADER);
@@ -125,6 +128,7 @@ void StarSystemScene::Init() {
         _starShader.program.Use();
         SetUniform(_starShader.program.GetUniformLocation("colorGradient"), 0);
         SetUniform(_starShader.program.GetUniformLocation("heightMap"), 1);
+        assert(_starShader.program.Validate());
 
         shaders[0].Compile(ResourcesPath("shaders/glsl330/skybox.vs").c_str(), GL_VERTEX_SHADER);
         shaders[1].Compile(ResourcesPath("shaders/glsl330/skybox.fs").c_str(), GL_FRAGMENT_SHADER);
@@ -134,6 +138,7 @@ void StarSystemScene::Init() {
         _skyboxShader.transformLoc = _skyboxShader.program.GetUniformLocation(UNIFORM_TRANSFORM);
         _skyboxShader.program.Use();
         SetUniform(_skyboxShader.program.GetUniformLocation("skybox"), 0);
+        assert(_skyboxShader.program.Validate());
 
         ShaderProgram::Unuse();
     }
@@ -190,7 +195,7 @@ void StarSystemScene::Free() {
     _skyboxShader.program.Free();
     graphics.sphere.Free();
     graphics.flatCube.Free();
-    
+
     Clear();
     ToFile(ResourcesPath(JSON_PATH).c_str());
 #if DEBUG_MODE

@@ -30,6 +30,7 @@ void Primitive::Init() {
         shaders[0].Free();
         _shader2D.colorLoc = _shader2D.program.GetUniformLocation(UNIFORM_COLOR);
         _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        assert(_shader2D.program.Validate());
 
         shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_3d.vs").c_str(), GL_VERTEX_SHADER);
         debug.info("AQUI 2");
@@ -37,7 +38,7 @@ void Primitive::Init() {
         shaders[0].Free();
         _shader3D.colorLoc = _shader3D.program.GetUniformLocation(UNIFORM_COLOR);
         _shader3D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
-
+        assert(_shader3D.program.Validate());
         shaders[1].Free();
     }
     {
@@ -51,6 +52,7 @@ void Primitive::Init() {
         _shaderTexture2D.textureLoc = _shaderTexture2D.program.GetUniformLocation(UNIFORM_DIFFUSE_TEXTURE);
         _shaderTexture2D.program.Use();
         SetUniform(_shaderTexture2D.textureLoc, 0);
+        assert(_shaderTexture2D.program.Validate());
     }
     {
         // GRID
@@ -68,6 +70,7 @@ void Primitive::Init() {
         _gridShader.colorThinLoc = _gridShader.program.GetUniformLocation("colorThin");
         _gridShader.minPixelsBetweenCellsLoc = _gridShader.program.GetUniformLocation("minPixelsBetweenCells");
         _gridShader.alphaThresholdLoc = _gridShader.program.GetUniformLocation("alphaThreshold");
+        assert(_gridShader.program.Validate());
         glGenVertexArrays(1, &_gridShader.vao);
     }
 

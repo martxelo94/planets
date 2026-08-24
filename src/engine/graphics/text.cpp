@@ -33,6 +33,7 @@ void Text::Init() {
         _shader.projectionLoc = _shader.program.GetUniformLocation(UNIFORM_PROJECTION);
         // _shader.transformsLoc = _shader.program.GetUniformLocation("transforms");
         _shader.glyphIndicesLoc = _shader.program.GetUniformLocation("glyphIndices");
+        assert(_shader.program.Validate());
     }
     shaders[0].Free();
     shaders[1].Free();

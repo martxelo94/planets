@@ -203,7 +203,8 @@ void SystemModelAstro::UpdateOrbitPosition(uint32_t treeDepth, float time,
 }
 void SystemModelAstro::DrawChildrenOrbitLines() const {
     for (int i = 0; i < children.size(); ++i) {
-        glLineWidth(children[i]->instance.data.radius);
+        float lineWidth = std::clamp(children[i]->instance.data.radius, 0.f, 1.f);
+        glLineWidth(lineWidth);
         primitive.DrawCircle(instance.position, children[i]->instance.data.orbitRadius, {0, 1, 0});
     }
 }

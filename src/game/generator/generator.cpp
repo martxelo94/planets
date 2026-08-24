@@ -5,6 +5,7 @@
 #include "engine/defines.hpp"
 #include "engine/math/geometry.hpp"
 #include "engine/core/game_system_manager.hpp"
+#include "engine/graphics/mesh_3d.hpp"
 
 #include <cmath>
 
@@ -78,9 +79,9 @@ int Generator::GetClosestAvailableTileNumberFromRadius(float radius) const {
     // https://stackoverflow.com/questions/8647635/elegant-way-to-find-closest-value-in-a-vector-from-above
     int tileCount = ComputeTileCountFromRadius(radius);
     const auto it = std::min_element(availablePlanetDataTileNumbers.cbegin(), availablePlanetDataTileNumbers.cend(),
-                               [&](int x, int y) -> bool {
-                                   return std::abs(x - tileCount) < std::abs(y - tileCount);
-                               });
+                                     [&](int x, int y) -> bool {
+                                         return std::abs(x - tileCount) < std::abs(y - tileCount);
+                                     });
     return *it;
 }
 std::string Generator::GetPlanetDataFolderPath(uint32_t pointCount) const {
@@ -92,6 +93,25 @@ std::string Generator::GetPlanetDataTriangulationPath(uint32_t pointCount) const
 }
 std::string Generator::GetPlanetDataPointPath(uint32_t pointCount) const {
     return GetPlanetDataFolderPath(pointCount) + "points.json";
+}
+const Generator::PlanetData &Generator::UsePlanetData(uint32_t tileCount) {
+    try {
+        PlanetData &data = planetData.at(tileCount);
+        data.references++;
+        return data;
+    } catch (std::out_of_range const &ex) {
+        PlanetData data;
+        data.delaunay.FromFile(GetPlanetDataTriangulationPath(tileCount).c_str());
+        JsonUtility::FromJson(JsonUtility::FromFile(GetPlanetDataPointPath(tileCount).c_str()), data.points);
+    }
+}
+void Generator::UnusePlanetData(uint32_t tileCount) {
+}
+void Generator::LoadPlanetData(uint32_t tileCount, PlanetData &pd) const {
+    pd.delaunay.FromFile(GetPlanetDataTriangulationPath(tileCount).c_str());
+    JsonUtility::FromJson(JsonUtility::FromFile(GetPlanetDataPointPath(tileCount).c_str()), pd.points);
+    Mesh3D mesh;
+    mesh.
 }
 #pragma region JSON
 Json::Value Generator::ToJson() const {
@@ -141,4 +161,5 @@ bool Generator::FromFile(const char *path) {
     return true;
 }
 #pragma endregion
+
 } // namespace Game

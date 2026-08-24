@@ -1,7 +1,7 @@
 #include "file_system.hpp"
 
 #include <filesystem>
-    #include <stdio.h>
+#include <stdio.h>
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -9,7 +9,7 @@
 #define GetCurrentDir _getcwd
 #endif
 
-namespace Engine{
+namespace Engine {
 // https://stackoverflow.com/questions/143174/how-do-i-get-the-directory-that-a-program-is-running-from
 std::string GetApplicationDirectory() {
 #if _WIN32
@@ -52,22 +52,24 @@ std::string TestResourcesPath(const char *relativePath) {
 std::string TestResourcesPath(const std::string &relativePath) {
     return TestResourcesPath() + relativePath;
 }
-std::vector<std::string> GetDirectoryNames(const char *path){
-    const std::filesystem::directory_entry dir (path);
+std::vector<std::string> GetDirectoryNames(const char *path) {
+    const std::filesystem::directory_entry dir(path);
     const std::filesystem::directory_iterator dirIt(dir);
     assert(dir.is_directory());
     assert(dir.exists());
     size_t folderCount = 0;
-    for(const std::filesystem::directory_entry& entry : dirIt){
-        if(!entry.is_directory()) continue;
+    for (const std::filesystem::directory_entry &entry : dirIt) {
+        if (!entry.is_directory())
+            continue;
         folderCount++;
     }
     std::vector<std::string> names;
     names.reserve(folderCount);
-    for(const std::filesystem::directory_entry& entry: dirIt){
-        if(!entry.is_directory()) continue;
-        names.push_back(entry.path().filename());
+    for (const std::filesystem::directory_entry &entry : dirIt) {
+        if (!entry.is_directory())
+            continue;
+        names.push_back(entry.path().filename().string());
     }
     return names;
 }
-}
+} // namespace Engine

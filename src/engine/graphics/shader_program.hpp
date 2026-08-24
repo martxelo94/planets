@@ -15,6 +15,7 @@ public:
     // ShaderProgram(const ShaderProgram &) = default;
     // ~ShaderProgram();
     bool Compile(const Shader *shaders, int shaderCount);
+    bool Validate() const;
     void Free();
     inline bool IsValid() const { return _id != 0; }
 

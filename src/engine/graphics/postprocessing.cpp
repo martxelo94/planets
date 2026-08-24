@@ -90,72 +90,8 @@ void Postprocessing::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());
 
     InitBuffers();
-    // SHADER INITIALIZATION
-    {
-        Shader shaders[2];
-        shaders[0].Compile(ResourcesPath("shaders/glsl330/screen_texture.vs").c_str(), GL_VERTEX_SHADER);
-        // BASIC
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/basic_texture.fs").c_str(), GL_FRAGMENT_SHADER);
-        _basic.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _basic.program.Use();
-        SetUniform(_basic.program.GetUniformLocation("texture"), 0);
-        // SOBEL
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/sobel.fs").c_str(), GL_FRAGMENT_SHADER);
-        _sobel.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _sobel.farLoc = _sobel.program.GetUniformLocation("far");
-        _sobel.nearLoc = _sobel.program.GetUniformLocation("near");
-        _sobel.program.Use();
-        SetUniform(_sobel.program.GetUniformLocation("depth_texture"), 0);
-        // DEPTH
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/depth_color.fs").c_str(), GL_FRAGMENT_SHADER);
-        _depth.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _depth.farLoc = _depth.program.GetUniformLocation("far");
-        _depth.nearLoc = _depth.program.GetUniformLocation("near");
-        _depth.program.Use();
-        SetUniform(_depth.program.GetUniformLocation("depth_texture"), 0);
-        // BLUR
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/blur.fs").c_str(), GL_FRAGMENT_SHADER);
-        _blur.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _blur.radiusLoc = _blur.program.GetUniformLocation("radius");
-        _blur.program.Use();
-        SetUniform(_blur.program.GetUniformLocation("color_texture"), 0);
-        SetUniform(_blur.radiusLoc, _config.blurRadius);
-        // GAUSSIAN BLUR
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/gaussian_blur.fs").c_str(), GL_FRAGMENT_SHADER);
-        _gaussianBlur.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _gaussianBlur.directionLoc = _gaussianBlur.program.GetUniformLocation("direction");
-        _gaussianBlur.program.Use();
-        SetUniform(_gaussianBlur.program.GetUniformLocation("color_texture"), 0);
-        SetGaussianBlurRadius(_config.blurRadius, _config.gaussianDeviation);
-        // ANTIALIASING
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/antialiasing.fs").c_str(), GL_FRAGMENT_SHADER);
-        _antialiasing.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _antialiasing.program.Use();
-        SetUniform(_antialiasing.program.GetUniformLocation("color_texture"), 0);
-        SetUniform(_antialiasing.program.GetUniformLocation("edges_texture"), 1);
-        // HDR
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/hdr.fs").c_str(), GL_FRAGMENT_SHADER);
-        _hdr.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _hdr.program.Use();
-        SetUniform(_hdr.program.GetUniformLocation("hdr_texture"), 0);
-        // BLOOM
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/bloom.fs").c_str(), GL_FRAGMENT_SHADER);
-        _bloom.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _bloom.exposureLoc = _bloom.program.GetUniformLocation("exposure");
-        _bloom.program.Use();
-        SetUniform(_bloom.program.GetUniformLocation("color_texture"), 0);
-        SetUniform(_bloom.program.GetUniformLocation("blur_texture"), 1);
-        SetUniform(_bloom.exposureLoc, _config.exposure);
-        shaders[0].Free();
-    }
+    InitShaders();
+
     Mesh2D quadMesh = Mesh2D::Quad({}, 2, 2); // NDC QUAD
     // quadMesh.indices.clear();
     quadMesh.boneIndices.clear();
@@ -167,15 +103,7 @@ void Postprocessing::Init() {
 void Postprocessing::Free() {
     FreeBuffers();
 
-    _sobel.program.Free();
-    _depth.program.Free();
-    _blur.program.Free();
-    _gaussianBlur.program.Free();
-    _antialiasing.program.Free();
-    _hdr.program.Free();
-    _basic.program.Free();
-    _bloom.program.Free();
-
+    FreeShaders();
     _quad.Free();
 
     ToFile(ResourcesPath(JSON_PATH).c_str());
@@ -226,6 +154,105 @@ void Postprocessing::ResizeBuffers(int width, int height) {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, width, height, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
 }
 
+void Postprocessing::InitShaders() {
+    Shader shaders[2];
+    shaders[0].Compile(ResourcesPath("shaders/glsl330/screen_texture.vs").c_str(), GL_VERTEX_SHADER);
+    // BASIC
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/basic_texture.fs").c_str(), GL_FRAGMENT_SHADER);
+        _basic.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _basic.program.Use();
+        SetUniform(_basic.program.GetUniformLocation("texture"), 0);
+        assert(_basic.program.Validate());
+    }
+    // SOBEL
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/sobel.fs").c_str(), GL_FRAGMENT_SHADER);
+        _sobel.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _sobel.farLoc = _sobel.program.GetUniformLocation("far");
+        _sobel.nearLoc = _sobel.program.GetUniformLocation("near");
+        _sobel.program.Use();
+        SetUniform(_sobel.program.GetUniformLocation("depth_texture"), 0);
+        assert(_sobel.program.Validate());
+    }
+    // DEPTH
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/depth_color.fs").c_str(), GL_FRAGMENT_SHADER);
+        _depth.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _depth.farLoc = _depth.program.GetUniformLocation("far");
+        _depth.nearLoc = _depth.program.GetUniformLocation("near");
+        _depth.program.Use();
+        SetUniform(_depth.program.GetUniformLocation("depth_texture"), 0);
+        assert(_depth.program.Validate());
+    }
+    // BLUR
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/blur.fs").c_str(), GL_FRAGMENT_SHADER);
+        _blur.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _blur.radiusLoc = _blur.program.GetUniformLocation("radius");
+        _blur.program.Use();
+        SetUniform(_blur.program.GetUniformLocation("color_texture"), 0);
+        SetUniform(_blur.radiusLoc, _config.blurRadius);
+        assert(_blur.program.Validate());
+    }
+    // GAUSSIAN BLUR
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/gaussian_blur.fs").c_str(), GL_FRAGMENT_SHADER);
+        _gaussianBlur.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _gaussianBlur.directionLoc = _gaussianBlur.program.GetUniformLocation("direction");
+        _gaussianBlur.program.Use();
+        SetUniform(_gaussianBlur.program.GetUniformLocation("color_texture"), 0);
+        SetGaussianBlurRadius(_config.blurRadius, _config.gaussianDeviation);
+        assert(_gaussianBlur.program.Validate());
+    }
+    // ANTIALIASING
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/antialiasing.fs").c_str(), GL_FRAGMENT_SHADER);
+        _antialiasing.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _antialiasing.program.Use();
+        SetUniform(_antialiasing.program.GetUniformLocation("color_texture"), 0);
+        SetUniform(_antialiasing.program.GetUniformLocation("edges_texture"), 1);
+        assert(_antialiasing.program.Validate());
+    }
+    // HDR
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/hdr.fs").c_str(), GL_FRAGMENT_SHADER);
+        _hdr.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _hdr.program.Use();
+        SetUniform(_hdr.program.GetUniformLocation("hdr_texture"), 0);
+        assert(_hdr.program.Validate());
+    }
+    // BLOOM
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/bloom.fs").c_str(), GL_FRAGMENT_SHADER);
+        _bloom.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _bloom.exposureLoc = _bloom.program.GetUniformLocation("exposure");
+        _bloom.program.Use();
+        SetUniform(_bloom.program.GetUniformLocation("color_texture"), 0);
+        SetUniform(_bloom.program.GetUniformLocation("blur_texture"), 1);
+        SetUniform(_bloom.exposureLoc, _config.exposure);
+        assert(_bloom.program.Validate());
+    }
+    shaders[0].Free();
+}
+void Postprocessing::FreeShaders() {
+    _sobel.program.Free();
+    _depth.program.Free();
+    _blur.program.Free();
+    _gaussianBlur.program.Free();
+    _antialiasing.program.Free();
+    _hdr.program.Free();
+    _basic.program.Free();
+    _bloom.program.Free();
+}
 #pragma endregion
 
 #pragma region DEBUG DRAW

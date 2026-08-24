@@ -77,6 +77,9 @@ private:
     void FreeBuffers();
     void ResizeBuffers(int width, int height);
 
+    void InitShaders();
+    void FreeShaders();
+
 public:
 #if !NDEBUG
     bool DEBUG_Draw();
@@ -93,7 +96,7 @@ private:
 
     void HdrPass(const GLuint drawFbo, const GLuint hdrTextureId) const;
     void BlurPass(const GLuint drawFbo, const GLuint colorTextureId) const;
-    void GaussianBlurPass(const GLuint drawFbo, const GLuint colorTextureId, const vec2& direction) const;
+    void GaussianBlurPass(const GLuint drawFbo, const GLuint colorTextureId, const vec2 &direction) const;
     inline void GaussianBlurHorizontalPass(const GLuint drawFbo, const GLuint colorTextureId) const {
         GaussianBlurPass(drawFbo, colorTextureId, {1, 0});
     }

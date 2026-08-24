@@ -18,12 +18,22 @@
 namespace Game {
 class Generator : public Engine::GameSystem {
 public:
-    struct PlanetData{
+    struct PlanetData {
+        friend class Generator;
+
+    private:
+        int references = 0;
+
+    public:
         Math::SphericalDelaunay::Data delaunay;
         std::vector<vec3> points;
         MeshBuffer meshBuffer;
     };
 
+private:
+    std::map<uint32_t, PlanetData> planetData;
+
+public:
     StarSystemConfig config;
     std::string configFilePath;
 
@@ -40,7 +50,8 @@ public:
 
 private:
     std::vector<int> availablePlanetDataTileNumbers;
-    const char* PLANET_DATA_FOLDER_FORMAT = "planet_data/%i/";
+    const char *PLANET_DATA_FOLDER_FORMAT = "planet_data/%i/";
+
 public:
     void Init() override final;
     void Free() override final;
@@ -60,6 +71,12 @@ public:
     std::string GetPlanetDataFolderPath(uint32_t pointCount) const;
     std::string GetPlanetDataTriangulationPath(uint32_t pointCount) const;
     std::string GetPlanetDataPointPath(uint32_t pointCount) const;
+
+    const PlanetData &UsePlanetData(uint32_t tileCount);
+    void UnusePlanetData(uint32_t tileCount);
+
+private:
+    void LoadPlanetData(uint32_t tileCount, PlanetData &pd) const;
 
 private:
     JSON_PARSE_DECL
