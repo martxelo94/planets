@@ -15,6 +15,7 @@
 #include "game/astros/astro_data.hpp"
 #include "game/astros/system_model_astro.hpp"
 #include "game/astros/untiled_astro_instance.hpp"
+#include "game/astros/tiled_astro_instance.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
 #include "game/camera/first_person_camera_controller.hpp"
 #include "graphics/texture_buffer.hpp"
@@ -28,9 +29,10 @@ namespace Game {
 class StarSystemScene : public Engine::Layer {
     // ASTROS
     AstroData astroData;
+    std::vector<TiledAstroInstance> tiledAstroInstances;
     std::vector<UntiledAstroInstance> astroInstances;
     std::vector<SystemModelAstro> systemModelAstros;
-    std::vector<mat4> astroModelTransforms;
+    // std::vector<mat4> astroModelTransforms;
     SystemModelAstro *mainAstro = nullptr;
     std::vector<uint32_t> lightSourceAstroIndices; // index to astroInstances, systemModelAstros, astroModelTransforms
     std::vector<PointLight> lights;

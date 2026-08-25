@@ -8,6 +8,25 @@
 
 namespace Engine {
 
+#pragma region MeshBuffer::Handle
+MeshBuffer::Handle::Handle(GLuint vao, TriangleIndexType indexCount)
+    : vao(vao)
+    , indexCount(indexCount) {}
+void MeshBuffer::Handle::Bind() const { glBindVertexArray(vao); }
+
+void MeshBuffer::Handle::Draw(GLuint mode) const {
+    glDrawElements(mode, indexCount, MESH_IDX_TYPE, 0);
+}
+void MeshBuffer::Handle::DrawInstanced(int count, GLuint mode) const {
+    glDrawElementsInstanced(mode, indexCount, MESH_IDX_TYPE, 0, count);
+}
+void MeshBuffer::Handle::DrawArrays(GLuint mode) const {
+    glDrawArrays(mode, 0, indexCount);
+}
+void MeshBuffer::Handle::DrawArraysInstanced(int count, GLuint mode) const {
+    glDrawArraysInstanced(mode, 0, indexCount, count);
+}
+#pragma endregion
 // MeshBuffer::~MeshBuffer() {
 //     assert(vao == 0);
 // }
@@ -31,11 +50,12 @@ namespace Engine {
 //     std::memset(rhs.vbo, 0, sizeof(GLuint) * VBO_SIZE);
 //     return *this;
 // }
+#pragma region Init
 void MeshBuffer::Init(const Mesh2D &mesh) {
-    assert(vao == 0);
+    assert(handle.vao == 0);
 
-    glGenVertexArrays(1, &vao);
-    glBindVertexArray(vao);
+    glGenVertexArrays(1, &handle.vao);
+    glBindVertexArray(handle.vao);
 
     // load positions buffer
     if (!mesh.positions.empty())
@@ -63,11 +83,11 @@ void MeshBuffer::Init(const Mesh2D &mesh) {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER,
                      sizeof(TriangleIndexType) * mesh.indices.size(),
                      mesh.indices.data(), GL_STATIC_DRAW);
-        indexCount = mesh.indices.size();
+        handle.indexCount = mesh.indices.size();
     } else {
         // draw with glDrawArrays
         assert(!mesh.positions.empty());
-        indexCount = mesh.positions.size();
+        handle.indexCount = mesh.positions.size();
     }
     // Unbind buffers
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -76,10 +96,10 @@ void MeshBuffer::Init(const Mesh2D &mesh) {
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void MeshBuffer::Init(const Mesh3D &mesh) {
-    assert(vao == 0);
+    assert(handle.vao == 0);
 
-    glGenVertexArrays(1, &vao);
-    glBindVertexArray(vao);
+    glGenVertexArrays(1, &handle.vao);
+    glBindVertexArray(handle.vao);
 
     // load positions buffer
     if (!mesh.positions.empty())
@@ -121,11 +141,11 @@ void MeshBuffer::Init(const Mesh3D &mesh) {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER,
                      sizeof(TriangleIndexType) * mesh.indices.size(),
                      mesh.indices.data(), GL_STATIC_DRAW);
-        indexCount = mesh.indices.size();
+        handle.indexCount = mesh.indices.size();
     } else {
         // draw with glDrawArrays
         assert(!mesh.positions.empty());
-        indexCount = mesh.positions.size();
+        handle.indexCount = mesh.positions.size();
     }
     // Unbind buffers
     glBindBuffer(GL_ARRAY_BUFFER, 0);
@@ -134,34 +154,28 @@ void MeshBuffer::Init(const Mesh3D &mesh) {
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 
-void MeshBuffer::Free() {
-    assert(vao != 0);
+#pragma endregion
 
-    glDeleteVertexArrays(1, &vao);
+#pragma region Free
+
+void MeshBuffer::Free() {
+    assert(handle.vao != 0);
+
+    glDeleteVertexArrays(1, &handle.vao);
     glDeleteBuffers(VBO_SIZE, vbo);
     glDeleteBuffers(1, &ibo);
 
     // erase data
-    vao = 0;
+    handle.indexCount = 0;
+    handle.vao = 0;
     std::memset(vbo, 0, sizeof(GLuint) * VBO_SIZE);
     ibo = 0;
 
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-void MeshBuffer::Bind() const { glBindVertexArray(vao); }
+#pragma endregion
 
-void MeshBuffer::Draw(GLuint mode) const {
-    glDrawElements(mode, indexCount, MESH_IDX_TYPE, 0);
-}
-void MeshBuffer::DrawInstanced(int count, GLuint mode) const {
-    glDrawElementsInstanced(mode, indexCount, MESH_IDX_TYPE, 0, count);
-}
-void MeshBuffer::DrawArrays(GLuint mode) const {
-    glDrawArrays(mode, 0, indexCount);
-}
-void MeshBuffer::DrawArraysInstanced(int count, GLuint mode) const {
-    glDrawArraysInstanced(mode, 0, indexCount, count);
-}
+#pragma region Utility
 void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
                                        int attributeCount, int vertexCount,
                                        GLenum type, GLboolean normalized) {
@@ -173,5 +187,5 @@ void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
     glVertexAttribPointer(index, attributeCount, type, normalized, 0, 0);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-
+#pragma endregion
 } // namespace Engine

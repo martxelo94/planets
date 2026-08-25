@@ -23,11 +23,13 @@ public:
 
     private:
         int references = 0;
+        GLuint pointsVBO = 0;
 
     public:
         Math::SphericalDelaunay::Data delaunay;
         std::vector<vec3> points;
-        MeshBuffer meshBuffer;
+
+        inline GLuint GetVBO() const { return pointsVBO; }
     };
 
 private:

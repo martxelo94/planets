@@ -36,6 +36,11 @@ void Generator::Init() {
 }
 void Generator::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
+
+    for (auto &p : planetData) {
+        glDeleteBuffers(1, &p.second.pointsVBO);
+    }
+    planetData.clear();
 }
 
 EDITOR_GUI_IMPL(Generator, {EDITOR_GUI_COLLAPSING_HEADER(Generator)
@@ -101,17 +106,30 @@ const Generator::PlanetData &Generator::UsePlanetData(uint32_t tileCount) {
         return data;
     } catch (std::out_of_range const &ex) {
         PlanetData data;
-        data.delaunay.FromFile(GetPlanetDataTriangulationPath(tileCount).c_str());
-        JsonUtility::FromJson(JsonUtility::FromFile(GetPlanetDataPointPath(tileCount).c_str()), data.points);
+        LoadPlanetData(tileCount, data);
+        planetData.emplace(tileCount, std::move(data));
     }
 }
 void Generator::UnusePlanetData(uint32_t tileCount) {
+    try {
+        PlanetData &data = planetData.at(tileCount);
+        data.references--;
+        if (data.references == 0) {
+            glDeleteBuffers(1, &data.pointsVBO);
+            planetData.erase(tileCount);
+        }
+    } catch (std::out_of_range const &ex) {
+        debug.warning("[%s]: '%d' tile count PlanetData not found", __FUNCTION__, tileCount);
+    }
 }
 void Generator::LoadPlanetData(uint32_t tileCount, PlanetData &pd) const {
+    pd.references = 1;
     pd.delaunay.FromFile(GetPlanetDataTriangulationPath(tileCount).c_str());
     JsonUtility::FromJson(JsonUtility::FromFile(GetPlanetDataPointPath(tileCount).c_str()), pd.points);
-    Mesh3D mesh;
-    mesh.
+    glGenBuffers(1, &pd.pointsVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, pd.pointsVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vec3) * pd.points.size(), pd.points.data(), GL_STATIC_DRAW);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 #pragma region JSON
 Json::Value Generator::ToJson() const {

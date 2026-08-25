@@ -16,7 +16,7 @@ public:
     void Generate() override;
     void Draw() const override;
 
-    Engine::mat4 GetTransform() const;
+    void ComputeModelTransform();
     inline const Engine::Material &GetMaterial() const { return material; }
     inline const Engine::TextureBuffer &GetHeightTexture() const { return heightTexture; }
 };

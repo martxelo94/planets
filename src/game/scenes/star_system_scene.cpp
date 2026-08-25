@@ -264,17 +264,17 @@ void StarSystemScene::Draw() {
     SetUniform(_astroShader.viewPosLoc, camera.position);
     SetUniform(_astroShader.heightScaleLoc, graphics.astroHeightScale);
 
-    assert(astroModelTransforms.size() == astroInstances.size());
+    // assert(astroModelTransforms.size() == astroInstances.size());
     assert(systemModelAstros.size() == astroInstances.size());
     for (int i = 0; i < systemModelAstros.size(); ++i) {
         if (systemModelAstros[i].GetLevel() > showOrbitDepth)
             continue;
         if (systemModelAstros[i].instance.data.type == AstroType::STAR)
             continue;
-
-        const mat4 mvp = vp * astroModelTransforms[i];
+        const mat4 m = astroInstances[i].GetModelTransform();
+        const mat4 mvp = vp * m;
         SetUniform(_astroShader.mvpLoc, mvp);
-        SetUniform(_astroShader.mLoc, astroModelTransforms[i]);
+        SetUniform(_astroShader.mLoc, m);
         astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
         astroInstances[i].GetHeightTexture().Bind(3);
         graphics.sphere.Draw();
@@ -284,7 +284,7 @@ void StarSystemScene::Draw() {
     graphics.sphere.Bind();
     for (int i = 0; i < lightSourceAstroIndices.size(); ++i) {
         const uint32_t astroIdx = lightSourceAstroIndices[i];
-        const mat4 mvp = vp * astroModelTransforms[astroIdx];
+        const mat4 mvp = vp * astroInstances[astroIdx].GetModelTransform();
         SetUniform(_starShader.transformLoc, mvp);
         lights[i].diffuse.SetUniformRGB(_starShader.colorLoc);
         astroInstances[astroIdx].GetMaterial().diffuseTexture.Bind(0);
@@ -472,7 +472,8 @@ void StarSystemScene::UpdateAstroModelTransforms() {
         const SystemModelAstro &astro = systemModelAstros[i];
         if (astro.GetLevel() > showOrbitDepth)
             continue;
-        astroModelTransforms[i] = astro.instance.GetTransform();
+        // astroModelTransforms[i] = astro.instance.GetModelTransform();
+        astro.instance.ComputeModelTransform();
     }
 }
 
@@ -486,7 +487,7 @@ void StarSystemScene::Generate() {
     int astroCount = astroData.GetTreeAstroCount();
     astroInstances.reserve(astroCount);
     systemModelAstros.reserve(astroCount);
-    astroModelTransforms.resize(astroCount);
+    // astroModelTransforms.resize(astroCount);
     mainAstro = &GenerateAstroTree(astroData);
     assert(mainAstro != nullptr);
     mainAstro->SetTreeLevelRecursive(1);

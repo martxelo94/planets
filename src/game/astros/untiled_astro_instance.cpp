@@ -38,8 +38,8 @@ void UntiledAstroInstance::Generate() {
     // create material textures
     std::array<std::array<float, TEXTURE_SIZE>, TEXTURE_CUBEMAP_FACE_COUNT> heightCubemap;
     {
-// reutilizamos Mesh3D::CubeMap porque asi el mapeado es identico
-// aunque no es optimo porque se usa memoria dinamica
+        // reutilizamos Mesh3D::CubeMap porque asi el mapeado es identico
+        // aunque no es optimo porque se usa memoria dinamica
         Mesh3D cubeMap{Mesh3D::CubeMap({}, data.radius, ivec2{TEXTURE_WIDTH - 1})};
         const TriangleIndexType faceSize = cubeMap.positions.size() / TEXTURE_CUBEMAP_FACE_COUNT;
         for (int i = 0; i < cubeMap.positions.size(); ++i) {
@@ -87,7 +87,7 @@ void UntiledAstroInstance::Generate() {
 void UntiledAstroInstance::Draw() const {
     float scale = data.radius;
     mat4 transform =
-        AstroInstance::GetTransform() * glm::scale(vec3_ones * scale);
+        AstroInstance::GetModelTransform() * glm::scale(vec3_ones * scale);
     // DrawMesh(mesh, material, transform);
     Color32 c = data.type == AstroType::STAR        ? Color32::white
                 : data.type == AstroType::GAS_GIANT ? Color32::red
@@ -96,7 +96,8 @@ void UntiledAstroInstance::Draw() const {
     // if (data.type == AstroType::STAR)
     //   DrawSphereWires(position, scale, 12, 20, BLACK);
 }
-Engine::mat4 UntiledAstroInstance::GetTransform() const {
-    return AstroInstance::GetTransform() * glm::scale(vec3(1.0f) * data.radius);
+void UntiledAstroInstance::ComputeModelTransform() {
+    AstroInstance::ComputeModelTransform();
+    modelTransform = modelTransform * glm::scale(vec3(1.0f) * data.radius);
 }
 } // namespace Game

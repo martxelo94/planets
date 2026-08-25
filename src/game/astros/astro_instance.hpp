@@ -7,18 +7,20 @@
 namespace Game {
 
 class AstroInstance {
+protected:
+    Engine::mat4 modelTransform;
 
 public:
     Engine::vec3 position = {0, 0, 0}; // world position
     Engine::vec3 upAxis = {0, 1, 0};
     float rotation = 0.0f; // current angle rotation in radians
-
     const AstroData &data;
 
 public:
     AstroInstance(const AstroData &data);
     virtual ~AstroInstance() {}
-    Engine::mat4 GetTransform() const;
+    Engine::mat4 GetModelTransform() const;
+    void ComputeModelTransform();
 
 public:
     virtual void Generate() = 0;
