@@ -5,7 +5,7 @@ namespace Game {
 AstroInstance::AstroInstance(const AstroData &data)
     : data(data) {}
 
-Engine::mat4 AstroInstance::GetModelTransform() const {
+const Engine::mat4 &AstroInstance::GetModelTransform() const {
     return modelTransform;
 }
 void AstroInstance::ComputeModelTransform() {

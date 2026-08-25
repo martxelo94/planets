@@ -29,8 +29,9 @@ namespace Game {
 class StarSystemScene : public Engine::Layer {
     // ASTROS
     AstroData astroData;
-    std::vector<TiledAstroInstance> tiledAstroInstances;
+    // std::vector<TiledAstroInstance> tiledAstroInstances;
     std::vector<UntiledAstroInstance> astroInstances;
+    // std::vector<AstroInstance> astroInstances;
     std::vector<SystemModelAstro> systemModelAstros;
     // std::vector<mat4> astroModelTransforms;
     SystemModelAstro *mainAstro = nullptr;
