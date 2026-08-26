@@ -13,7 +13,7 @@
 #include "engine/graphics/mesh_buffer.hpp"
 
 #include "game/astros/astro_data.hpp"
-#include "game/astros/system_model_astro.hpp"
+#include "game/astros/astro_instance_tree.hpp"
 #include "game/astros/untiled_astro_instance.hpp"
 #include "game/astros/tiled_astro_instance.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
@@ -21,26 +21,32 @@
 #include "graphics/texture_buffer.hpp"
 
 #include <vector>
+#include <type_traits>
 
 using namespace Engine;
 
 namespace Game {
 
 class StarSystemScene : public Engine::Layer {
+    using BigAstroInstanceType = std::conditional<sizeof(TiledAstroInstance) >= sizeof(UntiledAstroInstance), TiledAstroInstance, UntiledAstroInstance>::type;
+    const static uint32_t MAX_ASTRO_COUNT = 64;
+    std::array<BigAstroInstanceType, MAX_ASTRO_COUNT> astroInstances;
+    std::array<AstroInstanceTree, MAX_ASTRO_COUNT> astroInstanceTrees;
+    uint32_t astroCount = 0;
     // ASTROS
     AstroData astroData;
     // std::vector<TiledAstroInstance> tiledAstroInstances;
-    std::vector<UntiledAstroInstance> astroInstances;
-    // std::vector<AstroInstance> astroInstances;
-    std::vector<SystemModelAstro> systemModelAstros;
+    // std::vector<UntiledAstroInstance> astroInstances;
+    // std::vector<std::unique_ptr<AstroInstance>> astroInstances;
+    // std::vector<AstroInstanceTree> astoInstanceTrees;
     // std::vector<mat4> astroModelTransforms;
-    SystemModelAstro *mainAstro = nullptr;
-    std::vector<uint32_t> lightSourceAstroIndices; // index to astroInstances, systemModelAstros, astroModelTransforms
+    // AstroInstanceTree *mainAstro = nullptr;
+    std::vector<uint32_t> lightSourceAstroIndices; // index to astroInstances, astoInstanceTrees, astroModelTransforms
     std::vector<PointLight> lights;
 
     vec3 focusedAstroMovement = {0, 0, 0};
-    const SystemModelAstro *prevFocusedAstro = nullptr;
-    const SystemModelAstro *focusedAstro = nullptr;
+    const AstroInstanceTree *prevFocusedAstro = nullptr;
+    const AstroInstanceTree *focusedAstro = nullptr;
     // CAMERA
     enum : int { ORBIT_CAMERA,
                  FP_CAMERA } cameraType = FP_CAMERA;
@@ -95,19 +101,20 @@ public:
     EDITOR_GUI_DECL_OVERRIDE
 
 private:
+    void DrawAstros(const mat4 &vp) const;
     void DrawSkybox(const mat4 &proj, const mat4 &view) const;
     void CreateLights();
     void UpdateLights(); // update on shader
     void SetLightsUniforms() const;
     void UpdateCameraOrbit();
     void SelectFocusAstro();
-    void FocusAstro(const SystemModelAstro *systemModelAstro);
+    void FocusAstro(const AstroInstanceTree *systemModelAstro);
     void UpdateAstroModelTransforms();
-    // void UpdateAstroModelTransforms(const SystemModelAstro &astro);
+    // void UpdateAstroModelTransforms(const AstroInstanceTree &astro);
     void Generate();
-    SystemModelAstro &GenerateAstroTree(const AstroData &data);
+    AstroInstanceTree &GenerateAstroTree(const AstroData &data);
     void Clear();
-    // void DrawAstroTree(const SystemModelAstro& astroModel) const;
+    // void DrawAstroTree(const AstroInstanceTree& astroModel) const;
 
 public:
     JSON_PARSE_DECL

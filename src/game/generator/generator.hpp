@@ -67,7 +67,7 @@ public:
     float ComputeRadiusFromTileCount(int tileCount) const;
     int ComputeTileCountFromRadius(float radius) const;
 
-    AstroInstance *CreateAstroInstance(AstroType type, const AstroData &data) const;
+    std::unique_ptr<AstroInstance> CreateAstroInstance(const AstroData &data) const;
 
     int GetClosestAvailableTileNumberFromRadius(float radius) const;
     std::string GetPlanetDataFolderPath(uint32_t pointCount) const;

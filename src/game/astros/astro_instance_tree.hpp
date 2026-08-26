@@ -1,7 +1,7 @@
-#ifndef SYSTEM_MODEL_ASTRO_HPP
-#define SYSTEM_MODEL_ASTRO_HPP
+#ifndef ASTRO_INSTANCE_TREE_HPP
+#define ASTRO_INSTANCE_TREE_HPP
 
-#include "untiled_astro_instance.hpp"
+#include "astro_instance.hpp"
 
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/math/types.hpp"
@@ -10,12 +10,12 @@
 #include <vector>
 
 namespace Game {
-class SystemModelAstro {
+class AstroInstanceTree {
 public:
-    UntiledAstroInstance &instance;
+    AstroInstance &instance;
 
-    SystemModelAstro *parent = nullptr;
-    std::vector<SystemModelAstro *> children; // DO NOT HAVE OWNERSHIP!
+    AstroInstanceTree *parent = nullptr;
+    std::vector<AstroInstanceTree *> children; // DO NOT HAVE OWNERSHIP!
 
 private:
     // Transform* parentTransform;
@@ -36,17 +36,17 @@ private:
                              // 1-inf: tree levels
 
 public:
-    SystemModelAstro(UntiledAstroInstance &instance);
-    ~SystemModelAstro();
+    AstroInstanceTree(AstroInstance &instance);
+    ~AstroInstanceTree();
 
     inline int GetLevel() const {
         assert(_treeLevel > 0); // 0 is not a valid value
         return _treeLevel;
     }
 
-    void AddChild(SystemModelAstro &childSystemModelAstro);
+    void AddChild(AstroInstanceTree &childSystemModelAstro);
     void SetTreeLevelRecursive(uint32_t currentLevel = 0);
-    // void SetTransformParent(SystemModelAstro* parentTransform);
+    // void SetTransformParent(AstroInstanceTree* parentTransform);
     // void CreateOrbitLine();
     void SetModelOrbitRadius(float orbitRadius);
     // void SetModelBodySize(float size);
@@ -55,7 +55,7 @@ public:
     // void SetMiniaturized(bool isMiniaturized);
     Engine::Color32 GetOrbitColor(float orbitRadius);
 
-    SystemModelAstro *GetChildWithSmallestModelBodySize() const;
+    AstroInstanceTree *GetChildWithSmallestModelBodySize() const;
     // void MakeCenterOfSystem();
     // void RepositionOrbits(float time);
     // bool CheckEveryAstroParentingCorrect();
@@ -64,8 +64,8 @@ public:
     Engine::vec2 GetOrbitWorldPosition2D(float time) const;
     Engine::vec3 GetOrbitWorldPosition3D(float time) const;
     std::string GetTreePath() const;
-    const SystemModelAstro *FindByPath(const std::string &path, size_t pathSearchPos = 0) const;
-    const SystemModelAstro *FindChildByName(const std::string &name) const;
+    const AstroInstanceTree *FindByPath(const std::string &path, size_t pathSearchPos = 0) const;
+    const AstroInstanceTree *FindChildByName(const std::string &name) const;
 
     // void DrawTree(int treeDepth) const;
     // void Draw(int treeDepth) const;
@@ -75,7 +75,7 @@ public:
     void DrawChildrenOrbitLines(uint32_t treeDepth) const;
     // void DrawOrbitLine(int treeDepth) const;
     // private:
-    //     void DrawOrbitLine(const SystemModelAstro &astro) const;
+    //     void DrawOrbitLine(const AstroInstanceTree &astro) const;
 };
 } // namespace Game
 

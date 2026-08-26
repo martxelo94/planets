@@ -23,7 +23,6 @@
 #include <imgui.h>
 
 #include "star_system_scene.hpp"
-#include "game/astros/system_model_astro.hpp"
 #include "game/generator/generator.hpp"
 #include "game/physics/physics.hpp"
 
@@ -218,8 +217,8 @@ void StarSystemScene::Update() {
     vec3 currentFocusedPos;
     if (focusedAstro != nullptr)
         currentFocusedPos = focusedAstro->instance.position;
-    if (mainAstro != nullptr) {
-        mainAstro->UpdateOrbitPosition(showOrbitDepth, physics.time, vec3_zero);
+    if (astroCount > 0) {
+        astroInstanceTrees[0].UpdateOrbitPosition(showOrbitDepth, physics.time, vec3_zero);
         UpdateAstroModelTransforms();
     }
     if (focusedAstro != nullptr)
@@ -256,41 +255,7 @@ void StarSystemScene::Draw() {
     const mat4 vp = proj * view;
     primitive.SetViewProjection(vp);
 
-    // Draw astros (exclude light emmiters)
-    _astroShader.program.Use();
-    graphics.sphere.Bind();
-    graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
-    SetLightsUniforms();
-    SetUniform(_astroShader.viewPosLoc, camera.position);
-    SetUniform(_astroShader.heightScaleLoc, graphics.astroHeightScale);
-
-    // assert(astroModelTransforms.size() == astroInstances.size());
-    assert(systemModelAstros.size() == astroInstances.size());
-    for (int i = 0; i < systemModelAstros.size(); ++i) {
-        if (systemModelAstros[i].GetLevel() > showOrbitDepth)
-            continue;
-        if (systemModelAstros[i].instance.data.type == AstroType::STAR)
-            continue;
-        const mat4 m = astroInstances[i].GetModelTransform();
-        const mat4 mvp = vp * m;
-        SetUniform(_astroShader.mvpLoc, mvp);
-        SetUniform(_astroShader.mLoc, m);
-        astroInstances[i].GetMaterial().SetUniforms(_astroShader.materialLocs);
-        astroInstances[i].GetHeightTexture().Bind(3);
-        graphics.sphere.Draw();
-    }
-    // Draw stars (light emmiters)
-    _starShader.program.Use();
-    graphics.sphere.Bind();
-    for (int i = 0; i < lightSourceAstroIndices.size(); ++i) {
-        const uint32_t astroIdx = lightSourceAstroIndices[i];
-        const mat4 mvp = vp * astroInstances[astroIdx].GetModelTransform();
-        SetUniform(_starShader.transformLoc, mvp);
-        lights[i].diffuse.SetUniformRGB(_starShader.colorLoc);
-        astroInstances[astroIdx].GetMaterial().diffuseTexture.Bind(0);
-        astroInstances[astroIdx].GetHeightTexture().Bind(1);
-        graphics.sphere.Draw();
-    }
+    DrawAstros(vp);
     DrawSkybox(proj, view);
 
     postprocessing.Draw();
@@ -302,10 +267,10 @@ void StarSystemScene::Draw() {
         // Draw orbits
         const uint32_t primitiveDrawMode = primitive.GetDrawMode();
         primitive.SetDrawMode(GL_LINE_LOOP);
-        for (int i = 0; i < systemModelAstros.size(); ++i) {
-            if ((systemModelAstros[i].GetLevel() + 1) > showOrbitDepth)
+        for (int i = 0; i < astroCount; ++i) {
+            if (astroInstanceTrees[i].GetLevel() >= showOrbitDepth)
                 continue;
-            systemModelAstros[i].DrawChildrenOrbitLines();
+            astroInstanceTrees[i].DrawChildrenOrbitLines();
         }
         primitive.SetDrawMode(primitiveDrawMode);
     }
@@ -314,8 +279,8 @@ void StarSystemScene::Draw() {
         // DEBUG
         if (focusedAstro != nullptr) {
 
-            primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, focusedAstro->instance.GetMaterial().diffuseTexture);
-            primitive.DrawQuad({256 + 256 / 2, 128 / 2}, {256, 128}, 0, focusedAstro->instance.GetHeightTexture());
+            // primitive.DrawQuad({256 / 2, 128 / 2}, {256, 128}, 0, focusedAstro->instance.GetMaterial().diffuseTexture);
+            // primitive.DrawQuad({256 + 256 / 2, 128 / 2}, {256, 128}, 0, focusedAstro->instance.GetHeightTexture());
         }
 
         primitive.DrawQuad({256 / 2, 128 + 128 / 2}, {256, 128}, 0, graphics.DEBUG_texture);
@@ -336,7 +301,43 @@ EDITOR_GUI_IMPL(StarSystemScene, {EDITOR_GUI_JSON})
 #pragma endregion
 
 #pragma region UTILITY
+void StarSystemScene::DrawAstros(const mat4 &vp) const {
+    // Draw astros (exclude light emmiters)
+    _astroShader.program.Use();
+    graphics.sphere.Bind();
+    graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
+    SetLightsUniforms();
+    SetUniform(_astroShader.viewPosLoc, camera.position);
+    SetUniform(_astroShader.heightScaleLoc, graphics.astroHeightScale);
 
+    for (int i = 0; i < astroCount; ++i) {
+        if (astroInstanceTrees[i].GetLevel() > showOrbitDepth)
+            continue;
+        if (astroInstanceTrees[i].instance.data.type == AstroType::STAR)
+            continue;
+        const mat4 m = astroInstances[i].GetModelTransform();
+        const mat4 mvp = vp * m;
+        SetUniform(_astroShader.mvpLoc, mvp);
+        SetUniform(_astroShader.mLoc, m);
+        const UntiledAstroInstance &untiledAstroInstance = static_cast<const UntiledAstroInstance &>(*astroInstances[i].get());
+        untiledAstroInstance.GetMaterial().SetUniforms(_astroShader.materialLocs);
+        untiledAstroInstance.GetHeightTexture().Bind(3);
+        graphics.sphere.Draw();
+    }
+    // Draw stars (light emmiters)
+    _starShader.program.Use();
+    graphics.sphere.Bind();
+    for (int i = 0; i < lightSourceAstroIndices.size(); ++i) {
+        const uint32_t astroIdx = lightSourceAstroIndices[i];
+        const mat4 mvp = vp * astroInstances[astroIdx]->GetModelTransform();
+        SetUniform(_starShader.transformLoc, mvp);
+        lights[i].diffuse.SetUniformRGB(_starShader.colorLoc);
+        const UntiledAstroInstance &untiledAstroInstance = static_cast<const UntiledAstroInstance &>(*astroInstances[astroIdx].get());
+        untiledAstroInstance.GetMaterial().diffuseTexture.Bind(0);
+        untiledAstroInstance.GetHeightTexture().Bind(1);
+        graphics.sphere.Draw();
+    }
+}
 void StarSystemScene::DrawSkybox(const mat4 &proj, const mat4 &view) const {
     glDisable(GL_CULL_FACE);
     glFrontFace(GL_CW);
@@ -359,10 +360,10 @@ void StarSystemScene::CreateLights() {
     lightSourceAstroIndices.clear();
 
     for (int i = 0; i < astroInstances.size(); ++i) {
-        if (astroInstances[i].data.type != AstroType::STAR)
+        if (astroInstances[i]->data.type != AstroType::STAR)
             continue;
         PointLight l; // TODO
-        l.position = astroInstances[i].position;
+        l.position = astroInstances[i]->position;
         l.diffuse = l.specular = Color{Color32::white} * 5.0f;
         l.attenuation = {};
         lights.emplace_back(l);
@@ -376,7 +377,7 @@ void StarSystemScene::UpdateLights() {
     for (int i = 0; i < lights.size(); ++i) {
         const uint32_t astroIdx = lightSourceAstroIndices[i];
         // lights[i].position = view * vec4{astroInstances[astroIdx].position, 1};
-        lights[i].position = astroInstances[astroIdx].position;
+        lights[i].position = astroInstances[astroIdx]->position;
     }
 }
 void StarSystemScene::SetLightsUniforms() const {
@@ -393,7 +394,7 @@ void StarSystemScene::UpdateCameraOrbit() {
     camera.position += focusedAstroMovement;
 }
 void StarSystemScene::SelectFocusAstro() {
-    const SystemModelAstro *currentFocusedAstro = focusedAstro;
+    const AstroInstanceTree *currentFocusedAstro = focusedAstro;
     if (keybinds.IsKeyTriggered(SELECT_PARENT_ASTRO)) {
         if (currentFocusedAstro == nullptr) {
             currentFocusedAstro = mainAstro;
@@ -453,7 +454,7 @@ void StarSystemScene::SelectFocusAstro() {
 #endif
     FocusAstro(currentFocusedAstro);
 }
-void StarSystemScene::FocusAstro(const SystemModelAstro *systemModelAstro) {
+void StarSystemScene::FocusAstro(const AstroInstanceTree *systemModelAstro) {
     prevFocusedAstro = focusedAstro;
     focusedAstro = systemModelAstro;
     if (focusedAstro == nullptr)
@@ -468,8 +469,8 @@ void StarSystemScene::FocusAstro(const SystemModelAstro *systemModelAstro) {
     camera.target = astroPos;
 }
 void StarSystemScene::UpdateAstroModelTransforms() {
-    for (int i = 0; i < systemModelAstros.size(); ++i) {
-        const SystemModelAstro &astro = systemModelAstros[i];
+    for (int i = 0; i < astoInstanceTrees.size(); ++i) {
+        const AstroInstanceTree &astro = astoInstanceTrees[i];
         if (astro.GetLevel() > showOrbitDepth)
             continue;
         // astroModelTransforms[i] = astro.instance.GetModelTransform();
@@ -486,7 +487,7 @@ void StarSystemScene::Generate() {
     astroData = AstroData::Generate(mass, generator.config.maxRecursionDepth);
     int astroCount = astroData.GetTreeAstroCount();
     astroInstances.reserve(astroCount);
-    systemModelAstros.reserve(astroCount);
+    astoInstanceTrees.reserve(astroCount);
     // astroModelTransforms.resize(astroCount);
     mainAstro = &GenerateAstroTree(astroData);
     assert(mainAstro != nullptr);
@@ -494,15 +495,15 @@ void StarSystemScene::Generate() {
 
     CreateLights();
 }
-SystemModelAstro &StarSystemScene::GenerateAstroTree(const AstroData &data) {
-    astroInstances.emplace_back(data);
-    UntiledAstroInstance &instance = astroInstances.back();
-    instance.Generate();
-    systemModelAstros.emplace_back(instance);
-    SystemModelAstro &systemModel = systemModelAstros.back();
+AstroInstanceTree &StarSystemScene::GenerateAstroTree(const AstroData &data) {
+    astroInstances.emplace_back(generator.CreateAstroInstance(data));
+    AstroInstance *instance = astroInstances.back().get();
+    instance->Generate();
+    astoInstanceTrees.emplace_back(*instance);
+    AstroInstanceTree &systemModel = astoInstanceTrees.back();
     systemModel.SetModelOrbitRadius(data.orbitRadius);
     for (int i = 0; i < data.children.size(); ++i) {
-        SystemModelAstro &childModel = GenerateAstroTree(data.children[i]);
+        AstroInstanceTree &childModel = GenerateAstroTree(data.children[i]);
         // childModel->SetModelOrbitRadius(data.radius + data.children[i].radius);
         systemModel.AddChild(childModel);
     }
@@ -510,13 +511,13 @@ SystemModelAstro &StarSystemScene::GenerateAstroTree(const AstroData &data) {
 }
 void StarSystemScene::Clear() {
     astroInstances.clear();
-    systemModelAstros.clear();
+    astoInstanceTrees.clear();
     mainAstro = nullptr;
     focusedAstro = nullptr;
     lights.clear();
     lightSourceAstroIndices.clear();
 }
-// void StarSystemScene::DrawAstroTree(const SystemModelAstro &astroModel) const
+// void StarSystemScene::DrawAstroTree(const AstroInstanceTree &astroModel) const
 // {}
 #pragma endregion
 

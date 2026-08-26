@@ -7,6 +7,9 @@
 #include "engine/core/game_system_manager.hpp"
 #include "engine/graphics/mesh_3d.hpp"
 
+#include "game/astros/untiled_astro_instance.hpp"
+#include "game/astros/tiled_astro_instance.hpp"
+
 #include <cmath>
 
 #define JSON_PATH "json/singleton/generator.json"
@@ -62,18 +65,13 @@ float Generator::ComputeRadiusFromTileCount(int tileCount) const {
 int Generator::ComputeTileCountFromRadius(float radius) const {
     return (int)(Math::ComputeSphereArea(radius) / (float)tileArea);
 }
-AstroInstance *Generator::CreateAstroInstance(AstroType type,
-                                              const AstroData &data) const {
-    switch (type) {
+std::unique_ptr<AstroInstance> Generator::CreateAstroInstance(const AstroData &data) const {
+    switch (data.type) {
     case AstroType::ROCKY_PLANET:
-
-        break;
+        return std::make_unique<TiledAstroInstance>(data);
     case AstroType::GAS_GIANT:
-
-        break;
     case AstroType::STAR:
-
-        break;
+        return std::make_unique<UntiledAstroInstance>(data);
     default:
         break;
     };
