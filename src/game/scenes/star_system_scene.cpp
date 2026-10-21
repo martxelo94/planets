@@ -329,7 +329,7 @@ void StarSystemScene::DrawAstros(const mat4 &vp) const {
     graphics.sphere.Bind();
     for (int i = 0; i < lightSourceAstroIndices.size(); ++i) {
         const uint32_t astroIdx = lightSourceAstroIndices[i];
-        const mat4 mvp = vp * astroInstances[astroIdx]->GetModelTransform();
+        const mat4 mvp = vp * static_cast<UntiledAstroInstance>(astroInstances[astroIdx]).GetModelTransform();
         SetUniform(_starShader.transformLoc, mvp);
         lights[i].diffuse.SetUniformRGB(_starShader.colorLoc);
         const UntiledAstroInstance &untiledAstroInstance = static_cast<const UntiledAstroInstance &>(*astroInstances[astroIdx].get());

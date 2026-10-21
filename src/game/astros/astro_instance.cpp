@@ -1,6 +1,8 @@
 #include "astro_instance.hpp"
 #include "engine/core/debug.hpp"
 
+using namespace Engine;
+
 namespace Game {
 
 AstroInstance::AstroInstance(const AstroData &data)
@@ -16,4 +18,21 @@ const Engine::mat4 &AstroInstance::GetModelTransform() const {
 void AstroInstance::ComputeModelTransform() {
     modelTransform = glm::translate(position) * glm::rotate(rotation, upAxis);
 }
+
+void AstroInstance::Generate() {
+    debug.info("Generating Astro TYPE:%s", nameAstroType[data.type]);
+
+    SetShaderProgram();
+    SetMeshBuffer();
+    GenerateTexture();
+}
+void AstroInstance::Draw() const {
+}
+void AstroInstance::GenerateTexture() {
+}
+void AstroInstance::SetShaderProgram() {
+}
+void AstroInstance::SetMeshBuffer() {
+}
+
 } // namespace Game
