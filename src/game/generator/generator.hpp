@@ -4,13 +4,12 @@
 #include "star_system_config.hpp"
 #include "astro_config.hpp"
 #include "game/astros/astro_type.hpp"
-#include "game/astros/astro_instance.hpp"
+// #include "game/astros/astro_instance.hpp"
 
 #include "engine/core/game_system.hpp"
 #include "engine/core/json_utility.hpp"
 
 #include "engine/math/spherical_delaunay.hpp"
-#include "engine/graphics/mesh_buffer.hpp"
 
 #include <array>
 #include <string>
@@ -22,14 +21,19 @@ public:
         friend class Generator;
 
     private:
-        int references = 0;
-        GLuint pointsVBO = 0;
+        int _references = 0;
+        GLuint _pointsVBO = 0;
+        GLuint _ibo = 0;    // index buffer object
 
+
+        Math::SphericalDelaunay::Data _delaunay;
+        std::vector<vec3> _points;
     public:
-        Math::SphericalDelaunay::Data delaunay;
-        std::vector<vec3> points;
-
-        inline GLuint GetVBO() const { return pointsVBO; }
+        inline GLuint GetPointsVBO() const {return _pointsVBO;}
+        inline GLuint GetIBO() const {return _ibo;}
+        inline const Math::SphericalDelaunay::Data& GetDelaunayData() const {return _delaunay;}
+        inline const std::vector<vec3>& GetPoints() const {return _points;}
+        void FreeBuffers();
     };
 
 private:
@@ -67,7 +71,7 @@ public:
     float ComputeRadiusFromTileCount(int tileCount) const;
     int ComputeTileCountFromRadius(float radius) const;
 
-    std::unique_ptr<AstroInstance> CreateAstroInstance(const AstroData &data) const;
+    // AstroInstance CreateAstroInstance(const AstroData &data) const;
 
     int GetClosestAvailableTileNumberFromRadius(float radius) const;
     std::string GetPlanetDataFolderPath(uint32_t pointCount) const;

@@ -1,5 +1,5 @@
-#ifndef DEFINES_HPP
-#define DEFINES_HPP
+#ifndef ENGINE_DEFINES_HPP
+#define ENGINE_DEFINES_HPP
 
 #define DEVELOP_MODE 1
 

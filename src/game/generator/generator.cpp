@@ -11,6 +11,7 @@
 #include "game/astros/tiled_astro_instance.hpp"
 
 #include <cmath>
+#include <glad/gl.h>
 
 #define JSON_PATH "json/singleton/generator.json"
 
@@ -18,6 +19,11 @@ namespace Game {
 
 Generator generator;
 ADD_GAME_SYSTEM(generator)
+
+void Generator::PlanetData::FreeBuffers() {
+    glDeleteBuffers(1, &_pointsVBO);
+    glDeleteBuffers(1, &_ibo);
+}
 
 void Generator::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());
@@ -34,6 +40,7 @@ void Generator::Init() {
             debug.error("Folder 'planet_data/%s': %s", s.c_str(), ex.what());
         }
     }
+    std::sort(availablePlanetDataTileNumbers.begin(), availablePlanetDataTileNumbers.end());
     bool isSorted = std::is_sorted(availablePlanetDataTileNumbers.cbegin(), availablePlanetDataTileNumbers.cend());
     assert(isSorted);
 }
@@ -41,7 +48,7 @@ void Generator::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
 
     for (auto &p : planetData) {
-        glDeleteBuffers(1, &p.second.pointsVBO);
+        p.second.FreeBuffers();
     }
     planetData.clear();
 }
@@ -65,18 +72,19 @@ float Generator::ComputeRadiusFromTileCount(int tileCount) const {
 int Generator::ComputeTileCountFromRadius(float radius) const {
     return (int)(Math::ComputeSphereArea(radius) / (float)tileArea);
 }
-std::unique_ptr<AstroInstance> Generator::CreateAstroInstance(const AstroData &data) const {
-    switch (data.type) {
-    case AstroType::ROCKY_PLANET:
-        return std::make_unique<TiledAstroInstance>(data);
-    case AstroType::GAS_GIANT:
-    case AstroType::STAR:
-        return std::make_unique<UntiledAstroInstance>(data);
-    default:
-        break;
-    };
-    return nullptr;
-}
+// AstroInstance Generator::CreateAstroInstance(const AstroData &data) const {
+//     return AstroInstance(data);
+//     // switch (data.type) {
+//     // case AstroType::ROCKY_PLANET:
+//     //     return std::make_unique<TiledAstroInstance>(data);
+//     // case AstroType::GAS_GIANT:
+//     // case AstroType::STAR:
+//     //     return std::make_unique<UntiledAstroInstance>(data);
+//     // default:
+//     //     break;
+//     // };
+//     // return nullptr;
+// }
 
 int Generator::GetClosestAvailableTileNumberFromRadius(float radius) const {
     // https://stackoverflow.com/questions/8647635/elegant-way-to-find-closest-value-in-a-vector-from-above
@@ -100,20 +108,22 @@ std::string Generator::GetPlanetDataPointPath(uint32_t pointCount) const {
 const Generator::PlanetData &Generator::UsePlanetData(uint32_t tileCount) {
     try {
         PlanetData &data = planetData.at(tileCount);
-        data.references++;
+        data._references++;
         return data;
     } catch (std::out_of_range const &ex) {
         PlanetData data;
         LoadPlanetData(tileCount, data);
-        planetData.emplace(tileCount, std::move(data));
+        const auto it = planetData.emplace(tileCount, data);
+        assert(it.second); // succesful emplace
+        return it.first->second;
     }
 }
 void Generator::UnusePlanetData(uint32_t tileCount) {
     try {
         PlanetData &data = planetData.at(tileCount);
-        data.references--;
-        if (data.references == 0) {
-            glDeleteBuffers(1, &data.pointsVBO);
+        data._references--;
+        if (data._references == 0) {
+            data.FreeBuffers();
             planetData.erase(tileCount);
         }
     } catch (std::out_of_range const &ex) {
@@ -121,13 +131,28 @@ void Generator::UnusePlanetData(uint32_t tileCount) {
     }
 }
 void Generator::LoadPlanetData(uint32_t tileCount, PlanetData &pd) const {
-    pd.references = 1;
-    pd.delaunay.FromFile(GetPlanetDataTriangulationPath(tileCount).c_str());
-    JsonUtility::FromJson(JsonUtility::FromFile(GetPlanetDataPointPath(tileCount).c_str()), pd.points);
-    glGenBuffers(1, &pd.pointsVBO);
-    glBindBuffer(GL_ARRAY_BUFFER, pd.pointsVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vec3) * pd.points.size(), pd.points.data(), GL_STATIC_DRAW);
-    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    pd._references = 1;
+    pd._delaunay.FromFile(GetPlanetDataTriangulationPath(tileCount).c_str());
+    JsonUtility::FromJson(JsonUtility::FromFile(GetPlanetDataPointPath(tileCount).c_str()), pd._points);
+    {
+        assert(0 == pd._pointsVBO);
+        glGenBuffers(1, &pd._pointsVBO);
+        glBindBuffer(GL_ARRAY_BUFFER, pd._pointsVBO);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(vec3) * pd._points.size(), pd._points.data(),
+                     GL_STATIC_DRAW);
+        // glEnableVertexAttribArray(0);
+        // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
+        debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    }
+    {
+        assert(0 == pd._ibo);
+        glGenBuffers(1, &pd._ibo);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pd._ibo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                     sizeof(TriangleIndexType) * pd._delaunay.triangles.size(),
+                     pd._delaunay.triangles.data(), GL_STATIC_DRAW);
+        debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    }
 }
 #pragma region JSON
 Json::Value Generator::ToJson() const {

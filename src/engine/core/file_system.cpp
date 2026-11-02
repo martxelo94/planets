@@ -54,7 +54,7 @@ std::string TestResourcesPath(const std::string &relativePath) {
 }
 std::vector<std::string> GetDirectoryNames(const char *path) {
     const std::filesystem::directory_entry dir(path);
-    const std::filesystem::directory_iterator dirIt(dir);
+    std::filesystem::directory_iterator dirIt(dir);
     assert(dir.is_directory());
     assert(dir.exists());
     size_t folderCount = 0;
@@ -63,6 +63,7 @@ std::vector<std::string> GetDirectoryNames(const char *path) {
             continue;
         folderCount++;
     }
+    dirIt = std::filesystem::directory_iterator(dir);   // reset iterator
     std::vector<std::string> names;
     names.reserve(folderCount);
     for (const std::filesystem::directory_entry &entry : dirIt) {

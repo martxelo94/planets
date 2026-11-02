@@ -84,18 +84,18 @@ void UntiledAstroInstance::Generate() {
     heightTexture.InitCubemap(textureSize, skyboxTextureRawData, 1, true);
 }
 
-void UntiledAstroInstance::Draw() const {
-    float scale = data.radius;
-    mat4 transform =
-        AstroInstance::GetModelTransform() * glm::scale(vec3_ones * scale);
-    // DrawMesh(mesh, material, transform);
-    Color32 c = data.type == AstroType::STAR        ? Color32::white
-                : data.type == AstroType::GAS_GIANT ? Color32::red
-                                                    : Color32::green;
-    primitive.DrawSphere(position, scale, c);
-    // if (data.type == AstroType::STAR)
-    //   DrawSphereWires(position, scale, 12, 20, BLACK);
-}
+// void UntiledAstroInstance::Draw() const {
+//     float scale = data.radius;
+//     mat4 transform =
+//         AstroInstance::GetModelTransform() * glm::scale(vec3_ones * scale);
+//     // DrawMesh(mesh, material, transform);
+//     Color32 c = data.type == AstroType::STAR        ? Color32::white
+//                 : data.type == AstroType::GAS_GIANT ? Color32::red
+//                                                     : Color32::green;
+//     primitive.DrawSphere(position, scale, c);
+//     // if (data.type == AstroType::STAR)
+//     //   DrawSphereWires(position, scale, 12, 20, BLACK);
+// }
 void UntiledAstroInstance::ComputeModelTransform() {
     AstroInstance::ComputeModelTransform();
     modelTransform = modelTransform * glm::scale(vec3(1.0f) * data.radius);

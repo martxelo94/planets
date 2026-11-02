@@ -14,25 +14,24 @@
 
 #include "game/astros/astro_data.hpp"
 #include "game/astros/astro_instance_tree.hpp"
-#include "game/astros/untiled_astro_instance.hpp"
-#include "game/astros/tiled_astro_instance.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
 #include "game/camera/first_person_camera_controller.hpp"
 #include "graphics/texture_buffer.hpp"
+#include "graphics/types.hpp"
 
 #include <vector>
-#include <type_traits>
 
 using namespace Engine;
 
 namespace Game {
 
 class StarSystemScene : public Engine::Layer {
-    using BigAstroInstanceType = std::conditional<sizeof(TiledAstroInstance) >= sizeof(UntiledAstroInstance), TiledAstroInstance, UntiledAstroInstance>::type;
-    const static uint32_t MAX_ASTRO_COUNT = 64;
-    std::array<BigAstroInstanceType, MAX_ASTRO_COUNT> astroInstances;
-    std::array<AstroInstanceTree, MAX_ASTRO_COUNT> astroInstanceTrees;
-    uint32_t astroCount = 0;
+    // using BigAstroInstanceType = std::conditional<sizeof(TiledAstroInstance) >= sizeof(UntiledAstroInstance), TiledAstroInstance, UntiledAstroInstance>::type;
+    // const static uint32_t MAX_ASTRO_COUNT = 64;
+    // std::array<BigAstroInstanceType, MAX_ASTRO_COUNT> astroInstances;
+    // std::vector<AstroInstance> astroInstances;
+    std::vector<AstroInstanceTree> astroInstanceTrees;
+    // uint32_t astroCount = 0;
     // ASTROS
     AstroData astroData;
     // std::vector<TiledAstroInstance> tiledAstroInstances;
@@ -41,13 +40,13 @@ class StarSystemScene : public Engine::Layer {
     // std::vector<AstroInstanceTree> astoInstanceTrees;
     // std::vector<mat4> astroModelTransforms;
     // AstroInstanceTree *mainAstro = nullptr;
-    std::vector<uint32_t> lightSourceAstroIndices; // index to astroInstances, astoInstanceTrees, astroModelTransforms
-    std::vector<PointLight> lights;
+    // std::vector<uint32_t> lightSourceAstroIndices; // index to astroInstances, astoInstanceTrees, astroModelTransforms
+    // std::vector<PointLight> lights;
 
+    // CAMERA
     vec3 focusedAstroMovement = {0, 0, 0};
     const AstroInstanceTree *prevFocusedAstro = nullptr;
     const AstroInstanceTree *focusedAstro = nullptr;
-    // CAMERA
     enum : int { ORBIT_CAMERA,
                  FP_CAMERA } cameraType = FP_CAMERA;
     Camera3D camera;
@@ -64,6 +63,13 @@ class StarSystemScene : public Engine::Layer {
     std::string seed;
 
     // GRAPHICS
+    struct{
+        ShaderProgram program;
+        int mvpLoc, mLoc;
+        int viewPosLoc;
+        int ambientColorLoc;
+        
+    }_rockyPlanetShader;
     struct {
         ShaderProgram program;
         int mvpLoc, mLoc;
@@ -71,10 +77,10 @@ class StarSystemScene : public Engine::Layer {
         int ambientColorLoc;
         Material::ShaderProgramLocations materialLocs;
         int heightTextureLoc;
-        std::array<PointLight::ShaderProgramLocations, 16> lightsLocs;
+        std::array<PointLight::ShaderProgramLocations, FORWARD_LIGHTNING_MAX_LIGHTS> lightsLocs;
         int lightCountLoc;
         int heightScaleLoc;
-    } _astroShader;
+    } _gasGiantShader;
     struct {
         ShaderProgram program;
         int transformLoc, colorLoc;
@@ -102,9 +108,12 @@ public:
 
 private:
     void DrawAstros(const mat4 &vp) const;
+    void DrawRockyPlanetAstros(const mat4&vp)const;
+    void DrawGasGiantAstros(const mat4&vp)const;
+    void DrawStarAstros(const mat4& vp)const;
     void DrawSkybox(const mat4 &proj, const mat4 &view) const;
-    void CreateLights();
-    void UpdateLights(); // update on shader
+    // void CreateLights();
+    // void UpdateLights(); // update on shader
     void SetLightsUniforms() const;
     void UpdateCameraOrbit();
     void SelectFocusAstro();
@@ -113,6 +122,7 @@ private:
     // void UpdateAstroModelTransforms(const AstroInstanceTree &astro);
     void Generate();
     AstroInstanceTree &GenerateAstroTree(const AstroData &data);
+    // void SetAstroInstance(AstroInstance& instance);
     void Clear();
     // void DrawAstroTree(const AstroInstanceTree& astroModel) const;
 

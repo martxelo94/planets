@@ -12,7 +12,6 @@ class DelaunayDataGenerationScene : public Engine::Layer {
     PointSphereSimulation pointSphereSimulation;
     Camera3D camera;
     OrbitCameraController cameraController = OrbitCameraController(camera);
-    int maxAcceptableTileNeighbors = 8;
     int currentPoints = -1;
     int minPoints;
     int maxPoints;

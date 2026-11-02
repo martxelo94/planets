@@ -1,0 +1,7 @@
+#ifndef GAME_DEFINES_HPP
+#define GAME_DEFINES_HPP
+
+#define MAX_TILE_NEIGHBORS 8
+#define MIN_TILE_NEIGHBORS 3
+
+#endif

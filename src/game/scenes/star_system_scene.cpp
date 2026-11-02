@@ -23,6 +23,7 @@
 #include <imgui.h>
 
 #include "star_system_scene.hpp"
+#include "game/astros/astro_instance_tree.hpp"
 #include "game/generator/generator.hpp"
 #include "game/physics/physics.hpp"
 
@@ -96,26 +97,26 @@ void StarSystemScene::Init() {
         Shader shaders[2];
         shaders[0].Compile(ResourcesPath("shaders/glsl330/system_model_planet.vs").c_str(), GL_VERTEX_SHADER);
         shaders[1].Compile(ResourcesPath("shaders/glsl330/system_model_planet.fs").c_str(), GL_FRAGMENT_SHADER);
-        _astroShader.program.Compile(shaders, 2);
+        _gasGiantShader.program.Compile(shaders, 2);
         shaders[0].Free();
         shaders[1].Free();
-        _astroShader.mvpLoc = _astroShader.program.GetUniformLocation(UNIFORM_MVP);
-        _astroShader.mLoc = _astroShader.program.GetUniformLocation(UNIFORM_M);
-        _astroShader.viewPosLoc = _astroShader.program.GetUniformLocation("viewPos");
-        _astroShader.ambientColorLoc = _astroShader.program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
-        Material::GetUniformLocations(_astroShader.program, _astroShader.materialLocs);
-        _astroShader.heightTextureLoc = _astroShader.program.GetUniformLocation("heightTexture");
-        for (int i = 0; i < lights.size(); ++i)
-            PointLight::GetUniformLocations(_astroShader.program, i, _astroShader.lightsLocs[i]);
-        _astroShader.lightCountLoc = _astroShader.program.GetUniformLocation("lightCount");
-        _astroShader.heightScaleLoc = _astroShader.program.GetUniformLocation("heightScale");
-        _astroShader.program.Use();
-        graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
-        SetUniform(_astroShader.materialLocs[0], 0);
-        SetUniform(_astroShader.materialLocs[1], 1);
-        SetUniform(_astroShader.materialLocs[2], 2);
-        SetUniform(_astroShader.heightTextureLoc, 3);
-        assert(_astroShader.program.Validate());
+        _gasGiantShader.mvpLoc = _gasGiantShader.program.GetUniformLocation(UNIFORM_MVP);
+        _gasGiantShader.mLoc = _gasGiantShader.program.GetUniformLocation(UNIFORM_M);
+        _gasGiantShader.viewPosLoc = _gasGiantShader.program.GetUniformLocation("viewPos");
+        _gasGiantShader.ambientColorLoc = _gasGiantShader.program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
+        Material::GetUniformLocations(_gasGiantShader.program, _gasGiantShader.materialLocs);
+        _gasGiantShader.heightTextureLoc = _gasGiantShader.program.GetUniformLocation("heightTexture");
+        for (int i = 0; i < _gasGiantShader.lightsLocs.size(); ++i)
+            PointLight::GetUniformLocations(_gasGiantShader.program, i, _gasGiantShader.lightsLocs[i]);
+        _gasGiantShader.lightCountLoc = _gasGiantShader.program.GetUniformLocation("lightCount");
+        _gasGiantShader.heightScaleLoc = _gasGiantShader.program.GetUniformLocation("heightScale");
+        _gasGiantShader.program.Use();
+        graphics.ambientColor.SetUniformRGB(_gasGiantShader.ambientColorLoc);
+        SetUniform(_gasGiantShader.materialLocs[0], 0);
+        SetUniform(_gasGiantShader.materialLocs[1], 1);
+        SetUniform(_gasGiantShader.materialLocs[2], 2);
+        SetUniform(_gasGiantShader.heightTextureLoc, 3);
+        assert(_gasGiantShader.program.Validate());
 
         shaders[0].Compile(ResourcesPath("shaders/glsl330/star.vs").c_str(), GL_VERTEX_SHADER);
         shaders[1].Compile(ResourcesPath("shaders/glsl330/star.fs").c_str(), GL_FRAGMENT_SHADER);
@@ -189,7 +190,7 @@ void StarSystemScene::Free() {
     keybinds.RemoveKeyAction(SELECT_NEXT_SIBLING);
     keybinds.RemoveKeyAction(SELECT_PREV_SIBLING);
 
-    _astroShader.program.Free();
+    _gasGiantShader.program.Free();
     _starShader.program.Free();
     _skyboxShader.program.Free();
     graphics.sphere.Free();
@@ -217,15 +218,14 @@ void StarSystemScene::Update() {
     vec3 currentFocusedPos;
     if (focusedAstro != nullptr)
         currentFocusedPos = focusedAstro->instance.position;
-    if (astroCount > 0) {
+    if (astroInstanceTrees.size() > 0) {
         astroInstanceTrees[0].UpdateOrbitPosition(showOrbitDepth, physics.time, vec3_zero);
         UpdateAstroModelTransforms();
     }
     if (focusedAstro != nullptr)
         focusedAstroMovement = focusedAstro->instance.position - currentFocusedPos;
     // UpdateCameraOrbit();
-
-    UpdateLights();
+    // UpdateLights();
 }
 #pragma endregion
 
@@ -255,6 +255,15 @@ void StarSystemScene::Draw() {
     const mat4 vp = proj * view;
     primitive.SetViewProjection(vp);
 
+    {
+        // set light shaders
+        _gasGiantShader.program.Use();
+        graphics.ambientColor.SetUniformRGB(_gasGiantShader.ambientColorLoc);
+        SetLightsUniforms();
+        SetUniform(_gasGiantShader.viewPosLoc, camera.position);
+        SetUniform(_gasGiantShader.heightScaleLoc, graphics.astroHeightScale);
+    }
+
     DrawAstros(vp);
     DrawSkybox(proj, view);
 
@@ -267,7 +276,7 @@ void StarSystemScene::Draw() {
         // Draw orbits
         const uint32_t primitiveDrawMode = primitive.GetDrawMode();
         primitive.SetDrawMode(GL_LINE_LOOP);
-        for (int i = 0; i < astroCount; ++i) {
+        for (int i = 0; i < astroInstanceTrees.size(); ++i) {
             if (astroInstanceTrees[i].GetLevel() >= showOrbitDepth)
                 continue;
             astroInstanceTrees[i].DrawChildrenOrbitLines();
@@ -302,42 +311,75 @@ EDITOR_GUI_IMPL(StarSystemScene, {EDITOR_GUI_JSON})
 
 #pragma region UTILITY
 void StarSystemScene::DrawAstros(const mat4 &vp) const {
-    // Draw astros (exclude light emmiters)
-    _astroShader.program.Use();
+    DrawRockyPlanetAstros(vp);
+    DrawGasGiantAstros(vp);
+    DrawStarAstros(vp);
+}
+void StarSystemScene::DrawRockyPlanetAstros(const mat4 &vp) const {
     graphics.sphere.Bind();
-    graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
-    SetLightsUniforms();
-    SetUniform(_astroShader.viewPosLoc, camera.position);
-    SetUniform(_astroShader.heightScaleLoc, graphics.astroHeightScale);
+    _gasGiantShader.program.Use();
+    // graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
+    // SetLightsUniforms();
+    // SetUniform(_astroShader.viewPosLoc, camera.position);
+    // SetUniform(_astroShader.heightScaleLoc, graphics.astroHeightScale);
 
-    for (int i = 0; i < astroCount; ++i) {
+    for (int i = 0; i < astroInstanceTrees.size(); ++i) {
         if (astroInstanceTrees[i].GetLevel() > showOrbitDepth)
             continue;
-        if (astroInstanceTrees[i].instance.data.type == AstroType::STAR)
+        const AstroInstance &astroInstance = astroInstanceTrees[i].instance;
+        if (astroInstance.data.type != AstroType::ROCKY_PLANET)
             continue;
-        const mat4 m = astroInstances[i].GetModelTransform();
+        const mat4 m = astroInstance.GetModelTransform();
         const mat4 mvp = vp * m;
-        SetUniform(_astroShader.mvpLoc, mvp);
-        SetUniform(_astroShader.mLoc, m);
-        const UntiledAstroInstance &untiledAstroInstance = static_cast<const UntiledAstroInstance &>(*astroInstances[i].get());
-        untiledAstroInstance.GetMaterial().SetUniforms(_astroShader.materialLocs);
-        untiledAstroInstance.GetHeightTexture().Bind(3);
-        graphics.sphere.Draw();
-    }
-    // Draw stars (light emmiters)
-    _starShader.program.Use();
-    graphics.sphere.Bind();
-    for (int i = 0; i < lightSourceAstroIndices.size(); ++i) {
-        const uint32_t astroIdx = lightSourceAstroIndices[i];
-        const mat4 mvp = vp * static_cast<UntiledAstroInstance>(astroInstances[astroIdx]).GetModelTransform();
-        SetUniform(_starShader.transformLoc, mvp);
-        lights[i].diffuse.SetUniformRGB(_starShader.colorLoc);
-        const UntiledAstroInstance &untiledAstroInstance = static_cast<const UntiledAstroInstance &>(*astroInstances[astroIdx].get());
-        untiledAstroInstance.GetMaterial().diffuseTexture.Bind(0);
-        untiledAstroInstance.GetHeightTexture().Bind(1);
+        SetUniform(_gasGiantShader.mvpLoc, mvp);
+        SetUniform(_gasGiantShader.mLoc, m);
+        astroInstance.material.SetUniforms(_gasGiantShader.materialLocs);
+        astroInstance.heightTexture.Bind(3);
         graphics.sphere.Draw();
     }
 }
+void StarSystemScene::DrawGasGiantAstros(const mat4 &vp) const {
+    graphics.sphere.Bind();
+    _gasGiantShader.program.Use();
+    // graphics.ambientColor.SetUniformRGB(_astroShader.ambientColorLoc);
+    // SetLightsUniforms();
+    // SetUniform(_astroShader.viewPosLoc, camera.position);
+    // SetUniform(_astroShader.heightScaleLoc, graphics.astroHeightScale);
+
+    for (int i = 0; i < astroInstanceTrees.size(); ++i) {
+        if (astroInstanceTrees[i].GetLevel() > showOrbitDepth)
+            continue;
+        const AstroInstance &astroInstance = astroInstanceTrees[i].instance;
+        if (astroInstance.data.type != AstroType::GAS_GIANT)
+            continue;
+        const mat4 m = astroInstance.GetModelTransform();
+        const mat4 mvp = vp * m;
+        SetUniform(_gasGiantShader.mvpLoc, mvp);
+        SetUniform(_gasGiantShader.mLoc, m);
+        astroInstance.material.SetUniforms(_gasGiantShader.materialLocs);
+        astroInstance.heightTexture.Bind(3);
+        graphics.sphere.Draw();
+    }
+}
+void StarSystemScene::DrawStarAstros(const mat4 &vp) const {
+    _starShader.program.Use();
+    graphics.sphere.Bind();
+    for (int i = 0; i < astroInstanceTrees.size(); ++i) {
+        if (astroInstanceTrees[i].GetLevel() > showOrbitDepth)
+            continue;
+        const AstroInstance &astroInstance = astroInstanceTrees[i].instance;
+        if (astroInstance.data.type != AstroType::STAR)
+            continue;
+
+        const mat4 mvp = vp * astroInstance.GetModelTransform();
+        SetUniform(_starShader.transformLoc, mvp);
+        astroInstance.light.diffuse.SetUniformRGB(_starShader.colorLoc);
+        astroInstance.material.diffuseTexture.Bind(0);
+        astroInstance.heightTexture.Bind(1);
+        graphics.sphere.Draw();
+    }
+}
+
 void StarSystemScene::DrawSkybox(const mat4 &proj, const mat4 &view) const {
     glDisable(GL_CULL_FACE);
     glFrontFace(GL_CW);
@@ -355,37 +397,41 @@ void StarSystemScene::DrawSkybox(const mat4 &proj, const mat4 &view) const {
     glEnable(GL_CULL_FACE);
 }
 
-void StarSystemScene::CreateLights() {
-    lights.clear();
-    lightSourceAstroIndices.clear();
+// void StarSystemScene::CreateLights() {
+//     lights.clear();
+//     lightSourceAstroIndices.clear();
 
-    for (int i = 0; i < astroInstances.size(); ++i) {
-        if (astroInstances[i]->data.type != AstroType::STAR)
-            continue;
-        PointLight l; // TODO
-        l.position = astroInstances[i]->position;
-        l.diffuse = l.specular = Color{Color32::white} * 5.0f;
-        l.attenuation = {};
-        lights.emplace_back(l);
-        lightSourceAstroIndices.push_back(i);
-    }
-}
+//     for (int i = 0; i < astroInstances.size(); ++i) {
+//         if (astroInstances[i]->data.type != AstroType::STAR)
+//             continue;
+//         PointLight l; // TODO
+//         l.position = astroInstances[i]->position;
+//         l.diffuse = l.specular = Color{Color32::white} * 5.0f;
+//         l.attenuation = {};
+//         lights.emplace_back(l);
+//         lightSourceAstroIndices.push_back(i);
+//     }
+// }
 // update on shader
-void StarSystemScene::UpdateLights() {
-    assert(lights.size() == lightSourceAstroIndices.size());
-    // const mat4 &view = camera.View();
-    for (int i = 0; i < lights.size(); ++i) {
-        const uint32_t astroIdx = lightSourceAstroIndices[i];
-        // lights[i].position = view * vec4{astroInstances[astroIdx].position, 1};
-        lights[i].position = astroInstances[astroIdx]->position;
-    }
-}
+// void StarSystemScene::UpdateLights() {
+//     assert(lights.size() == lightSourceAstroIndices.size());
+//     // const mat4 &view = camera.View();
+//     for (int i = 0; i < lights.size(); ++i) {
+//         const uint32_t astroIdx = lightSourceAstroIndices[i];
+//         // lights[i].position = view * vec4{astroInstances[astroIdx].position, 1};
+//         lights[i].position = astroInstances[astroIdx]->position;
+//     }
+// }
 void StarSystemScene::SetLightsUniforms() const {
-    assert(lights.size() == lightSourceAstroIndices.size());
-    SetUniform(_astroShader.lightCountLoc, (int)lights.size());
-    for (int i = 0; i < lights.size(); ++i) {
-        lights[i].SetUniforms(_astroShader.lightsLocs[i]);
+    int lightSourceCount = 0;
+    for (size_t i = 0; i < astroInstanceTrees.size(); ++i) {
+        const AstroInstance &astroInstance = astroInstanceTrees[i].instance;
+        if (astroInstance.data.type != AstroType::STAR)
+            continue;
+        astroInstance.light.SetUniforms(_gasGiantShader.lightsLocs[lightSourceCount]);
+        lightSourceCount++;
     }
+    SetUniform(_gasGiantShader.lightCountLoc, lightSourceCount);
 }
 void StarSystemScene::UpdateCameraOrbit() {
     if (focusedAstro == nullptr)
@@ -395,6 +441,8 @@ void StarSystemScene::UpdateCameraOrbit() {
 }
 void StarSystemScene::SelectFocusAstro() {
     const AstroInstanceTree *currentFocusedAstro = focusedAstro;
+    const AstroInstanceTree *mainAstro = &(astroInstanceTrees[0]);
+
     if (keybinds.IsKeyTriggered(SELECT_PARENT_ASTRO)) {
         if (currentFocusedAstro == nullptr) {
             currentFocusedAstro = mainAstro;
@@ -469,8 +517,8 @@ void StarSystemScene::FocusAstro(const AstroInstanceTree *systemModelAstro) {
     camera.target = astroPos;
 }
 void StarSystemScene::UpdateAstroModelTransforms() {
-    for (int i = 0; i < astoInstanceTrees.size(); ++i) {
-        const AstroInstanceTree &astro = astoInstanceTrees[i];
+    for (int i = 0; i < astroInstanceTrees.size(); ++i) {
+        AstroInstanceTree &astro = astroInstanceTrees[i];
         if (astro.GetLevel() > showOrbitDepth)
             continue;
         // astroModelTransforms[i] = astro.instance.GetModelTransform();
@@ -486,36 +534,57 @@ void StarSystemScene::Generate() {
     float mass = generator.config.mainAstroMassRange.GetRandomValue();
     astroData = AstroData::Generate(mass, generator.config.maxRecursionDepth);
     int astroCount = astroData.GetTreeAstroCount();
-    astroInstances.reserve(astroCount);
-    astoInstanceTrees.reserve(astroCount);
+    // astroInstances.reserve(astroCount);
+    astroInstanceTrees.reserve(astroCount);
     // astroModelTransforms.resize(astroCount);
-    mainAstro = &GenerateAstroTree(astroData);
-    assert(mainAstro != nullptr);
-    mainAstro->SetTreeLevelRecursive(1);
+    // assert(astroCount == 0);
+    GenerateAstroTree(astroData);
+    assert(astroCount == astroInstanceTrees.size());
+    astroInstanceTrees[0].SetTreeLevelRecursive(1);
 
-    CreateLights();
+    // CreateLights();
 }
 AstroInstanceTree &StarSystemScene::GenerateAstroTree(const AstroData &data) {
-    astroInstances.emplace_back(generator.CreateAstroInstance(data));
-    AstroInstance *instance = astroInstances.back().get();
-    instance->Generate();
-    astoInstanceTrees.emplace_back(*instance);
-    AstroInstanceTree &systemModel = astoInstanceTrees.back();
-    systemModel.SetModelOrbitRadius(data.orbitRadius);
+
+    AstroInstanceTree &astroInstanceTree = astroInstanceTrees.emplace_back(data);
+    // SetAstroInstance(astroInstanceTree.instance);
+    astroInstanceTree.instance.Generate();
+
+    // AstroInstanceTree &systemModel = astoInstanceTrees.back();
+    astroInstanceTree.SetModelOrbitRadius(data.orbitRadius);
     for (int i = 0; i < data.children.size(); ++i) {
-        AstroInstanceTree &childModel = GenerateAstroTree(data.children[i]);
+        AstroInstanceTree &astroInstanceTreeChild = GenerateAstroTree(data.children[i]);
         // childModel->SetModelOrbitRadius(data.radius + data.children[i].radius);
-        systemModel.AddChild(childModel);
+        astroInstanceTree.AddChild(astroInstanceTreeChild);
     }
-    return systemModel;
+    return astroInstanceTree;
 }
+
+// void StarSystemScene::SetAstroInstance(AstroInstance &instance) {
+//     switch (instance.data.type) {
+//     case AstroType::ROCKY_PLANET: {
+
+//         // instance.shaderProgram = _astroShader.program;
+//         int tileCount = generator.GetClosestAvailableTileNumberFromRadius(instance.data.radius);
+//         const Generator::PlanetData &planetData = generator.UsePlanetData(tileCount);
+//         instance.meshBuffer = planetData.meshBuffer;
+//     }
+
+//     break;
+//     case AstroType::GAS_GIANT:
+//         // instance.shaderProgram = _astroShader.program;
+//         break;
+//     case AstroType::STAR:
+//         // instance.shaderProgram = _starShader.program;
+//         break;
+//     default:
+//         break;
+//     }
+// }
+
 void StarSystemScene::Clear() {
-    astroInstances.clear();
-    astoInstanceTrees.clear();
-    mainAstro = nullptr;
+    astroInstanceTrees.clear();
     focusedAstro = nullptr;
-    lights.clear();
-    lightSourceAstroIndices.clear();
 }
 // void StarSystemScene::DrawAstroTree(const AstroInstanceTree &astroModel) const
 // {}

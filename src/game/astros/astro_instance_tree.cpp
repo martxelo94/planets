@@ -18,12 +18,15 @@ vec2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians,
 }
 } // namespace
 
-AstroInstanceTree::AstroInstanceTree(AstroInstance &instance)
-    : instance(instance) {
-    children.reserve(instance.data.children.size());
-    // childrenTransform.reserve(instance.data.children.size());
+// AstroInstanceTree::AstroInstanceTree(AstroInstance &instance)
+//     : instance(instance) {
+//     children.reserve(instance.data.children.size());
+//     // childrenTransform.reserve(instance.data.children.size());
+// }
+AstroInstanceTree::AstroInstanceTree(const AstroData &data)
+    : instance(data) {
+    children.reserve(data.children.size());
 }
-
 AstroInstanceTree::~AstroInstanceTree() {
     // for (int i = 0; i < children.size(); ++i)
     //   delete children[i];

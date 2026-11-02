@@ -204,7 +204,7 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
   Circle circle =
       Circle::Circumcircle(points[pointIdx], points[pointA], points[pointB]);
 
-  if (circle.radius2 == -1) {
+  if (circle.radius2 == -1.0f) {
 #if DEBUG_MODE
     Engine::debug.warning("Failed to create circumcircle with point idexes "
                           "{%i,%i,%i}. These points form a line.",
@@ -221,14 +221,14 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
     return;
   }
 
-  IndexType conflictingPoint = -1;
+  IndexType conflictingPoint = INVALID_VALUE;
   for (int i = 0; i < quadPoints.size(); ++i) {
     if (!circle.IsPointInside(points[quadPoints[i]]))
       continue;
     conflictingPoint = quadPoints[i];
     break;
   }
-  if (conflictingPoint == -1)
+  if (conflictingPoint == INVALID_VALUE)
     return;
 
   RemoveEdge(pointA, pointB);
@@ -239,7 +239,7 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
 }
 // Adding points from end to start (in reverse order)
 std::vector<Delaunay::IndexType> Delaunay::SortByDistance(IndexType pointIdx) {
-  VectorIndexType range = VectorIndexType(points.size() - (pointIdx + 1), -1);
+  VectorIndexType range = VectorIndexType(points.size() - (pointIdx + 1), INVALID_VALUE);
   std::iota(range.begin(), range.end(), pointIdx + 1);
   std::sort(range.begin(), range.end(), DistanceComparator(points, pointIdx));
   return range;
@@ -272,7 +272,7 @@ Delaunay::GetEnclosingTriangle(IndexType pointIdx, IndexType closestIdx) {
       continue;
     return {closestIdx, bIdx, cIdx};
   }
-  return {-1, -1, -1};
+  return {INVALID_VALUE, INVALID_VALUE, INVALID_VALUE};
 }
 
 void Delaunay::AddContentionPoints() {
@@ -404,7 +404,7 @@ Delaunay::MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
   while (edgeAdjacency.size() > 0) {
     const std::pair<LongIndexType, IndexType> &kvp = *edgeAdjacency.begin();
     LongIndexType key = kvp.first;
-    IndexType i0 = -1, i1 = -1, i2 = -1;
+    IndexType i0 = INVALID_VALUE, i1 = INVALID_VALUE, i2 = INVALID_VALUE;
 
     assert((edgeAdjacency.find(key) != edgeAdjacency.cend()) &&
            TextFormat("Edge %i,%i does not complete a triangle", i0, i1));
@@ -443,7 +443,7 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles) {
     IndexType i1 = triangles[i + 1];
     IndexType i2 = triangles[i + 2];
 
-    IndexType a0 = -1, a1 = -1, a2 = -1;
+    IndexType a0 = INVALID_VALUE, a1 = INVALID_VALUE, a2 = INVALID_VALUE;
     LongIndexType key = MakeLongIndexType(i1, i0);
     AdjacencyMap::const_iterator it = triangleAdjacency.find(key);
     if (it != triangleAdjacency.cend())
@@ -590,15 +590,15 @@ Delaunay::LongIndexType Delaunay::CheckLineOverlap(IndexType i0, IndexType i1,
   const float u =
       glm::dot(shortSegment->end - longSegment->start, segmentDiff) * invDist2;
   if (t > 1 && u > 1)
-    return -1;
+    return LONG_INVALID_VALUE;
   if (t < 0 && u < 0)
-    return -1;
+    return LONG_INVALID_VALUE;
   return MakeLongIndexType(longIdx0, longIdx1);
 }
 bool Delaunay::CheckCoCircularity(IndexType i0, IndexType i1, IndexType i2,
                                   IndexType i3) const {
   Circle circle = Circle::Circumcircle(points[i0], points[i1], points[i2]);
-  if (circle.radius2 != -1) {
+  if (circle.radius2 != -1.0f) {
     // at this assume it is cocircular
     const float dist2 = glm::distance2(circle.center, points[i3]);
     if (glm::epsilonEqual(dist2, circle.radius2, FLT_EPSILON))
@@ -606,7 +606,7 @@ bool Delaunay::CheckCoCircularity(IndexType i0, IndexType i1, IndexType i2,
     return true;
   }
   circle = Circle::Circumcircle(points[i0], points[i1], points[i3]);
-  if (circle.radius2 != -1) {
+  if (circle.radius2 != -1.0f) {
     // at this assume it is cocircular
     const float dist2 = glm::distance2(circle.center, points[i2]);
     if (glm::epsilonEqual(dist2, circle.radius2, FLT_EPSILON))
@@ -633,7 +633,7 @@ void Delaunay::FixConflictingEdges(
       continue;
     }
     LongIndexType longestCoLinearEdge = CheckLineOverlap(i0, i1, i2, i3);
-    if (longestCoLinearEdge != -1) {
+    if (longestCoLinearEdge != LONG_INVALID_VALUE) {
       SplitLongIndexType(longestCoLinearEdge, &i2, &i3);
       RemoveEdge(i2, i3);
       continue;

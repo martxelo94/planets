@@ -6,9 +6,9 @@
 namespace Engine {
 
 void Material::Free() {
-    diffuseTexture.Free();
-    normalsTexture.Free();
-    specularTexture.Free();
+    diffuseTexture.Free();  // asserts
+    normalsTexture.Free();  // asserts
+    specularTexture.Free(); // asserts
 }
 
 void Material::SetUniforms(int diffuseTextureLoc, int normalsTextureLoc,

@@ -1,27 +1,25 @@
 ------------------------------------------------------
 GL 3.3
 
-[Working directory] C:\Users\marke\Proyectos\planets
-[Application directory] C:\Users\marke\Proyectos\planets\build\src\game\Debug\game_launcher.exe
-[Resources directory] C:/Users/marke/Proyectos/planets/resources/
+[Working directory] /home/martxelo/Proyectos/planets
+[Application directory] /home/martxelo/Proyectos/planets/build/Debug/src/game/game_launcher
+[Resources directory] /home/martxelo/Proyectos/planets/resources/
 AQUI 2
 [Postprocessing::InitBuffers]={1144,692}
 Generating Astro TYPE:STAR
+Generating Astro TYPE:GAS_GIANT
 Generating Astro TYPE:ROCKY_PLANET
 Generating Astro TYPE:ROCKY_PLANET
 Generating Astro TYPE:ROCKY_PLANET
-class Game::StarSystemScene:Game::StarSystemScene::Init
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/scenes/star_system_scene.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources_test/json/star_system_scene_astoData.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/scenes/scene_manager.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/configs/astro_config_ROCKY_PLANET.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/configs/astro_config_GAS_GIANT.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/configs/astro_config_STAR.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/singleton/generator.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/singleton/physics.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/singleton/postprocessing.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/singleton/text.json' - SUCCESS
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/input/keybinds.json' - SUCCESS
-Closing program
-------------------------------------------------------
-[Engine::JsonUtility::ToFile] path: 'C:/Users/marke/Proyectos/planets/resources/json/singleton/debug.json' - SUCCESS
+Generating Astro TYPE:GAS_GIANT
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+Generating Astro TYPE:ROCKY_PLANET
+N4Game15StarSystemSceneE:Init

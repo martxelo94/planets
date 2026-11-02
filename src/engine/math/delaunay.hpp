@@ -14,13 +14,14 @@ namespace Engine::Math {
 class Delaunay {
 #pragma region DATA
 public:
-    typedef short IndexType;
-    typedef int LongIndexType; // twice the bytes of IndexType
+    typedef uint32_t IndexType;
+    typedef uint64_t LongIndexType; // twice the bytes of IndexType
     typedef std::vector<LongIndexType> VectorLongIndexType;
     typedef std::map<LongIndexType, IndexType> AdjacencyMap;
     typedef std::vector<IndexType> VectorIndexType;
     typedef std::vector<VectorIndexType> AdjacencyArray;
     typedef std::array<IndexType, 3> TriangleIndexType;
+
     struct Data {
         AdjacencyArray edges;
         VectorIndexType triangles;
@@ -29,6 +30,10 @@ public:
         JSON_PARSE_DECL
         JSON_FILE_IO_DECL
     };
+
+protected:
+    const IndexType INVALID_VALUE = -1;
+    const LongIndexType LONG_INVALID_VALUE = -1;
 
 private:
     struct ComparableTriangle {

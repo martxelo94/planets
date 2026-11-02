@@ -2,12 +2,17 @@
 #define ASTRO_INSTANCE_HPP
 
 #include "astro_data.hpp"
+#include "game/generator/generator.hpp"
+#include "game/astros/tile.hpp"
+
 #include "engine/math/types.hpp"
 #include "engine/graphics/light.hpp"
 #include "engine/graphics/shader_program.hpp"
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/graphics/material.hpp"
 #include "engine/graphics/texture_buffer.hpp"
+#include "engine/graphics/camera_3d.hpp"
+#include "graphics/types.hpp"
 
 namespace Game {
 
@@ -22,10 +27,21 @@ public:
     const AstroData &data;
 
     // graphics
-    Engine::ShaderProgram shaderProgram; // not owner
-    Engine::MeshBuffer meshBuffer;       // not owner
-    Engine::PointLight light;            // if Star
+    Engine::PointLight light; // if Star
+private:
+    enum TileDataVBO : uint8_t { LAYER_HEIGHT = 0,
+                                 COUNT };
+    struct {
+        GLuint vao = 0; // mesh object
+        GLuint vbo[TileDataVBO::COUNT];  // tile data: height,color
+        // GLuint positionsVBO;    // not owner
+        // GLuint ibo;             // not owner
+        GLuint indexCount = 0;
+    } _tileBuffers;
+    const Generator::PlanetData *planetData = nullptr;
+    std::vector<Tile> tiles;
 
+public:
     // textura noise procedimental
     Engine::Material material;
     Engine::TextureBuffer heightTexture;
@@ -41,15 +57,21 @@ public:
     virtual ~AstroInstance();
     const Engine::mat4 &GetModelTransform() const;
     void ComputeModelTransform();
+    void BindTileMesh() const;
+    void DrawTileMesh() const;
 
 public:
     virtual void Generate();
-    virtual void Draw() const;
+    // virtual void Draw() const;
+    // void Draw(const Engine::Camera3D &camera) const;
 
 private:
     void GenerateTexture();
-    void SetShaderProgram();
-    void SetMeshBuffer();
+    void GenerateTiles();
+    void GenerateTileMeshBuffer();
+    void CreateTileMesh(TriangleIndexType tileIdx, std::vector<vec3> &points, std::vector<TriangleIndexType> &indices);
+    // void SetShaderProgram();
+    // void SetMeshBuffer();
 };
 } // namespace Game
 

@@ -12,7 +12,7 @@
 namespace Game {
 class AstroInstanceTree {
 public:
-    AstroInstance &instance;
+    AstroInstance instance;
 
     AstroInstanceTree *parent = nullptr;
     std::vector<AstroInstanceTree *> children; // DO NOT HAVE OWNERSHIP!
@@ -36,7 +36,8 @@ private:
                              // 1-inf: tree levels
 
 public:
-    AstroInstanceTree(AstroInstance &instance);
+    // AstroInstanceTree(AstroInstance &instance);
+    AstroInstanceTree(const AstroData& data);
     ~AstroInstanceTree();
 
     inline int GetLevel() const {

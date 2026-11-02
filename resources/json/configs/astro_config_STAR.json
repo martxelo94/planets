@@ -1,5 +1,5 @@
 {
-	"densityRanges" : 
+	"densityRange" : 
 	[
 		0.019999999552965164,
 		0.039999999105930328
@@ -44,7 +44,7 @@
 		]
 	],
 	"massThreshold" : 5000.0,
-	"relativeOrbitingMassRatioRanges" : 
+	"relativeOrbitingMassRatioRange" : 
 	[
 		0.10000000149011612,
 		0.60000002384185791

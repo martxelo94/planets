@@ -27,8 +27,7 @@ private:
 
 #pragma region UTILITY
 private:
-  std::vector<vec2> StereographicsProjectionFromLastPoint(
-      const std::vector<vec3> &points3D) const;
+  static std::vector<vec2> StereographicsProjectionFromLastPoint(const std::vector<vec3> &points3D);
   void OrderAllEdges();
   void OrderEdges(IndexType pointIdx);
   std::vector<vec3> ProjectPointsInPlaneFromPointIdx(IndexType pointIdx,

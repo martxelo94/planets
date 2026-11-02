@@ -14,7 +14,7 @@ public:
     using AstroInstance::AstroInstance;
     ~UntiledAstroInstance();
     void Generate() override;
-    void Draw() const override;
+    // void Draw() const override;
 
     void ComputeModelTransform();
     inline const Engine::Material &GetMaterial() const { return material; }

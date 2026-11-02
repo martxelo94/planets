@@ -59,17 +59,17 @@ void MeshBuffer::Init(const Mesh2D &mesh) {
 
     // load positions buffer
     if (!mesh.positions.empty())
-        CreateAttributeBuffer((void *)mesh.positions.data(), 0, sizeof(vec2), 2,
+        CreateAttributeBuffer(vbo + 0, (void *)mesh.positions.data(), 0, sizeof(vec2), 2,
                               mesh.positions.size(), GL_FLOAT, GL_FALSE);
 
     // load uvs buffer
     if (!mesh.uvs.empty())
-        CreateAttributeBuffer((void *)mesh.uvs.data(), 1, sizeof(vec2), 2,
+        CreateAttributeBuffer(vbo + 1, (void *)mesh.uvs.data(), 1, sizeof(vec2), 2,
                               mesh.uvs.size(), GL_FLOAT, GL_FALSE);
 
     // load color buffer
     if (!mesh.colors.empty())
-        CreateAttributeBuffer((void *)mesh.colors.data(), 2, sizeof(Color32), 4,
+        CreateAttributeBuffer(vbo + 2, (void *)mesh.colors.data(), 2, sizeof(Color32), 4,
                               mesh.colors.size(), GL_UNSIGNED_BYTE, GL_TRUE);
 
     // TODO: load boneWeights
@@ -103,31 +103,31 @@ void MeshBuffer::Init(const Mesh3D &mesh) {
 
     // load positions buffer
     if (!mesh.positions.empty())
-        CreateAttributeBuffer((void *)mesh.positions.data(), 0, sizeof(vec3), 3,
+        CreateAttributeBuffer(vbo + 0, (void *)mesh.positions.data(), 0, sizeof(vec3), 3,
                               mesh.positions.size(), GL_FLOAT, GL_FALSE);
 
     // load normals buffer
     if (!mesh.normals.empty())
-        CreateAttributeBuffer((void *)mesh.normals.data(), 1, sizeof(vec3), 3,
+        CreateAttributeBuffer(vbo + 1, (void *)mesh.normals.data(), 1, sizeof(vec3), 3,
                               mesh.normals.size(), GL_FLOAT, GL_TRUE);
     // load uvs buffer
     if (!mesh.uvs.empty())
-        CreateAttributeBuffer((void *)mesh.uvs.data(), 2, sizeof(vec2), 2,
+        CreateAttributeBuffer(vbo + 2, (void *)mesh.uvs.data(), 2, sizeof(vec2), 2,
                               mesh.uvs.size(), GL_FLOAT, GL_FALSE);
 
     // load color buffer
     if (!mesh.colors.empty())
-        CreateAttributeBuffer((void *)mesh.colors.data(), 3, sizeof(Color32), 4,
+        CreateAttributeBuffer(vbo + 3, (void *)mesh.colors.data(), 3, sizeof(Color32), 4,
                               mesh.colors.size(), GL_UNSIGNED_BYTE, GL_TRUE);
 
     // load tangents
     if (!mesh.tangents.empty())
-        CreateAttributeBuffer((void *)mesh.tangents.data(), 4, sizeof(vec3), 3,
+        CreateAttributeBuffer(vbo + 4, (void *)mesh.tangents.data(), 4, sizeof(vec3), 3,
                               mesh.tangents.size(), GL_FLOAT, GL_FALSE);
 
     // load bitangent
     if (!mesh.bitangents.empty())
-        CreateAttributeBuffer((void *)mesh.bitangents.data(), 5, sizeof(vec3), 3,
+        CreateAttributeBuffer(vbo + 5,(void *)mesh.bitangents.data(), 5, sizeof(vec3), 3,
                               mesh.bitangents.size(), GL_FLOAT, GL_FALSE);
 
     // TODO: load boneWeights
@@ -176,10 +176,8 @@ void MeshBuffer::Free() {
 #pragma endregion
 
 #pragma region Utility
-void MeshBuffer::CreateAttributeBuffer(void *data, int index, int attributeSize,
-                                       int attributeCount, int vertexCount,
-                                       GLenum type, GLboolean normalized) {
-    glGenBuffers(1, &vbo[index]);
+void MeshBuffer::CreateAttributeBuffer(GLuint *vbo, void *data, int index, int attributeSize, int attributeCount, int vertexCount, GLenum type, GLboolean normalized) {
+    glGenBuffers(1, vbo);
     glBindBuffer(GL_ARRAY_BUFFER, vbo[index]);
     glBufferData(GL_ARRAY_BUFFER, attributeSize * vertexCount, data,
                  GL_STATIC_DRAW);

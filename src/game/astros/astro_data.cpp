@@ -22,7 +22,7 @@ AstroData AstroData::Generate(float mass, int orbitDepth) {
     std::vector<float> orbitMassRatios =
         generator.config.GetOrbitMassDistribution(orbitCount);
     float astroOrbitsMassRatio =
-        generator.GetAstroConfig(astroData.type).relativeOrbitingMassRatioRanges.GetRandomValue();
+        generator.GetAstroConfig(astroData.type).relativeOrbitingMassRatioRange.GetRandomValue();
     float massInAllOrbits = mass * astroOrbitsMassRatio;
     float orbitRadiusAcc = astroData.rocheRadius;
     for (int i = 0; i < orbitCount; ++i) {
@@ -104,7 +104,7 @@ void AstroData::SetProperties(float mass) {
   type = generator.GetAstroTypeFromMass(mass);
   name = nameAstroType[type];
   path = name;
-  density = generator.GetAstroConfig(type).densityRanges.GetRandomValue();
+  density = generator.GetAstroConfig(type).densityRange.GetRandomValue();
   radius = Math::ComputeSphereRadiusFromMassAndDensity(mass, density);
   rocheRadius = radius * (1 + generator.config.radiusDistMultiplier);
   gravityWellRadius = rocheRadius * (1 + generator.config.radiusDistMultiplier);

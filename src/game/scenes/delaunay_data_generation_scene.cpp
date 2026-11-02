@@ -1,5 +1,6 @@
 #include "delaunay_data_generation_scene.hpp"
 #include "game/generator/generator.hpp"
+#include "game/defines.hpp"
 
 #include "engine/core/debug.hpp"
 #include "engine/core/file_system.hpp"
@@ -101,7 +102,7 @@ bool DelaunayDataGenerationScene::GeneratePlanetPointData() {
         return false;
     }
     for (int i = 0; i < delaunay.GetData().edges.size(); ++i) {
-        if (delaunay.GetData().edges[i].size() > maxAcceptableTileNeighbors) {
+        if (delaunay.GetData().edges[i].size() > MAX_TILE_NEIGHBORS) {
             debug.error("Triangulation with %i discarded: %i neighbors at point %i",
                         pointSphereSimulation.pointCount,
                         delaunay.GetData().edges[i].size(), i);
@@ -126,7 +127,7 @@ void DelaunayDataGenerationScene::RemakeAllTriangulations() {
             continue;
         }
         for (int j = 0; j < delaunay.GetData().edges.size(); ++j) {
-            if (delaunay.GetData().edges[j].size() > maxAcceptableTileNeighbors) {
+            if (delaunay.GetData().edges[j].size() > MAX_TILE_NEIGHBORS) {
                 debug.error("Triangulation with %i discarded: %i neighbors at point %i",
                             pointSphereSimulation.pointCount,
                             delaunay.GetData().edges[j].size(), j);
@@ -148,8 +149,6 @@ bool DelaunayDataGenerationScene::ToFile(const char *path) const {
     jsonObject[VAR_NAME(camera)] = JsonUtility::ToJson(camera);
     jsonObject[VAR_NAME(cameraController)] =
         JsonUtility::ToJson(cameraController);
-    jsonObject[VAR_NAME(maxAcceptableTileNeighbors)] =
-        JsonUtility::ToJson(maxAcceptableTileNeighbors);
     jsonObject[VAR_NAME(minPoints)] = JsonUtility::ToJson(minPoints);
     jsonObject[VAR_NAME(maxPoints)] = JsonUtility::ToJson(maxPoints);
     jsonObject[VAR_NAME(step)] = JsonUtility::ToJson(step);
@@ -167,8 +166,6 @@ bool DelaunayDataGenerationScene::FromFile(const char *path) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
     JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)],
                           cameraController);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(maxAcceptableTileNeighbors)],
-                          maxAcceptableTileNeighbors);
     JsonUtility::FromJson(jsonObject[VAR_NAME(minPoints)], minPoints);
     JsonUtility::FromJson(jsonObject[VAR_NAME(maxPoints)], maxPoints);
     JsonUtility::FromJson(jsonObject[VAR_NAME(step)], step);

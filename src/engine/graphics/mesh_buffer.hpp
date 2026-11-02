@@ -56,8 +56,8 @@ public:
     // glDrawArraysInstanced wrapper
     inline void DrawArraysInstanced(int count, GLuint mode = GL_TRIANGLE_STRIP) const { handle.DrawArraysInstanced(count, mode); }
 
-private:
-    void CreateAttributeBuffer(void *data, int index, int attributeSize, int attributeCount, int vertexCount, GLenum type, GLboolean normalized);
+public:
+    static void CreateAttributeBuffer(GLuint *vbo, void *data, int index, int attributeSize, int attributeCount, int vertexCount, GLenum type, GLboolean normalized);
 };
 } // namespace Engine
 

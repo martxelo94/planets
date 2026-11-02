@@ -11,6 +11,8 @@ using TriangleIndexType = uint32_t;
 using TriangleIndexType = uint16_t;
 #elif MESH_IDX_TYPE == GL_UNSIGNED_BYTE
 using TriangleIndexType = uint8_t;
+#else
+#error "MESH_IDX_TYPE" invalid GL_ type
 #endif
 
 #define UNIFORM_TRANSFORM "transform"     // generic transform matrix
@@ -22,6 +24,8 @@ using TriangleIndexType = uint8_t;
 #define UNIFORM_AMBIENT_COLOR "ambientColor"
 #define UNIFORM_COLOR "color"
 #define UNIFORM_DIFFUSE_TEXTURE "diffuseTexture"
+
+#define FORWARD_LIGHTNING_MAX_LIGHTS 16
 
 } // namespace Engine
 
