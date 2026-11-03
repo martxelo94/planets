@@ -2,7 +2,7 @@
 	"densityRange" : 
 	[
 		0.80000001192092896,
-		1.3999999761581421
+		1.2999999523162842
 	],
 	"heightColors" : 
 	[
@@ -61,11 +61,16 @@
 			]
 		]
 	],
+	"heightLayerRange" : 
+	[
+		0,
+		0
+	],
 	"massThreshold" : 500.0,
 	"relativeOrbitingMassRatioRange" : 
 	[
 		0.10000000149011612,
-		0.60000002384185791
+		0.30000001192092896
 	],
 	"surfaceNoiseConfigRanges" : 
 	{

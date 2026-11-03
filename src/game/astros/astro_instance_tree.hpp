@@ -6,6 +6,7 @@
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/math/types.hpp"
 #include "engine/graphics/color.hpp"
+#include "engine/editor/imgui_utility.hpp"
 
 #include <vector>
 
@@ -37,7 +38,7 @@ private:
 
 public:
     // AstroInstanceTree(AstroInstance &instance);
-    AstroInstanceTree(const AstroData& data);
+    AstroInstanceTree(const AstroData &data);
     ~AstroInstanceTree();
 
     inline int GetLevel() const {

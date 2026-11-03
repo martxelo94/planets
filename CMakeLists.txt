@@ -21,3 +21,4 @@ add_subdirectory(src/demo)
 
 add_definitions(-DBINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}")
 add_definitions(-DPROJECT_DIR="${PROJECT_SOURCE_DIR}")
+ 

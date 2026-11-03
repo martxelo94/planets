@@ -1,14 +1,20 @@
 {
 	"camera" : 
 	{
+		"far" : 0.0,
 		"fovy" : 45.0,
+		"near" : 0.0,
+		"orthoSize" : 
+		[
+			0.0,
+			0.0
+		],
 		"position" : 
 		[
-			-7.9302244186401367,
-			5.964998722076416,
-			-10.077466011047363
+			-7.8834977149963379,
+			5.9298510551452637,
+			-10.018085479736328
 		],
-		"projection" : 0,
 		"target" : 
 		[
 			0.0,
@@ -24,18 +30,19 @@
 	},
 	"cameraController" : 
 	{
+		"axisSpeed" : 
+		[
+			0.0,
+			0.0,
+			0.0
+		],
+		"drag" : 0.0,
 		"fastModeMultiplier" : 2.0,
+		"maxSpeed" : 0.0,
 		"maxZoom" : 100.0,
 		"minZoom" : 1.0,
-		"orbitAxisSpeed" : 
-		[
-			1.0,
-			1.0,
-			1.0
-		],
 		"zoomSpeed" : 1.0
 	},
-	"maxAcceptableTileNeighbors" : 8,
 	"maxPoints" : 0,
 	"minPoints" : 0,
 	"pointSphereSimulation" : 

@@ -63,13 +63,17 @@ class StarSystemScene : public Engine::Layer {
     std::string seed;
 
     // GRAPHICS
-    struct{
+    typedef std::array<PointLight::ShaderProgramLocations, FORWARD_LIGHTNING_MAX_LIGHTS> ShaderLightLocsArray;
+    struct {
         ShaderProgram program;
         int mvpLoc, mLoc;
         int viewPosLoc;
         int ambientColorLoc;
-        
-    }_rockyPlanetShader;
+        int heightGradientTextureLoc;
+        ShaderLightLocsArray lightsLocs;
+        int lightCountLoc;
+        int layerHeightCountLoc;
+    } _rockyPlanetShader;
     struct {
         ShaderProgram program;
         int mvpLoc, mLoc;
@@ -77,7 +81,7 @@ class StarSystemScene : public Engine::Layer {
         int ambientColorLoc;
         Material::ShaderProgramLocations materialLocs;
         int heightTextureLoc;
-        std::array<PointLight::ShaderProgramLocations, FORWARD_LIGHTNING_MAX_LIGHTS> lightsLocs;
+        ShaderLightLocsArray lightsLocs;
         int lightCountLoc;
         int heightScaleLoc;
     } _gasGiantShader;
@@ -108,13 +112,13 @@ public:
 
 private:
     void DrawAstros(const mat4 &vp) const;
-    void DrawRockyPlanetAstros(const mat4&vp)const;
-    void DrawGasGiantAstros(const mat4&vp)const;
-    void DrawStarAstros(const mat4& vp)const;
+    void DrawRockyPlanetAstros(const mat4 &vp) const;
+    void DrawGasGiantAstros(const mat4 &vp) const;
+    void DrawStarAstros(const mat4 &vp) const;
     void DrawSkybox(const mat4 &proj, const mat4 &view) const;
     // void CreateLights();
     // void UpdateLights(); // update on shader
-    void SetLightsUniforms() const;
+    void SetLightsUniforms(const ShaderLightLocsArray &lightLocsArray, const int lightCountLoc) const;
     void UpdateCameraOrbit();
     void SelectFocusAstro();
     void FocusAstro(const AstroInstanceTree *systemModelAstro);

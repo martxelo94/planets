@@ -1,25 +1,7 @@
 ------------------------------------------------------
 GL 3.3
 
-[Working directory] /home/martxelo/Proyectos/planets
-[Application directory] /home/martxelo/Proyectos/planets/build/Debug/src/game/game_launcher
-[Resources directory] /home/martxelo/Proyectos/planets/resources/
-AQUI 2
+[Working directory] C:\Users\marke\Proyectos\planets
+[Application directory] C:\Users\marke\Proyectos\planets\build\src\game\Debug\game_launcher.exe
+[Resources directory] C:/Users/marke/Proyectos/planets/resources/
 [Postprocessing::InitBuffers]={1144,692}
-Generating Astro TYPE:STAR
-Generating Astro TYPE:GAS_GIANT
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:GAS_GIANT
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-Generating Astro TYPE:ROCKY_PLANET
-N4Game15StarSystemSceneE:Init

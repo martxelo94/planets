@@ -16,6 +16,17 @@
 using namespace Engine;
 
 namespace Game {
+#pragma region UTILITY
+namespace {
+static void GenerateGradientTextureBuffer(TextureBuffer &tb, const ColorGradient &cg) {
+    std::array<Color32, TEXTURE_GRADIENT_SIZE> colors;
+    const ivec2 gradientTextureSize{TEXTURE_GRADIENT_SIZE, 1};
+    Texture::ColorGradientArray(colors.data(), colors.size(), cg);
+    tb.Init(gradientTextureSize, colors.data(), 4, false);
+}
+} // namespace
+
+#pragma endregion
 
 AstroInstance::AstroInstance(const AstroData &data)
     : data(data) {}
@@ -64,11 +75,8 @@ void AstroInstance::Generate() {
     case AstroType::ROCKY_PLANET: {
         // set tile mesh
         GenerateTiles();
-        // crear texturas para salir del paso
-        heightTexture.Init(Texture::CreateColorPixel(Color32::white));
-        material.diffuseTexture.Init(Texture::CreateColorPixel(Color32::white));
-        material.specularTexture.Init(Texture::CreateColorPixel(Color32::white));
-        material.normalsTexture.Init(Texture::CreateColorPixel(Color32::white));
+
+        GenerateGradientTextureBuffer(heightTexture, generator.GetAstroConfig(data.type).heightColors);
 
     } break;
     case AstroType::STAR: {
@@ -110,21 +118,23 @@ void AstroInstance::GenerateTexture() {
             heightCubemap[cubeIdx][idx] = noiseValue;
         }
     }
-    std::array<Color32, TEXTURE_GRADIENT_SIZE> diffuse;
+    // std::array<Color32, TEXTURE_GRADIENT_SIZE> diffuse;
     std::array<std::array<u8vec3, TEXTURE_SIZE>, TEXTURE_CUBEMAP_FACE_COUNT> normals;
-    std::array<uint8_t, TEXTURE_GRADIENT_SIZE> specular{0};
+    // std::array<uint8_t, TEXTURE_GRADIENT_SIZE> specular{0};
     const ivec2 textureSize{TEXTURE_WIDTH, TEXTURE_HEIGHT};
-    const ivec2 gradientTextureSize{TEXTURE_GRADIENT_SIZE, 1};
-    Texture::ColorGradientArray(diffuse.data(), diffuse.size(), config.heightColors);
+    // const ivec2 gradientTextureSize{TEXTURE_GRADIENT_SIZE, 1};
+    // Texture::ColorGradientArray(diffuse.data(), diffuse.size(), config.heightColors);
     for (int i = 0; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
         Texture::HeightMapToNormalMap(heightCubemap[i].data(), normals[i].data(), textureSize);
     const void *skyboxTextureRawData[TEXTURE_CUBEMAP_FACE_COUNT];
     for (int i = 0; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
         skyboxTextureRawData[i] = normals[i].data();
 
-    material.diffuseTexture.Init(gradientTextureSize, diffuse.data(), 4, false);
+    GenerateGradientTextureBuffer(material.diffuseTexture, config.heightColors);
+    // material.diffuseTexture.Init(gradientTextureSize, diffuse.data(), 4, false);
     material.normalsTexture.InitCubemap(textureSize, skyboxTextureRawData, 3, true);
-    material.specularTexture.Init(gradientTextureSize, specular.data(), 1, false);
+    // material.specularTexture.Init(gradientTextureSize, specular.data(), 1, false);
+    material.specularTexture.Init(Texture::CreateColorPixel(Color32::white));
 
     material.diffuseColor = Color32::white;
     material.specularColor = Color32::white;
@@ -137,6 +147,7 @@ void AstroInstance::GenerateTexture() {
         skyboxTextureRawData[i] = heightMapBytes[i].data();
     heightTexture.InitCubemap(textureSize, skyboxTextureRawData, 1, true);
 }
+
 void AstroInstance::GenerateTiles() {
     const AstroConfig &config = generator.GetAstroConfig(data.type);
     const Noise::Config randNoiseConf = config.surfaceNoiseConfigRanges.GetRandomValue();
@@ -144,7 +155,7 @@ void AstroInstance::GenerateTiles() {
     const Generator::PlanetData &pd = generator.UsePlanetData(tileCount);
     planetData = &pd;
     assert(pd.GetPoints().size() == tileCount);
-    const uint8_t maxLayerCount = config.heightLayerRange.GetRandomValue();
+    _maxLayerCount = config.heightLayerRange.GetRandomValue();
     std::vector<float> tileHeights(tileCount, 0.0f);
     std::vector<uint8_t> tileLayerCount(tileCount, 0);
     tiles.resize(tileCount);
@@ -155,8 +166,7 @@ void AstroInstance::GenerateTiles() {
         noiseValue = (noiseValue + 1) * 0.5f;
         noiseValue = std::clamp(noiseValue, 0.0f, 1.0f);
         tileHeights[i] = noiseValue;
-        tileLayerCount[i] = glm::mix((uint8_t)0, maxLayerCount, noiseValue);
-        
+        tileLayerCount[i] = glm::mix((uint8_t)0, _maxLayerCount, noiseValue);
     }
 
     assert(0 == _tileBuffers.vao);
@@ -168,9 +178,13 @@ void AstroInstance::GenerateTiles() {
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
     // tile data
+    const int attribStartIdx = 1;
+    MeshBuffer::CreateAttributeBuffer(_tileBuffers.vbo + TileDataVBO::NORMAL, pd.GetPoints().data(),
+                                      attribStartIdx + TileDataVBO::NORMAL, sizeof(vec3), 3, tileCount,
+                                      GL_FLOAT, GL_TRUE);
     MeshBuffer::CreateAttributeBuffer(_tileBuffers.vbo + TileDataVBO::LAYER_HEIGHT, tileLayerCount.data(),
-     1, sizeof(uint8_t), 1, tileCount, 
-     GL_UNSIGNED_BYTE, GL_FALSE);
+                                      attribStartIdx + TileDataVBO::LAYER_HEIGHT, sizeof(uint8_t), 1, tileCount,
+                                      GL_UNSIGNED_BYTE, GL_FALSE);
 
     // el VAO recuerda IBO al hacer bind
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pd.GetIBO());

@@ -9,7 +9,7 @@ namespace Engine {
 #pragma region AMBIENT LIGHT
 
 void AmbientLight::SetUniforms(int diffuseLoc) const { diffuse.SetUniformRGB(diffuseLoc); }
-void AmbientLight::SetUniforms(ShaderProgramLocations locs) const {
+void AmbientLight::SetUniforms(const ShaderProgramLocations &locs) const {
     SetUniforms(locs[0]);
 }
 void AmbientLight::GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc) {
@@ -38,7 +38,7 @@ void DirectionalLight::SetUniforms(int diffuseLoc, int specularLoc, int directio
     glUniform3f(directionLoc, (GLfloat)direction.x, (GLfloat)direction.y,
                 (GLfloat)direction.z);
 }
-void DirectionalLight::SetUniforms(ShaderProgramLocations locs) const {
+void DirectionalLight::SetUniforms(const ShaderProgramLocations &locs) const {
     SetUniforms(locs[0], locs[1], locs[2]);
 }
 
@@ -77,7 +77,7 @@ void PointLight::SetUniforms(int diffuseLoc, int specularLoc, int positionLoc, i
 
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-void PointLight::SetUniforms(ShaderProgramLocations locs) const {
+void PointLight::SetUniforms(const ShaderProgramLocations &locs) const {
     SetUniforms(locs[0], locs[1], locs[2], locs[3]);
 }
 

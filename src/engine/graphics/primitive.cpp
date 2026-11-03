@@ -29,11 +29,10 @@ void Primitive::Init() {
         _shader2D.program.Compile(shaders, 2);
         shaders[0].Free();
         _shader2D.colorLoc = _shader2D.program.GetUniformLocation(UNIFORM_COLOR);
-        _shader2D.transformLoc = _shader3D.program.GetUniformLocation(UNIFORM_TRANSFORM);
+        _shader2D.transformLoc = _shader2D.program.GetUniformLocation(UNIFORM_TRANSFORM);
         assert(_shader2D.program.Validate());
 
         shaders[0].Compile(ResourcesPath("shaders/glsl330/primitive_3d.vs").c_str(), GL_VERTEX_SHADER);
-        debug.info("AQUI 2");
         _shader3D.program.Compile(shaders, 2);
         shaders[0].Free();
         _shader3D.colorLoc = _shader3D.program.GetUniformLocation(UNIFORM_COLOR);

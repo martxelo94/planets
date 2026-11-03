@@ -358,7 +358,7 @@ void Postprocessing::Draw() {
     glBindTexture(GL_TEXTURE_2D, outputTexture);
     _quad.Draw();
     glEnable(GL_DEPTH_TEST);
-    BlitFramebuffers(_framebuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT);
+    // BlitFramebuffers(_framebuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT);
 }
 
 void Postprocessing::DrawAntialiasing() const {

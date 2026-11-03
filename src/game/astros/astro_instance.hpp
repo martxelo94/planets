@@ -29,17 +29,20 @@ public:
     // graphics
     Engine::PointLight light; // if Star
 private:
-    enum TileDataVBO : uint8_t { LAYER_HEIGHT = 0,
-                                 COUNT };
+    enum TileDataVBO : int8_t { NONE = -1,
+                                NORMAL,
+                                LAYER_HEIGHT,
+                                COUNT };
     struct {
-        GLuint vao = 0; // mesh object
-        GLuint vbo[TileDataVBO::COUNT];  // tile data: height,color
+        GLuint vao = 0;                 // mesh object
+        GLuint vbo[TileDataVBO::COUNT]; // tile data: height,color
         // GLuint positionsVBO;    // not owner
         // GLuint ibo;             // not owner
         GLuint indexCount = 0;
     } _tileBuffers;
     const Generator::PlanetData *planetData = nullptr;
     std::vector<Tile> tiles;
+    uint8_t _maxLayerCount = 0;
 
 public:
     // textura noise procedimental
@@ -59,6 +62,8 @@ public:
     void ComputeModelTransform();
     void BindTileMesh() const;
     void DrawTileMesh() const;
+
+    inline uint8_t GetMaxLayerCount() const { return _maxLayerCount; }
 
 public:
     virtual void Generate();

@@ -17,7 +17,7 @@ struct AmbientLight {
     Color diffuse;
 
     void SetUniforms(int diffuseLoc) const;
-    void SetUniforms(ShaderProgramLocations locs) const;
+    void SetUniforms(const ShaderProgramLocations &locs) const;
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, ShaderProgramLocations &locs);
 
@@ -31,7 +31,7 @@ struct DirectionalLight {
     vec3 direction;
 
     void SetUniforms(int diffuseLoc, int specularLoc, int directionLoc) const;
-    void SetUniforms(ShaderProgramLocations locs) const;
+    void SetUniforms(const ShaderProgramLocations &locs) const;
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc, int &specularLoc, int &directionLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, ShaderProgramLocations &locs);
 
@@ -46,10 +46,10 @@ struct PointLight {
     vec3 attenuation{0, 0, 0};
 
     void SetUniforms(int diffuseLoc, int specularLoc, int positionLoc, int attenuationLoc) const;
-    void SetUniforms(ShaderProgramLocations locs) const;
+    void SetUniforms(const ShaderProgramLocations &locs) const;
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, ShaderProgramLocations &locs);
-// with array of PointLight in shader
+    // with array of PointLight in shader
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int index, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int index, ShaderProgramLocations &locs);
 
