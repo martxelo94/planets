@@ -65,8 +65,8 @@ void ShaderDemo::Init() {
     }
 
     // CAMERA ======================
-    postprocessing.SetCameraFar(camera.far);
-    postprocessing.SetCameraNear(camera.near);
+    postprocessing.SetCameraFarUniforms(camera.far);
+    postprocessing.SetCameraNearUniforms(camera.near);
     // window.SetInputMode(GLFW_CURSOR, GLFW_CURSOR_DISABLED); // NO FUCIONA EN LINUX?!?!
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_BLEND); // Does not work with G-BUFFER!!!

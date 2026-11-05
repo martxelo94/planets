@@ -3,8 +3,10 @@
 #include "engine/core/debug.hpp"
 #include "engine/graphics/mesh_3d.hpp"
 #include "engine/graphics/texture.hpp"
-#include "math/types.hpp"
+#include "engine/graphics/utility.hpp"
+#include "engine/math/types.hpp"
 
+#include <glad/gl.h>
 #include <numeric>
 
 #define TEXTURE_SCALE_MUL     1
@@ -35,12 +37,12 @@ AstroInstance::~AstroInstance() {
     Engine::debug.info("[%s] type=%s; name=%s", __FUNCTION__, nameAstroType[data.type], data.name.c_str());
 #endif
 
-    if (material.diffuseTexture.IsValid())
-        material.diffuseTexture.Free();
-    if (material.specularTexture.IsValid())
-        material.specularTexture.Free();
-    if (material.normalsTexture.IsValid())
-        material.normalsTexture.Free();
+    if (diffuseTexture.IsValid())
+        diffuseTexture.Free();
+    if (specularTexture.IsValid())
+        specularTexture.Free();
+    if (normalsTexture.IsValid())
+        normalsTexture.Free();
     if (heightTexture.IsValid())
         heightTexture.Free();
 
@@ -64,6 +66,7 @@ void AstroInstance::ComputeModelTransform() {
 }
 void AstroInstance::BindTileMesh() const {
     glBindVertexArray(_tileBuffers.vao);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _tileBuffers.ibo);
 }
 void AstroInstance::DrawTileMesh() const {
     glDrawElements(GL_TRIANGLES, _tileBuffers.indexCount, MESH_IDX_TYPE, 0);
@@ -130,14 +133,14 @@ void AstroInstance::GenerateTexture() {
     for (int i = 0; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
         skyboxTextureRawData[i] = normals[i].data();
 
-    GenerateGradientTextureBuffer(material.diffuseTexture, config.heightColors);
+    GenerateGradientTextureBuffer(diffuseTexture, config.heightColors);
     // material.diffuseTexture.Init(gradientTextureSize, diffuse.data(), 4, false);
-    material.normalsTexture.InitCubemap(textureSize, skyboxTextureRawData, 3, true);
+    normalsTexture.InitCubemap(textureSize, skyboxTextureRawData, 3, true);
     // material.specularTexture.Init(gradientTextureSize, specular.data(), 1, false);
-    material.specularTexture.Init(Texture::CreateColorPixel(Color32::white));
+    specularTexture.Init(Texture::CreateColorPixel(Color32::white));
 
-    material.diffuseColor = Color32::white;
-    material.specularColor = Color32::white;
+    diffuseColor = Color32::white;
+    specularColor = Color32::white;
 
     std::array<std::array<uint8_t, TEXTURE_SIZE>, TEXTURE_CUBEMAP_FACE_COUNT> heightMapBytes;
     for (int j = 0; j < TEXTURE_CUBEMAP_FACE_COUNT; ++j)
@@ -152,6 +155,7 @@ void AstroInstance::GenerateTiles() {
     const AstroConfig &config = generator.GetAstroConfig(data.type);
     const Noise::Config randNoiseConf = config.surfaceNoiseConfigRanges.GetRandomValue();
     int tileCount = generator.GetClosestAvailableTileNumberFromRadius(data.radius);
+    debug.info("[AstroInstance::GenerateTiles] radius=%f, tileCount=%d", data.radius, tileCount);
     const Generator::PlanetData &pd = generator.UsePlanetData(tileCount);
     planetData = &pd;
     assert(pd.GetPoints().size() == tileCount);
@@ -166,7 +170,8 @@ void AstroInstance::GenerateTiles() {
         noiseValue = (noiseValue + 1) * 0.5f;
         noiseValue = std::clamp(noiseValue, 0.0f, 1.0f);
         tileHeights[i] = noiseValue;
-        tileLayerCount[i] = glm::mix((uint8_t)0, _maxLayerCount, noiseValue);
+        // tileLayerCount[i] = glm::mix((uint8_t)0, _maxLayerCount, noiseValue);
+        tileLayerCount[i] = noiseValue * _maxLayerCount;
     }
 
     assert(0 == _tileBuffers.vao);
@@ -182,13 +187,22 @@ void AstroInstance::GenerateTiles() {
     MeshBuffer::CreateAttributeBuffer(_tileBuffers.vbo + TileDataVBO::NORMAL, pd.GetPoints().data(),
                                       attribStartIdx + TileDataVBO::NORMAL, sizeof(vec3), 3, tileCount,
                                       GL_FLOAT, GL_TRUE);
-    MeshBuffer::CreateAttributeBuffer(_tileBuffers.vbo + TileDataVBO::LAYER_HEIGHT, tileLayerCount.data(),
-                                      attribStartIdx + TileDataVBO::LAYER_HEIGHT, sizeof(uint8_t), 1, tileCount,
-                                      GL_UNSIGNED_BYTE, GL_FALSE);
+    // MeshBuffer::CreateAttributeBuffer(_tileBuffers.vbo + TileDataVBO::LAYER_HEIGHT, tileLayerCount.data(),
+    //                                   attribStartIdx + TileDataVBO::LAYER_HEIGHT, sizeof(uint8_t), 1, tileCount,
+    //                                   GL_UNSIGNED_BYTE, GL_FALSE);
+    glGenBuffers(1, _tileBuffers.vbo + TileDataVBO::NORMAL);
+    glBindBuffer(GL_ARRAY_BUFFER, *(_tileBuffers.vbo + TileDataVBO::NORMAL));
+    glBufferData(GL_ARRAY_BUFFER, sizeof(uint8_t) * tileCount, tileLayerCount.data(),
+                 GL_STATIC_DRAW);
+    glEnableVertexAttribArray(attribStartIdx + TileDataVBO::LAYER_HEIGHT);
+    glVertexAttribIPointer(attribStartIdx + TileDataVBO::LAYER_HEIGHT, 1, GL_UNSIGNED_BYTE, 0, 0);
 
     // el VAO recuerda IBO al hacer bind
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pd.GetIBO());
+    _tileBuffers.ibo = pd.GetIBO();
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _tileBuffers.ibo);
     _tileBuffers.indexCount = pd.GetDelaunayData().triangles.size();
+    
+    glBindVertexArray(0);
 }
 void AstroInstance::GenerateTileMeshBuffer() {
 }
@@ -198,5 +212,41 @@ void AstroInstance::CreateTileMesh(TriangleIndexType tileIdx, std::vector<vec3> 
 // }
 // void AstroInstance::SetMeshBuffer() {
 // }
+
+#pragma region DRAW
+
+void AstroInstance::DrawRockyPlanet(const AstroMaterials::TiledPlanet &material, const Engine::mat4 &vp) const {
+    const mat4 m = GetModelTransform();
+    const mat4 mvp = vp * m;
+    SetUniform(material.mvpLoc, mvp);
+    SetUniform(material.mLoc, m);
+    SetUniform(material.layerHeightCountLoc, _maxLayerCount);
+    heightTexture.Bind(0);
+    BindTileMesh();
+    DrawTileMesh();
+}
+void AstroInstance::SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material, const Engine::mat4 &vp) const {
+    const mat4 m = GetModelTransform();
+    const mat4 mvp = vp * m;
+    SetUniform(material.mvpLoc, mvp);
+    SetUniform(material.mLoc, m);
+
+    diffuseColor.SetUniformRGB(material.diffuseColorLoc);
+    specularColor.SetUniformRGB(material.specularColorLoc);
+
+    diffuseTexture.Bind(0);
+    normalsTexture.Bind(1);
+    specularTexture.Bind(2);
+    heightTexture.Bind(3);
+}
+void AstroInstance::SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &material, const Engine::mat4 &vp) const {
+
+    const mat4 mvp = vp * GetModelTransform();
+    SetUniform(material.transformLoc, mvp);
+    light.diffuse.SetUniformRGB(material.colorLoc);
+    diffuseTexture.Bind(0);
+    heightTexture.Bind(1);
+}
+#pragma endregion
 
 } // namespace Game

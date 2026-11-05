@@ -109,16 +109,6 @@ void Postprocessing::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
-EDITOR_GUI_IMPL(Postprocessing, {
-    EDITOR_GUI_COLLAPSING_HEADER(Postprocessing)
-    EDITOR_GUI_JSON
-
-    if (ImGui::Button("update postprocessing config")) {
-        SetExposure(_config.exposure);
-        SetBlurRadius(_config.blurRadius);
-        SetGaussianBlurRadius(_config.blurRadius, _config.gaussianDeviation);
-    }
-})
 
 void Postprocessing::InitBuffers() {
     const ivec2 size = window.GetSize();
@@ -207,7 +197,7 @@ void Postprocessing::InitShaders() {
         _gaussianBlur.directionLoc = _gaussianBlur.program.GetUniformLocation("direction");
         _gaussianBlur.program.Use();
         SetUniform(_gaussianBlur.program.GetUniformLocation("color_texture"), 0);
-        SetGaussianBlurRadius(_config.blurRadius, _config.gaussianDeviation);
+        SetGaussianBlurRadiusUniforms(_config.blurRadius, _config.gaussianDeviation);
         assert(_gaussianBlur.program.Validate());
     }
     // ANTIALIASING
@@ -255,6 +245,22 @@ void Postprocessing::FreeShaders() {
 }
 #pragma endregion
 
+#pragma region EDITOR
+
+EDITOR_GUI_IMPL(Postprocessing, {
+    EDITOR_GUI_COLLAPSING_HEADER(Postprocessing)
+    EDITOR_GUI_JSON
+
+    if (ImGui::Button("update postprocessing config")) {
+        SetExposureUniform(_config.exposure);
+        SetBlurRadiusUniform(_config.blurRadius);
+        SetGaussianBlurRadiusUniforms(_config.blurRadius, _config.gaussianDeviation);
+        debug.info("[Postprocessing::EditorGui] Updated config uniforms");
+    }
+})
+
+#pragma endregion
+
 #pragma region DEBUG DRAW
 
 #if DEBUG_MODE
@@ -277,8 +283,8 @@ bool Postprocessing::DEBUG_Draw() {
                 break;
             unsigned key = GLFW_KEY_0 + i;
             if (keyboard.Triggered(key)) {
-                _config.flags = Type(_config.flags ^ type);
-                debug.info("Postprocessing flag: %i, set flag: %i", _config.flags, type);
+                _flags = Type(_flags ^ type);
+                debug.info("Postprocessing flag: %i, set flag: %i", _flags, type);
                 break;
             }
         }
@@ -341,7 +347,7 @@ void Postprocessing::Draw() {
     }
 #endif
     {
-        if (_config.flags != 0)
+        if (0 != _flags)
             outputTexture = _auxTextures[0];
         // Post-processing types
         if (HasFlag(ANTIALIASING))
@@ -358,7 +364,7 @@ void Postprocessing::Draw() {
     glBindTexture(GL_TEXTURE_2D, outputTexture);
     _quad.Draw();
     glEnable(GL_DEPTH_TEST);
-    // BlitFramebuffers(_framebuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT);
+    BlitFramebuffers(_framebuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT);
 }
 
 void Postprocessing::DrawAntialiasing() const {
@@ -479,37 +485,47 @@ void Postprocessing::UnbindFrameBuffer() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0); // Default framebuffer
 }
 
-void Postprocessing::SetFlag(Type flag) {
-    _config.flags = (Type)(_config.flags | flag);
+void Postprocessing::SetFlag(Type flag, bool value) {
+    uint16_t invMask = ~(1 << flag);
+    _flags &= invMask;
+    _flags |= (uint16_t(value) & 1) << flag;
 }
 
 bool Postprocessing::HasFlag(Type flag) const {
-    return (_config.flags & flag) != 0;
+    return (_flags & (1 << flag)) != 0;
 }
 
-void Postprocessing::SetCameraFar(float far) const {
+void Postprocessing::SetCameraFarUniforms(float far) const {
     _sobel.program.Use();
     SetUniform(_sobel.farLoc, far);
     _depth.program.Use();
     SetUniform(_depth.farLoc, far);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-void Postprocessing::SetCameraNear(float near) const {
+
+void Postprocessing::SetCameraNearUniforms(float near) const {
     _sobel.program.Use();
     SetUniform(_sobel.nearLoc, near);
     _depth.program.Use();
     SetUniform(_depth.nearLoc, near);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-void Postprocessing::SetExposure(float exposure) {
+
+void Postprocessing::SetExposureUniform(float exposure) {
     _config.exposure = exposure;
     _bloom.program.Use();
     SetUniform(_bloom.exposureLoc, exposure);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-void Postprocessing::SetBlurRadius(int radius) {
+
+void Postprocessing::SetBlurRadiusUniform(int radius) {
     _config.blurRadius = radius;
     _blur.program.Use();
     SetUniform(_blur.radiusLoc, radius);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-void Postprocessing::SetGaussianBlurRadius(int radius, float deviation) {
+
+void Postprocessing::SetGaussianBlurRadiusUniforms(int radius, float deviation) {
     if (deviation <= 0) {
         debug.warning("[Postprocessing::SetGaussianBlurRadius] Deviation <= 0");
         return;
@@ -522,25 +538,39 @@ void Postprocessing::SetGaussianBlurRadius(int radius, float deviation) {
         int kernelLoc = _gaussianBlur.program.GetUniformLocation(TextFormat("kernel[%i]", i));
         SetUniform(kernelLoc, distribution[i]);
     }
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
+
 #pragma endregion
 
 #pragma region JSON
+Json::Value Postprocessing::Config::ToJson() const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(flagStates)] = JsonUtility::ToJson(flagStates);
+    jsonObject[VAR_NAME(blurRadius)] = JsonUtility::ToJson(blurRadius);
+    jsonObject[VAR_NAME(exposure)] = JsonUtility::ToJson(exposure);
+    jsonObject[VAR_NAME(gaussianDeviation)] = JsonUtility::ToJson(gaussianDeviation);
+    jsonObject[VAR_NAME(gaussBlurPassCount)] = JsonUtility::ToJson(gaussBlurPassCount);
+    return jsonObject;
+}
+void Postprocessing::Config::FromJson(const Json::Value &jsonObject) {
+    JsonUtility::FromJson(jsonObject[VAR_NAME(flagStates)], flagStates);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(blurRadius)], blurRadius);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(exposure)], exposure);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(gaussianDeviation)], gaussianDeviation);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(gaussBlurPassCount)], gaussBlurPassCount);
+}
+
 Json::Value Postprocessing::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
-    jsonObject[VAR_NAME(flags)] = JsonUtility::ToJson((uint32_t)_config.flags);
-    jsonObject[VAR_NAME(blurRadius)] = JsonUtility::ToJson(_config.blurRadius);
-    jsonObject[VAR_NAME(exposure)] = JsonUtility::ToJson(_config.exposure);
-    jsonObject[VAR_NAME(gaussianDeviation)] = JsonUtility::ToJson(_config.gaussianDeviation);
-    jsonObject[VAR_NAME(gaussBlurPassCount)] = JsonUtility::ToJson(_config.gaussBlurPassCount);
+    jsonObject[VAR_NAME(_config)] = JsonUtility::ToJson(_config);
     return jsonObject;
 }
 void Postprocessing::FromJson(const Json::Value &jsonObject) {
-    JsonUtility::FromJson(jsonObject[VAR_NAME(flags)], (uint32_t &)_config.flags);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(blurRadius)], _config.blurRadius);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(exposure)], _config.exposure);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(gaussianDeviation)], _config.gaussianDeviation);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(gaussBlurPassCount)], _config.gaussBlurPassCount);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_config)], _config);
+
+    for (int i = 0; i < _config.flagStates.size(); ++i)
+        SetFlag((Type)i, _config.flagStates[i]);
 }
 bool Postprocessing::ToFile(const char *path) const {
     Json::Value jsonObject = ToJson();

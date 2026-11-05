@@ -3,7 +3,7 @@ set(LIBRARY ${NAME})
 
 file(GLOB_RECURSE SOURCES_CPP "*.cpp")
 
-include_directories("." "${PROJECT_SOURCE_DIR}/src/bindings")
+include_directories("${PROJECT_SOURCE_DIR}/src/bindings")
 
 find_package(jsoncpp QUIET)
 find_package(glm QUIET)

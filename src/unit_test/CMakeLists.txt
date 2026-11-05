@@ -3,7 +3,9 @@ set(TARGET "${NAME}_launcher")
 
 file(GLOB_RECURSE SOURCES_CPP "./*.cpp")
 
-include_directories("${PROJECT_SOURCE_DIR}/src")
+include_directories("."
+        "${PROJECT_SOURCE_DIR}/src"
+)
 
 find_package(CppUTest REQUIRED)
 

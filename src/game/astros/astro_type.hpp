@@ -3,7 +3,7 @@
 
 namespace Game{
 
-    enum AstroType : unsigned char {
+    enum AstroType : uint8_t {
         ROCKY_PLANET = 0,
         GAS_GIANT,
         STAR,

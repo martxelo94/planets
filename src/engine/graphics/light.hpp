@@ -55,6 +55,7 @@ struct PointLight {
 
     JSON_PARSE_DECL
 };
+
 } // namespace Engine
 
 #endif

@@ -9,7 +9,7 @@ const int MAX_LIGHTS = 16;
 out VS_OUT {
     vec3 FragPos;
     vec3 FragNormal;
-    flat int FragLayerHeight;
+    float FragLayerHeight;
 } vs_out;
 
 // Input uniform values
@@ -23,6 +23,6 @@ void main()
     gl_Position = mvp * vec4(_position, 1.f);
 
     vs_out.FragPos = vec3(m * vec4(_position, 1.0));
-    vs_out.FragNormal = vec3(m * vec4(_normal, 1.0));
+    vs_out.FragNormal = vec3(m * vec4(_normal, 0.0));
     vs_out.FragLayerHeight = _layerHeight;
 }

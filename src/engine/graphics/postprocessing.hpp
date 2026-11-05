@@ -24,9 +24,8 @@ class Postprocessing {
     DebugPass DEBUG_drawPass = DebugPass::NONE;
 #endif
 public:
-    enum Type : uint32_t { NONE = 0,
-                           ANTIALIASING = 1,
-                           BLOOM = 2,
+    enum Type : uint32_t { ANTIALIASING = 0,
+                           BLOOM,
                            COUNT };
 
 private:
@@ -57,30 +56,32 @@ private:
     } _bloom;
     MeshBuffer _quad;
 
-    struct {
-        Type flags = Type::NONE;
-        int blurRadius = 0;
+    struct Config{
+        std::array<bool, Type::COUNT> flagStates;
+        uint8_t blurRadius = 0;
+        uint8_t gaussBlurPassCount = 1;
         float exposure = 1.0f;
         float gaussianDeviation = 1.0f;
-        uint32_t gaussBlurPassCount = 1;
+        
+        JSON_PARSE_DECL
     } _config;
+    uint16_t _flags = 0;
 
 public:
     void Init();
     void Free();
-#if DEBUG_MODE
-    void EditorGui(); // calls ImGui funcitons, only DEBUG_MODE
-#endif
-
-private:
+    
+    private:
     void InitBuffers();
     void FreeBuffers();
     void ResizeBuffers(int width, int height);
-
+    
     void InitShaders();
     void FreeShaders();
+    
+    public:
 
-public:
+    EDITOR_GUI_DECL
 #if !NDEBUG
     bool DEBUG_Draw();
 #endif
@@ -108,14 +109,14 @@ private:
 public:
     void StartFrameBuffer() const;
     static void UnbindFrameBuffer();
-    void SetFlag(Type flag);
+    void SetFlag(Type flag, bool value);
     bool HasFlag(Type flag) const;
 
-    void SetCameraFar(float far) const;
-    void SetCameraNear(float near) const;
-    void SetExposure(float exposure);
-    void SetBlurRadius(int radius);
-    void SetGaussianBlurRadius(int radius, float deviation);
+    void SetCameraFarUniforms(float far) const;
+    void SetCameraNearUniforms(float near) const;
+    void SetExposureUniform(float exposure);
+    void SetBlurRadiusUniform(int radius);
+    void SetGaussianBlurRadiusUniforms(int radius, float deviation);
 
 private:
     JSON_PARSE_DECL

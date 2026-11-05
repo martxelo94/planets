@@ -6,7 +6,7 @@ const int MAX_LIGHTS = 16;
 in VS_OUT {
     vec3 FragPos;
     vec3 FragNormal;
-    flat int FragLayerHeight;
+    float FragLayerHeight;
 } fs_in;
 
 // Input uniform values
@@ -32,7 +32,7 @@ vec3 ComputeDiffuseLight(int idx, vec3 normal, vec3 lightDir){
     return diff * pointLights[idx].diffuse;
 }
 vec3 ComputeSpecularLight(int idx, vec3 normal, vec3 viewDir, vec3 lightDir){
-    vec3 reflectDir = reflect(-lightDir, normal);
+    vec3 reflectDir = reflect(lightDir, normal);
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), 32);
     return spec * pointLights[idx].specular;
 }
@@ -45,7 +45,8 @@ void ComputePointLight(int idx, vec3 normal, vec3 viewDir, out vec3 diffuse, out
 }
 
 vec4 GetHeightColor(){
-    float t = float(fs_in.FragLayerHeight) / layerHeightCount;
+    float h = round(fs_in.FragLayerHeight);
+    float t = h / layerHeightCount;
     vec4 c = texture(heightGradientTexture, vec2(t, 0.5));
     return c;
 }
@@ -63,4 +64,6 @@ void main()
     vec3 result = (ambientColor + diffuse + specular) * color.rgb;
 
     FragColor = vec4(result, 1.0);
+
+    FragColor = color;
 }

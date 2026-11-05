@@ -123,16 +123,14 @@ void AstroData::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(name)], name);
     JsonUtility::FromJson(jsonObject[VAR_NAME(nameAlias)], nameAlias);
     JsonUtility::FromJson(jsonObject[VAR_NAME(path)], path);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(type)], (int &)type);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(type)], (uint8_t &)type);
     JsonUtility::FromJson(jsonObject[VAR_NAME(mass)], mass);
     JsonUtility::FromJson(jsonObject[VAR_NAME(density)], density);
     JsonUtility::FromJson(jsonObject[VAR_NAME(radius)], radius);
     JsonUtility::FromJson(jsonObject[VAR_NAME(orbitRadius)], orbitRadius);
     JsonUtility::FromJson(jsonObject[VAR_NAME(rocheRadius)], rocheRadius);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(gravityWellRadius)],
-                          gravityWellRadius);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(startOffsetOrbitAngleRadians)],
-                          startOffsetOrbitAngleRadians);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(gravityWellRadius)], gravityWellRadius);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(startOffsetOrbitAngleRadians)], startOffsetOrbitAngleRadians);
     JsonUtility::FromJson(jsonObject[VAR_NAME(orbitSpeed)], orbitSpeed);
     JsonUtility::FromJson(jsonObject[VAR_NAME(rotationSpeed)], rotationSpeed);
     JsonUtility::FromJson(jsonObject[VAR_NAME(children)], children);
@@ -142,16 +140,14 @@ Json::Value AstroData::ToJson() const {
     jsonObject[VAR_NAME(name)] = JsonUtility::ToJson(name);
     jsonObject[VAR_NAME(nameAlias)] = JsonUtility::ToJson(nameAlias);
     jsonObject[VAR_NAME(path)] = JsonUtility::ToJson(path);
-    jsonObject[VAR_NAME(type)] = JsonUtility::ToJson((int)type);
+    jsonObject[VAR_NAME(type)] = JsonUtility::ToJson((uint8_t)type);
     jsonObject[VAR_NAME(mass)] = JsonUtility::ToJson(mass);
     jsonObject[VAR_NAME(density)] = JsonUtility::ToJson(density);
     jsonObject[VAR_NAME(radius)] = JsonUtility::ToJson(radius);
     jsonObject[VAR_NAME(orbitRadius)] = JsonUtility::ToJson(orbitRadius);
     jsonObject[VAR_NAME(rocheRadius)] = JsonUtility::ToJson(rocheRadius);
-    jsonObject[VAR_NAME(gravityWellRadius)] =
-        JsonUtility::ToJson(gravityWellRadius);
-    jsonObject[VAR_NAME(startOffsetOrbitAngleRadians)] =
-        JsonUtility::ToJson(startOffsetOrbitAngleRadians);
+    jsonObject[VAR_NAME(gravityWellRadius)] = JsonUtility::ToJson(gravityWellRadius);
+    jsonObject[VAR_NAME(startOffsetOrbitAngleRadians)] = JsonUtility::ToJson(startOffsetOrbitAngleRadians);
     jsonObject[VAR_NAME(orbitSpeed)] = JsonUtility::ToJson(orbitSpeed);
     jsonObject[VAR_NAME(rotationSpeed)] = JsonUtility::ToJson(rotationSpeed);
     jsonObject[VAR_NAME(children)] = JsonUtility::ToJson(children);

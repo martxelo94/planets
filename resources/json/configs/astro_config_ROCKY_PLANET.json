@@ -63,8 +63,8 @@
 	],
 	"heightLayerRange" : 
 	[
-		0,
-		0
+		5,
+		10
 	],
 	"massThreshold" : 500.0,
 	"relativeOrbitingMassRatioRange" : 

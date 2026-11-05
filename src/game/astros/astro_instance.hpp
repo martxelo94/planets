@@ -4,6 +4,7 @@
 #include "astro_data.hpp"
 #include "game/generator/generator.hpp"
 #include "game/astros/tile.hpp"
+#include "game/astros/astro_materials.hpp"
 
 #include "engine/math/types.hpp"
 #include "engine/graphics/light.hpp"
@@ -37,7 +38,7 @@ private:
         GLuint vao = 0;                 // mesh object
         GLuint vbo[TileDataVBO::COUNT]; // tile data: height,color
         // GLuint positionsVBO;    // not owner
-        // GLuint ibo;             // not owner
+        GLuint ibo;             // not owner
         GLuint indexCount = 0;
     } _tileBuffers;
     const Generator::PlanetData *planetData = nullptr;
@@ -46,8 +47,17 @@ private:
 
 public:
     // textura noise procedimental
-    Engine::Material material;
+    
+    // Engine::Material material;
+    Engine::TextureBuffer diffuseTexture;
+    Engine::TextureBuffer normalsTexture;
+    Engine::TextureBuffer specularTexture;
     Engine::TextureBuffer heightTexture;
+
+    Engine::Color32 diffuseColor;
+    Engine::Color32 specularColor;
+    float shininess;
+
     // *NOTA: las texturas precargadas prodrian substituirse por
     // shaders que dibujaran en tiempo real. Esto haria más eficiente
     // el dibujado para objetos pequeños y lejanos, pero crear el
@@ -67,6 +77,7 @@ public:
 
 public:
     virtual void Generate();
+
     // virtual void Draw() const;
     // void Draw(const Engine::Camera3D &camera) const;
 
@@ -77,6 +88,11 @@ private:
     void CreateTileMesh(TriangleIndexType tileIdx, std::vector<vec3> &points, std::vector<TriangleIndexType> &indices);
     // void SetShaderProgram();
     // void SetMeshBuffer();
+
+public:
+    void DrawRockyPlanet(const AstroMaterials::TiledPlanet &material, const Engine::mat4 &vp) const;
+    void SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material, const Engine::mat4 &vp) const;
+    void SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &material, const Engine::mat4 &vp) const;
 };
 } // namespace Game
 

@@ -15,21 +15,19 @@ in VS_OUT {
 // Input uniform values
 uniform vec3 ambientColor;
 
-struct Material {
-    sampler2D diffuseTexture;
-    samplerCube normalsTexture;
-    sampler2D specularTexture;
-	vec3 diffuse;
-	vec3 specular;
-	float shininess;
-};
-uniform Material material;
+uniform sampler2D diffuseTexture;
+uniform samplerCube normalsTexture;
+uniform sampler2D specularTexture;
+uniform vec3 diffuseColor;
+uniform vec3 specularColor;
+uniform float shininess;
+
 uniform samplerCube heightTexture;
 
 struct PointLight{
-	vec3 diffuse;
-	vec3 specular;
-	vec3 position;	// world space!
+    vec3 diffuse;
+    vec3 specular;
+    vec3 position;	// world space!
     vec3 attenuation;	// x: constant, y: linear, z: quadratic
 };
 uniform PointLight pointLights[MAX_LIGHTS];
@@ -103,13 +101,13 @@ void main()
 #endif
     // if(texCoords.x > 1.0 || texCoords.y > 1.0 || texCoords.x < 0.0 || texCoords.y < 0.0)
         // discard;
-    
+
     // obtain normal from normal map
-    vec3 normal = texture(material.normalsTexture, texCoords).rgb;
+    vec3 normal = texture(normalsTexture, texCoords).rgb;
     // vec3 normal = normalize(fs_in.FragPos);
     float height = texture(heightTexture, texCoords).r;
     // get diffuse color
-    vec4 color = texture(material.diffuseTexture, vec2(height, 0)).rgba;
+    vec4 color = texture(diffuseTexture, vec2(height, 0)).rgba;
     // ambient
     vec3 ambient = ambientColor * color.rgb;
     // sum lights

@@ -7,7 +7,7 @@
 #include "engine/defines.hpp"
 #include "engine/math/spherical_delaunay.hpp"
 #include "engine/core/layer_manager.hpp"
-
+#include "engine/graphics/primitive.hpp"
 
 #include <functional>
 
@@ -47,6 +47,7 @@ void DelaunayDataGenerationScene::Draw() {
     const mat4 proj = camera.PerspectiveProjection();
     const mat4 view = camera.View();
     const mat4 vp = proj * view;
+    primitive.SetViewProjection(vp);
 
     pointSphereSimulation.Draw();
 }

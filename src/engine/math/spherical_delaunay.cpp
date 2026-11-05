@@ -54,8 +54,8 @@ void SphericalDelaunay::ConnectTriangle(IndexType triangleCount,
                                         IndexType lastPointIdx,
                                         IndexType triIdx, IndexType currentIdx,
                                         AdjacencyMap &edgeAdjacency) {
-    IndexType idx1 = (currentIdx + 1) % 3;
-    IndexType idx2 = (currentIdx + 2) % 3;
+    IndexType idx1 = (currentIdx + 2) % 3;
+    IndexType idx2 = (currentIdx + 1) % 3;
     LongIndexType key =
         MakeLongIndexType(lastPointIdx, data.triangles[triIdx + idx1]);
     auto it = edgeAdjacency.find(key);

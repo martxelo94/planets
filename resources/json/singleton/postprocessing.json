@@ -1,7 +1,14 @@
 {
-	"blurRadius" : 8,
-	"exposure" : 1.0,
-	"flags" : 4,
-	"gaussBlurPassCount" : 8,
-	"gaussianDeviation" : 3.5
+	"_config" : 
+	{
+		"blurRadius" : 10,
+		"exposure" : 1.2000000476837158,
+		"flagStates" : 
+		[
+			true,
+			true
+		],
+		"gaussBlurPassCount" : 10,
+		"gaussianDeviation" : 5.0
+	}
 }
