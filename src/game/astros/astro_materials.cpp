@@ -55,7 +55,7 @@ void AstroMaterials::UntiledShadedAstro::Init() {
         PointLight::GetUniformLocations(program, i, lightsLocs[i]);
     lightCountLoc = program.GetUniformLocation("lightCount");
     heightScaleLoc = program.GetUniformLocation("heightScale");
-    
+
     program.Use();
     SetUniform(diffuseTextureLoc, 0);
     SetUniform(normalsTextureLoc, 1);
@@ -78,6 +78,7 @@ void AstroMaterials::GlowingAstro::Init() {
     shaders[1].Free();
     transformLoc = program.GetUniformLocation(UNIFORM_TRANSFORM);
     colorLoc = program.GetUniformLocation(UNIFORM_COLOR);
+    shininessLoc = program.GetUniformLocation("shininess");
     program.Use();
     SetUniform(program.GetUniformLocation("colorGradient"), 0);
     SetUniform(program.GetUniformLocation("heightMap"), 1);

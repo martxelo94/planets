@@ -13,6 +13,8 @@
 
 #define JSON_PATH "json/scenes/delaunay_data_generation_scene.json"
 
+// using namespace Engine;
+
 namespace Game {
 
 #pragma region SCENE
@@ -51,6 +53,8 @@ void DelaunayDataGenerationScene::Draw() {
 
     pointSphereSimulation.Draw();
 }
+
+EDITOR_GUI_IMPL(DelaunayDataGenerationScene, {EDITOR_GUI_JSON})
 
 #pragma endregion
 
@@ -142,9 +146,9 @@ void DelaunayDataGenerationScene::RemakeAllTriangulations() {
 #pragma endregion
 
 #pragma region FILE IO
-bool DelaunayDataGenerationScene::ToFile(const char *path) const {
-    Json::Value jsonObject = Json::Value(Json::objectValue);
 
+Json::Value DelaunayDataGenerationScene::ToJson() const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(pointSphereSimulation)] =
         JsonUtility::ToJson(pointSphereSimulation);
     jsonObject[VAR_NAME(camera)] = JsonUtility::ToJson(camera);
@@ -156,12 +160,9 @@ bool DelaunayDataGenerationScene::ToFile(const char *path) const {
     jsonObject[VAR_NAME(saveResults)] = JsonUtility::ToJson(saveResults);
     jsonObject[VAR_NAME(repeatSimulationForFailedPoints)] =
         JsonUtility::ToJson(repeatSimulationForFailedPoints);
-    return JsonUtility::ToFile(path, jsonObject);
+    return jsonObject;
 }
-bool DelaunayDataGenerationScene::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
+void DelaunayDataGenerationScene::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)],
                           pointSphereSimulation);
     JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
@@ -173,6 +174,17 @@ bool DelaunayDataGenerationScene::FromFile(const char *path) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(saveResults)], saveResults);
     JsonUtility::FromJson(jsonObject[VAR_NAME(repeatSimulationForFailedPoints)],
                           repeatSimulationForFailedPoints);
+}
+
+bool DelaunayDataGenerationScene::ToFile(const char *path) const {
+    Json::Value jsonObject = ToJson();
+    return JsonUtility::ToFile(path, jsonObject);
+}
+bool DelaunayDataGenerationScene::FromFile(const char *path) {
+    Json::Value jsonObject = JsonUtility::FromFile(path);
+    if (jsonObject.isNull())
+        return false;
+    FromJson(jsonObject);
     return true;
 }
 

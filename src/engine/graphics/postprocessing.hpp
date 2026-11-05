@@ -30,11 +30,13 @@ public:
 
 private:
     GLuint _framebuffer = 0;
-    GLuint _texture = 0;
+    GLuint _textureHdr = 0;
     GLuint _depthbuffer = 0;
     static const int AUXILIAR_BUFFER_COUNT = 2;
     GLuint _auxFrameBuffers[AUXILIAR_BUFFER_COUNT] = {0};
     GLuint _auxTextures[AUXILIAR_BUFFER_COUNT] = {0};
+    GLint _currentAuxFramebufferIdx = 0;
+    GLint _prevAuxFramebufferIdx = -1;
     struct {
         ShaderProgram program;
         int farLoc, nearLoc;
@@ -56,13 +58,13 @@ private:
     } _bloom;
     MeshBuffer _quad;
 
-    struct Config{
+    struct Config {
         std::array<bool, Type::COUNT> flagStates;
         uint8_t blurRadius = 0;
         uint8_t gaussBlurPassCount = 1;
         float exposure = 1.0f;
         float gaussianDeviation = 1.0f;
-        
+
         JSON_PARSE_DECL
     } _config;
     uint16_t _flags = 0;
@@ -70,24 +72,23 @@ private:
 public:
     void Init();
     void Free();
-    
-    private:
+
+private:
     void InitBuffers();
     void FreeBuffers();
     void ResizeBuffers(int width, int height);
-    
+
     void InitShaders();
     void FreeShaders();
-    
-    public:
 
+public:
     EDITOR_GUI_DECL
 #if !NDEBUG
     bool DEBUG_Draw();
 #endif
     void Draw();
-    void DrawAntialiasing() const;
-    void DrawBloom() const;
+    void DrawAntialiasing();
+    void DrawBloom();
 
 private:
     void DepthPass(const GLuint drawFbo, const GLuint depthTextureId) const;
@@ -105,6 +106,10 @@ private:
         GaussianBlurPass(drawFbo, colorTextureId, {0, 1});
     }
     void BloomPass(const GLuint drawFbo, const GLuint colorTextureId, const GLuint blurTextureId) const;
+    inline void SelectNextAuxFramebuffer() {
+        _prevAuxFramebufferIdx = _currentAuxFramebufferIdx;
+        _currentAuxFramebufferIdx = (_currentAuxFramebufferIdx + 1) % AUXILIAR_BUFFER_COUNT;
+    }
 
 public:
     void StartFrameBuffer() const;

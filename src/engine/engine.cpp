@@ -91,11 +91,24 @@ void Loop() {
 // Draw
 //----------------------------------------------------------------------------------
 #if DEBUG_MODE
-        ImguiUtility::StartFrame();
+        {
+            GLint drawFboId = 0, readFboId = 0;
+            glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFboId);
+            glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFboId);
+            // debug.info("Current Framebuffer {read: %d; draw: %d}", readFboId, drawFboId);
+            assert(0 == drawFboId);
+            assert(0 == readFboId);
+        }
 #endif
-        layerManager.Draw();
-
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 #if DEBUG_MODE
+#endif
+        postprocessing.StartFrameBuffer();
+        layerManager.Draw();
+        postprocessing.Draw();
+        text.DrawFrame();
+#if DEBUG_MODE
+        ImguiUtility::StartFrame();
         gameSystemManager.InspectorEditorGui();
         layerManager.InpectorEditorGui();
         EditorGui();

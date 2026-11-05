@@ -5,6 +5,7 @@
 #include "game/generator/point_sphere_simulation.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
 #include "engine/graphics/camera_3d.hpp"
+#include "engine/editor/imgui_utility.hpp"
 
 namespace Game {
 
@@ -26,6 +27,7 @@ public:
     void Free() override;
     void Update() override;
     void Draw() override;
+    EDITOR_GUI_DECL_OVERRIDE
 
 #pragma endregion
 
@@ -38,6 +40,7 @@ private:
     bool GeneratePlanetPointData();
     void RemakeAllTriangulations();
 #pragma endregion
+    JSON_PARSE_DECL
 public:
     JSON_FILE_IO_DECL
 };

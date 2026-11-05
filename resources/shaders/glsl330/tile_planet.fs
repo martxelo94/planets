@@ -37,11 +37,16 @@ vec3 ComputeSpecularLight(int idx, vec3 normal, vec3 viewDir, vec3 lightDir){
     return spec * pointLights[idx].specular;
 }
 void ComputePointLight(int idx, vec3 normal, vec3 viewDir, out vec3 diffuse, out vec3 specular){
-    vec3 lightDir = normalize(pointLights[idx].position - fs_in.FragPos);
+    vec3 lightDiff = pointLights[idx].position - fs_in.FragPos;
+    float dist2 = dot(lightDiff, lightDiff);
+    float dist = sqrt(dist2);
+    vec3 lightDir = lightDiff / dist;
+    vec3 att = pointLights[idx].attenuation;
+    float attenuation = 1.0 / (att.x + att.y * dist + att.z * dist2);
     // diffuse
-    diffuse += ComputeDiffuseLight(idx, normal, lightDir);
+    diffuse += ComputeDiffuseLight(idx, normal, lightDir) * attenuation;
     // specular
-    specular += ComputeSpecularLight(idx, normal, viewDir, lightDir);
+    specular += ComputeSpecularLight(idx, normal, viewDir, lightDir) * attenuation;
 }
 
 vec4 GetHeightColor(){
@@ -65,5 +70,5 @@ void main()
 
     FragColor = vec4(result, 1.0);
 
-    FragColor = color;
+    // FragColor = color;
 }

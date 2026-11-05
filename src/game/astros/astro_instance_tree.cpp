@@ -201,6 +201,7 @@ void AstroInstanceTree::UpdateOrbitPosition(uint32_t treeDepth, float time,
         return;
     vec2 localPos = GetOrbitLocalPosition2D(time);
     instance.position = parentPos + vec3{localPos.x, 0, localPos.y};
+    instance.light.position = instance.position;
     for (int i = 0; i < children.size(); ++i)
         children[i]->UpdateOrbitPosition(treeDepth, time, instance.position);
 }

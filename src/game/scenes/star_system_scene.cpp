@@ -157,10 +157,6 @@ void StarSystemScene::Draw() {
     const mat4 vp = proj * view;
     primitive.SetViewProjection(vp);
 
-    {
-        // set light shaders
-    }
-
     DrawAstros(vp);
     skybox.Draw(proj, view);
 

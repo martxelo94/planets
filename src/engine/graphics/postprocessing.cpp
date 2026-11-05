@@ -109,13 +109,11 @@ void Postprocessing::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
-
 void Postprocessing::InitBuffers() {
     const ivec2 size = window.GetSize();
     debug.info("[Postprocessing::InitBuffers]={%i,%i}", size.x, size.y);
 
-    // CreateFramebuffer(_framebuffer, _texture, GL_RGB, GL_UNSIGNED_BYTE, size.x, size.y); // TEST
-    CreateFramebuffer(_framebuffer, _texture, GL_RGB16F, GL_FLOAT, size.x, size.y);
+    CreateFramebuffer(_framebuffer, _textureHdr, GL_RGB16F, GL_FLOAT, size.x, size.y);
     CreateDepthbuffer(_depthbuffer, size.x, size.y);
     for (int i = 0; i < AUXILIAR_BUFFER_COUNT; ++i)
         CreateFramebuffer(_auxFrameBuffers[i], _auxTextures[i], GL_RGB, GL_UNSIGNED_BYTE, size.x, size.y);
@@ -124,8 +122,8 @@ void Postprocessing::InitBuffers() {
 void Postprocessing::FreeBuffers() {
     glDeleteFramebuffers(1, &_framebuffer);
     _framebuffer = 0;
-    glDeleteTextures(1, &_texture);
-    _texture = 0;
+    glDeleteTextures(1, &_textureHdr);
+    _textureHdr = 0;
     glDeleteTextures(1, &_depthbuffer);
     _depthbuffer = 0;
     glDeleteFramebuffers(AUXILIAR_BUFFER_COUNT, _auxFrameBuffers);
@@ -134,7 +132,7 @@ void Postprocessing::FreeBuffers() {
     std::memset(_auxTextures, 0, sizeof(_auxTextures));
 }
 void Postprocessing::ResizeBuffers(int width, int height) {
-    glBindTexture(GL_TEXTURE_2D, _texture);
+    glBindTexture(GL_TEXTURE_2D, _textureHdr);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, width, height, 0, GL_RGB, GL_FLOAT, NULL);
     for (int i = 0; i < AUXILIAR_BUFFER_COUNT; ++i) {
         glBindTexture(GL_TEXTURE_2D, _auxTextures[i]);
@@ -289,37 +287,34 @@ bool Postprocessing::DEBUG_Draw() {
             }
         }
     }
-    // const GLuint outputFramebuffer = 0;  // DEBUG
-    const GLuint outputFramebuffer = _auxFrameBuffers[0];
     switch (DEBUG_drawPass) {
     case DebugPass::DEPTH:
-        DepthPass(outputFramebuffer, _depthbuffer);
+        DepthPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _depthbuffer);
         break;
     case DebugPass::SOBEL:
-        SobelPass(outputFramebuffer, _depthbuffer);
+        SobelPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _depthbuffer);
         break;
     case DebugPass::BLUR:
-        BlurPass(outputFramebuffer, _texture);
+        BlurPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
         break;
     case DebugPass::GAUSS_BLUR_H:
-        GaussianBlurHorizontalPass(outputFramebuffer, _texture);
+        GaussianBlurHorizontalPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
         break;
     case DebugPass::GAUSS_BLUR_V:
-        GaussianBlurVerticalPass(outputFramebuffer, _texture);
+        GaussianBlurVerticalPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
         break;
     case DebugPass::GAUSS_BLUR:
-        GaussianBlurHorizontalPass(_auxFrameBuffers[1], _texture);
-        GaussianBlurVerticalPass(outputFramebuffer, _auxTextures[1]);
+        GaussianBlurHorizontalPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
+        SelectNextAuxFramebuffer();
+        GaussianBlurVerticalPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _auxTextures[_prevAuxFramebufferIdx]);
         break;
     case DebugPass::HDR:
-        HdrPass(outputFramebuffer, _texture);
+        HdrPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
         break;
     default:
         break;
     }
-    // if (DebugPass::NONE != DEBUG_drawPass) {
-    //     BlitFramebuffers(_auxFrameBuffers[0], _framebuffer, window.GetWidth(), window.GetHeight(), GL_COLOR_BUFFER_BIT);
-    // }
+    SelectNextAuxFramebuffer();
 
     return DebugPass::NONE != DEBUG_drawPass;
 }
@@ -337,23 +332,23 @@ void Postprocessing::Draw() {
         Init();
     }
 #endif
-    GLuint outputTexture = _texture; // hack para dibujar la textura correcta
+    GLuint outputTexture = _textureHdr; // hack para dibujar la textura correcta
 
     glDisable(GL_DEPTH_TEST);
     _quad.Bind();
 #if DEBUG_MODE
     if (DEBUG_Draw()) {
-        outputTexture = _auxTextures[0];
-    }
+        outputTexture = _auxTextures[_prevAuxFramebufferIdx];
+    } else
 #endif
     {
-        if (0 != _flags)
-            outputTexture = _auxTextures[0];
         // Post-processing types
         if (HasFlag(ANTIALIASING))
             DrawAntialiasing();
         if (HasFlag(BLOOM))
             DrawBloom();
+        if (0 != _flags)
+            outputTexture = _auxTextures[_prevAuxFramebufferIdx];
     }
     // BlitFramebuffers(_depthbuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 
@@ -364,42 +359,42 @@ void Postprocessing::Draw() {
     glBindTexture(GL_TEXTURE_2D, outputTexture);
     _quad.Draw();
     glEnable(GL_DEPTH_TEST);
-    BlitFramebuffers(_framebuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, _framebuffer);
+    // glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBlitFramebuffer(0, 0, window.GetWidth(), window.GetHeight(), 0, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+    // BlitFramebuffers(_framebuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT);
 }
 
-void Postprocessing::DrawAntialiasing() const {
+void Postprocessing::DrawAntialiasing() {
 
     // SOBEL PASS
-    SobelPass(_auxFrameBuffers[1], _depthbuffer);
+    SobelPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _depthbuffer);
+    SelectNextAuxFramebuffer();
     // ANTIALIASING PASS
-    AntialiasingPass(_auxFrameBuffers[0], _texture, _auxTextures[1]);
-
-    // BlitFramebuffers(_auxFrameBuffers[1], _framebuffer, window.GetWidth(), window.GetHeight(), GL_COLOR_BUFFER_BIT);
+    AntialiasingPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr, _auxTextures[_prevAuxFramebufferIdx]);
+    SelectNextAuxFramebuffer();
 }
 
-void Postprocessing::DrawBloom() const {
-    //     HdrPass(_auxFrameBuffers[1], _texture);
-    // // BLUR PASS
-    // BlurPass(_auxFrameBuffers[0], _auxTextures[1]);
-    // return;
-
+void Postprocessing::DrawBloom() {
     // HDR PASS
-    HdrPass(_auxFrameBuffers[1], _texture);
-    // HdrPass(_auxFrameBuffers[0], _texture);
+    HdrPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
+    SelectNextAuxFramebuffer();
 
     // BLUR PASS
     const int blurPasses = _config.gaussBlurPassCount * 2;
     const vec2 directions[2] = {{1, 0}, {0, 1}};
     for (int i = 0; i < blurPasses; ++i) {
         const int currentIdx = i % 2;
-        const int nextIdx = (i + 1) % 2;
-        GaussianBlurPass(_auxFrameBuffers[currentIdx], _auxTextures[nextIdx], directions[currentIdx]);
+        GaussianBlurPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _auxTextures[_prevAuxFramebufferIdx], directions[currentIdx]);
+        SelectNextAuxFramebuffer();
     }
-    // BlurPass(_auxFrameBuffers[1], _auxTextures[0]);
-    // BLOOM PASS
-    BloomPass(_auxFrameBuffers[0], _texture, _auxTextures[1]);
 
-    // BlitFramebuffers(_auxFrameBuffers[0], _framebuffer, window.GetWidth(), window.GetHeight(), GL_COLOR_BUFFER_BIT);
+    // BLOOM PASS
+    BloomPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr, _auxTextures[_prevAuxFramebufferIdx]);
+    SelectNextAuxFramebuffer();
 }
 
 #pragma endregion

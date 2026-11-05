@@ -86,7 +86,8 @@ void AstroInstance::Generate() {
         // set light
         light.diffuse = Color32::white;
         light.specular = Color32::white;
-        light.attenuation = vec3_zero;
+        light.attenuation = vec3(1.0f, 0.007f, 0.0002f);
+        shininess = data.mass;
     }
     case AstroType::GAS_GIANT:
         GenerateTexture();
@@ -201,7 +202,7 @@ void AstroInstance::GenerateTiles() {
     _tileBuffers.ibo = pd.GetIBO();
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _tileBuffers.ibo);
     _tileBuffers.indexCount = pd.GetDelaunayData().triangles.size();
-    
+
     glBindVertexArray(0);
 }
 void AstroInstance::GenerateTileMeshBuffer() {
@@ -244,6 +245,7 @@ void AstroInstance::SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &
     const mat4 mvp = vp * GetModelTransform();
     SetUniform(material.transformLoc, mvp);
     light.diffuse.SetUniformRGB(material.colorLoc);
+    SetUniform(material.shininessLoc, shininess);
     diffuseTexture.Bind(0);
     heightTexture.Bind(1);
 }

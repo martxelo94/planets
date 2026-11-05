@@ -21,6 +21,12 @@ namespace Engine {
 
 Text text;
 
+Text::TextElement::TextElement(const std::string &str, const vec2 &pos, Color32 color, float fontSize)
+    : str(str)
+    , pos(pos)
+    , color(color)
+    , fontSize(fontSize) {}
+
 void Text::Init() {
 
     FromFile(ResourcesPath(JSON_PATH).c_str());
@@ -78,19 +84,34 @@ void Text::Free() {
 
 // TUTORIAL: https://www.youtube.com/watch?v=S0PyZKX4lyI
 void Text::Draw(const std::string &str, const vec2 &pos, float fontSize, Color32 color) {
+    _drawCalls.emplace_back(str, pos, color, fontSize);
+}
+void Text::DrawFPS(const vec2 &pos, float fontSize) {
+    const std::string fps = std::to_string((int)time.frameRate);
+    const float t = time.frameRate / time.targetFrameRate;
+    const Color32 color = glm::mix((glm::vec<4, uint8_t>)Color32::red, (glm::vec<4, uint8_t>)Color32::green, t);
+    Draw(fps, pos, fontSize, color);
+}
+void Text::DrawFrame() {
+    for (int i = 0; i < _drawCalls.size(); ++i) {
+        DrawTextElement(_drawCalls[i]);
+    }
+    _drawCalls.clear();
+}
+void Text::DrawTextElement(const TextElement &textElement) {
     glDisable(GL_DEPTH_TEST);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glEnable(GL_BLEND);
-    int segments = str.length() / TEXT_RENDER_BUFFER_SIZE;
-    int hondarra = str.length() % TEXT_RENDER_BUFFER_SIZE;
+    int segments = textElement.str.length() / TEXT_RENDER_BUFFER_SIZE;
+    int hondarra = textElement.str.length() % TEXT_RENDER_BUFFER_SIZE;
     int start = 0;
 
-    vec2 p = pos;
+    vec2 p = textElement.pos;
     for (int i = 0; i < segments; ++i) {
-        p = DrawSegment(str, start, start + TEXT_RENDER_BUFFER_SIZE, p, fontSize, color);
+        p = DrawSegment(textElement.str, start, start + TEXT_RENDER_BUFFER_SIZE, p, textElement.fontSize, textElement.color);
         start += TEXT_RENDER_BUFFER_SIZE;
     }
-    DrawSegment(str, start, start + hondarra, p, fontSize, color);
+    DrawSegment(textElement.str, start, start + hondarra, p, textElement.fontSize, textElement.color);
     glEnable(GL_DEPTH_TEST);
 }
 vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const vec2 &pos, float fontSize, Color32 color) {
@@ -141,14 +162,7 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
     _quad.DrawInstanced(workingIndex);
     return p;
 }
-void Text::DrawFPS(const vec2 &pos, float fontSize) {
-    glDisable(GL_DEPTH_TEST);
-    const std::string fps = std::to_string((int)time.frameRate);
-    const float t = time.frameRate / time.targetFrameRate;
-    const Color32 color = glm::mix((glm::vec<4, uint8_t>)Color32::red, (glm::vec<4, uint8_t>)Color32::green, t);
-    DrawSegment(fps, 0, fps.length(), pos, fontSize, color);
-    glEnable(GL_DEPTH_TEST);
-}
+
 bool Text::ToFile(const char *path) const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_font)] = JsonUtility::ToJson(_font);
