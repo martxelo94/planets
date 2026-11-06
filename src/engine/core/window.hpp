@@ -4,7 +4,6 @@
 #include "math/types.hpp"
 #include "json_utility.hpp"
 
-// // #include <GLFW/glfw3.h>
 #include <string>
 
 namespace Engine {
@@ -33,7 +32,6 @@ public:
 
     void Init();
     void Free();
-    EDITOR_GUI_DECL
 
 #pragma region METHODS
 public:
@@ -62,9 +60,9 @@ public:
 #pragma region TRANSFORMS
     static vec2 WindowToNdc(const vec2 &windowSize, const vec2 &windowPos);
     inline vec2 WindowToNdc(const vec2 &windowPos) { return WindowToNdc(_size, windowPos); }
-    static float WindowToNdcAxis(float windowAxisLength,float windowLength);
-    inline float WindowToNdcHorizontal(float windowLength){return WindowToNdcAxis(_size.x, windowLength);}
-    inline float WindowToNdcVertical(float windowLength){return WindowToNdcAxis(_size.y, windowLength);}
+    static float WindowToNdcAxis(float windowAxisLength, float windowLength);
+    inline float WindowToNdcHorizontal(float windowLength) { return WindowToNdcAxis(_size.x, windowLength); }
+    inline float WindowToNdcVertical(float windowLength) { return WindowToNdcAxis(_size.y, windowLength); }
     static mat3 TransformWindowToNdc(const vec2 &windowSize);
     inline mat3 TransformWindowToNdc() const { return TransformWindowToNdc(_size); }
     static vec2 NdcToWindow(const vec2 &windowSize, const vec2 &ndcPos);

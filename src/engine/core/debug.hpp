@@ -38,7 +38,6 @@ public:
 
     // void Init();
     // void Free();
-    EDITOR_GUI_DECL
     void SetLogLevel(Level level);
     inline Level GetLogLevel() const { return _currentLogLevel; }
 
@@ -56,7 +55,7 @@ public:
     unsigned PopGlErrors(const char *msgHeader, ...);
     static void SetGlDebugCallback();
 
-private:
+public:
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
 };

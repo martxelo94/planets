@@ -46,10 +46,6 @@ void Time::SetTargetFrameRate(uint32_t value) {
     _targetFrameRate = value;
     _targetFrameTime = 1.0 / _targetFrameRate;
 }
-
-EDITOR_GUI_IMPL(Time, {EDITOR_GUI_COLLAPSING_HEADER(Time)
-                           EDITOR_GUI_JSON})
-
 Json::Value Time::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(timeScale)] = JsonUtility::ToJson(timeScale);

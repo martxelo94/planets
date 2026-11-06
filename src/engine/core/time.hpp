@@ -30,8 +30,6 @@ public:
 
     void SetTargetFrameRate(uint32_t value);
 
-    EDITOR_GUI_DECL
-
     // gettors
     const float &deltaTime = _deltaTime;                // delta time in seconds
     const uint32_t &targetFrameRate = _targetFrameRate; // desired frames per second

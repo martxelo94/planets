@@ -153,6 +153,7 @@ namespace {
 #if DEBUG_MODE
 void EditorGui() {
     ImGui::Begin("Engine");
+    ImguiUtility::Edit("LayerManager", layerManager);
     layerManager.EditorGui();
     debug.EditorGui();
     time.EditorGui();

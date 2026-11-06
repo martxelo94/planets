@@ -200,7 +200,13 @@ void StarSystemScene::Draw() {
 
 #pragma region EDITOR GUI
 
-EDITOR_GUI_IMPL(StarSystemScene, {EDITOR_GUI_JSON})
+EDITOR_GUI_IMPL(StarSystemScene, {
+    EDITOR_GUI_JSON("StarSystemScene - Json")
+    if (astroInstanceTrees.empty())
+        return;
+    if (ImGui::CollapsingHeader("AstroInstanceTrees"))
+        astroInstanceTrees[0].EditorGui();
+})
 #pragma endregion
 
 #pragma region DRAWING UTILITY

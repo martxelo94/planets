@@ -102,9 +102,9 @@ public:
     void DrawRockyPlanet(const AstroMaterials::TiledPlanet &material, const Engine::mat4 &vp) const;
     void SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material, const Engine::mat4 &vp) const;
     void SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &material, const Engine::mat4 &vp) const;
-
+#if DEBUG_MODE
     EDITOR_GUI_DECL
-
+#endif
     JSON_PARSE_DECL
 };
 } // namespace Game

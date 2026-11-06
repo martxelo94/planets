@@ -253,13 +253,17 @@ void AstroInstance::SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &
 #pragma endregion
 
 #pragma region EDITOR
-
+#if DEBUG_MODE
 void AstroInstance::EditorGui() {
-    EDITOR_GUI_JSON
-if(diffuseTexture.IsValid())
-    ImGui::Image(diffuseTexture.id)
+    ImguiUtility::EditJson(TextFormat("AstroInstance %s - Json", data.name.c_str()));
+    if (diffuseTextureData.IsValid())
+        ImguiUtility::Image(diffuseTextureData);
+    if (normalsTextureData.IsValid())
+        ImguiUtility::Image(normalsTextureData);
+    if (specularTextureData.IsValid())
+        ImguiUtility::Image(specularTextureData);
 }
-
+#endif
 #pragma endregion
 
 #pragma region JSON

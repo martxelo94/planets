@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <imgui.h>
 #include <json/value.h>
-#if !NDEBUG
+#if DEBUG_MODE
 #include <imgui_impl_glfw.h>
 // #define IMGUI_IMPL_OPENGL_LOADER_CUSTOM
 #include <imgui_impl_opengl3.h>
@@ -14,8 +14,6 @@
 // #include <GLFW/glfw3.h>
 
 namespace Engine {
-
-namespace ImguiUtility {
 
 namespace {
 bool HasColorName(const char *name);
@@ -38,7 +36,7 @@ void EditObject(const char *key, Json::Value &jsonObject);
 // comprueba si "color" es parte de la string
 } // namespace
 
-void Init(GLFWwindow *window) {
+void ImguiUtility::Init(GLFWwindow *window) {
     IMGUI_CHECKVERSION();
     ImGuiContext *context = ImGui::CreateContext();
     ImGui::SetCurrentContext(context);
@@ -48,24 +46,24 @@ void Init(GLFWwindow *window) {
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
 }
-void Free() {
+void ImguiUtility::Free() {
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 }
 
-void StartFrame() {
+void ImguiUtility::StartFrame() {
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 }
 
-void EndFrame() {
+void ImguiUtility::EndFrame() {
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-void Edit(const char *key, Json::Value &jsonObject) {
+void ImguiUtility::Edit(const char *key, Json::Value &jsonObject) {
     Json::ValueType type = jsonObject.type();
     switch (type) {
     case Json::ValueType::booleanValue:
@@ -91,9 +89,10 @@ void Edit(const char *key, Json::Value &jsonObject) {
         break;
     }
 }
-void Image(const Texture &texture){
-    ImGui::Image((void*)texture.data.data(), ImVec2(texture.size.x, texture.size.y));
+void ImguiUtility::Image(const Texture &texture) {
+    ImGui::Image((void *)texture.data.data(), ImVec2(texture.size.x, texture.size.y));
 }
+
 namespace {
 bool HasColorName(const char *name) {
 #if _WIN32
@@ -277,7 +276,7 @@ void EditArray(const char *key, Json::Value &jsonObject) {
             jsonObject.resize(size - 1);
         }
         for (int i = 0; i < size; ++i) {
-            Edit(TextFormat("[%i]", i), jsonObject[i]);
+            ImguiUtility::Edit(TextFormat("[%i]", i), jsonObject[i]);
             ImGui::SameLine();
             if (ImGui::Button("[X]")) {
                 jsonObject.removeIndex(i, nullptr);
@@ -293,12 +292,11 @@ void EditObject(const char *key, Json::Value &jsonObject) {
     if (ImGui::TreeNode(key)) {
         const std::vector<std::string> members = jsonObject.getMemberNames();
         for (int i = 0; i < members.size(); ++i) {
-            Edit(members[i].c_str(), jsonObject[members[i]]);
+            ImguiUtility::Edit(members[i].c_str(), jsonObject[members[i]]);
         }
         ImGui::TreePop();
     }
 }
 } // namespace
-} // namespace ImguiUtility
 } // namespace Engine
 #endif

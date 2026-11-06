@@ -51,9 +51,6 @@ Debug::~Debug() {
 // ToFile(ResourcesPath(JSON_PATH).c_str());
 // }
 
-EDITOR_GUI_IMPL(Debug, {EDITOR_GUI_COLLAPSING_HEADER(Debug)
-                            EDITOR_GUI_JSON})
-
 void Debug::SetLogLevel(Level level) { _currentLogLevel = level; }
 void Debug::SetConsoleColor(Level level) const {
     std::cout << "\033[" << (int)_levelColorAnsiCodes[level] << ";0;0m";

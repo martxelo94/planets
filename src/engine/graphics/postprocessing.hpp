@@ -82,8 +82,7 @@ private:
     void FreeShaders();
 
 public:
-    EDITOR_GUI_DECL
-#if !NDEBUG
+#if DEBUG_MODE
     bool DEBUG_Draw();
 #endif
     void Draw();

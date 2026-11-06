@@ -61,6 +61,7 @@ private:
 
     void ClearActiveLayers();
 
+public:
     JSON_PARSE_DECL;
     JSON_FILE_IO_DECL;
 };

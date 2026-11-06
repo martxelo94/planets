@@ -78,6 +78,8 @@ public:
     // void DrawOrbitLine(int treeDepth) const;
     // private:
     //     void DrawOrbitLine(const AstroInstanceTree &astro) const;
+
+    EDITOR_GUI_DECL
 };
 } // namespace Game
 
