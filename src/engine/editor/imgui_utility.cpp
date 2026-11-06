@@ -9,10 +9,13 @@
 
 #include "core/json_utility.hpp"
 #include "core/debug.hpp"
+#include "graphics/texture.hpp"
 
 // #include <GLFW/glfw3.h>
 
-namespace Engine::ImguiUtility {
+namespace Engine {
+
+namespace ImguiUtility {
 
 namespace {
 bool HasColorName(const char *name);
@@ -88,7 +91,9 @@ void Edit(const char *key, Json::Value &jsonObject) {
         break;
     }
 }
-
+void Image(const Texture &texture){
+    ImGui::Image((void*)texture.data.data(), ImVec2(texture.size.x, texture.size.y));
+}
 namespace {
 bool HasColorName(const char *name) {
 #if _WIN32
@@ -294,5 +299,6 @@ void EditObject(const char *key, Json::Value &jsonObject) {
     }
 }
 } // namespace
-} // namespace Engine::ImguiUtility
+} // namespace ImguiUtility
+} // namespace Engine
 #endif

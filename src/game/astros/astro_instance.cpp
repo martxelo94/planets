@@ -1,4 +1,5 @@
 #include "astro_instance.hpp"
+#include "core/json_utility.hpp"
 #include "game/generator/generator.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/graphics/mesh_3d.hpp"
@@ -249,6 +250,24 @@ void AstroInstance::SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &
     diffuseTexture.Bind(0);
     heightTexture.Bind(1);
 }
+#pragma endregion
+
+#pragma region EDITOR
+
+void AstroInstance::EditorGui() {
+    EDITOR_GUI_JSON
+if(diffuseTexture.IsValid())
+    ImGui::Image(diffuseTexture.id)
+}
+
+#pragma endregion
+
+#pragma region JSON
+Json::Value AstroInstance::ToJson() const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    return jsonObject;
+}
+void AstroInstance::FromJson(const Json::Value &jsonObject) {}
 #pragma endregion
 
 } // namespace Game

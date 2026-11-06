@@ -60,8 +60,8 @@ private:
 
     struct Config {
         std::array<bool, Type::COUNT> flagStates;
-        uint8_t blurRadius = 0;
-        uint8_t gaussBlurPassCount = 1;
+        int8_t blurRadius = 0;
+        int8_t gaussBlurPassCount = 1;
         float exposure = 1.0f;
         float gaussianDeviation = 1.0f;
 

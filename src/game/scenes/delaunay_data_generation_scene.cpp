@@ -54,7 +54,15 @@ void DelaunayDataGenerationScene::Draw() {
     pointSphereSimulation.Draw();
 }
 
-EDITOR_GUI_IMPL(DelaunayDataGenerationScene, {EDITOR_GUI_JSON})
+EDITOR_GUI_IMPL(DelaunayDataGenerationScene, {
+    EDITOR_GUI_JSON
+    if (ImGui::Button("Start generation (All)")) {
+        StartToSimulateAll();
+    }
+    if (ImGui::Button("Start generation (Current)")) {
+        StartToSimulateCurrent();
+    }
+})
 
 #pragma endregion
 

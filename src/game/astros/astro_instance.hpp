@@ -2,6 +2,7 @@
 #define ASTRO_INSTANCE_HPP
 
 #include "astro_data.hpp"
+#include "core/json_utility.hpp"
 #include "game/generator/generator.hpp"
 #include "game/astros/tile.hpp"
 #include "game/astros/astro_materials.hpp"
@@ -13,7 +14,9 @@
 #include "engine/graphics/material.hpp"
 #include "engine/graphics/texture_buffer.hpp"
 #include "engine/graphics/camera_3d.hpp"
-#include "graphics/types.hpp"
+#include "engine/graphics/types.hpp"
+#include "engine/editor/imgui_utility.hpp"
+#include "engine/graphics/texture.hpp"
 
 namespace Game {
 
@@ -38,16 +41,22 @@ private:
         GLuint vao = 0;                 // mesh object
         GLuint vbo[TileDataVBO::COUNT]; // tile data: height,color
         // GLuint positionsVBO;    // not owner
-        GLuint ibo;             // not owner
+        GLuint ibo; // not owner
         GLuint indexCount = 0;
     } _tileBuffers;
     const Generator::PlanetData *planetData = nullptr;
     std::vector<Tile> tiles;
     uint8_t _maxLayerCount = 0;
 
+#if DEBUG_MODE
+    Engine::Texture diffuseTextureData;
+    Engine::Texture normalsTextureData;
+    Engine::Texture specularTextureData;
+#endif
+
 public:
     // textura noise procedimental
-    
+
     // Engine::Material material;
     Engine::TextureBuffer diffuseTexture;
     Engine::TextureBuffer normalsTexture;
@@ -93,6 +102,10 @@ public:
     void DrawRockyPlanet(const AstroMaterials::TiledPlanet &material, const Engine::mat4 &vp) const;
     void SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material, const Engine::mat4 &vp) const;
     void SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &material, const Engine::mat4 &vp) const;
+
+    EDITOR_GUI_DECL
+
+    JSON_PARSE_DECL
 };
 } // namespace Game
 
