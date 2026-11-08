@@ -27,7 +27,6 @@ public:
     void Free() override;
     void Update() override;
     void Draw() override;
-    EDITOR_GUI_DECL_OVERRIDE
 
 #pragma endregion
 
@@ -43,6 +42,10 @@ private:
     JSON_PARSE_DECL
 public:
     JSON_FILE_IO_DECL
+
+#if DEBUG_MODE
+    IMGUI_UTILITY_EDIT_DECL override;
+#endif
 };
 } // namespace Game
 

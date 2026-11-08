@@ -1,6 +1,7 @@
 #ifndef PRIMITIVE_RENDER_DEMO_HPP
 #define PRIMITIVE_RENDER_DEMO_HPP
 
+#include "editor/imgui_utility.hpp"
 #include "engine/core/layer.hpp"
 #include "engine/graphics/color.hpp"
 #include "engine/graphics/mesh_buffer.hpp"
@@ -12,21 +13,21 @@
 namespace Demo {
 class PrimitiveRenderDemo : public Engine::Layer {
 
-  Engine::Color32 backgroundColor = Engine::Color32::black;
+    Engine::Color32 backgroundColor = Engine::Color32::black;
 
-  Engine::Camera3D camera;
-  Game::FirstPersonCameraController cameraController = Game::FirstPersonCameraController(camera);
+    Engine::Camera3D camera;
+    Game::FirstPersonCameraController cameraController = Game::FirstPersonCameraController(camera);
 
-  Engine::ShaderProgram _basicShader2D;
-  Engine::ShaderProgram _basicShader3D;
-  Engine::MeshBuffer _basicShape2D;
-  Engine::MeshBuffer _basicShape3D;
+    Engine::ShaderProgram _basicShader2D;
+    Engine::ShaderProgram _basicShader3D;
+    Engine::MeshBuffer _basicShape2D;
+    Engine::MeshBuffer _basicShape3D;
 
-  std::array<Engine::MeshBuffer, 6> _cubes;
-  std::array<Engine::MeshBuffer, 10> _sphereCubeMaps;
+    std::array<Engine::MeshBuffer, 6> _cubes;
+    std::array<Engine::MeshBuffer, 10> _sphereCubeMaps;
 
-  std::vector<Engine::vec2> randomScreenPoints;
-  std::vector<Engine::vec3> randomWorldPoints;
+    std::vector<Engine::vec2> randomScreenPoints;
+    std::vector<Engine::vec3> randomWorldPoints;
 
     void Init() override;
 
@@ -36,10 +37,12 @@ class PrimitiveRenderDemo : public Engine::Layer {
 
     void Draw() override;
 
-    EDITOR_GUI_DECL_OVERRIDE
-
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
+
+#if DEBUG_MODE
+    IMGUI_UTILITY_EDIT_DECL override;
+#endif
 };
 } // namespace Demo
 

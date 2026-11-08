@@ -15,7 +15,6 @@ public:
     void Init() override final;
     void Free() override final;
     void Update() override final;
-    EDITOR_GUI_DECL_OVERRIDE
 
     float ComputeEscapeSpeedSq(float mass, float invRadius);
     float ComputeEscapeSpeed(float mass, float invRadius);
@@ -23,6 +22,11 @@ public:
 private:
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
+
+#if DEBUG_MODE
+public:
+    IMGUI_UTILITY_EDIT_DECL override;
+#endif
 };
 extern Physics physics;
 } // namespace Game

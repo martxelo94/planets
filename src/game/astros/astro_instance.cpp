@@ -252,10 +252,18 @@ void AstroInstance::SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &
 }
 #pragma endregion
 
+#pragma region JSON
+Json::Value AstroInstance::ToJson() const {
+    Json::Value jsonObject = Json::Value(Json::objectValue);
+    return jsonObject;
+}
+void AstroInstance::FromJson(const Json::Value &jsonObject) {}
+#pragma endregion
+
 #pragma region EDITOR
 #if DEBUG_MODE
-void AstroInstance::EditorGui() {
-    ImguiUtility::EditJson(TextFormat("AstroInstance %s - Json", data.name.c_str()));
+void AstroInstance::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
     if (diffuseTextureData.IsValid())
         ImguiUtility::Image(diffuseTextureData);
     if (normalsTextureData.IsValid())
@@ -264,14 +272,6 @@ void AstroInstance::EditorGui() {
         ImguiUtility::Image(specularTextureData);
 }
 #endif
-#pragma endregion
-
-#pragma region JSON
-Json::Value AstroInstance::ToJson() const {
-    Json::Value jsonObject = Json::Value(Json::objectValue);
-    return jsonObject;
-}
-void AstroInstance::FromJson(const Json::Value &jsonObject) {}
 #pragma endregion
 
 } // namespace Game

@@ -87,8 +87,16 @@ public:
 #pragma endregion
 
 #pragma region JSON
+private:
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
+#pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+public:
+    IMGUI_UTILITY_EDIT_DECL;
+#endif
 #pragma endregion
 };
 extern Window window;

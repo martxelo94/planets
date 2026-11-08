@@ -25,9 +25,6 @@ void Physics::Update() {
     time += Engine::time.deltaTime * timeScale;
 }
 
-EDITOR_GUI_IMPL(Physics, {EDITOR_GUI_COLLAPSING_HEADER(Physics)
-                              EDITOR_GUI_JSON})
-
 float Physics::ComputeEscapeSpeedSq(float mass, float invRadius) {
     return 2.0f * gravityConstant * mass * invRadius;
 }
@@ -59,6 +56,14 @@ bool Physics::FromFile(const char *path) {
     FromJson(jsonObject);
     return true;
 }
+#pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+void Physics::Edit() {
+    IMGUI_UTILITY_EDIT_JSON(VAR_NAME(Physics))
+}
+#endif
 #pragma endregion
 
 } // namespace Game

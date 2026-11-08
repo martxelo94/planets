@@ -28,6 +28,8 @@ public:
                            BLOOM,
                            COUNT };
 
+    const EnumNameMap typeNames{{ANTIALIASING, "ANTIALIASING"}, {BLOOM, "BLOOM"}};
+
 private:
     GLuint _framebuffer = 0;
     GLuint _textureHdr = 0;
@@ -125,6 +127,11 @@ public:
 private:
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
+
+#if DEBUG_MODE
+public:
+    IMGUI_UTILITY_EDIT_DECL;
+#endif
 };
 extern Postprocessing postprocessing;
 } // namespace Engine

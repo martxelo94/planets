@@ -8,7 +8,9 @@ public:
     virtual void Free() = 0;
     virtual void Update() {}
 
-    EDITOR_GUI_DECL_VIRTUAL
+#if DEBUG_MODE
+    virtual IMGUI_UTILITY_EDIT_DECL = 0;
+#endif
 };
 } // namespace Engine
 

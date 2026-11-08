@@ -6,6 +6,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <map>
 
 // Third party dependencies
 #include <glad/gl.h>
@@ -14,6 +15,7 @@
 
 // Engine fundamentals
 #include "defines.hpp"
+#include "types.hpp"
 #include "math/types.hpp"
 
 #include "editor/imgui_utility.hpp"

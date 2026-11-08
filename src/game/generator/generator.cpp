@@ -53,9 +53,6 @@ void Generator::Free() {
     planetData.clear();
 }
 
-EDITOR_GUI_IMPL(Generator, {EDITOR_GUI_COLLAPSING_HEADER(Generator)
-                                EDITOR_GUI_JSON})
-
 AstroType Generator::GetAstroTypeFromMass(float mass) const {
     AstroType type = (AstroType)0;
     for (int i = type + 1; i < AstroType::Count; ++i) {
@@ -201,6 +198,16 @@ bool Generator::FromFile(const char *path) {
         JsonUtility::FromJson(JsonUtility::FromFile(ResourcesPath(astroConfigPaths[i]).c_str()), astroConfigs[i]);
     return true;
 }
+#pragma endregion
+
+#pragma region EDITOR
+
+#if DEBUG_MODE
+void Generator::Edit() {
+    IMGUI_UTILITY_EDIT_JSON(VAR_NAME(Generator))
+}
+#endif
+
 #pragma endregion
 
 } // namespace Game

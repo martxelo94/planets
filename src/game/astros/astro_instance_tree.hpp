@@ -79,7 +79,9 @@ public:
     // private:
     //     void DrawOrbitLine(const AstroInstanceTree &astro) const;
 
-    EDITOR_GUI_DECL
+    #if DEBUG_MODE
+    IMGUI_UTILITY_EDIT_DECL;
+    #endif
 };
 } // namespace Game
 

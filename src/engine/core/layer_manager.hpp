@@ -40,10 +40,7 @@ public:
     void Free();
     void Update();
     void Draw() const;
-#if DEBUG_MODE
-    void InpectorEditorGui() const;
-    EDITOR_GUI_DECL
-#endif
+
     void SetCurrentScene(const Scene &scene, bool resetCurrentLayers = false);
     bool AddLayerCreator(const std::string &key, CreateLayerFn fn);
 
@@ -64,6 +61,11 @@ private:
 public:
     JSON_PARSE_DECL;
     JSON_FILE_IO_DECL;
+
+#if DEBUG_MODE
+    void InpectorEditorGui() const;
+    IMGUI_UTILITY_EDIT_DECL;
+#endif
 };
 // extern SceneManager sceneManager;    // Substituido por Singleton
 } // namespace Engine

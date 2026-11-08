@@ -232,6 +232,19 @@ void Debug::SetGlDebugCallback() {
 }
 #pragma endregion
 
+#pragma region UTILITY
+const char *TextFormat(const char *fmt, ...) {
+    const size_t SIZE = 256;
+    static char buffer[SIZE];
+    memset(buffer, 0, SIZE);
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(buffer, SIZE, fmt, args);
+    va_end(args);
+    return buffer;
+}
+#pragma endregion
+
 #pragma region JSON
 Json::Value Debug::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
@@ -264,16 +277,12 @@ bool Debug::FromFile(const char *path) {
 }
 #pragma endregion
 
-#pragma region UTILITY
-const char *TextFormat(const char *fmt, ...) {
-    const size_t SIZE = 256;
-    static char buffer[SIZE];
-    memset(buffer, 0, SIZE);
-    va_list args;
-    va_start(args, fmt);
-    vsnprintf(buffer, SIZE, fmt, args);
-    va_end(args);
-    return buffer;
+#pragma region EDITOR
+#if DEBUG_MODE
+void Debug::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
 }
+#endif
 #pragma endregion
+
 } // namespace Engine

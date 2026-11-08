@@ -109,8 +109,6 @@ void Loop() {
         text.DrawFrame();
 #if DEBUG_MODE
         ImguiUtility::StartFrame();
-        gameSystemManager.InspectorEditorGui();
-        layerManager.InpectorEditorGui();
         EditorGui();
         ImguiUtility::EndFrame();
 #endif
@@ -152,14 +150,39 @@ void Free() {
 namespace {
 #if DEBUG_MODE
 void EditorGui() {
-    ImGui::Begin("Engine");
-    ImguiUtility::Edit("LayerManager", layerManager);
-    layerManager.EditorGui();
-    debug.EditorGui();
-    time.EditorGui();
-    window.EditorGui();
-    postprocessing.EditorGui();
-    ImGui::End();
+    
+    static bool openDemo = true;
+    ImGui::ShowDemoWindow(&openDemo);
+
+    if (ImGui::Begin("Menu")) {
+        if (ImGui::BeginTabBar("Tabs")) {
+
+            if (ImGui::BeginTabItem("Game Systems Inspector")) {
+                gameSystemManager.InspectorEditorGui();
+                ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("Scene Inspector")) {
+                layerManager.InpectorEditorGui();
+                ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("Engine")) {
+
+                if (ImGui::CollapsingHeader(VAR_NAME(LayerManager)))
+                    layerManager.Edit();
+                if (ImGui::CollapsingHeader(VAR_NAME(Debug)))
+                    debug.Edit();
+                if (ImGui::CollapsingHeader(VAR_NAME(Time)))
+                    time.Edit();
+                if (ImGui::CollapsingHeader(VAR_NAME(Window)))
+                    window.Edit();
+                if (ImGui::CollapsingHeader(VAR_NAME(Postprocessing)))
+                    postprocessing.Edit();
+                ImGui::EndTabItem();
+            }
+            ImGui::EndTabBar();
+        }
+        ImGui::End();
+    }
 }
 #endif
 } // namespace

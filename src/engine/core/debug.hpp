@@ -1,7 +1,6 @@
 #ifndef DEBUG_HPP
 #define DEBUG_HPP
 
-#include "core/layer.hpp"
 #include "json_utility.hpp"
 #include <fstream>
 #include <string>
@@ -55,9 +54,14 @@ public:
     unsigned PopGlErrors(const char *msgHeader, ...);
     static void SetGlDebugCallback();
 
-public:
+private:
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
+
+#if DEBUG_MODE
+public:
+    IMGUI_UTILITY_EDIT_DECL;
+#endif
 };
 extern Debug debug;
 const char *TextFormat(const char *fmt, ...);

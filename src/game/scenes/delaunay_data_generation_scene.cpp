@@ -54,16 +54,6 @@ void DelaunayDataGenerationScene::Draw() {
     pointSphereSimulation.Draw();
 }
 
-EDITOR_GUI_IMPL(DelaunayDataGenerationScene, {
-    EDITOR_GUI_JSON
-    if (ImGui::Button("Start generation (All)")) {
-        StartToSimulateAll();
-    }
-    if (ImGui::Button("Start generation (Current)")) {
-        StartToSimulateCurrent();
-    }
-})
-
 #pragma endregion
 
 #pragma region METHODS
@@ -196,6 +186,22 @@ bool DelaunayDataGenerationScene::FromFile(const char *path) {
     return true;
 }
 
+#pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+
+void DelaunayDataGenerationScene::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
+    if (ImGui::Button("Start generation (All)")) {
+        StartToSimulateAll();
+    }
+    if (ImGui::Button("Start generation (Current)")) {
+        StartToSimulateCurrent();
+    }
+}
+
+#endif
 #pragma endregion
 
 } // namespace Game

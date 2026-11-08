@@ -198,17 +198,6 @@ void StarSystemScene::Draw() {
 }
 #pragma endregion
 
-#pragma region EDITOR GUI
-
-EDITOR_GUI_IMPL(StarSystemScene, {
-    EDITOR_GUI_JSON("StarSystemScene - Json")
-    if (astroInstanceTrees.empty())
-        return;
-    if (ImGui::CollapsingHeader("AstroInstanceTrees"))
-        astroInstanceTrees[0].EditorGui();
-})
-#pragma endregion
-
 #pragma region DRAWING UTILITY
 void StarSystemScene::DrawAstros(const mat4 &vp) const {
     DrawRockyPlanetAstros(vp);
@@ -501,4 +490,17 @@ bool StarSystemScene::FromFile(const char *path) {
     return true;
 }
 #pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+void StarSystemScene::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
+    if (astroInstanceTrees.empty())
+        return;
+    if (ImGui::CollapsingHeader("AstroInstanceTrees"))
+        astroInstanceTrees[0].Edit();
+}
+#endif
+#pragma endregion
+
 } // namespace Game

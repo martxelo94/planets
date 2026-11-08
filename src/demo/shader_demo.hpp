@@ -38,7 +38,12 @@ private:
     void DrawScene2D();
 
 public:
+    JSON_PARSE_DECL
     JSON_FILE_IO_DECL
+
+#if DEBUG_MODE
+    IMGUI_UTILITY_EDIT_DECL override;
+#endif
 };
 } // namespace Demo
 

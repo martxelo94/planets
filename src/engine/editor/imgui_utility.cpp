@@ -1,13 +1,12 @@
 #include "imgui_utility.hpp"
-#include <cstdint>
-#include <imgui.h>
 #include <json/value.h>
 #if DEBUG_MODE
+
+#include <imgui.h>
 #include <imgui_impl_glfw.h>
 // #define IMGUI_IMPL_OPENGL_LOADER_CUSTOM
 #include <imgui_impl_opengl3.h>
 
-#include "core/json_utility.hpp"
 #include "core/debug.hpp"
 #include "graphics/texture.hpp"
 
@@ -15,84 +14,7 @@
 
 namespace Engine {
 
-namespace {
-bool HasColorName(const char *name);
-void EditBool(const char *key, Json::Value &jsonObject);
-void EditInt(const char *key, Json::Value &jsonObject);
-void EditFloat(const char *key, Json::Value &jsonObject);
-void EditVector2(const char *key, Json::Value &jsonObject);
-void EditVector3(const char *key, Json::Value &jsonObject);
-void EditVector4(const char *key, Json::Value &jsonObject);
-void EditColorRGB(const char *key, Json::Value &jsonObject);
-void EditColorRGBA(const char *key, Json::Value &jsonObject);
-void EditVector2Int(const char *key, Json::Value &jsonObject);
-void EditVector3Int(const char *key, Json::Value &jsonObject);
-void EditVector4Int(const char *key, Json::Value &jsonObject);
-void EditColor32RGB(const char *key, Json::Value &jsonObject);
-void EditColor32RGBA(const char *key, Json::Value &jsonObject);
-void EditString(const char *key, Json::Value &jsonObject);
-void EditArray(const char *key, Json::Value &jsonObject);
-void EditObject(const char *key, Json::Value &jsonObject);
-// comprueba si "color" es parte de la string
-} // namespace
-
-void ImguiUtility::Init(GLFWwindow *window) {
-    IMGUI_CHECKVERSION();
-    ImGuiContext *context = ImGui::CreateContext();
-    ImGui::SetCurrentContext(context);
-    ImGuiIO &io = ImGui::GetIO();
-    (void)io;
-    ImGui::StyleColorsDark();
-    ImGui_ImplGlfw_InitForOpenGL(window, true);
-    ImGui_ImplOpenGL3_Init("#version 330");
-}
-void ImguiUtility::Free() {
-    ImGui_ImplOpenGL3_Shutdown();
-    ImGui_ImplGlfw_Shutdown();
-    ImGui::DestroyContext();
-}
-
-void ImguiUtility::StartFrame() {
-    ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
-    ImGui::NewFrame();
-}
-
-void ImguiUtility::EndFrame() {
-    ImGui::Render();
-    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-}
-
-void ImguiUtility::Edit(const char *key, Json::Value &jsonObject) {
-    Json::ValueType type = jsonObject.type();
-    switch (type) {
-    case Json::ValueType::booleanValue:
-        EditBool(key, jsonObject);
-        break;
-    case Json::ValueType::uintValue:
-    case Json::ValueType::intValue:
-        EditInt(key, jsonObject);
-        break;
-    case Json::ValueType::realValue:
-        EditFloat(key, jsonObject);
-        break;
-    case Json::ValueType::stringValue:
-        EditString(key, jsonObject);
-        break;
-    case Json::ValueType::arrayValue:
-        EditArray(key, jsonObject);
-        break;
-    case Json::ValueType::objectValue:
-        EditObject(key, jsonObject);
-        break;
-    default:
-        break;
-    }
-}
-void ImguiUtility::Image(const Texture &texture) {
-    ImGui::Image((void *)texture.data.data(), ImVec2(texture.size.x, texture.size.y));
-}
-
+#pragma region UTILITY
 namespace {
 bool HasColorName(const char *name) {
 #if _WIN32
@@ -276,7 +198,9 @@ void EditArray(const char *key, Json::Value &jsonObject) {
             jsonObject.resize(size - 1);
         }
         for (int i = 0; i < size; ++i) {
-            ImguiUtility::Edit(TextFormat("[%i]", i), jsonObject[i]);
+            bool hasComment = jsonObject[i].hasComment(Json::commentBefore);
+            const std::string itemKey = hasComment ? jsonObject[i].getComment(Json::commentBefore) : TextFormat("[%i]", i);
+            ImguiUtility::Edit(itemKey.c_str(), jsonObject[i]);
             ImGui::SameLine();
             if (ImGui::Button("[X]")) {
                 jsonObject.removeIndex(i, nullptr);
@@ -298,5 +222,68 @@ void EditObject(const char *key, Json::Value &jsonObject) {
     }
 }
 } // namespace
+
+#pragma endregion
+
+#pragma region ImguiUtility
+namespace ImguiUtility {
+void Init(GLFWwindow *window) {
+    IMGUI_CHECKVERSION();
+    ImGuiContext *context = ImGui::CreateContext();
+    ImGui::SetCurrentContext(context);
+    ImGuiIO &io = ImGui::GetIO();
+    (void)io;
+    ImGui::StyleColorsDark();
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplOpenGL3_Init("#version 330");
+}
+void Free() {
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+}
+
+void StartFrame() {
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+}
+
+void EndFrame() {
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
+
+void Edit(const char *key, Json::Value &jsonObject) {
+    Json::ValueType type = jsonObject.type();
+    switch (type) {
+    case Json::ValueType::booleanValue:
+        EditBool(key, jsonObject);
+        break;
+    case Json::ValueType::uintValue:
+    case Json::ValueType::intValue:
+        EditInt(key, jsonObject);
+        break;
+    case Json::ValueType::realValue:
+        EditFloat(key, jsonObject);
+        break;
+    case Json::ValueType::stringValue:
+        EditString(key, jsonObject);
+        break;
+    case Json::ValueType::arrayValue:
+        EditArray(key, jsonObject);
+        break;
+    case Json::ValueType::objectValue:
+        EditObject(key, jsonObject);
+        break;
+    default:
+        break;
+    }
+}
+void Image(const Texture &texture) {
+    ImGui::Image((void *)texture.data.data(), ImVec2(texture.size.x, texture.size.y));
+}
+#pragma endregion
+} // namespace ImguiUtility
 } // namespace Engine
 #endif

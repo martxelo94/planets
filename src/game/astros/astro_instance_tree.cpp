@@ -243,16 +243,18 @@ void AstroInstanceTree::DrawChildrenOrbitLines(uint32_t treeDepth) const {
 // }
 
 #pragma region EDITOR
-EDITOR_GUI_IMPL(AstroInstanceTree, {
-    instance.EditorGui();
+#if DEBUG_MODE
+void AstroInstanceTree::Edit() {
+    instance.Edit();
 
     if (!ImGui::CollapsingHeader("Children"))
         return;
     for (int i = 0; i < children.size(); ++i) {
         if (!ImGui::CollapsingHeader(TextFormat("[%d]", i)))
             continue;
-        children[i]->EditorGui();
+        children[i]->Edit();
     }
-})
+}
+#endif
 #pragma endregion
 } // namespace Game

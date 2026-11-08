@@ -23,16 +23,16 @@ public:
     private:
         int _references = 0;
         GLuint _pointsVBO = 0;
-        GLuint _ibo = 0;    // index buffer object
-
+        GLuint _ibo = 0; // index buffer object
 
         Math::SphericalDelaunay::Data _delaunay;
         std::vector<vec3> _points;
+
     public:
-        inline GLuint GetPointsVBO() const {return _pointsVBO;}
-        inline GLuint GetIBO() const {return _ibo;}
-        inline const Math::SphericalDelaunay::Data& GetDelaunayData() const {return _delaunay;}
-        inline const std::vector<vec3>& GetPoints() const {return _points;}
+        inline GLuint GetPointsVBO() const { return _pointsVBO; }
+        inline GLuint GetIBO() const { return _ibo; }
+        inline const Math::SphericalDelaunay::Data &GetDelaunayData() const { return _delaunay; }
+        inline const std::vector<vec3> &GetPoints() const { return _points; }
         void FreeBuffers();
     };
 
@@ -61,7 +61,6 @@ private:
 public:
     void Init() override final;
     void Free() override final;
-    EDITOR_GUI_DECL_OVERRIDE
 
     inline const AstroConfig &GetAstroConfig(AstroType type) const {
         return astroConfigs[type];
@@ -87,6 +86,11 @@ private:
 private:
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
+
+#if DEBUG_MODE
+public:
+    IMGUI_UTILITY_EDIT_DECL override;
+#endif
 };
 extern Generator generator;
 } // namespace Game

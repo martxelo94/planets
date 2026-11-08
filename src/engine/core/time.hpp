@@ -40,7 +40,13 @@ public:
     const double &realTime = _realTime; // unscaled time since launch in seconds
     const uint64_t &frames = _frames;   // (is this good practice?)
 
+private:
     JSON_PARSE_DECL
+
+#if DEBUG_MODE
+public:
+    IMGUI_UTILITY_EDIT_DECL;
+#endif
 };
 
 // Frame Rate Controller

@@ -1,6 +1,7 @@
 // #include <glad/gl.h>
 // #include <GLFW/glfw3.h>
 #include "primitive_render_demo.hpp"
+#include "editor/imgui_utility.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/json_utility.hpp"
 #include "engine/core/layer_manager.hpp"
@@ -180,9 +181,6 @@ void PrimitiveRenderDemo::Draw() {
     postprocessing.Draw();
 }
 
-EDITOR_GUI_IMPL(PrimitiveRenderDemo, {EDITOR_GUI_COLLAPSING_HEADER(PrimitiveRenderDemo)
-                                          EDITOR_GUI_JSON})
-
 #pragma region JSON
 
 Json::Value PrimitiveRenderDemo::ToJson() const {
@@ -209,5 +207,13 @@ bool PrimitiveRenderDemo::FromFile(const char *path) {
     FromJson(jsonObject);
     return true;
 }
+#pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+void PrimitiveRenderDemo::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
+}
+#endif
 #pragma endregion
 } // namespace Demo

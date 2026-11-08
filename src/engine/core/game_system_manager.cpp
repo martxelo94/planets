@@ -3,6 +3,7 @@
 #include "defines.hpp"
 
 #include <algorithm>
+#include <imgui.h>
 
 #if HOT_RELOAD
 #include "input/keyboard_device.hpp"
@@ -36,10 +37,10 @@ void GameSystemManager::Free() {
 }
 #if DEBUG_MODE
 void GameSystemManager::InspectorEditorGui() const {
-    ImGui::Begin("Game Systems Inspector");
+    // ImGui::Begin("Game Systems Inspector");
     for (GameSystem *gs : gameSystems)
-        gs->EditorGui();
-    ImGui::End();
+        gs->Edit();
+    // ImGui::End();
 }
 #endif
 bool GameSystemManager::AddGameSystem(GameSystem *gameSystem) {

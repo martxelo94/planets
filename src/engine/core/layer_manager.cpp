@@ -52,35 +52,6 @@ void LayerManager::Draw() const {
     for (const ActiveLayer &al : activeLayers)
         al.second->Draw();
 }
-#if DEBUG_MODE
-void LayerManager::InpectorEditorGui() const {
-    ImGui::Begin("Inspector");
-    for (const ActiveLayer &al : activeLayers)
-        al.second->EditorGui();
-    ImGui::End();
-}
-
-EDITOR_GUI_IMPL(LayerManager, {
-    EDITOR_GUI_COLLAPSING_HEADER(LayerManager)
-    EDITOR_GUI_JSON
-    if (ImGui::BeginMenu("Add Scene")) {
-        for (auto &p : layerCreatorMap) {
-            if (!ImGui::MenuItem(p.first.c_str()))
-                continue;
-            AddLayer(p.first);
-        }
-        ImGui::EndMenu();
-    }
-    if (ImGui::BeginMenu("Remove Scene")) {
-        for (auto &p : activeLayers) {
-            if (!ImGui::MenuItem(p.first.c_str()))
-                continue;
-            RemoveLayer(p.first);
-        }
-        ImGui::EndMenu();
-    }
-})
-#endif
 void LayerManager::SetCurrentScene(const Scene &scene, bool resetCurrentLayers) {
     if (resetCurrentLayers) {
         ClearActiveLayers();
@@ -161,11 +132,11 @@ LayerManager::Scene LayerManager::SceneDifference(const Scene &a, const Scene &b
 
 Json::Value LayerManager::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
-    jsonObject[VAR_NAME(currentScene)] = JsonUtility::ToJson(startScene);
+    jsonObject[VAR_NAME(startScene)] = JsonUtility::ToJson(startScene);
     return jsonObject;
 }
 void LayerManager::FromJson(const Json::Value &jsonObject) {
-    JsonUtility::FromJson(jsonObject[VAR_NAME(currentScene)], startScene);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(startScene)], startScene);
 }
 
 bool LayerManager::ToFile(const char *path) const {
@@ -179,5 +150,51 @@ bool LayerManager::FromFile(const char *path) {
     FromJson(jsonObject);
     return true;
 }
+#pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+void LayerManager::InpectorEditorGui() const {
+    // ImGui::Begin("Inspector");
+    for (const ActiveLayer &al : activeLayers)
+        if (ImGui::CollapsingHeader(al.first.c_str())) {
+            ImGui::PushID(al.first.c_str());
+            ImGui::PushItemWidth(10);
+            al.second->Edit();
+            ImGui::PopItemWidth();
+            ImGui::PopID();
+        }
+    // ImGui::End();
+}
+
+void LayerManager::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
+    if (ImGui::BeginMenu("Add Scene")) {
+        for (auto &p : layerCreatorMap) {
+            if (!ImGui::MenuItem(p.first.c_str()))
+                continue;
+            AddLayer(p.first);
+        }
+        ImGui::EndMenu();
+    }
+    if (ImGui::BeginMenu("Remove Scene")) {
+        for (auto &p : activeLayers) {
+            if (!ImGui::MenuItem(p.first.c_str()))
+                continue;
+            RemoveLayer(p.first);
+        }
+        ImGui::EndMenu();
+    }
+    if (ImGui::Button("Make current Start Scene")) {
+        Scene layerKeys;
+        layerKeys.reserve(activeLayers.size());
+        for (auto &p : activeLayers) {
+            layerKeys.push_back(p.first);
+        }
+        startScene = std::move(layerKeys);
+    }
+}
+#endif
+
 #pragma endregion
 } // namespace Engine

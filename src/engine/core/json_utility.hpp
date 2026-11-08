@@ -4,9 +4,11 @@
 // #include "math/types.hpp"
 // #include <array>
 // #include <string>
+#include "defines.hpp"
 #include <utility> // std::pair
 // #include <vector>
 #include <json/value.h>
+
 
 #pragma region MACROS
 // Para añadir una interfaz a las clases parseables en vez de una herencia
@@ -168,6 +170,15 @@ void FromJson(const Json::Value &jsonObject, std::array<T, N> &object) {
     }
 }
 #pragma endregion
+
+#pragma region UTILITY
+
+void AddEnumNameAsComment(Json::Value& integerValue, const EnumNameMap& enumMap);
+void AddEnumNamesAsComments(Json::Value& integerArrayValue, const EnumNameMap& enumMap);
+void AddEnumNamesToIndexAsComments(Json::Value& arrayValue, const EnumNameMap& enumMap);
+
+#pragma endregion
+
 
 #pragma region FILE IO
 Json::Value FromFile(const char *path); // FromJson JSON from file

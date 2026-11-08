@@ -46,6 +46,7 @@ void Time::SetTargetFrameRate(uint32_t value) {
     _targetFrameRate = value;
     _targetFrameTime = 1.0 / _targetFrameRate;
 }
+#pragma region JSON
 Json::Value Time::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(timeScale)] = JsonUtility::ToJson(timeScale);
@@ -59,4 +60,13 @@ void Time::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(targetFrameRate)], _targetFrameRate);
     SetTargetFrameRate(_targetFrameRate);
 }
+#pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+void Time::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
+}
+#endif
+#pragma endregion
 } // namespace Engine

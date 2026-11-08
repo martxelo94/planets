@@ -12,7 +12,9 @@ public:
     virtual void Update() = 0;
     virtual void Draw() = 0;
 
-    EDITOR_GUI_DECL_VIRTUAL
+#if DEBUG_MODE
+    virtual IMGUI_UTILITY_EDIT_DECL {};
+#endif
 };
 } // namespace Engine
 

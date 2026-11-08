@@ -74,10 +74,9 @@ public:
     void Free() override;
     void Update() override;
     void Draw() override;
-    EDITOR_GUI_DECL_OVERRIDE
 
 private:
-// Drawing
+    // Drawing
     void DrawAstros(const mat4 &vp) const;
     void DrawRockyPlanetAstros(const mat4 &vp) const;
     void DrawGasGiantAstros(const mat4 &vp) const;
@@ -98,6 +97,10 @@ private:
 public:
     JSON_PARSE_DECL
     JSON_FILE_IO_DECL
+
+#if DEBUG_MODE
+    IMGUI_UTILITY_EDIT_DECL override;
+#endif
 };
 } // namespace Game
 

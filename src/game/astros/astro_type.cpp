@@ -1,8 +1,8 @@
 #include "astro_type.hpp"
 
 namespace Game {
-const char *const nameAstroType[AstroType::Count] = {
-    "ROCKY_PLANET",
-    "GAS_GIANT",
-    "STAR"};
+const Engine::EnumNameMap nameAstroType = {
+    {ROCKY_PLANET, "ROCKY_PLANET"},
+    {GAS_GIANT, "GAS_GIANT"},
+    {STAR, "STAR"}};
 }

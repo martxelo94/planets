@@ -12,6 +12,8 @@
 
 #include <cstring>
 #include <glm/gtc/epsilon.hpp>
+#include <imgui.h>
+#include <json/value.h>
 
 #if HOT_RELOAD
 #include "core/input/keyboard_device.hpp"
@@ -241,22 +243,6 @@ void Postprocessing::FreeShaders() {
     _basic.program.Free();
     _bloom.program.Free();
 }
-#pragma endregion
-
-#pragma region EDITOR
-
-EDITOR_GUI_IMPL(Postprocessing, {
-    EDITOR_GUI_COLLAPSING_HEADER(Postprocessing)
-    EDITOR_GUI_JSON
-
-    if (ImGui::Button("update postprocessing config")) {
-        SetExposureUniform(_config.exposure);
-        SetBlurRadiusUniform(_config.blurRadius);
-        SetGaussianBlurRadiusUniforms(_config.blurRadius, _config.gaussianDeviation);
-        debug.info("[Postprocessing::EditorGui] Updated config uniforms");
-    }
-})
-
 #pragma endregion
 
 #pragma region DEBUG DRAW
@@ -559,6 +545,9 @@ void Postprocessing::Config::FromJson(const Json::Value &jsonObject) {
 Json::Value Postprocessing::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_config)] = JsonUtility::ToJson(_config);
+    
+    JsonUtility::AddEnumNamesToIndexAsComments(jsonObject[VAR_NAME(_config)][VAR_NAME(flagStates)], typeNames);
+
     return jsonObject;
 }
 void Postprocessing::FromJson(const Json::Value &jsonObject) {
@@ -578,5 +567,24 @@ bool Postprocessing::FromFile(const char *path) {
     FromJson(jsonObject);
     return true;
 }
+#pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+void Postprocessing::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
+
+    static int comboSelection = (int)DEBUG_drawPass;
+    if (ImGui::Combo("DEBUG Draw", &comboSelection, debugPassNames, sizeof(debugPassNames) / sizeof(const char *))) {
+        DEBUG_drawPass = (DebugPass)comboSelection;
+    }
+    if (ImGui::Button("Update Shader Uniforms")) {
+        SetExposureUniform(_config.exposure);
+        SetBlurRadiusUniform(_config.blurRadius);
+        SetGaussianBlurRadiusUniforms(_config.blurRadius, _config.gaussianDeviation);
+        debug.info("[Postprocessing::EditorGui] Updated config uniforms");
+    }
+}
+#endif
 #pragma endregion
 } // namespace Engine

@@ -1,6 +1,7 @@
 // #include <glad/gl.h>
 // #include <GLFW/glfw3.h>
 #include "shader_demo.hpp"
+#include "editor/imgui_utility.hpp"
 #include "engine/core/debug.hpp"
 #include "engine/core/json_utility.hpp"
 #include "engine/core/layer_manager.hpp"
@@ -166,20 +167,38 @@ void ShaderDemo::DrawScene2D() {
     text.Draw(typeid(ShaderDemo).name(), {0, window.GetHeight()}, 20, Color32::white);
     text.DrawFPS({0, window.GetHeight() - 20}, 20.f);
 }
-bool ShaderDemo::ToFile(const char *path) const {
+#pragma region JSON
+Json::Value ShaderDemo::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(backgroundColor);
     jsonObject[VAR_NAME(camera)] = JsonUtility::ToJson(camera);
     jsonObject[VAR_NAME(cameraController)] = JsonUtility::ToJson(cameraController);
+    return jsonObject;
+}
+void ShaderDemo::FromJson(const Json::Value &jsonObject) {
+    JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)], backgroundColor);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)], cameraController);
+}
+
+bool ShaderDemo::ToFile(const char *path) const {
+    Json::Value jsonObject = ToJson();
     return JsonUtility::ToFile(path, jsonObject);
 }
 bool ShaderDemo::FromFile(const char *path) {
     Json::Value jsonObject = JsonUtility::FromFile(path);
     if (jsonObject.isNull())
         return false;
-    JsonUtility::FromJson(jsonObject[VAR_NAME(backgroundColor)], backgroundColor);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)], cameraController);
+    FromJson(jsonObject);
     return true;
 }
+#pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+void ShaderDemo::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
+}
+#endif
+#pragma endregion
 } // namespace Demo

@@ -260,4 +260,12 @@ bool Window::FromFile(const char *path) {
     return true;
 }
 #pragma endregion
+
+#pragma region EDITOR
+#if DEBUG_MODE
+void Window::Edit() {
+    IMGUI_UTILITY_EDIT_JSON("Json")
+}
+#endif
+#pragma endregion
 } // namespace Engine
