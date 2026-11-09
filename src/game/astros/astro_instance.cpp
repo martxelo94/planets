@@ -73,7 +73,7 @@ void AstroInstance::DrawTileMesh() const {
     glDrawElements(GL_TRIANGLES, _tileBuffers.indexCount, MESH_IDX_TYPE, 0);
 }
 void AstroInstance::Generate() {
-    debug.info("Generating Astro TYPE:%s", nameAstroType[data.type]);
+    debug.info("Generating Astro TYPE:%s", nameAstroType.at(data.type));
 
     switch (data.type) {
     case AstroType::ROCKY_PLANET: {

@@ -7,6 +7,7 @@
 #include <string>
 #include <algorithm>
 #include <map>
+#include <stdexcept>
 
 // Third party dependencies
 #include <glad/gl.h>
