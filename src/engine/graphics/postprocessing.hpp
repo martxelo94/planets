@@ -53,7 +53,11 @@ private:
     } _gaussianBlur;
     struct {
         ShaderProgram program;
-    } _antialiasing, _hdr, _basic;
+        int thresholdLoc;
+    } _hdr;
+    struct {
+        ShaderProgram program;
+    } _antialiasing, _basic;
     struct {
         ShaderProgram program;
         int exposureLoc;
@@ -64,6 +68,7 @@ private:
         std::array<bool, Type::COUNT> flagStates;
         int8_t blurRadius = 0;
         int8_t gaussBlurPassCount = 1;
+        float hdrThreshold = 5.2f;
         float exposure = 1.0f;
         float gaussianDeviation = 1.0f;
 
@@ -120,9 +125,10 @@ public:
 
     void SetCameraFarUniforms(float far) const;
     void SetCameraNearUniforms(float near) const;
-    void SetExposureUniform(float exposure);
-    void SetBlurRadiusUniform(int radius);
-    void SetGaussianBlurRadiusUniforms(int radius, float deviation);
+    void SetHdrThresholdUniform(float hdrThreshold) const;
+    void SetExposureUniform(float exposure) const;
+    void SetBlurRadiusUniform(int radius) const;
+    void SetGaussianBlurRadiusUniforms(int radius, float deviation) const;
 
 private:
     JSON_PARSE_DECL

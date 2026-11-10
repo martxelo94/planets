@@ -200,6 +200,17 @@ void Postprocessing::InitShaders() {
         SetGaussianBlurRadiusUniforms(_config.blurRadius, _config.gaussianDeviation);
         assert(_gaussianBlur.program.Validate());
     }
+    // HDR
+    {
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/hdr.fs").c_str(), GL_FRAGMENT_SHADER);
+        _hdr.program.Compile(shaders, 2);
+        shaders[1].Free();
+        _hdr.thresholdLoc = _hdr.program.GetUniformLocation("threshold");
+        _hdr.program.Use();
+        SetUniform(_hdr.program.GetUniformLocation("hdr_texture"), 0);
+        SetHdrThresholdUniform(_config.hdrThreshold);
+        assert(_hdr.program.Validate());
+    }
     // ANTIALIASING
     {
         shaders[1].Compile(ResourcesPath("shaders/glsl330/antialiasing.fs").c_str(), GL_FRAGMENT_SHADER);
@@ -209,15 +220,6 @@ void Postprocessing::InitShaders() {
         SetUniform(_antialiasing.program.GetUniformLocation("color_texture"), 0);
         SetUniform(_antialiasing.program.GetUniformLocation("edges_texture"), 1);
         assert(_antialiasing.program.Validate());
-    }
-    // HDR
-    {
-        shaders[1].Compile(ResourcesPath("shaders/glsl330/hdr.fs").c_str(), GL_FRAGMENT_SHADER);
-        _hdr.program.Compile(shaders, 2);
-        shaders[1].Free();
-        _hdr.program.Use();
-        SetUniform(_hdr.program.GetUniformLocation("hdr_texture"), 0);
-        assert(_hdr.program.Validate());
     }
     // BLOOM
     {
@@ -319,12 +321,13 @@ void Postprocessing::Draw() {
     }
 #endif
     GLuint outputTexture = _textureHdr; // hack para dibujar la textura correcta
-
+    GLuint outputFramebuffer = _framebuffer;
     glDisable(GL_DEPTH_TEST);
     _quad.Bind();
 #if DEBUG_MODE
     if (DEBUG_Draw()) {
         outputTexture = _auxTextures[_prevAuxFramebufferIdx];
+        outputFramebuffer = _auxFrameBuffers[_prevAuxFramebufferIdx];
     } else
 #endif
     {
@@ -333,21 +336,25 @@ void Postprocessing::Draw() {
             DrawAntialiasing();
         if (HasFlag(BLOOM))
             DrawBloom();
-        if (0 != _flags)
+        if (0 != _flags) {
             outputTexture = _auxTextures[_prevAuxFramebufferIdx];
+            outputFramebuffer = _auxFrameBuffers[_prevAuxFramebufferIdx];
+        }
     }
     // BlitFramebuffers(_depthbuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 
     // draw final result
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    _basic.program.Use();
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, outputTexture);
-    _quad.Draw();
-    glEnable(GL_DEPTH_TEST);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, _framebuffer);
-    // glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    glBlitFramebuffer(0, 0, window.GetWidth(), window.GetHeight(), 0, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+    // glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    // _basic.program.Use();
+    // glActiveTexture(GL_TEXTURE0);
+    // glBindTexture(GL_TEXTURE_2D, outputTexture);
+    // _quad.Draw();
+    // glEnable(GL_DEPTH_TEST);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, outputFramebuffer);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+    glBlitFramebuffer(0, 0, window.GetWidth(), window.GetHeight(), 0, 0,
+                      window.GetWidth(), window.GetHeight(),
+                      GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT, GL_NEAREST);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
 
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
@@ -379,8 +386,8 @@ void Postprocessing::DrawBloom() {
     }
 
     // BLOOM PASS
-    BloomPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr, _auxTextures[_prevAuxFramebufferIdx]);
-    SelectNextAuxFramebuffer();
+    // BloomPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr, _auxTextures[_prevAuxFramebufferIdx]);
+    // SelectNextAuxFramebuffer();
 }
 
 #pragma endregion
@@ -491,22 +498,24 @@ void Postprocessing::SetCameraNearUniforms(float near) const {
     SetUniform(_depth.nearLoc, near);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
-
-void Postprocessing::SetExposureUniform(float exposure) {
-    _config.exposure = exposure;
+void Postprocessing::SetHdrThresholdUniform(float hdrThreshold) const {
+    _hdr.program.Use();
+    SetUniform(_hdr.thresholdLoc, hdrThreshold);
+    debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
+}
+void Postprocessing::SetExposureUniform(float exposure) const {
     _bloom.program.Use();
     SetUniform(_bloom.exposureLoc, exposure);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 
-void Postprocessing::SetBlurRadiusUniform(int radius) {
-    _config.blurRadius = radius;
+void Postprocessing::SetBlurRadiusUniform(int radius) const {
     _blur.program.Use();
     SetUniform(_blur.radiusLoc, radius);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 
-void Postprocessing::SetGaussianBlurRadiusUniforms(int radius, float deviation) {
+void Postprocessing::SetGaussianBlurRadiusUniforms(int radius, float deviation) const {
     if (deviation <= 0) {
         debug.warning("[Postprocessing::SetGaussianBlurRadius] Deviation <= 0");
         return;
@@ -529,6 +538,7 @@ Json::Value Postprocessing::Config::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(flagStates)] = JsonUtility::ToJson(flagStates);
     jsonObject[VAR_NAME(blurRadius)] = JsonUtility::ToJson(blurRadius);
+    jsonObject[VAR_NAME(hdrThreshold)] = JsonUtility::ToJson(hdrThreshold);
     jsonObject[VAR_NAME(exposure)] = JsonUtility::ToJson(exposure);
     jsonObject[VAR_NAME(gaussianDeviation)] = JsonUtility::ToJson(gaussianDeviation);
     jsonObject[VAR_NAME(gaussBlurPassCount)] = JsonUtility::ToJson(gaussBlurPassCount);
@@ -537,6 +547,7 @@ Json::Value Postprocessing::Config::ToJson() const {
 void Postprocessing::Config::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(flagStates)], flagStates);
     JsonUtility::FromJson(jsonObject[VAR_NAME(blurRadius)], blurRadius);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(hdrThreshold)], hdrThreshold);
     JsonUtility::FromJson(jsonObject[VAR_NAME(exposure)], exposure);
     JsonUtility::FromJson(jsonObject[VAR_NAME(gaussianDeviation)], gaussianDeviation);
     JsonUtility::FromJson(jsonObject[VAR_NAME(gaussBlurPassCount)], gaussBlurPassCount);
@@ -545,7 +556,7 @@ void Postprocessing::Config::FromJson(const Json::Value &jsonObject) {
 Json::Value Postprocessing::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_config)] = JsonUtility::ToJson(_config);
-    
+
     JsonUtility::AddEnumNamesToIndexAsComments(jsonObject[VAR_NAME(_config)][VAR_NAME(flagStates)], typeNames);
 
     return jsonObject;
@@ -579,6 +590,7 @@ void Postprocessing::Edit() {
         DEBUG_drawPass = (DebugPass)comboSelection;
     }
     if (ImGui::Button("Update Shader Uniforms")) {
+        SetHdrThresholdUniform(_config.hdrThreshold);
         SetExposureUniform(_config.exposure);
         SetBlurRadiusUniform(_config.blurRadius);
         SetGaussianBlurRadiusUniforms(_config.blurRadius, _config.gaussianDeviation);

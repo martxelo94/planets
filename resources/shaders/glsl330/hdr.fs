@@ -4,8 +4,7 @@ in vec2 uv;
 out vec4 FragColor;
 
 uniform sampler2D hdr_texture;
-
-const float threshold = 5.2;
+uniform float threshold;
 
 void main()
 {
