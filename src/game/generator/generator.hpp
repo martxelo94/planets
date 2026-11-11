@@ -8,6 +8,8 @@
 
 #include "engine/core/game_system.hpp"
 #include "engine/core/json_utility.hpp"
+#include "engine/graphics/texture_buffer.hpp"
+#include "engine/graphics/texture.hpp"
 
 #include "engine/math/spherical_delaunay.hpp"
 
@@ -51,10 +53,12 @@ public:
 
     float tileArea = 1.0f; // el area que idealmente ocupa una casilla
 
+private:
     std::array<std::string, AstroType::Count> astroConfigPaths;
     std::array<AstroConfig, AstroType::Count> astroConfigs;
 
-private:
+    std::array<Engine::TextureBuffer, AstroType::Count> astroConfigHeightGradientTextureBuffers;
+
     std::vector<int> availablePlanetDataTileNumbers;
     const char *PLANET_DATA_FOLDER_FORMAT = "planet_data/%i/";
 
@@ -64,6 +68,9 @@ public:
 
     inline const AstroConfig &GetAstroConfig(AstroType type) const {
         return astroConfigs[type];
+    }
+    inline const Engine::TextureBuffer& GetAstroConfigColorGradientTextureBuffer(AstroType type) const {
+        return astroConfigHeightGradientTextureBuffers[type];
     }
     AstroType GetAstroTypeFromMass(float mass) const;
 
@@ -82,6 +89,8 @@ public:
 
 private:
     void LoadPlanetData(uint32_t tileCount, PlanetData &pd) const;
+    void LoadAstroConfigHeightGradientTextures();
+    void ReloadGradientTexture(AstroType type);
 
 private:
     JSON_PARSE_DECL

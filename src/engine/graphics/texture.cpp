@@ -17,10 +17,26 @@
 
 namespace Engine {
 
-Texture::Texture(Texture &&rhs)
-    : data(std::move(rhs.data))
-    , size(std::exchange(rhs.size, {}))
-    , channels(std::exchange(rhs.channels, 0)) {}
+#pragma region CONSTRUCTION
+
+// Texture::Texture(Texture &&rhs)
+//     : data(std::move(rhs.data))
+//     , size(std::exchange(rhs.size, {}))
+//     , channels(std::exchange(rhs.channels, 0)) {}
+// Texture& Texture::operator=(Texture&& rhs){
+//     data = std::move(rhs.data);
+//     size = std::exchange(rhs.size, 0);
+//     channels = std::exchange(rhs.channels, 0);
+//     return *this;
+// }
+
+void Texture::Free() {
+    data.clear();
+}
+
+#pragma endregion
+
+#pragma region PATTERN
 
 Texture Texture::CreateColorPixel(const Color32 &color) {
     Texture texture;
@@ -62,6 +78,9 @@ void Texture::SetCheckerPattern(uint8_t *dest, const ivec2 &size, const ivec2 &g
         }
     }
 }
+#pragma endregion
+
+#pragma region FORMAT CONVERSION
 
 void Texture::UnsignedIntegerToFloat(const uint8_t *source, float *dest, const ivec2 &size, uint8_t channels) {
     const uint32_t widthBytes = size.x * channels;
@@ -85,6 +104,9 @@ void Texture::FloatToUnsignedInteger(const float *source, uint8_t *dest, const i
         }
     }
 }
+#pragma endregion
+
+#pragma region HEIGHT MAP
 namespace {
 static vec3 HeightNormalKernel(const float kernel[9], float scale) {
     return {
@@ -132,6 +154,9 @@ void Texture::HeightMapToGradientColors(const float *source, Color32 *dest, cons
         }
     }
 }
+#pragma endregion
+
+#pragma region GRADIENT
 void Texture::ColorGradientArray(Color32 *dest, const size_t size, const ColorGradient &gradient) {
     const float offset = 0.5f / size;
     for (int i = 0; i < size; ++i) {
@@ -139,6 +164,17 @@ void Texture::ColorGradientArray(Color32 *dest, const size_t size, const ColorGr
         dest[i] = gradient.Get(t);
     }
 }
+Texture Texture::CreateFromColorGradient(const size_t size, const ColorGradient &gradient) {
+    Texture texture;
+    texture.channels = ColorGradient::ColorType::vec::length();
+    texture.size = {size, 1};
+    texture.data.resize(size * texture.channels);
+    ColorGradientArray(reinterpret_cast<Color32 *>(texture.data.data()), size, gradient);
+    return texture;
+}
+#pragma endregion
+
+#pragma region FILE
 
 bool Texture::ToFile(const char *path, const Color32 *source, const ivec2 &size) {
     std::ofstream outputFile(path, std::ios::trunc | std::ios::out);
@@ -260,4 +296,5 @@ bool Texture::LoadFileTiff(const char *path) {
     debug.error("[Texture::LoadFileTiff] Couldn't open file '%s'", path);
     return false;
 }
+#pragma endregion
 } // namespace Engine

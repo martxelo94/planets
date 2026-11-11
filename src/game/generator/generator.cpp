@@ -7,6 +7,7 @@
 #include "engine/core/game_system_manager.hpp"
 #include "engine/graphics/mesh_3d.hpp"
 
+#include "game/astros/astro_type.hpp"
 #include "game/astros/untiled_astro_instance.hpp"
 #include "game/astros/tiled_astro_instance.hpp"
 
@@ -43,6 +44,9 @@ void Generator::Init() {
     std::sort(availablePlanetDataTileNumbers.begin(), availablePlanetDataTileNumbers.end());
     bool isSorted = std::is_sorted(availablePlanetDataTileNumbers.cbegin(), availablePlanetDataTileNumbers.cend());
     assert(isSorted);
+
+    // load height gradient textures
+    LoadAstroConfigHeightGradientTextures();
 }
 void Generator::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
@@ -51,6 +55,9 @@ void Generator::Free() {
         p.second.FreeBuffers();
     }
     planetData.clear();
+
+    for (auto &t : astroConfigHeightGradientTextureBuffers)
+        t.Free();
 }
 
 AstroType Generator::GetAstroTypeFromMass(float mass) const {
@@ -151,6 +158,19 @@ void Generator::LoadPlanetData(uint32_t tileCount, PlanetData &pd) const {
         debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
     }
 }
+void Generator::LoadAstroConfigHeightGradientTextures() {
+
+    for (int i = 0; i < astroConfigs.size(); ++i) {
+        astroConfigHeightGradientTextureBuffers[i].Init(
+            Texture::CreateFromColorGradient(64, astroConfigs[i].heightColors));
+    }
+}
+void Generator::ReloadGradientTexture(AstroType type) {
+    astroConfigHeightGradientTextureBuffers[type].Free();
+    astroConfigHeightGradientTextureBuffers[type].Init(
+        Texture::CreateFromColorGradient(64, astroConfigs[type].heightColors));
+}
+
 #pragma region JSON
 Json::Value Generator::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
@@ -204,7 +224,21 @@ bool Generator::FromFile(const char *path) {
 
 #if DEBUG_MODE
 void Generator::Edit() {
-    IMGUI_UTILITY_EDIT_JSON(VAR_NAME(Generator))
+    Json::Value jsonObject = ToJson();
+    if (ImguiUtility::Edit("Generator", jsonObject)) {
+
+        FromJson(jsonObject);
+        for (int i = 0; i < astroConfigs.size(); ++i) {
+            Json::Value joAstroConfig = astroConfigs[i].ToJson();
+            if (ImguiUtility::Edit(TextFormat("AstroConfig - %s", nameAstroType[i]), joAstroConfig)) {
+                astroConfigs[i].FromJson(joAstroConfig);
+                ImGui::Text("Gradient Texture");
+                astroConfigHeightGradientTextureBuffers[i].EditorView({128, 32});
+                if (ImGui::Button("Reload gradient texture"))
+                    ReloadGradientTexture((AstroType)i);
+            }
+        }
+    }
 }
 #endif
 

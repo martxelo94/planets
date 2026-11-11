@@ -159,9 +159,9 @@ void LayerManager::InpectorEditorGui() const {
     for (const ActiveLayer &al : activeLayers)
         if (ImGui::CollapsingHeader(al.first.c_str())) {
             ImGui::PushID(al.first.c_str());
-            ImGui::PushItemWidth(10);
+            // ImGui::PushItemWidth(10);
             al.second->Edit();
-            ImGui::PopItemWidth();
+            // ImGui::PopItemWidth();
             ImGui::PopID();
         }
     // ImGui::End();

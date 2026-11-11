@@ -14,10 +14,13 @@ struct Texture {
     ivec2 size{};
     uint8_t channels = 0;
 
-    Texture() = default;
+    // Texture() = default;
     // Texture(const Texture &) = delete;
-    Texture(const Texture &) = default;
-    Texture(Texture &&rhs);
+    // Texture(const Texture &) = default;
+    // Texture(Texture &&rhs);
+    // Texture& operator=(Texture&& rhs);
+
+    void Free();
 
     inline bool IsValid() const { return !data.empty(); }
     static Texture CreateColorPixel(const Color32 &color);
@@ -29,6 +32,7 @@ struct Texture {
     static void HeightToNormalCubemap(const float *source[TEXTURE_CUBEMAP_FACE_COUNT], u8vec3 *dest[TEXTURE_CUBEMAP_FACE_COUNT], int size, float scale = 1.0f);
     static void HeightMapToGradientColors(const float *source, Color32 *dest, const ivec2 &size, const ColorGradient &gradient);
     static void ColorGradientArray(Color32 *dest, const size_t size, const ColorGradient &gradient);
+    static Texture CreateFromColorGradient(const size_t size, const ColorGradient& gradient);
 
     static bool ToFile(const char *path, const Color32 *source, const ivec2 &size);
 

@@ -38,19 +38,20 @@ struct DirectionalLight {
     JSON_PARSE_DECL
 };
 struct PointLight {
-    typedef std::array<int, 4> ShaderProgramLocations;
+    typedef std::array<int, 5> ShaderProgramLocations;
 
     Color diffuse;
     Color specular;
     vec3 position;
     vec3 attenuation{0, 0, 0};
+    float intensity;
 
-    void SetUniforms(int diffuseLoc, int specularLoc, int positionLoc, int attenuationLoc) const;
+    void SetUniforms(int diffuseLoc, int specularLoc, int positionLoc, int attenuationLoc, int intensityLoc) const;
     void SetUniforms(const ShaderProgramLocations &locs) const;
-    static void GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc);
+    static void GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc, int& intensityLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, ShaderProgramLocations &locs);
     // with array of PointLight in shader
-    static void GetUniformLocations(const ShaderProgram &shaderProgram, int index, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc);
+    static void GetUniformLocations(const ShaderProgram &shaderProgram, int index, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc, int& intensityLoc);
     static void GetUniformLocations(const ShaderProgram &shaderProgram, int index, ShaderProgramLocations &locs);
 
     JSON_PARSE_DECL

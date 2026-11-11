@@ -386,8 +386,8 @@ void Postprocessing::DrawBloom() {
     }
 
     // BLOOM PASS
-    // BloomPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr, _auxTextures[_prevAuxFramebufferIdx]);
-    // SelectNextAuxFramebuffer();
+    BloomPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr, _auxTextures[_prevAuxFramebufferIdx]);
+    SelectNextAuxFramebuffer();
 }
 
 #pragma endregion

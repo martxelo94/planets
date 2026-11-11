@@ -15,6 +15,7 @@ Json::Value AstroConfig::ToJson() const {
     jsonObject[VAR_NAME(textureScaleRange)] = JsonUtility::ToJson(textureScaleRange);
     jsonObject[VAR_NAME(surfaceNoiseConfigRanges)] = JsonUtility::ToJson(surfaceNoiseConfigRanges);
     jsonObject[VAR_NAME(heightColors)] = JsonUtility::ToJson(heightColors);
+    jsonObject[VAR_NAME(colorPower)] = JsonUtility::ToJson(colorPower);
     return jsonObject;
 }
 void AstroConfig::FromJson(const Json::Value &jsonObject) {
@@ -29,5 +30,6 @@ void AstroConfig::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(textureScaleRange)], textureScaleRange);
     JsonUtility::FromJson(jsonObject[VAR_NAME(surfaceNoiseConfigRanges)], surfaceNoiseConfigRanges);
     JsonUtility::FromJson(jsonObject[VAR_NAME(heightColors)], heightColors);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(colorPower)], colorPower);
 }
 } // namespace Game

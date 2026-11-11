@@ -17,6 +17,7 @@
 #include "engine/graphics/types.hpp"
 #include "engine/editor/imgui_utility.hpp"
 #include "engine/graphics/texture.hpp"
+#include <GLFW/glfw3.h>
 
 namespace Game {
 
@@ -48,24 +49,17 @@ private:
     std::vector<Tile> tiles;
     uint8_t _maxLayerCount = 0;
 
-#if DEBUG_MODE
-    Engine::Texture diffuseTextureData;
-    Engine::Texture normalsTextureData;
-    Engine::Texture specularTextureData;
-#endif
-
 public:
     // textura noise procedimental
 
     // Engine::Material material;
-    Engine::TextureBuffer diffuseTexture;
+    // Engine::TextureBuffer diffuseTexture;
     Engine::TextureBuffer normalsTexture;
     Engine::TextureBuffer specularTexture;
     Engine::TextureBuffer heightTexture;
 
     Engine::Color32 diffuseColor;
     Engine::Color32 specularColor;
-    float shininess;
 
     // *NOTA: las texturas precargadas prodrian substituirse por
     // shaders que dibujaran en tiempo real. Esto haria más eficiente

@@ -78,7 +78,8 @@ void AstroMaterials::GlowingAstro::Init() {
     shaders[1].Free();
     transformLoc = program.GetUniformLocation(UNIFORM_TRANSFORM);
     colorLoc = program.GetUniformLocation(UNIFORM_COLOR);
-    shininessLoc = program.GetUniformLocation("shininess");
+    intensityLoc = program.GetUniformLocation("intensity");
+    colorPowerLoc = program.GetUniformLocation("colorPower");
     program.Use();
     SetUniform(program.GetUniformLocation("colorGradient"), 0);
     SetUniform(program.GetUniformLocation("heightMap"), 1);

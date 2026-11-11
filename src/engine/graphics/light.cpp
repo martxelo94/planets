@@ -67,34 +67,35 @@ void DirectionalLight::FromJson(const Json::Value &jsonObject) {
 #pragma endregion
 
 #pragma region POINT LIGHT
-void PointLight::SetUniforms(int diffuseLoc, int specularLoc, int positionLoc, int attenuationLoc) const {
+void PointLight::SetUniforms(int diffuseLoc, int specularLoc, int positionLoc, int attenuationLoc, int intensityLoc) const {
     diffuse.SetUniformRGB(diffuseLoc);
     specular.SetUniformRGB(specularLoc);
     glUniform3f(positionLoc, (GLfloat)position.x, (GLfloat)position.y,
                 (GLfloat)position.z);
     glUniform3f(attenuationLoc, (GLfloat)attenuation.x, (GLfloat)attenuation.y,
                 (GLfloat)attenuation.z);
-
+    glUniform1f(intensityLoc, intensity);
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 void PointLight::SetUniforms(const ShaderProgramLocations &locs) const {
-    SetUniforms(locs[0], locs[1], locs[2], locs[3]);
+    SetUniforms(locs[0], locs[1], locs[2], locs[3], locs[4]);
 }
 
-void PointLight::GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc) {
-    GetUniformLocations(shaderProgram, 0, diffuseLoc, specularLoc, positionLoc, attenuationLoc);
+void PointLight::GetUniformLocations(const ShaderProgram &shaderProgram, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc, int &intensityLoc) {
+    GetUniformLocations(shaderProgram, 0, diffuseLoc, specularLoc, positionLoc, attenuationLoc, intensityLoc);
 }
 void PointLight::GetUniformLocations(const ShaderProgram &shaderProgram, ShaderProgramLocations &locs) {
-    GetUniformLocations(shaderProgram, locs[0], locs[1], locs[2], locs[3]);
+    GetUniformLocations(shaderProgram, locs[0], locs[1], locs[2], locs[3], locs[4]);
 }
-void PointLight::GetUniformLocations(const ShaderProgram &shaderProgram, int index, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc) {
+void PointLight::GetUniformLocations(const ShaderProgram &shaderProgram, int index, int &diffuseLoc, int &specularLoc, int &positionLoc, int &attenuationLoc, int &intensityLoc) {
     diffuseLoc = shaderProgram.GetUniformLocation(TextFormat("pointLights[%i].diffuse", index));
     specularLoc = shaderProgram.GetUniformLocation(TextFormat("pointLights[%i].specular", index));
     positionLoc = shaderProgram.GetUniformLocation(TextFormat("pointLights[%i].position", index));
     attenuationLoc = shaderProgram.GetUniformLocation(TextFormat("pointLights[%i].attenuation", index));
+    intensityLoc = shaderProgram.GetUniformLocation(TextFormat("pointLights[%i].intensity", index));
 }
 void PointLight::GetUniformLocations(const ShaderProgram &shaderProgram, int index, ShaderProgramLocations &locs) {
-    GetUniformLocations(shaderProgram, index, locs[0], locs[1], locs[2], locs[3]);
+    GetUniformLocations(shaderProgram, index, locs[0], locs[1], locs[2], locs[3], locs[4]);
 }
 Json::Value PointLight::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
@@ -102,6 +103,7 @@ Json::Value PointLight::ToJson() const {
     jsonObject[VAR_NAME(specular)] = JsonUtility::ToJson(specular);
     jsonObject[VAR_NAME(position)] = JsonUtility::ToJson(position);
     jsonObject[VAR_NAME(attenuation)] = JsonUtility::ToJson(attenuation);
+    jsonObject[VAR_NAME(intensity)] = JsonUtility::ToJson(intensity);
     return jsonObject;
 }
 void PointLight::FromJson(const Json::Value &jsonObject) {
@@ -109,6 +111,7 @@ void PointLight::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(specular)], specular);
     JsonUtility::FromJson(jsonObject[VAR_NAME(position)], position);
     JsonUtility::FromJson(jsonObject[VAR_NAME(attenuation)], attenuation);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(intensity)], intensity);
 }
 #pragma endregion
 

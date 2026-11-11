@@ -14,6 +14,7 @@ struct TextureBuffer {
 private:
     unsigned int _id = 0;
     GLenum _target = 0;
+
 public:
     // TextureBuffer() = default;
     // TextureBuffer(const TextureBuffer &) = delete;
@@ -28,9 +29,13 @@ public:
     void InitCubemap(const std::array<Texture, TEXTURE_CUBEMAP_FACE_COUNT> &textures, bool generateMipmaps = true);
     void Bind(uint8_t bindLocation) const;
     void Free();
-    inline bool IsValid() const { return 0 != _id;}
+    inline bool IsValid() const { return 0 != _id; }
 
     static TextureBuffer CreateColorTextureBuffer(const Color32 &color);
+
+#if DEBUG_MODE
+    void EditorView(const ivec2 &size) const;
+#endif
 };
 } // namespace Engine
 

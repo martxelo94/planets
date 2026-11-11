@@ -122,7 +122,7 @@ void AddEnumNameAsComment(Json::Value &integerValue, const EnumNameMap &enumMap)
     int64_t value = integerValue.asInt64();
     try {
         const std::string &str = enumMap.at(value);
-        integerValue.setComment(str, Json::CommentPlacement::commentAfterOnSameLine);
+        integerValue.setComment("//"+str, Json::CommentPlacement::commentAfterOnSameLine);
     } catch (const std::out_of_range &ex) {
     }
 }
@@ -139,7 +139,7 @@ void AddEnumNamesToIndexAsComments(Json::Value &arrayValue, const EnumNameMap &e
     for (Json::ArrayIndex i = 0; i < size; ++i) {
         try {
             const std::string &str = enumMap.at(i);
-            arrayValue[i].setComment("/" + str, Json::commentBefore);
+            arrayValue[i].setComment("//" + str, Json::commentBefore);
         } catch (const std::out_of_range &ex) {
         }
     }

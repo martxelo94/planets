@@ -4,6 +4,7 @@
 #include "texture.hpp"
 
 #include <glm/geometric.hpp>
+#include <imgui.h>
 
 namespace Engine {
 
@@ -37,8 +38,8 @@ void TextureBuffer::Init(const ivec2 &size, const void *data, uint8_t colorChann
 
     glTexParameteri(_target, GL_TEXTURE_MIN_FILTER, generateMipmaps ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
     glTexParameteri(_target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(_target, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(_target, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(_target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(_target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     if (generateMipmaps) {
         glGenerateMipmap(_target);
@@ -107,4 +108,13 @@ TextureBuffer TextureBuffer::CreateColorTextureBuffer(const Color32 &color) {
     tb.Init({1, 1}, (void *)&color, 4, false);
     return tb;
 }
+
+#pragma region EDITOR
+
+#if DEBUG_MODE
+void TextureBuffer::EditorView(const ivec2 &size) const {
+    ImGui::Image((ImTextureID)(intptr_t)_id, ImVec2(size.x, size.y));
+}
+#endif
+#pragma endregion
 } // namespace Engine

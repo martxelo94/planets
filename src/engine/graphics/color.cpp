@@ -1,5 +1,7 @@
 #include "color.hpp"
 // #include <glad/gl.h>
+#include <json/config.h>
+#include <json/value.h>
 #include <limits>
 
 namespace Engine {
@@ -56,6 +58,7 @@ Json::Value Color32::ToJson() const {
     jsonObject.append(Json::Value((uint32_t)g));
     jsonObject.append(Json::Value((uint32_t)b));
     jsonObject.append(Json::Value((uint32_t)a));
+    jsonObject.setComment(Json::String("//COLOR"), Json::commentAfterOnSameLine);
     return jsonObject;
 }
 void Color32::FromJson(const Json::Value &jsonObject) {
@@ -114,6 +117,7 @@ Json::Value Color::ToJson() const {
     jsonObject.append(Json::Value(g));
     jsonObject.append(Json::Value(b));
     jsonObject.append(Json::Value(a));
+    jsonObject.setComment(Json::String("//COLOR"), Json::commentAfterOnSameLine);
     return jsonObject;
 }
 void Color::FromJson(const Json::Value &jsonObject) {

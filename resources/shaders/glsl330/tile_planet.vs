@@ -23,6 +23,6 @@ void main()
     gl_Position = mvp * vec4(_position, 1.f);
 
     vs_out.FragPos = vec3(m * vec4(_position, 1.0));
-    vs_out.FragNormal = vec3(m * vec4(_normal, 0.0));
+    vs_out.FragNormal = normalize(vec3(m * vec4(_normal, 0.0)));
     vs_out.FragLayerHeight = _layerHeight;
 }

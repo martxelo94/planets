@@ -1,5 +1,6 @@
 #include "color_gradient.hpp"
 #include <algorithm>
+#include <json/value.h>
 
 namespace Engine {
 
@@ -67,7 +68,9 @@ void ColorGradient::Add(float t, ColorType c) {
 }
 
 Json::Value ColorGradient::ToJson() const {
-    return JsonUtility::ToJson(_gradient);
+    Json::Value jsonObject = JsonUtility::ToJson(_gradient);
+    jsonObject.setComment(Json::String("//GRADIENT"), Json::commentAfterOnSameLine);
+    return jsonObject;
 }
 void ColorGradient::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject, _gradient);

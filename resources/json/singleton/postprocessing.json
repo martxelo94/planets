@@ -1,17 +1,17 @@
 {
 	"_config" : 
 	{
-		"blurRadius" : 10,
-		"exposure" : 1.0,
+		"blurRadius" : 20,
+		"exposure" : 0.40000000596046448,
 		"flagStates" : 
 		[
-			/ANTIALIASING
+			//ANTIALIASING
 			false,
-			/BLOOM
-			false
+			//BLOOM
+			true
 		],
 		"gaussBlurPassCount" : 10,
-		"gaussianDeviation" : 1.0,
+		"gaussianDeviation" : 10.0,
 		"hdrThreshold" : 5.1999998092651367
 	}
 }

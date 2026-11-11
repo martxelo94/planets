@@ -40,7 +40,7 @@ struct AstroMaterials {
     };
     struct GlowingAstro {
         Engine::ShaderProgram program;
-        int transformLoc, colorLoc, shininessLoc;
+        int transformLoc, colorLoc, intensityLoc, colorPowerLoc;
 
         void Init();
         void Free();

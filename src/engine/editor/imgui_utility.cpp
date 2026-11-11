@@ -8,7 +8,6 @@
 #include <imgui_impl_opengl3.h>
 
 #include "core/debug.hpp"
-#include "graphics/texture.hpp"
 
 // #include <GLFW/glfw3.h>
 
@@ -27,166 +26,266 @@ bool HasColorName(const char *name) {
     return strcasestr(name, "color") != NULL;
 #endif
 }
-void EditBool(const char *key, Json::Value &jsonObject) {
+// comment without "//"
+bool HasComment(const Json::Value &jsonObject, const char *comment, Json::CommentPlacement commentPlacement = Json::commentAfterOnSameLine) {
+    if (!jsonObject.hasComment(commentPlacement))
+        return false;
+    const Json::String commentStr = jsonObject.getComment(commentPlacement);
+    int comp = commentStr.compare(2, commentStr.size() - 2, comment);
+    return comp == 0;
+}
+bool HasAllArrayElementsNumeric(const Json::Value &jsonObject) {
+    assert(jsonObject.isArray());
+    for (int i = 0; i < jsonObject.size(); ++i)
+        if (!jsonObject[i].isNumeric())
+            return false;
+    return true;
+}
+bool EditBool(const char *key, Json::Value &jsonObject) {
     bool v = jsonObject.asBool();
-    ImGui::Checkbox(key, &v);
-    jsonObject = v;
+    if (ImGui::Checkbox(key, &v)) {
+        jsonObject = v;
+        return true;
+    }
+    return false;
 }
-void EditInt(const char *key, Json::Value &jsonObject) {
+bool EditInt(const char *key, Json::Value &jsonObject) {
     int v = jsonObject.asInt();
-    ImGui::InputInt(key, &v);
-    jsonObject = v;
+    if (ImGui::InputInt(key, &v)) {
+        jsonObject = v;
+        return true;
+    }
+    return false;
 }
-void EditFloat(const char *key, Json::Value &jsonObject) {
+bool EditFloat(const char *key, Json::Value &jsonObject) {
     float v = jsonObject.asFloat();
-    ImGui::InputFloat(key, &v);
-    jsonObject = v;
+    if (ImGui::InputFloat(key, &v)) {
+        jsonObject = v;
+        return true;
+    }
+    return false;
 }
-void EditVector2(const char *key, Json::Value &jsonObject) {
+bool EditVector2(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 2);
     float v[2];
     v[0] = jsonObject[0].asFloat();
     v[1] = jsonObject[1].asFloat();
-    ImGui::InputFloat2(key, v);
-    jsonObject[0] = v[0];
-    jsonObject[1] = v[1];
+    if (ImGui::InputFloat2(key, v)) {
+        jsonObject[0] = v[0];
+        jsonObject[1] = v[1];
+        return true;
+    }
+    return false;
 }
-void EditVector3(const char *key, Json::Value &jsonObject) {
+bool EditVector3(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 3);
     float v[3];
     v[0] = jsonObject[0].asFloat();
     v[1] = jsonObject[1].asFloat();
     v[2] = jsonObject[2].asFloat();
-    ImGui::InputFloat3(key, v);
-    jsonObject[0] = v[0];
-    jsonObject[1] = v[1];
-    jsonObject[2] = v[2];
+    if (ImGui::InputFloat3(key, v)) {
+        jsonObject[0] = v[0];
+        jsonObject[1] = v[1];
+        jsonObject[2] = v[2];
+        return true;
+    }
+    return false;
 }
-void EditVector4(const char *key, Json::Value &jsonObject) {
+bool EditVector4(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 4);
     float v[4];
     v[0] = jsonObject[0].asFloat();
     v[1] = jsonObject[1].asFloat();
     v[2] = jsonObject[2].asFloat();
     v[3] = jsonObject[3].asFloat();
-    ImGui::InputFloat4(key, v);
-    jsonObject[0] = v[0];
-    jsonObject[1] = v[1];
-    jsonObject[2] = v[2];
-    jsonObject[3] = v[3];
+    if (ImGui::InputFloat4(key, v)) {
+        jsonObject[0] = v[0];
+        jsonObject[1] = v[1];
+        jsonObject[2] = v[2];
+        jsonObject[3] = v[3];
+        return true;
+    }
+    return false;
 }
-void EditColorRGB(const char *key, Json::Value &jsonObject) {
+bool EditColorRGB(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 3);
     float v[4];
     v[0] = jsonObject[0].asFloat();
     v[1] = jsonObject[1].asFloat();
     v[2] = jsonObject[2].asFloat();
-    ImGui::ColorEdit3(key, v);
-    jsonObject[0] = v[0];
-    jsonObject[1] = v[1];
-    jsonObject[2] = v[2];
+    if (ImGui::ColorEdit3(key, v)) {
+        jsonObject[0] = v[0];
+        jsonObject[1] = v[1];
+        jsonObject[2] = v[2];
+        return true;
+    }
+    return false;
 }
-void EditColorRGBA(const char *key, Json::Value &jsonObject) {
+bool EditColorRGBA(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 4);
     float v[4];
     v[0] = jsonObject[0].asFloat();
     v[1] = jsonObject[1].asFloat();
     v[2] = jsonObject[2].asFloat();
     v[3] = jsonObject[3].asFloat();
-    ImGui::ColorEdit4(key, v);
-    jsonObject[0] = v[0];
-    jsonObject[1] = v[1];
-    jsonObject[2] = v[2];
-    jsonObject[3] = v[3];
+    if (ImGui::ColorEdit4(key, v)) {
+        jsonObject[0] = v[0];
+        jsonObject[1] = v[1];
+        jsonObject[2] = v[2];
+        jsonObject[3] = v[3];
+        return true;
+    }
+    return false;
 }
-void EditVector2Int(const char *key, Json::Value &jsonObject) {
+bool EditVector2Int(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 2);
     int v[2];
     v[0] = jsonObject[0].asInt();
     v[1] = jsonObject[1].asInt();
-    ImGui::InputInt2(key, v);
-    jsonObject[0] = v[0];
-    jsonObject[1] = v[1];
+    if (ImGui::InputInt2(key, v)) {
+        jsonObject[0] = v[0];
+        jsonObject[1] = v[1];
+        return true;
+    }
+    return false;
 }
-void EditVector3Int(const char *key, Json::Value &jsonObject) {
+bool EditVector3Int(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 3);
     int v[3];
     v[0] = jsonObject[0].asInt();
     v[1] = jsonObject[1].asInt();
     v[2] = jsonObject[2].asInt();
-    ImGui::InputInt3(key, v);
-    jsonObject[0] = v[0];
-    jsonObject[1] = v[1];
-    jsonObject[2] = v[2];
+    if (ImGui::InputInt3(key, v)) {
+        jsonObject[0] = v[0];
+        jsonObject[1] = v[1];
+        jsonObject[2] = v[2];
+        return true;
+    }
+    return false;
 }
-void EditVector4Int(const char *key, Json::Value &jsonObject) {
+bool EditVector4Int(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 4);
     int v[4];
     v[0] = jsonObject[0].asInt();
     v[1] = jsonObject[1].asInt();
     v[2] = jsonObject[2].asInt();
     v[3] = jsonObject[3].asInt();
-    ImGui::InputInt4(key, v);
-    jsonObject[0] = v[0];
-    jsonObject[1] = v[1];
-    jsonObject[2] = v[2];
-    jsonObject[3] = v[3];
+    if (ImGui::InputInt4(key, v)) {
+        jsonObject[0] = v[0];
+        jsonObject[1] = v[1];
+        jsonObject[2] = v[2];
+        jsonObject[3] = v[3];
+        return true;
+    }
+    return false;
 }
-void EditColor32RGB(const char *key, Json::Value &jsonObject) {
+bool EditColor32RGB(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 3);
     float v[3];
     v[0] = (float)jsonObject[0].asInt() / 255;
     v[1] = (float)jsonObject[1].asInt() / 255;
     v[2] = (float)jsonObject[2].asInt() / 255;
-    ImGui::ColorEdit3(key, v);
-    jsonObject[0] = int(v[0] * 255);
-    jsonObject[1] = int(v[1] * 255);
-    jsonObject[2] = int(v[2] * 255);
+    if (ImGui::ColorEdit3(key, v)) {
+        jsonObject[0] = int(v[0] * 255);
+        jsonObject[1] = int(v[1] * 255);
+        jsonObject[2] = int(v[2] * 255);
+        return true;
+    }
+    return false;
 }
-void EditColor32RGBA(const char *key, Json::Value &jsonObject) {
+bool EditColor32RGBA(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.size() == 4);
     float v[4];
     v[0] = (float)jsonObject[0].asInt() / 255;
     v[1] = (float)jsonObject[1].asInt() / 255;
     v[2] = (float)jsonObject[2].asInt() / 255;
     v[3] = (float)jsonObject[3].asInt() / 255;
-    ImGui::ColorEdit4(key, v);
-    jsonObject[0] = int(v[0] * 255);
-    jsonObject[1] = int(v[1] * 255);
-    jsonObject[2] = int(v[2] * 255);
-    jsonObject[3] = int(v[3] * 255);
+    if (ImGui::ColorEdit4(key, v)) {
+        jsonObject[0] = int(v[0] * 255);
+        jsonObject[1] = int(v[1] * 255);
+        jsonObject[2] = int(v[2] * 255);
+        jsonObject[3] = int(v[3] * 255);
+        return true;
+    }
+    return false;
 }
-void EditString(const char *key, Json::Value &jsonObject) {
+bool EditString(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.isString());
     char buffer[512];
     const char *str = jsonObject.asCString();
     strcpy(buffer, str);
-    ImGui::InputText(key, buffer, 512);
-    jsonObject = Json::Value(buffer);
-}
-void EditArray(const char *key, Json::Value &jsonObject) {
-    assert(jsonObject.isArray());
-    using EditVector = void (*)(const char *, Json::Value &);
-    constexpr EditVector vectorFloatFn[3] = {
-        EditVector2, EditVector3, EditVector4};
-    constexpr EditVector vectorIntFn[3] = {
-        EditVector2Int, EditVector3Int, EditVector4Int};
-    constexpr EditVector colorFn[2] = {
-        EditColorRGB, EditColorRGBA};
-    constexpr EditVector color32Fn[2] = {
-        EditColor32RGB, EditColor32RGBA};
-    const size_t size = jsonObject.size();
-    if (size >= 3 && size <= 4 && HasColorName(key)) {
-        if (jsonObject[0].isIntegral())
-            return color32Fn[size - 3](key, jsonObject);
-        if (jsonObject[0].isNumeric())
-            return colorFn[size - 3](key, jsonObject);
+    if (ImGui::InputText(key, buffer, 512)) {
+        jsonObject = Json::Value(buffer);
+        return true;
     }
-    if (size >= 2 && size <= 4) {
-        if (jsonObject[0].isIntegral())
-            return vectorIntFn[size - 2](key, jsonObject);
-        if (jsonObject[0].isNumeric())
+    return false;
+}
+bool EditColorGradient(const char *key, Json::Value &jsonObject) {
+    assert(jsonObject.isArray());
+    const size_t size = jsonObject.size();
+    if (ImGui::TreeNode(key)) {
+        if (ImGui::Button("Push back")) {
+            // jsonObject.append(Json::Value(Json::nullValue));
+            jsonObject.resize(size + 1);
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Pop back")) {
+            jsonObject.resize(size - 1);
+        }
+        for (int i = 0; i < size; ++i) {
+            assert(jsonObject[i].isArray());
+            if (!ImGui::TreeNode(TextFormat("[%i]", i)))
+                continue;
+            ImGui::SameLine();
+            if (ImGui::Button("[X]")) {
+                jsonObject.removeIndex(i, nullptr);
+                ImGui::TreePop();
+                break;
+            }
+            assert(jsonObject[i][0].isNumeric());
+            assert(jsonObject[i][1].isArray());
+            EditFloat("t", jsonObject[i][0]);
+            const size_t colorSize = jsonObject[i][1].size();
+            assert(colorSize == 3 || colorSize == 4);
+            if (colorSize == 3)
+                EditColor32RGB("color", jsonObject[i][1]);
+            else
+                EditColor32RGBA("color", jsonObject[i][1]);
+            ImGui::TreePop();
+        }
+        ImGui::TreePop();
+        return true;
+    }
+    return false;
+}
+bool EditArray(const char *key, Json::Value &jsonObject) {
+    assert(jsonObject.isArray());
+    const size_t size = jsonObject.size();
+    if (HasAllArrayElementsNumeric(jsonObject)) {
+
+        using EditVector = bool (*)(const char *, Json::Value &);
+        constexpr EditVector vectorFloatFn[3] = {
+            EditVector2, EditVector3, EditVector4};
+        constexpr EditVector vectorIntFn[3] = {
+            EditVector2Int, EditVector3Int, EditVector4Int};
+        constexpr EditVector colorFn[2] = {
+            EditColorRGB, EditColorRGBA};
+        constexpr EditVector color32Fn[2] = {
+            EditColor32RGB, EditColor32RGBA};
+        if (size >= 3 && size <= 4 && HasComment(jsonObject, "COLOR")) {
+            if (jsonObject[0].isIntegral())
+                return color32Fn[size - 3](key, jsonObject);
+            else
+                return colorFn[size - 3](key, jsonObject);
+        }
+        if (size >= 2 && size <= 4) {
+            // if (jsonObject[0].isIntegral())
+            //     return vectorIntFn[size - 2](key, jsonObject);
             return vectorFloatFn[size - 2](key, jsonObject);
+        }
+    }
+    if (HasComment(jsonObject, "GRADIENT")) {
+        return EditColorGradient(key, jsonObject);
     }
     if (ImGui::TreeNode(key)) {
         if (ImGui::Button("Push back")) {
@@ -208,10 +307,12 @@ void EditArray(const char *key, Json::Value &jsonObject) {
             }
         }
         ImGui::TreePop();
+        return true;
     }
+    return false;
 }
 
-void EditObject(const char *key, Json::Value &jsonObject) {
+bool EditObject(const char *key, Json::Value &jsonObject) {
     assert(jsonObject.isObject());
     if (ImGui::TreeNode(key)) {
         const std::vector<std::string> members = jsonObject.getMemberNames();
@@ -219,7 +320,9 @@ void EditObject(const char *key, Json::Value &jsonObject) {
             ImguiUtility::Edit(members[i].c_str(), jsonObject[members[i]]);
         }
         ImGui::TreePop();
+        return true;
     }
+    return false;
 }
 } // namespace
 
@@ -254,34 +357,26 @@ void EndFrame() {
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-void Edit(const char *key, Json::Value &jsonObject) {
+bool Edit(const char *key, Json::Value &jsonObject) {
     Json::ValueType type = jsonObject.type();
     switch (type) {
     case Json::ValueType::booleanValue:
-        EditBool(key, jsonObject);
-        break;
+        return EditBool(key, jsonObject);
     case Json::ValueType::uintValue:
     case Json::ValueType::intValue:
-        EditInt(key, jsonObject);
-        break;
+        return EditInt(key, jsonObject);
     case Json::ValueType::realValue:
-        EditFloat(key, jsonObject);
-        break;
+        return EditFloat(key, jsonObject);
     case Json::ValueType::stringValue:
-        EditString(key, jsonObject);
-        break;
+        return EditString(key, jsonObject);
     case Json::ValueType::arrayValue:
-        EditArray(key, jsonObject);
-        break;
+        return EditArray(key, jsonObject);
     case Json::ValueType::objectValue:
-        EditObject(key, jsonObject);
-        break;
+        return EditObject(key, jsonObject);
     default:
         break;
     }
-}
-void Image(const Texture &texture) {
-    ImGui::Image((void *)texture.data.data(), ImVec2(texture.size.x, texture.size.y));
+    return false;
 }
 #pragma endregion
 } // namespace ImguiUtility

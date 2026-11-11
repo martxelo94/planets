@@ -9,6 +9,7 @@
 
 #include <glad/gl.h>
 #include <numeric>
+#include <string_view>
 
 #define TEXTURE_SCALE_MUL     1
 #define TEXTURE_WIDTH         64 * TEXTURE_SCALE_MUL
@@ -20,14 +21,14 @@ using namespace Engine;
 
 namespace Game {
 #pragma region UTILITY
-namespace {
-static void GenerateGradientTextureBuffer(TextureBuffer &tb, const ColorGradient &cg) {
-    std::array<Color32, TEXTURE_GRADIENT_SIZE> colors;
-    const ivec2 gradientTextureSize{TEXTURE_GRADIENT_SIZE, 1};
-    Texture::ColorGradientArray(colors.data(), colors.size(), cg);
-    tb.Init(gradientTextureSize, colors.data(), 4, false);
-}
-} // namespace
+// namespace {
+// static void GenerateGradientTextureBuffer(TextureBuffer &tb, const ColorGradient &cg) {
+//     std::array<Color32, TEXTURE_GRADIENT_SIZE> colors;
+//     const ivec2 gradientTextureSize{TEXTURE_GRADIENT_SIZE, 1};
+//     Texture::ColorGradientArray(colors.data(), colors.size(), cg);
+//     tb.Init(gradientTextureSize, colors.data(), 4, false);
+// }
+// } // namespace
 
 #pragma endregion
 
@@ -38,8 +39,8 @@ AstroInstance::~AstroInstance() {
     Engine::debug.info("[%s] type=%s; name=%s", __FUNCTION__, nameAstroType[data.type], data.name.c_str());
 #endif
 
-    if (diffuseTexture.IsValid())
-        diffuseTexture.Free();
+    // if (diffuseTexture.IsValid())
+    //     diffuseTexture.Free();
     if (specularTexture.IsValid())
         specularTexture.Free();
     if (normalsTexture.IsValid())
@@ -72,6 +73,9 @@ void AstroInstance::BindTileMesh() const {
 void AstroInstance::DrawTileMesh() const {
     glDrawElements(GL_TRIANGLES, _tileBuffers.indexCount, MESH_IDX_TYPE, 0);
 }
+
+#pragma region GENERATION
+
 void AstroInstance::Generate() {
     debug.info("Generating Astro TYPE:%s", nameAstroType.at(data.type));
 
@@ -79,8 +83,7 @@ void AstroInstance::Generate() {
     case AstroType::ROCKY_PLANET: {
         // set tile mesh
         GenerateTiles();
-
-        GenerateGradientTextureBuffer(heightTexture, generator.GetAstroConfig(data.type).heightColors);
+        // GenerateGradientTextureBuffer(heightTexture, generator.GetAstroConfig(data.type).heightColors);
 
     } break;
     case AstroType::STAR: {
@@ -88,7 +91,7 @@ void AstroInstance::Generate() {
         light.diffuse = Color32::white;
         light.specular = Color32::white;
         light.attenuation = vec3(1.0f, 0.007f, 0.0002f);
-        shininess = data.mass;
+        light.intensity = data.mass;
     }
     case AstroType::GAS_GIANT:
         GenerateTexture();
@@ -109,6 +112,7 @@ void AstroInstance::GenerateTexture() {
         // aunque no es optimo porque se usa memoria dinamica
         Mesh3D cubeMap{Mesh3D::CubeMap({}, data.radius, ivec2{TEXTURE_WIDTH - 1})};
         const TriangleIndexType faceSize = cubeMap.positions.size() / TEXTURE_CUBEMAP_FACE_COUNT;
+        float maxNoiseValue = FLT_MIN, minNoiseValue = FLT_MAX;
         for (int i = 0; i < cubeMap.positions.size(); ++i) {
             vec3 p = cubeMap.positions[i];
             p = glm::normalize(p);
@@ -116,11 +120,22 @@ void AstroInstance::GenerateTexture() {
 
             const vec3 offset = (p + position);
             float noiseValue = Noise::Noise3D(Noise::Perlin3D, offset, randNoiseConf);
-            noiseValue = (noiseValue + 1) * 0.5f;
-            noiseValue = std::clamp(noiseValue, 0.0f, 1.0f);
+            maxNoiseValue = std::max(noiseValue, maxNoiseValue);
+            minNoiseValue = std::min(noiseValue, minNoiseValue);
+            // noiseValue = (noiseValue + 1) * 0.5f;
+            // noiseValue = std::clamp(noiseValue, 0.0f, 1.0f);
             const int idx = i % faceSize;
             const int cubeIdx = i / faceSize;
             heightCubemap[cubeIdx][idx] = noiseValue;
+        }
+        debug.info("Noise value max: %f, min: %f", maxNoiseValue, minNoiseValue);
+        const float noiseValueRange = maxNoiseValue - minNoiseValue;
+        for (int i = 0; i < cubeMap.positions.size(); ++i) {
+            const int idx = i % faceSize;
+            const int cubeIdx = i / faceSize;
+            float v = heightCubemap[cubeIdx][idx];
+            v = (v - minNoiseValue) / noiseValueRange;
+            heightCubemap[cubeIdx][idx] = v;
         }
     }
     // std::array<Color32, TEXTURE_GRADIENT_SIZE> diffuse;
@@ -135,7 +150,7 @@ void AstroInstance::GenerateTexture() {
     for (int i = 0; i < TEXTURE_CUBEMAP_FACE_COUNT; ++i)
         skyboxTextureRawData[i] = normals[i].data();
 
-    GenerateGradientTextureBuffer(diffuseTexture, config.heightColors);
+    // GenerateGradientTextureBuffer(diffuseTexture, config.heightColors);
     // material.diffuseTexture.Init(gradientTextureSize, diffuse.data(), 4, false);
     normalsTexture.InitCubemap(textureSize, skyboxTextureRawData, 3, true);
     // material.specularTexture.Init(gradientTextureSize, specular.data(), 1, false);
@@ -214,6 +229,7 @@ void AstroInstance::CreateTileMesh(TriangleIndexType tileIdx, std::vector<vec3> 
 // }
 // void AstroInstance::SetMeshBuffer() {
 // }
+#pragma endregion
 
 #pragma region DRAW
 
@@ -223,7 +239,7 @@ void AstroInstance::DrawRockyPlanet(const AstroMaterials::TiledPlanet &material,
     SetUniform(material.mvpLoc, mvp);
     SetUniform(material.mLoc, m);
     SetUniform(material.layerHeightCountLoc, _maxLayerCount);
-    heightTexture.Bind(0);
+    generator.GetAstroConfigColorGradientTextureBuffer(data.type).Bind(0);
     BindTileMesh();
     DrawTileMesh();
 }
@@ -236,7 +252,7 @@ void AstroInstance::SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledS
     diffuseColor.SetUniformRGB(material.diffuseColorLoc);
     specularColor.SetUniformRGB(material.specularColorLoc);
 
-    diffuseTexture.Bind(0);
+    generator.GetAstroConfigColorGradientTextureBuffer(data.type).Bind(0);
     normalsTexture.Bind(1);
     specularTexture.Bind(2);
     heightTexture.Bind(3);
@@ -246,8 +262,9 @@ void AstroInstance::SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &
     const mat4 mvp = vp * GetModelTransform();
     SetUniform(material.transformLoc, mvp);
     light.diffuse.SetUniformRGB(material.colorLoc);
-    SetUniform(material.shininessLoc, shininess);
-    diffuseTexture.Bind(0);
+    SetUniform(material.intensityLoc, light.intensity);
+    SetUniform(material.colorPowerLoc, (float)generator.GetAstroConfig(data.type).colorPower);
+    generator.GetAstroConfigColorGradientTextureBuffer(data.type).Bind(0);
     heightTexture.Bind(1);
 }
 #pragma endregion
@@ -255,21 +272,33 @@ void AstroInstance::SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &
 #pragma region JSON
 Json::Value AstroInstance::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
+    jsonObject[VAR_NAME(position)] = JsonUtility::ToJson(position);
+    jsonObject[VAR_NAME(rotation)] = JsonUtility::ToJson(rotation);
+    jsonObject[VAR_NAME(light)] = JsonUtility::ToJson(light);
     return jsonObject;
 }
-void AstroInstance::FromJson(const Json::Value &jsonObject) {}
+void AstroInstance::FromJson(const Json::Value &jsonObject) {
+    JsonUtility::FromJson(jsonObject[VAR_NAME(position)], position);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(rotation)], rotation);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(light)], light);
+}
 #pragma endregion
 
 #pragma region EDITOR
 #if DEBUG_MODE
 void AstroInstance::Edit() {
-    IMGUI_UTILITY_EDIT_JSON("Json")
-    if (diffuseTextureData.IsValid())
-        ImguiUtility::Image(diffuseTextureData);
-    if (normalsTextureData.IsValid())
-        ImguiUtility::Image(normalsTextureData);
-    if (specularTextureData.IsValid())
-        ImguiUtility::Image(specularTextureData);
+    const std::string nodeStr = "Json - " + data.name;
+    IMGUI_UTILITY_EDIT_JSON(nodeStr.c_str())
+    // if (diffuseTextureData.IsValid())
+    //     ImguiUtility::Image(diffuseTextureData);
+    // if (normalsTexture.IsValid()) {
+    //     ImGui::Text("Normals Texture");
+    //     normalsTexture.EditorView({128, 128});
+    // }
+    // if (specularTexture.IsValid()) {
+    //     ImGui::Text("Specular Texture");
+    //     specularTexture.EditorView({128, 128});
+    // }
 }
 #endif
 #pragma endregion
