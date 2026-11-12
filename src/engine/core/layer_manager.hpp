@@ -29,6 +29,7 @@ private:
     using ActiveLayerVector = std::vector<ActiveLayer>;
     ActiveLayerVector activeLayers;
     Scene startScene;
+    std::vector<Scene> scenes;
     std::map<std::string, CreateLayerFn> layerCreatorMap;
 
 #pragma region LayerManager
@@ -43,11 +44,12 @@ public:
 
     void SetCurrentScene(const Scene &scene, bool resetCurrentLayers = false);
     bool AddLayerCreator(const std::string &key, CreateLayerFn fn);
-
 #pragma endregion
 private:
-    void AddScene(const Scene &scene);
-    void RemoveScene(const Scene &scene);
+    void AddActiveScene();
+    Scene GetActiveScene() const;
+    void OpenScene(const Scene &scene);
+    void CloseScene(const Scene &scene);
 
     void AddLayer(const std::string &layerName);
     void RemoveLayer(const std::string &layerName);
@@ -58,10 +60,10 @@ private:
 
     void ClearActiveLayers();
 
-public:
     JSON_PARSE_DECL;
     JSON_FILE_IO_DECL;
 
+public:
 #if DEBUG_MODE
     void InpectorEditorGui() const;
     IMGUI_UTILITY_EDIT_DECL;

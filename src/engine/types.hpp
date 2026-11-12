@@ -14,6 +14,15 @@ public:
         }
     }
 };
+
+#define ENUM_NAME_DECL(ENUM_TYPE) \
+    const Engine::EnumNameMap::mapped_type &EnumName(ENUM_TYPE enumValue);
+
+#define ENUM_NAME_IMPL(ENUM_TYPE, ENUM_NAME_MAP)                            \
+    const Engine::EnumNameMap::mapped_type &EnumName(ENUM_TYPE enumValue) { \
+        return ENUM_NAME_MAP.at((Engine::EnumNameMap::key_type)enumValue);  \
+    }
+
 } // namespace Engine
 
 #endif

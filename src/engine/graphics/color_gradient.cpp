@@ -69,7 +69,6 @@ void ColorGradient::Add(float t, ColorType c) {
 
 Json::Value ColorGradient::ToJson() const {
     Json::Value jsonObject = JsonUtility::ToJson(_gradient);
-    jsonObject.setComment(Json::String("//GRADIENT"), Json::commentAfterOnSameLine);
     return jsonObject;
 }
 void ColorGradient::FromJson(const Json::Value &jsonObject) {

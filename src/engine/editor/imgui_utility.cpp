@@ -11,7 +11,7 @@
 
 // #include <GLFW/glfw3.h>
 
-namespace Engine {
+namespace Editor {
 
 #pragma region UTILITY
 namespace {
@@ -50,12 +50,20 @@ bool EditBool(const char *key, Json::Value &jsonObject) {
     return false;
 }
 bool EditInt(const char *key, Json::Value &jsonObject) {
+    bool mod = false;
     int v = jsonObject.asInt();
+
     if (ImGui::InputInt(key, &v)) {
+        // if (jsonObject.isUInt() || jsonObject.isUInt64())
+        //     v = std::max(0, v);
         jsonObject = v;
-        return true;
+        mod = true;
     }
-    return false;
+    if (jsonObject.hasComment(Json::commentAfterOnSameLine)) {
+        ImGui::SameLine();
+        ImGui::Text(jsonObject.getComment(Json::commentAfterOnSameLine).c_str());
+    }
+    return mod;
 }
 bool EditFloat(const char *key, Json::Value &jsonObject) {
     float v = jsonObject.asFloat();
@@ -234,7 +242,7 @@ bool EditColorGradient(const char *key, Json::Value &jsonObject) {
         }
         for (int i = 0; i < size; ++i) {
             assert(jsonObject[i].isArray());
-            if (!ImGui::TreeNode(TextFormat("[%i]", i)))
+            if (!ImGui::TreeNode(Engine::TextFormat("[%i]", i)))
                 continue;
             ImGui::SameLine();
             if (ImGui::Button("[X]")) {
@@ -284,27 +292,32 @@ bool EditArray(const char *key, Json::Value &jsonObject) {
             return vectorFloatFn[size - 2](key, jsonObject);
         }
     }
-    if (HasComment(jsonObject, "GRADIENT")) {
-        return EditColorGradient(key, jsonObject);
-    }
+    // if (HasComment(jsonObject, "GRADIENT")) {
+    //     return EditColorGradient(key, jsonObject);
+    // }
+    bool isResizable = HasComment(jsonObject, "VECTOR", Json::commentAfterOnSameLine);
     if (ImGui::TreeNode(key)) {
-        if (ImGui::Button("Push back")) {
-            // jsonObject.append(Json::Value(Json::nullValue));
-            jsonObject.resize(size + 1);
-        }
-        ImGui::SameLine();
-        if (ImGui::Button("Pop back")) {
-            jsonObject.resize(size - 1);
+        if (isResizable) {
+            if (ImGui::Button("Push back")) {
+                // jsonObject.append(Json::Value(Json::nullValue));
+                jsonObject.resize(size + 1);
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Pop back")) {
+                jsonObject.resize(size - 1);
+            }
         }
         for (int i = 0; i < size; ++i) {
-            bool hasComment = jsonObject[i].hasComment(Json::commentBefore);
-            const std::string itemKey = hasComment ? jsonObject[i].getComment(Json::commentBefore) : TextFormat("[%i]", i);
-            ImguiUtility::Edit(itemKey.c_str(), jsonObject[i]);
-            ImGui::SameLine();
-            if (ImGui::Button("[X]")) {
-                jsonObject.removeIndex(i, nullptr);
-                break;
+            if (isResizable) {
+                if (ImGui::Button("[X]")) {
+                    jsonObject.removeIndex(i, nullptr);
+                    break;
+                }
+                ImGui::SameLine();
             }
+            bool hasComment = jsonObject[i].hasComment(Json::commentBefore);
+            const std::string itemKey = hasComment ? jsonObject[i].getComment(Json::commentBefore) : Engine::TextFormat("[%i]", i);
+            Editor::Gui::Edit(itemKey.c_str(), jsonObject[i]);
         }
         ImGui::TreePop();
         return true;
@@ -317,7 +330,7 @@ bool EditObject(const char *key, Json::Value &jsonObject) {
     if (ImGui::TreeNode(key)) {
         const std::vector<std::string> members = jsonObject.getMemberNames();
         for (int i = 0; i < members.size(); ++i) {
-            ImguiUtility::Edit(members[i].c_str(), jsonObject[members[i]]);
+            Editor::Gui::Edit(members[i].c_str(), jsonObject[members[i]]);
         }
         ImGui::TreePop();
         return true;
@@ -328,8 +341,8 @@ bool EditObject(const char *key, Json::Value &jsonObject) {
 
 #pragma endregion
 
-#pragma region ImguiUtility
-namespace ImguiUtility {
+#pragma region Gui
+namespace Gui {
 void Init(GLFWwindow *window) {
     IMGUI_CHECKVERSION();
     ImGuiContext *context = ImGui::CreateContext();
@@ -379,6 +392,6 @@ bool Edit(const char *key, Json::Value &jsonObject) {
     return false;
 }
 #pragma endregion
-} // namespace ImguiUtility
-} // namespace Engine
+} // namespace Gui
+} // namespace Editor
 #endif

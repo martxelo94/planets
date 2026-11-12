@@ -3,16 +3,18 @@
 	"_isFullScreen" : false,
 	"_isMaximized" : false,
 	"_isResizable" : true,
+	"_isVsync" : false,
+	"_monitorIdx" : 0,
 	"_name" : "WINDOW NAME",
 	"_position" : 
 	[
-		818,
-		174
+		2460,
+		130
 	],
-	"_saveChangesToFile" : false,
+	"_saveChangesToFile" : true,
 	"_size" : 
 	[
-		1144,
-		692
+		1196,
+		758
 	]
 }

@@ -32,7 +32,7 @@ UntiledAstroInstance::~UntiledAstroInstance() {
 }
 
 void UntiledAstroInstance::Generate() {
-    debug.info("Generating Astro TYPE:%s", nameAstroType[data.type]);
+    debug.info("Generating Astro TYPE:%s", EnumName(data.type));
     const AstroConfig &config = generator.GetAstroConfig(data.type);
     const Noise::Config randNoiseConf = config.surfaceNoiseConfigRanges.GetRandomValue();
     // create material textures

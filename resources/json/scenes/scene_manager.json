@@ -1,6 +1,15 @@
 {
+	"scenes" : 
+	[
+		[
+			"StarSystemScene"
+		], //VECTOR
+		[
+			"DelaunayDataGenerationScene"
+		] //VECTOR
+	], //VECTOR
 	"startScene" : 
 	[
-		"StarSystemScene"
-	]
+		"DelaunayDataGenerationScene"
+	] //VECTOR
 }

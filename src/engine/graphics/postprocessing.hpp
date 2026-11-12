@@ -104,6 +104,7 @@ private:
 
     void HdrPass(const GLuint drawFbo, const GLuint hdrTextureId) const;
     void BlurPass(const GLuint drawFbo, const GLuint colorTextureId) const;
+    void GaussianBlurPassLoop();
     void GaussianBlurPass(const GLuint drawFbo, const GLuint colorTextureId, const vec2 &direction) const;
     inline void GaussianBlurHorizontalPass(const GLuint drawFbo, const GLuint colorTextureId) const {
         GaussianBlurPass(drawFbo, colorTextureId, {1, 0});

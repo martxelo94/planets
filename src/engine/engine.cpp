@@ -70,7 +70,7 @@ void Init() {
     time.SetTargetFrameRate(60);
 // Graphics
 #if DEBUG_MODE
-    window.WindowHandleFunctionCall(ImguiUtility::Init);
+    window.WindowHandleFunctionCall(Editor::Gui::Init);
 #endif
     primitive.Init();
     text.Init();
@@ -108,9 +108,9 @@ void Loop() {
         postprocessing.Draw();
         text.DrawFrame();
 #if DEBUG_MODE
-        ImguiUtility::StartFrame();
+        Editor::Gui::StartFrame();
         EditorGui();
-        ImguiUtility::EndFrame();
+        Editor::Gui::EndFrame();
 #endif
 
         window.SwapBuffers();
@@ -133,7 +133,7 @@ void Free() {
     text.Free();
     primitive.Free();
 #if DEBUG_MODE
-    ImguiUtility::Free();
+    Editor::Gui::Free();
 #endif
     keybinds.Free();
     keyboard.Free();
@@ -150,7 +150,7 @@ void Free() {
 namespace {
 #if DEBUG_MODE
 void EditorGui() {
-    
+
     static bool openDemo = true;
     ImGui::ShowDemoWindow(&openDemo);
 

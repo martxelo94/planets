@@ -1,5 +1,5 @@
-#ifndef IMGUI_UTILITY_HPP
-#define IMGUI_UTILITY_HPP
+#ifndef EDITOR_IMGUI_UTILITY_HPP
+#define EDITOR_IMGUI_UTILITY_HPP
 
 #if DEBUG_MODE
 
@@ -7,8 +7,8 @@
 
 struct GLFWwindow;
 
-namespace Engine {
-namespace ImguiUtility {
+namespace Editor {
+namespace Gui {
 
 void Init(GLFWwindow *window);
 void Free();
@@ -22,8 +22,8 @@ void Edit(const char *key, T &obj) {
     if (Edit(key, jsonObject))
         JsonUtility::FromJson(jsonObject, obj);
 }
-} // namespace ImguiUtility
-} // namespace Engine
+} // namespace Gui
+} // namespace Editor
 
 #define IMGUI_UTILITY_EDIT_DECL \
     void Edit()
@@ -31,9 +31,9 @@ void Edit(const char *key, T &obj) {
 #define IMGUI_UTILITY_EDIT_IMPL(TYPE) \
     void TYPE::Edit() {}
 
-#define IMGUI_UTILITY_EDIT_JSON(KEY_STR)         \
-    Json::Value jsonObject = ToJson();           \
-    if (ImguiUtility::Edit(KEY_STR, jsonObject)) \
+#define IMGUI_UTILITY_EDIT_JSON(KEY_STR)        \
+    Json::Value jsonObject = ToJson();          \
+    if (Editor::Gui::Edit(KEY_STR, jsonObject)) \
         FromJson(jsonObject);
 
 #endif // DEBUG_MODE

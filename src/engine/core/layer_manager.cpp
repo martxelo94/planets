@@ -28,7 +28,7 @@ LayerManager &LayerManager::Instance() {
 
 void LayerManager::Init() {
     FromFile(ResourcesPath(JSON_PATH).c_str());
-    AddScene(startScene);
+    OpenScene(startScene);
 }
 
 void LayerManager::Free() {
@@ -41,7 +41,7 @@ void LayerManager::Update() {
     if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
         debug.info("[LayerManager] HOT RELOAD");
         ClearActiveLayers();
-        AddScene(startScene);
+        OpenScene(startScene);
     }
 #endif
     for (const ActiveLayer &al : activeLayers)
@@ -55,13 +55,13 @@ void LayerManager::Draw() const {
 void LayerManager::SetCurrentScene(const Scene &scene, bool resetCurrentLayers) {
     if (resetCurrentLayers) {
         ClearActiveLayers();
-        AddScene(scene);
+        OpenScene(scene);
         return;
     }
     Scene toRemoveLayers = SceneDifference(scene, startScene);
-    RemoveScene(toRemoveLayers);
+    CloseScene(toRemoveLayers);
     Scene notAddedLayers = SceneDifference(startScene, scene);
-    AddScene(notAddedLayers);
+    OpenScene(notAddedLayers);
 }
 bool LayerManager::AddLayerCreator(const std::string &key, CreateLayerFn fn) {
     const auto result = layerCreatorMap.insert({key, fn});
@@ -70,11 +70,29 @@ bool LayerManager::AddLayerCreator(const std::string &key, CreateLayerFn fn) {
     }
     return result.second;
 }
-void LayerManager::AddScene(const Scene &scene) {
+
+void LayerManager::AddActiveScene() {
+    Scene activeScene = GetActiveScene();
+    for (const Scene &scene : scenes) {
+        Scene diffScene = SceneDifference(scene, activeScene);
+        if (diffScene.empty())
+            return;
+    }
+    scenes.push_back(activeScene);
+}
+LayerManager::Scene LayerManager::GetActiveScene() const {
+    Scene activeScene;
+    activeScene.reserve(activeLayers.size());
+    for (const auto &al : activeLayers) {
+        activeScene.push_back(al.first);
+    }
+    return activeScene;
+}
+void LayerManager::OpenScene(const Scene &scene) {
     for (const std::string &layerName : scene)
         AddLayer(layerName);
 }
-void LayerManager::RemoveScene(const Scene &scene) {
+void LayerManager::CloseScene(const Scene &scene) {
     for (const std::string &layerName : scene)
         RemoveLayer(layerName);
 }
@@ -133,10 +151,12 @@ LayerManager::Scene LayerManager::SceneDifference(const Scene &a, const Scene &b
 Json::Value LayerManager::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(startScene)] = JsonUtility::ToJson(startScene);
+    jsonObject[VAR_NAME(scenes)] = JsonUtility::ToJson(scenes);
     return jsonObject;
 }
 void LayerManager::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(startScene)], startScene);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(scenes)], scenes);
 }
 
 bool LayerManager::ToFile(const char *path) const {
@@ -169,7 +189,7 @@ void LayerManager::InpectorEditorGui() const {
 
 void LayerManager::Edit() {
     IMGUI_UTILITY_EDIT_JSON("Json")
-    if (ImGui::BeginMenu("Add Scene")) {
+    if (ImGui::BeginMenu("Add Layer")) {
         for (auto &p : layerCreatorMap) {
             if (!ImGui::MenuItem(p.first.c_str()))
                 continue;
@@ -177,7 +197,7 @@ void LayerManager::Edit() {
         }
         ImGui::EndMenu();
     }
-    if (ImGui::BeginMenu("Remove Scene")) {
+    if (ImGui::BeginMenu("Remove Layer")) {
         for (auto &p : activeLayers) {
             if (!ImGui::MenuItem(p.first.c_str()))
                 continue;
@@ -192,6 +212,9 @@ void LayerManager::Edit() {
             layerKeys.push_back(p.first);
         }
         startScene = std::move(layerKeys);
+    }
+    if (ImGui::Button("Add Active Scene")) {
+        AddActiveScene();
     }
 }
 #endif

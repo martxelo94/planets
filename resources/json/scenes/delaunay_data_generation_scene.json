@@ -1,9 +1,26 @@
 {
+	"astroData" : 
+	{
+		"children" : [], //VECTOR
+		"density" : 0.0,
+		"gravityWellRadius" : 0.0,
+		"mass" : 0.0,
+		"name" : "",
+		"nameAlias" : "",
+		"orbitRadius" : 0.0,
+		"orbitSpeed" : 0.0,
+		"path" : "",
+		"radius" : 0.0,
+		"rocheRadius" : 0.0,
+		"rotationSpeed" : 0.0,
+		"startOffsetOrbitAngleRadians" : 0.0,
+		"type" : 0 //ROCKY_PLANET
+	},
 	"camera" : 
 	{
-		"far" : 0.0,
+		"far" : 1000.0,
 		"fovy" : 45.0,
-		"near" : 0.0,
+		"near" : 1.0,
 		"orthoSize" : 
 		[
 			0.0,
@@ -11,9 +28,9 @@
 		],
 		"position" : 
 		[
-			-7.8834977149963379,
-			5.9298510551452637,
-			-10.018085479736328
+			-10.479499816894531,
+			7.0850129127502441,
+			12.848360061645508
 		],
 		"target" : 
 		[
@@ -32,9 +49,9 @@
 	{
 		"axisSpeed" : 
 		[
-			0.0,
-			0.0,
-			0.0
+			1.0,
+			1.0,
+			1.0
 		],
 		"drag" : 0.0,
 		"fastModeMultiplier" : 2.0,
@@ -43,8 +60,8 @@
 		"minZoom" : 1.0,
 		"zoomSpeed" : 1.0
 	},
-	"maxPoints" : 0,
-	"minPoints" : 0,
+	"maxPoints" : 100,
+	"minPoints" : 10,
 	"pointSphereSimulation" : 
 	{
 		"maxIterations" : 1000,
@@ -56,5 +73,5 @@
 	},
 	"repeatSimulationForFailedPoints" : true,
 	"saveResults" : true,
-	"step" : 1
+	"step" : 10
 }

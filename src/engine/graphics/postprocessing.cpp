@@ -251,58 +251,61 @@ void Postprocessing::FreeShaders() {
 
 #if DEBUG_MODE
 bool Postprocessing::DEBUG_Draw() {
-    if (keyboard.Mod(GLFW_MOD_CONTROL)) {
-        if (keyboard.Triggered(GLFW_KEY_LEFT)) {
-            DEBUG_drawPass = DebugPass(((uint32_t)DEBUG_drawPass - 1) % (uint32_t)DebugPass::COUNT);
-            DEBUG_drawPass = (DebugPass)glm::clamp((int)DEBUG_drawPass, (int)DebugPass::NONE, (int)DebugPass::COUNT - 1);
-            debug.info("Selected DebugPass:%s", debugPassNames[(int)DEBUG_drawPass]);
-        }
-        if (keyboard.Triggered(GLFW_KEY_RIGHT)) {
-            DEBUG_drawPass = DebugPass(((uint32_t)DEBUG_drawPass + 1) % (uint32_t)DebugPass::COUNT);
-            DEBUG_drawPass = (DebugPass)glm::clamp((int)DEBUG_drawPass, (int)DebugPass::NONE, (int)DebugPass::COUNT - 1);
-            debug.info("Selected DebugPass:%s", debugPassNames[(int)DEBUG_drawPass]);
-        }
-        const Type allFlags = Type(Type::ANTIALIASING | Type::BLOOM);
-        for (int i = 1; i < 9; ++i) {
-            Type type = Type(1 << (i - 1));
-            if (type > allFlags)
-                break;
-            unsigned key = GLFW_KEY_0 + i;
-            if (keyboard.Triggered(key)) {
-                _flags = Type(_flags ^ type);
-                debug.info("Postprocessing flag: %i, set flag: %i", _flags, type);
-                break;
-            }
-        }
-    }
+    // if (keyboard.Mod(GLFW_MOD_CONTROL)) {
+    //     if (keyboard.Triggered(GLFW_KEY_LEFT)) {
+    //         DEBUG_drawPass = DebugPass(((uint32_t)DEBUG_drawPass - 1) % (uint32_t)DebugPass::COUNT);
+    //         DEBUG_drawPass = (DebugPass)glm::clamp((int)DEBUG_drawPass, (int)DebugPass::NONE, (int)DebugPass::COUNT - 1);
+    //         debug.info("Selected DebugPass:%s", debugPassNames[(int)DEBUG_drawPass]);
+    //     }
+    //     if (keyboard.Triggered(GLFW_KEY_RIGHT)) {
+    //         DEBUG_drawPass = DebugPass(((uint32_t)DEBUG_drawPass + 1) % (uint32_t)DebugPass::COUNT);
+    //         DEBUG_drawPass = (DebugPass)glm::clamp((int)DEBUG_drawPass, (int)DebugPass::NONE, (int)DebugPass::COUNT - 1);
+    //         debug.info("Selected DebugPass:%s", debugPassNames[(int)DEBUG_drawPass]);
+    //     }
+    //     const Type allFlags = Type(Type::ANTIALIASING | Type::BLOOM);
+    //     for (int i = 1; i < 9; ++i) {
+    //         Type type = Type(1 << (i - 1));
+    //         if (type > allFlags)
+    //             break;
+    //         unsigned key = GLFW_KEY_0 + i;
+    //         if (keyboard.Triggered(key)) {
+    //             _flags = Type(_flags ^ type);
+    //             debug.info("Postprocessing flag: %i, set flag: %i", _flags, type);
+    //             break;
+    //         }
+    //     }
+    // }
     switch (DEBUG_drawPass) {
     case DebugPass::DEPTH:
         DepthPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _depthbuffer);
+        SelectNextAuxFramebuffer();
         break;
     case DebugPass::SOBEL:
         SobelPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _depthbuffer);
+        SelectNextAuxFramebuffer();
         break;
     case DebugPass::BLUR:
         BlurPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
+        SelectNextAuxFramebuffer();
         break;
     case DebugPass::GAUSS_BLUR_H:
         GaussianBlurHorizontalPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
+        SelectNextAuxFramebuffer();
         break;
     case DebugPass::GAUSS_BLUR_V:
         GaussianBlurVerticalPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
+        SelectNextAuxFramebuffer();
         break;
     case DebugPass::GAUSS_BLUR:
-        GaussianBlurHorizontalPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
-        SelectNextAuxFramebuffer();
-        GaussianBlurVerticalPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _auxTextures[_prevAuxFramebufferIdx]);
+        GaussianBlurPassLoop();
         break;
     case DebugPass::HDR:
         HdrPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr);
+        SelectNextAuxFramebuffer();
         break;
     default:
         break;
     }
-    SelectNextAuxFramebuffer();
 
     return DebugPass::NONE != DEBUG_drawPass;
 }
@@ -341,8 +344,8 @@ void Postprocessing::Draw() {
             outputFramebuffer = _auxFrameBuffers[_prevAuxFramebufferIdx];
         }
     }
-    // BlitFramebuffers(_depthbuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 
+    // BlitFramebuffers(_depthbuffer, 0, window.GetWidth(), window.GetHeight(), GL_DEPTH_BUFFER_BIT, GL_NEAREST);
     // draw final result
     // glBindFramebuffer(GL_FRAMEBUFFER, 0);
     // _basic.program.Use();
@@ -350,7 +353,8 @@ void Postprocessing::Draw() {
     // glBindTexture(GL_TEXTURE_2D, outputTexture);
     // _quad.Draw();
     // glEnable(GL_DEPTH_TEST);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, outputFramebuffer);
+
+    // glBindFramebuffer(GL_READ_FRAMEBUFFER, outputFramebuffer);   // already bound
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
     glBlitFramebuffer(0, 0, window.GetWidth(), window.GetHeight(), 0, 0,
                       window.GetWidth(), window.GetHeight(),
@@ -377,13 +381,7 @@ void Postprocessing::DrawBloom() {
     SelectNextAuxFramebuffer();
 
     // BLUR PASS
-    const int blurPasses = _config.gaussBlurPassCount * 2;
-    const vec2 directions[2] = {{1, 0}, {0, 1}};
-    for (int i = 0; i < blurPasses; ++i) {
-        const int currentIdx = i % 2;
-        GaussianBlurPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _auxTextures[_prevAuxFramebufferIdx], directions[currentIdx]);
-        SelectNextAuxFramebuffer();
-    }
+    GaussianBlurPassLoop();
 
     // BLOOM PASS
     BloomPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _textureHdr, _auxTextures[_prevAuxFramebufferIdx]);
@@ -436,6 +434,15 @@ void Postprocessing::BlurPass(const GLuint drawFbo, const GLuint colorTextureId)
     glBindTexture(GL_TEXTURE_2D, colorTextureId);
     SetUniform(_blur.radiusLoc, _config.blurRadius);
     _quad.Draw();
+}
+void Postprocessing::GaussianBlurPassLoop() {
+    const int blurPasses = _config.gaussBlurPassCount * 2;
+    const vec2 directions[2] = {{1, 0}, {0, 1}};
+    for (int i = 0; i < blurPasses; ++i) {
+        const int currentIdx = i % 2;
+        GaussianBlurPass(_auxFrameBuffers[_currentAuxFramebufferIdx], _auxTextures[_prevAuxFramebufferIdx], directions[currentIdx]);
+        SelectNextAuxFramebuffer();
+    }
 }
 void Postprocessing::GaussianBlurPass(const GLuint drawFbo, const GLuint colorTextureId, const vec2 &direction) const {
     assert(direction.x == 1 || direction.y == 1);

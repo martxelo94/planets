@@ -2,15 +2,19 @@
 #define ASTRO_TYPE_HPP
 
 #include "types.hpp"
-namespace Game{
+namespace Game {
+typedef uint8_t AstroType_UnderlyingType;
+enum AstroType : AstroType_UnderlyingType {
+    ROCKY_PLANET = 0,
+    GAS_GIANT,
+    STAR,
+    Count
+};
 
-    enum AstroType : uint8_t {
-        ROCKY_PLANET = 0,
-        GAS_GIANT,
-        STAR,
-        Count
-    };
-    extern const Engine::EnumNameMap nameAstroType;
-}
+ENUM_NAME_DECL(AstroType)
+
+} // namespace Game
+
+JSON_PARSE_OVERLOAD_DECL(Game::AstroType)
 
 #endif

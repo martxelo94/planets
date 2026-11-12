@@ -225,12 +225,12 @@ bool Generator::FromFile(const char *path) {
 #if DEBUG_MODE
 void Generator::Edit() {
     Json::Value jsonObject = ToJson();
-    if (ImguiUtility::Edit("Generator", jsonObject)) {
+    if (Editor::Gui::Edit("Generator", jsonObject)) {
 
         FromJson(jsonObject);
         for (int i = 0; i < astroConfigs.size(); ++i) {
             Json::Value joAstroConfig = astroConfigs[i].ToJson();
-            if (ImguiUtility::Edit(TextFormat("AstroConfig - %s", nameAstroType[i]), joAstroConfig)) {
+            if (Editor::Gui::Edit(TextFormat("AstroConfig - %s", EnumName((AstroType)i)), joAstroConfig)) {
                 astroConfigs[i].FromJson(joAstroConfig);
                 ImGui::Text("Gradient Texture");
                 astroConfigHeightGradientTextureBuffers[i].EditorView({128, 32});

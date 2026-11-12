@@ -10,6 +10,16 @@
 
 namespace Engine::JsonUtility {
 
+typedef Json::Int Int;
+typedef Json::Int64 Int64;
+#if JSON_IGNORE_UNSIGNED_TYPES
+typedef Json::Int UInt;
+typedef Json::Int64 UInt64;
+#else
+typedef Json::UInt UInt;
+typedef Json::UInt64 UInt64;
+#endif
+
 #pragma region TO JSON
 Json::Value ToJson(const bool &object) { return Json::Value(object); }
 Json::Value ToJson(const int8_t &object) { return Json::Value(object); }
@@ -62,28 +72,28 @@ void FromJson(const Json::Value &jsonObject, bool &object) {
     object = jsonObject.as<bool>();
 }
 void FromJson(const Json::Value &jsonObject, int8_t &object) {
-    object = jsonObject.as<Json::Int>();
+    object = jsonObject.as<Int>();
 }
 void FromJson(const Json::Value &jsonObject, uint8_t &object) {
-    object = jsonObject.as<Json::UInt>();
+    object = jsonObject.as<UInt>();
 }
 void FromJson(const Json::Value &jsonObject, int16_t &object) {
-    object = jsonObject.as<Json::Int>();
+    object = jsonObject.as<Int>();
 }
 void FromJson(const Json::Value &jsonObject, uint16_t &object) {
-    object = jsonObject.as<Json::UInt>();
+    object = jsonObject.as<UInt>();
 }
 void FromJson(const Json::Value &jsonObject, int32_t &object) {
-    object = jsonObject.as<Json::Int>();
+    object = jsonObject.as<Int>();
 }
 void FromJson(const Json::Value &jsonObject, uint32_t &object) {
-    object = jsonObject.as<Json::UInt>();
+    object = jsonObject.as<UInt>();
 }
 void FromJson(const Json::Value &jsonObject, int64_t &object) {
-    object = jsonObject.as<Json::Int64>();
+    object = jsonObject.as<Int64>();
 }
 void FromJson(const Json::Value &jsonObject, uint64_t &object) {
-    object = jsonObject.as<Json::UInt64>();
+    object = jsonObject.as<UInt64>();
 }
 void FromJson(const Json::Value &jsonObject, float &object) {
     object = jsonObject.as<float>();
@@ -99,8 +109,8 @@ void FromJson(const Json::Value &jsonObject, vec2 &object) {
     object.y = jsonObject[1].as<float>();
 }
 void FromJson(const Json::Value &jsonObject, ivec2 &object) {
-    object.x = jsonObject[0].as<Json::Int>();
-    object.y = jsonObject[1].as<Json::Int>();
+    object.x = jsonObject[0].as<Int>();
+    object.y = jsonObject[1].as<Int>();
 }
 void FromJson(const Json::Value &jsonObject, vec3 &object) {
     object.x = jsonObject[0].as<float>();
@@ -119,11 +129,12 @@ void FromJson(const Json::Value &jsonObject, vec4 &object) {
 
 void AddEnumNameAsComment(Json::Value &integerValue, const EnumNameMap &enumMap) {
     assert(integerValue.isIntegral());
-    int64_t value = integerValue.asInt64();
+    int64_t value = integerValue.as<Int64>();
     try {
         const std::string &str = enumMap.at(value);
-        integerValue.setComment("//"+str, Json::CommentPlacement::commentAfterOnSameLine);
+        integerValue.setComment("//" + str, Json::CommentPlacement::commentAfterOnSameLine);
     } catch (const std::out_of_range &ex) {
+        debug.error(CODE_LOCATION_TEXT_FORMAT);
     }
 }
 void AddEnumNamesAsComments(Json::Value &integerArrayValue, const EnumNameMap &enumMap) {
@@ -141,6 +152,7 @@ void AddEnumNamesToIndexAsComments(Json::Value &arrayValue, const EnumNameMap &e
             const std::string &str = enumMap.at(i);
             arrayValue[i].setComment("//" + str, Json::commentBefore);
         } catch (const std::out_of_range &ex) {
+            debug.error(CODE_LOCATION_TEXT_FORMAT);
         }
     }
 }

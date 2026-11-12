@@ -8,6 +8,7 @@
 #include "engine/math/spherical_delaunay.hpp"
 #include "engine/core/layer_manager.hpp"
 #include "engine/graphics/primitive.hpp"
+#include "engine/editor/utility.hpp"
 
 #include <functional>
 
@@ -36,9 +37,14 @@ void DelaunayDataGenerationScene::Init() {
 
     if (startOnPlay)
         StartToSimulateAll();
+
+    astroMaterial.Init();
 }
 
-void DelaunayDataGenerationScene::Free() { ToFile(ResourcesPath(JSON_PATH).c_str()); }
+void DelaunayDataGenerationScene::Free() {
+    ToFile(ResourcesPath(JSON_PATH).c_str());
+    astroMaterial.Free();
+}
 
 void DelaunayDataGenerationScene::Update() {
     pointSphereSimulation.Update();
@@ -52,6 +58,12 @@ void DelaunayDataGenerationScene::Draw() {
     primitive.SetViewProjection(vp);
 
     pointSphereSimulation.Draw();
+
+    if (astroInstance) {
+        astroInstance->DrawRockyPlanet(astroMaterial, vp);
+    }
+
+    Editor::DrawEditorSceneElements(camera.position, view, VAR_NAME(DelaunayDataGenerationScene));
 }
 
 #pragma endregion
@@ -158,6 +170,8 @@ Json::Value DelaunayDataGenerationScene::ToJson() const {
     jsonObject[VAR_NAME(saveResults)] = JsonUtility::ToJson(saveResults);
     jsonObject[VAR_NAME(repeatSimulationForFailedPoints)] =
         JsonUtility::ToJson(repeatSimulationForFailedPoints);
+
+    jsonObject[VAR_NAME(astroData)] = JsonUtility::ToJson(astroData);
     return jsonObject;
 }
 void DelaunayDataGenerationScene::FromJson(const Json::Value &jsonObject) {
@@ -172,6 +186,8 @@ void DelaunayDataGenerationScene::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(saveResults)], saveResults);
     JsonUtility::FromJson(jsonObject[VAR_NAME(repeatSimulationForFailedPoints)],
                           repeatSimulationForFailedPoints);
+
+    JsonUtility::FromJson(jsonObject[VAR_NAME(astroData)], astroData);
 }
 
 bool DelaunayDataGenerationScene::ToFile(const char *path) const {
@@ -198,6 +214,14 @@ void DelaunayDataGenerationScene::Edit() {
     }
     if (ImGui::Button("Start generation (Current)")) {
         StartToSimulateCurrent();
+    }
+
+    if (ImGui::Button("Generate Planet View")) {
+        if (astroInstance) {
+            astroInstance.~unique_ptr();
+        }
+        astroInstance = std::make_unique<AstroInstance>(astroData);
+        astroInstance->Generate();
     }
 }
 

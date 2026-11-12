@@ -107,7 +107,7 @@ void PrimitiveRenderDemo::Update() {
 
 void PrimitiveRenderDemo::Draw() {
 
-    postprocessing.StartFrameBuffer();
+    // postprocessing.StartFrameBuffer();
 
     primitive.SetViewProjection(camera.PerspectiveProjection() * camera.View());
     // _basicShader3D.Use();
@@ -178,7 +178,7 @@ void PrimitiveRenderDemo::Draw() {
     text.Draw(typeid(PrimitiveRenderDemo).name(), {0, window.GetHeight()}, 20, Color32::white);
     text.DrawFPS({0, window.GetHeight() - 20}, 20.f);
 
-    postprocessing.Draw();
+    // postprocessing.Draw();
 }
 
 #pragma region JSON

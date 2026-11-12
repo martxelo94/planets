@@ -44,7 +44,6 @@ void PointSphereSimulation::Update() {
 
 void PointSphereSimulation::Draw() const {
     primitive.DrawSphere(vec3_zero, radius, Color32::grey);
-    // primitive.DrawSphereWires(vec3_zero, radius, 24, 24, Color32::black);
     for (int i = 0; i < points.size(); ++i) {
         Color c = isOptimalSeparation ? Color32::green : Color32::red;
         primitive.DrawSphere(points[i], generator.tileArea, c);

@@ -17,6 +17,7 @@
 #include "engine/graphics/utility.hpp"
 #include "engine/graphics/text.hpp"
 #include "engine/graphics/postprocessing.hpp"
+#include "engine/editor/utility.hpp"
 
 #include "engine/editor/imgui_utility.hpp"
 #include <glad/gl.h>
@@ -140,7 +141,7 @@ void StarSystemScene::Draw() {
     // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     // glClear(GL_DEPTH_BUFFER_BIT);
     // glClear(GL_COLOR_BUFFER_BIT);
-    postprocessing.StartFrameBuffer();
+    // postprocessing.StartFrameBuffer();
 
     // glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     // glEnable(GL_BLEND); // Does not work with G-BUFFER!!!
@@ -159,11 +160,6 @@ void StarSystemScene::Draw() {
 
     DrawAstros(vp);
     skybox.Draw(proj, view);
-
-    postprocessing.Draw();
-
-    text.DrawFPS({0, window.GetHeight() - 20}, 10);
-    text.Draw(VAR_NAME(StarSystemScene), {0, window.GetHeight() - 10}, 10.0f, Color32::white);
 
     {
         // Draw orbits
@@ -191,9 +187,7 @@ void StarSystemScene::Draw() {
         // primitive.DrawSphere({}, 20, Color32::red);
         // primitive.DrawCube({0, 0, 30}, {10, 10, 10}, Color32::yellow);
 
-        primitive.DrawGrid(camera.position, 1, 1000, Color32::white, Color32::grey);
-        const vec2 axisSize{50, 5};
-        primitive.DrawWorldAxis(view, vec2{axisSize.x}, axisSize.x, axisSize.y);
+        Editor::DrawEditorSceneElements(camera.position, view, VAR_NAME(StarSystemScene));
     }
 }
 #pragma endregion

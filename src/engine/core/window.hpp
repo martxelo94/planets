@@ -15,6 +15,7 @@ class Window {
     // settings
     ivec2 _size = {800, 450};
     ivec2 _position = {0, 0};
+    int _monitorIdx = 0;
     bool _isFullScreen = false;
     bool _isVsync = false;
     std::string _name = "WINDOW NAME";
@@ -77,6 +78,7 @@ public:
     friend void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize);
     friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);
     friend void WindowFocusCallback(GLFWwindow *handle, int focus);
+    friend void WindowMonitorCallback(GLFWmonitor *monitor, int event);
 
     void SetKeyCallback(void (*callback)(GLFWwindow *, int, int, int, int)) const;
     void SetMouseButtonsCallback(void (*callback)(GLFWwindow *, int, int, int)) const;

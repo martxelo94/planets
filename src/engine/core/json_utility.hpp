@@ -9,10 +9,21 @@
 // #include <vector>
 #include <json/value.h>
 
-
 #pragma region MACROS
 // Para añadir una interfaz a las clases parseables en vez de una herencia
 // abstract
+
+#define JSON_PARSE_OVERLOAD_DECL(TYPE)                          \
+    namespace Engine::JsonUtility {                             \
+    Json::Value ToJson(const TYPE &object);                     \
+    void FromJson(const Json::Value &jsonObject, TYPE &object); \
+    }
+
+#define JSON_PARSE_OVERLOAD_IMPL(TYPE)                            \
+    namespace Engine::JsonUtility {                               \
+    Json::Value ToJson(const TYPE &object) {}                     \
+    void FromJson(const Json::Value &jsonObject, TYPE &object) {} \
+    }
 
 #define JSON_PARSE_DECL         \
     Json::Value ToJson() const; \
@@ -95,6 +106,7 @@ Json::Value ToJson(const std::vector<T, A> &object) {
     for (int i = 0; i < (int)object.size(); ++i) {
         jsonObject[i] = ToJson(object[i]);
     }
+    jsonObject.setComment("//VECTOR", Json::commentAfterOnSameLine);
     return jsonObject;
 }
 template <typename T, size_t N>
@@ -173,12 +185,11 @@ void FromJson(const Json::Value &jsonObject, std::array<T, N> &object) {
 
 #pragma region UTILITY
 
-void AddEnumNameAsComment(Json::Value& integerValue, const EnumNameMap& enumMap);
-void AddEnumNamesAsComments(Json::Value& integerArrayValue, const EnumNameMap& enumMap);
-void AddEnumNamesToIndexAsComments(Json::Value& arrayValue, const EnumNameMap& enumMap);
+void AddEnumNameAsComment(Json::Value &integerValue, const EnumNameMap &enumMap);
+void AddEnumNamesAsComments(Json::Value &integerArrayValue, const EnumNameMap &enumMap);
+void AddEnumNamesToIndexAsComments(Json::Value &arrayValue, const EnumNameMap &enumMap);
 
 #pragma endregion
-
 
 #pragma region FILE IO
 Json::Value FromFile(const char *path); // FromJson JSON from file

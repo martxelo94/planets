@@ -93,14 +93,14 @@ void ShaderDemo::Update() {
 
 void ShaderDemo::Draw() {
 
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    postprocessing.StartFrameBuffer();
+    // glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    // postprocessing.StartFrameBuffer();
 
     DrawScene3D();
     DrawScene2D();
 
-    postprocessing.Draw();
+    // postprocessing.Draw();
 }
 void ShaderDemo::DrawScene3D() {
 

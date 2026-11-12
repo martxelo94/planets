@@ -36,7 +36,7 @@ AstroInstance::AstroInstance(const AstroData &data)
     : data(data) {}
 AstroInstance::~AstroInstance() {
 #if DEBUG_MODE
-    Engine::debug.info("[%s] type=%s; name=%s", __FUNCTION__, nameAstroType[data.type], data.name.c_str());
+    Engine::debug.info("[%s] type=%s; name=%s", __FUNCTION__, EnumName(data.type), data.name.c_str());
 #endif
 
     // if (diffuseTexture.IsValid())
@@ -77,7 +77,7 @@ void AstroInstance::DrawTileMesh() const {
 #pragma region GENERATION
 
 void AstroInstance::Generate() {
-    debug.info("Generating Astro TYPE:%s", nameAstroType.at(data.type));
+    debug.info("Generating Astro TYPE:%s", EnumName(data.type));
 
     switch (data.type) {
     case AstroType::ROCKY_PLANET: {
@@ -290,7 +290,7 @@ void AstroInstance::Edit() {
     const std::string nodeStr = "Json - " + data.name;
     IMGUI_UTILITY_EDIT_JSON(nodeStr.c_str())
     // if (diffuseTextureData.IsValid())
-    //     ImguiUtility::Image(diffuseTextureData);
+    //     Editor::Gui::Image(diffuseTextureData);
     // if (normalsTexture.IsValid()) {
     //     ImGui::Text("Normals Texture");
     //     normalsTexture.EditorView({128, 128});

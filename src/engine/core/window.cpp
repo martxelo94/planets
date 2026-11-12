@@ -26,14 +26,18 @@ void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize) {
     window._size = {xSize, ySize};
     window._aspectRatio = float(xSize) / ySize;
 
-    debug.info("[WindowSizeCallback]={%i,%i}", xSize, ySize);
+    // debug.info("[WindowSizeCallback]={%i,%i}", xSize, ySize);
 }
 void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset) {
     window._position = {xoffset, yoffset};
+    // debug.info("[WindowPosCallback]={%i,%i}", xoffset, yoffset);
 }
 
 void WindowFocusCallback(GLFWwindow *handle, int focus) {
     window._isFocus = focus == 1;
+}
+void WindowMonitorCallback(GLFWmonitor *monitor, int event) {
+    debug.info("[Monitor Callback] Monitor name: %s", glfwGetMonitorName(monitor));
 }
 #pragma region CALLBACK SETTORS
 void Window::SetKeyCallback(void (*callback)(GLFWwindow *, int, int, int, int)) const {
@@ -77,6 +81,7 @@ void Window::Init() {
     glfwWindowHint(GLFW_DECORATED, _isDecorated);
     glfwWindowHint(GLFW_MAXIMIZED, _isMaximized);
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, DEVELOP_MODE);
+
 #if DEVELOP_MODE
     std::string windowName = _name;
 #if DEBUG_MODE
@@ -90,7 +95,18 @@ void Window::Init() {
     _window = glfwCreateWindow(_size.x, _size.y, windowName.c_str(), NULL, NULL);
     if (_window == NULL)
         return;
-    glfwGetWindowPos(_window, &_position.x, &_position.y);
+    {
+        // MONITORS
+        // int monitorCount = 0;
+        // GLFWmonitor **monitors = glfwGetMonitors(&monitorCount);
+        // assert(monitorCount > 0);
+        // _monitorIdx = std::min(_monitorIdx, monitorCount - 1);
+        // glfwSetWindowMonitor(_window, monitors[_monitorIdx], _position.x, _position.y, _size.x, _size.y, GLFW_DONT_CARE);
+    }
+
+    glfwSetWindowPos(_window, _position.x, _position.y);
+    glfwSetWindowSize(_window, _size.x, _size.y);
+    // glfwGetWindowPos(_window, &_position.x, &_position.y);
 
     glfwMakeContextCurrent(_window);
     glfwSwapInterval(_isVsync);
@@ -99,6 +115,7 @@ void Window::Init() {
     glfwSetWindowPosCallback(_window, WindowPosCallback);
     glfwSetWindowFocusCallback(_window, WindowFocusCallback);
     glfwSetFramebufferSizeCallback(_window, FrameBufferSizeCallback);
+    glfwSetMonitorCallback(WindowMonitorCallback);
     {
         // GLAD SYSTEM
         int version = gladLoadGL(glfwGetProcAddress);
@@ -228,6 +245,7 @@ Json::Value Window::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_size)] = JsonUtility::ToJson(_size);
     jsonObject[VAR_NAME(_position)] = JsonUtility::ToJson(_position);
+    jsonObject[VAR_NAME(_monitorIdx)] = JsonUtility::ToJson(_monitorIdx);
     jsonObject[VAR_NAME(_isFullScreen)] = JsonUtility::ToJson(_isFullScreen);
     jsonObject[VAR_NAME(_isVsync)] = JsonUtility::ToJson(_isVsync);
     jsonObject[VAR_NAME(_name)] = JsonUtility::ToJson(_name);
@@ -240,6 +258,7 @@ Json::Value Window::ToJson() const {
 void Window::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(_size)], _size);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_position)], _position);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_monitorIdx)], _monitorIdx);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isFullScreen)], _isFullScreen);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isVsync)], _isVsync);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_name)], _name);

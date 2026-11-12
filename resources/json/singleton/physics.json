@@ -1,5 +1,5 @@
 {
 	"gravityConstant" : 5.0,
 	"maxVelocity" : 1.0,
-	"timeScale" : 0.0
+	"timeScale" : 0.0010000000474974513
 }

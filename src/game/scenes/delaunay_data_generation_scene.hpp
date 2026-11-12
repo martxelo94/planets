@@ -4,8 +4,12 @@
 #include "engine/core/layer.hpp"
 #include "game/generator/point_sphere_simulation.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
+#include "game/astros/astro_instance.hpp"
+#include "game/astros/astro_materials.hpp"
 #include "engine/graphics/camera_3d.hpp"
 #include "engine/editor/imgui_utility.hpp"
+
+#include <memory>
 
 namespace Game {
 
@@ -20,6 +24,11 @@ class DelaunayDataGenerationScene : public Engine::Layer {
     bool startOnPlay = false;
     bool saveResults = true;
     bool repeatSimulationForFailedPoints = true;
+
+    // Draw astro
+    AstroData astroData;
+    std::unique_ptr<AstroInstance> astroInstance;
+    AstroMaterials::TiledPlanet astroMaterial;
 
 #pragma region Scene
 public:
