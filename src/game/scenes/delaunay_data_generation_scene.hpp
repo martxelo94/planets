@@ -29,6 +29,7 @@ class DelaunayDataGenerationScene : public Engine::Layer {
     AstroData astroData;
     std::unique_ptr<AstroInstance> astroInstance;
     AstroMaterials::TiledPlanet astroMaterial;
+    Engine::PointLight pointLight;
 
 #pragma region Scene
 public:

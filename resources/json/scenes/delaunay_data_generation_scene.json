@@ -2,18 +2,18 @@
 	"astroData" : 
 	{
 		"children" : [], //VECTOR
-		"density" : 0.0,
-		"gravityWellRadius" : 0.0,
-		"mass" : 0.0,
-		"name" : "",
+		"density" : 0.80000627040863037,
+		"gravityWellRadius" : 3.1017444133758545,
+		"mass" : 100.0,
+		"name" : "ROCKY_PLANET",
 		"nameAlias" : "",
 		"orbitRadius" : 0.0,
 		"orbitSpeed" : 0.0,
-		"path" : "",
-		"radius" : 0.0,
-		"rocheRadius" : 0.0,
+		"path" : "ROCKY_PLANET",
+		"radius" : 0.89206206798553467,
+		"rocheRadius" : 3.1017444133758545,
 		"rotationSpeed" : 0.0,
-		"startOffsetOrbitAngleRadians" : 0.0,
+		"startOffsetOrbitAngleRadians" : 7.1577655035071075e-05,
 		"type" : 0 //ROCKY_PLANET
 	},
 	"camera" : 
@@ -28,9 +28,9 @@
 		],
 		"position" : 
 		[
-			-10.479499816894531,
-			7.0850129127502441,
-			12.848360061645508
+			1.5129667520523071,
+			0.94584345817565918,
+			12.284743309020996
 		],
 		"target" : 
 		[
@@ -60,18 +60,48 @@
 		"minZoom" : 1.0,
 		"zoomSpeed" : 1.0
 	},
-	"maxPoints" : 100,
-	"minPoints" : 10,
+	"maxPoints" : 500,
+	"minPoints" : 250,
+	"pointLight" : 
+	{
+		"attenuation" : 
+		[
+			1.0,
+			100.0,
+			1000.0
+		],
+		"diffuse" : 
+		[
+			1.0,
+			1.0,
+			1.0,
+			1.0
+		], //COLOR
+		"intensity" : 100.0,
+		"position" : 
+		[
+			0.0,
+			0.0,
+			10.0
+		],
+		"specular" : 
+		[
+			0.0,
+			0.0,
+			0.0,
+			0.0
+		] //COLOR
+	},
 	"pointSphereSimulation" : 
 	{
 		"maxIterations" : 1000,
 		"maxNearPointCount" : 10,
 		"minimalDeltaSeparation" : 0.0099999997764825821,
 		"minimalSeparationForSorting" : 0.10000000149011612,
-		"pointCount" : 0,
+		"pointCount" : 250,
 		"repelForce" : 1.0
 	},
 	"repeatSimulationForFailedPoints" : true,
 	"saveResults" : true,
-	"step" : 10
+	"step" : 50
 }

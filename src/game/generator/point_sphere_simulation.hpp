@@ -19,7 +19,6 @@ public:
     float radius = 0.0f;
     // Simulation settings
     bool isOptimalSeparation = false;
-
     bool enableUpdate = false;
 
 private:
@@ -51,6 +50,8 @@ public:
 
     void StartSimulation();
     void StopSimulation();
+
+    inline int GetCurrentIterations() const { return currentIterations; }
 
 private:
     void GenerateRandomPointsOverSphere();

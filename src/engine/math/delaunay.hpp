@@ -99,6 +99,7 @@ private:
     bool Triangulate();
 
 public:
+    bool Triangulate(const AdjacencyArray &edges);
     AdjacencyArray MakeEdgesFromTriangles(const VectorIndexType &triangles);
     VectorIndexType MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
                                                    AdjacencyMap &edgeAdjacency);

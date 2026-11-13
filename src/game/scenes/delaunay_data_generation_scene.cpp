@@ -9,6 +9,9 @@
 #include "engine/core/layer_manager.hpp"
 #include "engine/graphics/primitive.hpp"
 #include "engine/editor/utility.hpp"
+#include "engine/math/geometry.hpp"
+#include "engine/graphics/light.hpp"
+#include "engine/graphics/utility.hpp"
 
 #include <functional>
 
@@ -49,6 +52,9 @@ void DelaunayDataGenerationScene::Free() {
 void DelaunayDataGenerationScene::Update() {
     pointSphereSimulation.Update();
     cameraController.Update();
+    if (astroInstance) {
+        astroInstance->ComputeModelTransform();
+    }
 }
 
 void DelaunayDataGenerationScene::Draw() {
@@ -57,11 +63,17 @@ void DelaunayDataGenerationScene::Draw() {
     const mat4 vp = proj * view;
     primitive.SetViewProjection(vp);
 
-    pointSphereSimulation.Draw();
+    primitive.DrawSphere(pointLight.position, 1, pointLight.diffuse);
 
     if (astroInstance) {
+        astroMaterial.program.Use();
+        pointLight.SetUniforms(astroMaterial.lightsLocs[0]);
+        SetUniform(astroMaterial.lightCountLoc, 1);
+        Color32(vec4{0.3f, 0.3f, 0.3f, 1.f}).SetUniformRGB(astroMaterial.ambientColorLoc);
+        SetUniform(astroMaterial.viewPosLoc, camera.position);
         astroInstance->DrawRockyPlanet(astroMaterial, vp);
-    }
+    } else
+        pointSphereSimulation.Draw();
 
     Editor::DrawEditorSceneElements(camera.position, view, VAR_NAME(DelaunayDataGenerationScene));
 }
@@ -172,6 +184,7 @@ Json::Value DelaunayDataGenerationScene::ToJson() const {
         JsonUtility::ToJson(repeatSimulationForFailedPoints);
 
     jsonObject[VAR_NAME(astroData)] = JsonUtility::ToJson(astroData);
+    jsonObject[VAR_NAME(pointLight)] = JsonUtility::ToJson(pointLight);
     return jsonObject;
 }
 void DelaunayDataGenerationScene::FromJson(const Json::Value &jsonObject) {
@@ -188,6 +201,7 @@ void DelaunayDataGenerationScene::FromJson(const Json::Value &jsonObject) {
                           repeatSimulationForFailedPoints);
 
     JsonUtility::FromJson(jsonObject[VAR_NAME(astroData)], astroData);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(pointLight)], pointLight);
 }
 
 bool DelaunayDataGenerationScene::ToFile(const char *path) const {
@@ -209,6 +223,9 @@ bool DelaunayDataGenerationScene::FromFile(const char *path) {
 
 void DelaunayDataGenerationScene::Edit() {
     IMGUI_UTILITY_EDIT_JSON("Json")
+
+    ImGui::Text("Radius=%f", pointSphereSimulation.radius);
+    ImGui::Text("Iterations=%d", pointSphereSimulation.GetCurrentIterations());
     if (ImGui::Button("Start generation (All)")) {
         StartToSimulateAll();
     }
@@ -218,10 +235,14 @@ void DelaunayDataGenerationScene::Edit() {
 
     if (ImGui::Button("Generate Planet View")) {
         if (astroInstance) {
-            astroInstance.~unique_ptr();
+            astroInstance.reset();
         }
+        astroData.radius = pointSphereSimulation.radius;
         astroInstance = std::make_unique<AstroInstance>(astroData);
         astroInstance->Generate();
+    }
+    if (ImGui::Button("Generate AstroData")) {
+        astroData = AstroData::Generate(100, 0);
     }
 }
 

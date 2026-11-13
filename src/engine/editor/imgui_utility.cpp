@@ -280,10 +280,10 @@ bool EditArray(const char *key, Json::Value &jsonObject) {
             EditColorRGB, EditColorRGBA};
         constexpr EditVector color32Fn[2] = {
             EditColor32RGB, EditColor32RGBA};
-        if (size >= 3 && size <= 4 && HasComment(jsonObject, "COLOR")) {
-            if (jsonObject[0].isIntegral())
+        if (size >= 3 && size <= 4) {
+            if (HasComment(jsonObject, "COLOR32"))
                 return color32Fn[size - 3](key, jsonObject);
-            else
+            else if (HasComment(jsonObject, "COLOR"))
                 return colorFn[size - 3](key, jsonObject);
         }
         if (size >= 2 && size <= 4) {

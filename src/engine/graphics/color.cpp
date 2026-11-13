@@ -58,7 +58,7 @@ Json::Value Color32::ToJson() const {
     jsonObject.append(Json::Value((uint32_t)g));
     jsonObject.append(Json::Value((uint32_t)b));
     jsonObject.append(Json::Value((uint32_t)a));
-    jsonObject.setComment(Json::String("//COLOR"), Json::commentAfterOnSameLine);
+    jsonObject.setComment(Json::String("//COLOR32"), Json::commentAfterOnSameLine);
     return jsonObject;
 }
 void Color32::FromJson(const Json::Value &jsonObject) {
