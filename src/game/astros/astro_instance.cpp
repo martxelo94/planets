@@ -71,7 +71,7 @@ void AstroInstance::BindTileMesh() const {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _tileBuffers.ibo);
 }
 void AstroInstance::DrawTileMesh() const {
-    glDrawElements(GL_TRIANGLES, _tileBuffers.indexCount, MESH_IDX_TYPE, 0);
+    glDrawElements(GL_POINTS, _tileBuffers.indexCount, MESH_IDX_TYPE, 0);
 }
 
 #pragma region GENERATION

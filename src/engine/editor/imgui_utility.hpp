@@ -18,9 +18,9 @@ void EndFrame();
 bool Edit(const char *key, Json::Value &jsonObject);
 template <typename T>
 void Edit(const char *key, T &obj) {
-    Json::Value jsonObject = JsonUtility::ToJson(obj);
+    Json::Value jsonObject = Engine::JsonUtility::ToJson(obj);
     if (Edit(key, jsonObject))
-        JsonUtility::FromJson(jsonObject, obj);
+        Engine::JsonUtility::FromJson(jsonObject, obj);
 }
 } // namespace Gui
 } // namespace Editor

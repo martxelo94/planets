@@ -10,7 +10,7 @@
 		"orbitRadius" : 0.0,
 		"orbitSpeed" : 0.0,
 		"path" : "ROCKY_PLANET",
-		"radius" : 0.89206206798553467,
+		"radius" : 2.8209478855133057,
 		"rocheRadius" : 3.1017444133758545,
 		"rotationSpeed" : 0.0,
 		"startOffsetOrbitAngleRadians" : 7.1577655035071075e-05,
@@ -28,9 +28,9 @@
 		],
 		"position" : 
 		[
-			1.5129667520523071,
-			0.94584345817565918,
-			12.284743309020996
+			-8.2045040130615234,
+			6.6514801979064941,
+			14.63352108001709
 		],
 		"target" : 
 		[
@@ -61,7 +61,7 @@
 		"zoomSpeed" : 1.0
 	},
 	"maxPoints" : 500,
-	"minPoints" : 250,
+	"minPoints" : 100,
 	"pointLight" : 
 	{
 		"attenuation" : 
@@ -98,7 +98,7 @@
 		"maxNearPointCount" : 10,
 		"minimalDeltaSeparation" : 0.0099999997764825821,
 		"minimalSeparationForSorting" : 0.10000000149011612,
-		"pointCount" : 250,
+		"pointCount" : 100,
 		"repelForce" : 1.0
 	},
 	"repeatSimulationForFailedPoints" : true,

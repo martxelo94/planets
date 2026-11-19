@@ -2,18 +2,21 @@
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/utility.hpp"
 #include "engine/core/file_system.hpp"
+#include <glad/gl.h>
 
 using namespace Engine;
 
 namespace Game {
 
 void AstroMaterials::TiledPlanet::Init() {
-    Shader shaders[2];
+    Shader shaders[3];
     shaders[0].Compile(ResourcesPath("shaders/glsl330/tile_planet.vs").c_str(), GL_VERTEX_SHADER);
     shaders[1].Compile(ResourcesPath("shaders/glsl330/tile_planet.fs").c_str(), GL_FRAGMENT_SHADER);
-    program.Compile(shaders, 2);
+    shaders[2].Compile(ResourcesPath("shaders/glsl330/tile_planet.gs").c_str(), GL_GEOMETRY_SHADER);
+    program.Compile(shaders, 3);
     shaders[0].Free();
     shaders[1].Free();
+    shaders[2].Free();
     mvpLoc = program.GetUniformLocation(UNIFORM_MVP);
     mLoc = program.GetUniformLocation(UNIFORM_M);
     viewPosLoc = program.GetUniformLocation("viewPos");
