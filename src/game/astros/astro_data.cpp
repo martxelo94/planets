@@ -3,10 +3,12 @@
 #include "engine/math/geometry.hpp"
 #include "engine/core/random.hpp"
 #include "engine/core/debug.hpp"
+#include "game/generator/astro_config.hpp"
 #include "game/generator/generator.hpp"
 #include "game/physics/physics.hpp"
 #include "astro_type.hpp"
 #include <cassert>
+#include <glm/trigonometric.hpp>
 #include <json/value.h>
 
 namespace Game {
@@ -103,15 +105,17 @@ void AstroData::SetProperties(float mass) {
     this->mass = mass;
     assert(mass > 0);
     type = generator.GetAstroTypeFromMass(mass);
+    const AstroConfig& config = generator.GetAstroConfig(type);
     name = EnumName(type);
     path = name;
-    density = generator.GetAstroConfig(type).densityRange.GetRandomValue();
+    density = config.densityRange.GetRandomValue();
     assert(density > 0);
     radius = Math::ComputeSphereRadiusFromMassAndDensity(mass, density);
     assert(radius > 0);
     rocheRadius = radius * (1 + generator.config.radiusDistMultiplier);
     gravityWellRadius = rocheRadius * (1 + generator.config.radiusDistMultiplier);
     startOffsetOrbitAngleRadians = GetRandomValue(0.0f, M_PI * 2);
+    rotationSpeed = glm::radians(config.rotationSpeedRange.GetRandomValue());
 }
 int AstroData::GetTreeAstroCount() const {
     int count = 1; // itself

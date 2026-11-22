@@ -38,9 +38,10 @@ bool Shader::Compile(const char *file, unsigned int type) {
         bool result = GetLinesFromFile(file, lines, filesIncludedAlready);
         if (!result)
             return false;
-        std::stringstream ss;
-        std::for_each(lines.begin(), lines.end(), [&ss](const std::string &s) { (ss, s); });
-        source = ss.str();
+        int strCapacity = 0;
+        std::for_each(lines.begin(), lines.end(), [&strCapacity](const std::string &s) { strCapacity += s.length(); });
+        source.reserve(strCapacity);
+        std::for_each(lines.begin(), lines.end(), [&source](const std::string &s) { source.append(s); });
     }
     _type = type;
     _id = glCreateShader(type);
@@ -70,7 +71,7 @@ void Shader::Free() {
     debug.PopGlErrors(CODE_LOCATION_TEXT_FORMAT);
 }
 // https://github.com/michalbb1/opengl4-tutorials-mbsoftworks/blob/dev/common_classes/shader.cpp
-bool Shader::GetLinesFromFile(const std::string fileName, std::vector<std::string> &result, std::set<std::string> &filesIncludedAlready, bool isReadingIncludeFile = false) const {
+bool Shader::GetLinesFromFile(const std::string fileName, std::vector<std::string> &result, std::set<std::string> &filesIncludedAlready, bool isReadingIncludeFile) const {
     std::ifstream file(fileName);
     if (!file.good()) {
         debug.error("File '%s' not found!", fileName.c_str());
@@ -87,11 +88,11 @@ bool Shader::GetLinesFromFile(const std::string fileName, std::vector<std::strin
     while (std::getline(file, line)) {
         line += '\n'; // getline does not keep newline character
         std::stringstream ss(line);
-        std::string firstToken;
+        std::string firstToken, secondToken;
         ss >> firstToken;
+        ss >> secondToken;
         if ("#include" == firstToken) {
-            std::string includeFileName;
-            ss >> includeFileName;
+            const std::string& includeFileName = secondToken;
             if (includeFileName.empty() || ((includeFileName[0] != '\"') && (includeFileName.back() != '\"'))) {
                 debug.error("'%s' is not a valid include path!");
                 return false;
@@ -103,9 +104,9 @@ bool Shader::GetLinesFromFile(const std::string fileName, std::vector<std::strin
                 continue;
             filesIncludedAlready.insert(combinedIncludePath.string());
             recursiveResult &= GetLinesFromFile(combinedIncludePath.string(), result, filesIncludedAlready, true);
-        } else if ("#include_part" == firstToken)
+        } else if ("#define" == firstToken && "INCLUDE" == secondToken)
             isInsideIncludePart = true;
-        else if ("#definition_part")
+        else if ("#undef" == firstToken && "INCLUDE" == secondToken)
             isInsideIncludePart = false;
         else if (!isReadingIncludeFile || (isReadingIncludeFile && isInsideIncludePart))
             result.push_back(line);

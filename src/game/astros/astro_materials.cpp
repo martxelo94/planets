@@ -2,6 +2,7 @@
 #include "engine/graphics/shader.hpp"
 #include "engine/graphics/utility.hpp"
 #include "engine/core/file_system.hpp"
+#include "graphics/types.hpp"
 #include <glad/gl.h>
 
 using namespace Engine;
@@ -17,17 +18,17 @@ void AstroMaterials::TiledPlanet::Init() {
     shaders[0].Free();
     shaders[1].Free();
     shaders[2].Free();
-    mvpLoc = program.GetUniformLocation(UNIFORM_MVP);
+    cameraBlockIndex = program.GetUniformBlockIndex(UNIFORM_BLOCK_CAMERA_MATRICES);
+    lightsBlockIndex = program.GetUniformBlockIndex(UNIFORM_BLOCK_POINT_LIGHTS);
     mLoc = program.GetUniformLocation(UNIFORM_M);
     viewPosLoc = program.GetUniformLocation("viewPos");
     ambientColorLoc = program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
     heightGradientTextureLoc = program.GetUniformLocation("heightGradientTexture");
     layerHeightCountLoc = program.GetUniformLocation("layerHeightCount");
-    for (int i = 0; i < lightsLocs.size(); ++i)
-        PointLight::GetUniformLocations(program, i, lightsLocs[i]);
-    lightCountLoc = program.GetUniformLocation("lightCount");
 
     program.Use();
+    program.BindUniformBlock(cameraBlockIndex, UNIFORM_BLOCK_BINDING_CAMERA_MATRICES);
+    program.BindUniformBlock(lightsBlockIndex, UNIFORM_BLOCK_BINDING_POINT_LIGHTS);
     SetUniform(heightGradientTextureLoc, 0);
     assert(program.Validate());
     ShaderProgram::Unuse();
@@ -44,7 +45,8 @@ void AstroMaterials::UntiledShadedAstro::Init() {
     program.Compile(shaders, 2);
     shaders[0].Free();
     shaders[1].Free();
-    mvpLoc = program.GetUniformLocation(UNIFORM_MVP);
+    cameraBlockIndex = program.GetUniformBlockIndex(UNIFORM_BLOCK_CAMERA_MATRICES);
+    lightsBlockIndex = program.GetUniformBlockIndex(UNIFORM_BLOCK_POINT_LIGHTS);
     mLoc = program.GetUniformLocation(UNIFORM_M);
     viewPosLoc = program.GetUniformLocation("viewPos");
     ambientColorLoc = program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
@@ -54,12 +56,11 @@ void AstroMaterials::UntiledShadedAstro::Init() {
     heightTextureLoc = program.GetUniformLocation("heightTexture");
     diffuseColorLoc = program.GetUniformLocation("diffuseColor");
     specularColorLoc = program.GetUniformLocation("specularColor");
-    for (int i = 0; i < lightsLocs.size(); ++i)
-        PointLight::GetUniformLocations(program, i, lightsLocs[i]);
-    lightCountLoc = program.GetUniformLocation("lightCount");
     heightScaleLoc = program.GetUniformLocation("heightScale");
 
     program.Use();
+    program.BindUniformBlock(cameraBlockIndex, UNIFORM_BLOCK_BINDING_CAMERA_MATRICES);
+    program.BindUniformBlock(lightsBlockIndex, UNIFORM_BLOCK_BINDING_POINT_LIGHTS);
     SetUniform(diffuseTextureLoc, 0);
     SetUniform(normalsTextureLoc, 1);
     SetUniform(specularTextureLoc, 2);

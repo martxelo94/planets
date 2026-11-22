@@ -63,6 +63,10 @@ void Init() {
         debug.log(Debug::INFO, "[Working directory] %s", workingDir.c_str());
         debug.log(Debug::INFO, "[Application directory] %s", appDir.c_str());
         debug.log(Debug::INFO, "[Resources directory] %s", resourcesDir.c_str());
+
+        GLint value;
+        glGetIntegerv(GL_MAX_GEOMETRY_OUTPUT_VERTICES, &value);
+        debug.info("GL_MAX_GEOMETRY_OUTPUT_VERTICES: %d", value);
     }
 
     // ENGINE SYSTEMS
@@ -88,6 +92,13 @@ void Loop() {
         // Logic
         gameSystemManager.Update();
         layerManager.Update();
+#if HOT_RELOAD
+        if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
+            Free(); // no queremos guardar
+            Init();
+            continue;
+        }
+#endif
 // Draw
 //----------------------------------------------------------------------------------
 #if DEBUG_MODE

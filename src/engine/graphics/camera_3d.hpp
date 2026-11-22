@@ -6,6 +6,7 @@
 #include "math/types.hpp"
 
 namespace Engine {
+
 struct Camera3D {
 
     enum : int8_t { NONE = -1,

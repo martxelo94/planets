@@ -82,6 +82,12 @@ void ShaderProgram::Free() {
 int ShaderProgram::GetUniformLocation(const char *name) const {
     return glGetUniformLocation(_id, name);
 }
+int ShaderProgram::GetUniformBlockIndex(const char *name) const {
+    return glGetUniformBlockIndex(_id, name);
+}
+void ShaderProgram::BindUniformBlock(const int uniformBlockIndex, const int uniformBlockBinding) const {
+    glUniformBlockBinding(_id, uniformBlockIndex, uniformBlockBinding);
+}
 #if OPEN_GL_CONTEXT_VERSION_MAJOR >= 4
 int ShaderProgram::GetSubroutineIndex(unsigned int shaderType, const char *name) const {
     return glGetSubroutineIndex(_id, shaderType, name);

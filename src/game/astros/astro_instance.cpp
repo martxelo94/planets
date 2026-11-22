@@ -6,7 +6,9 @@
 #include "engine/graphics/texture.hpp"
 #include "engine/graphics/utility.hpp"
 #include "engine/math/types.hpp"
+#include "engine/core/time.hpp"
 
+#include <cmath>
 #include <glad/gl.h>
 #include <numeric>
 #include <string_view>
@@ -55,6 +57,11 @@ AstroInstance::~AstroInstance() {
         generator.UnusePlanetData(tileCount);
     }
 }
+void AstroInstance::UpdateRotation(){
+    rotation += data.rotationSpeed * Engine::time.deltaTime;
+    int completeRotations = (int)(std::abs(rotation) / (M_PI * 2));
+    rotation = rotation - (completeRotations * M_PI * 2 * glm::sign(rotation));
+}
 const Engine::mat4 &AstroInstance::GetModelTransform() const {
     return modelTransform;
 }
@@ -71,7 +78,7 @@ void AstroInstance::BindTileMesh() const {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, _tileBuffers.ibo);
 }
 void AstroInstance::DrawTileMesh() const {
-    glDrawElements(GL_POINTS, _tileBuffers.indexCount, MESH_IDX_TYPE, 0);
+    glDrawElements(GL_TRIANGLES, _tileBuffers.indexCount, MESH_IDX_TYPE, 0);
 }
 
 #pragma region GENERATION
@@ -88,10 +95,9 @@ void AstroInstance::Generate() {
     } break;
     case AstroType::STAR: {
         // set light
-        light.diffuse = Color32::white;
-        light.specular = Color32::white;
-        light.attenuation = vec3(1.0f, 0.007f, 0.0002f);
+        light.color = Color32::white;
         light.intensity = data.mass;
+        light.attenuation = vec3(1.0f, 0.007f, 0.0002f);
     }
     case AstroType::GAS_GIANT:
         GenerateTexture();
@@ -233,20 +239,16 @@ void AstroInstance::CreateTileMesh(TriangleIndexType tileIdx, std::vector<vec3> 
 
 #pragma region DRAW
 
-void AstroInstance::DrawRockyPlanet(const AstroMaterials::TiledPlanet &material, const Engine::mat4 &vp) const {
+void AstroInstance::DrawRockyPlanet(const AstroMaterials::TiledPlanet &material) const {
     const mat4 m = GetModelTransform();
-    const mat4 mvp = vp * m;
-    SetUniform(material.mvpLoc, mvp);
     SetUniform(material.mLoc, m);
     SetUniform(material.layerHeightCountLoc, _maxLayerCount);
     generator.GetAstroConfigColorGradientTextureBuffer(data.type).Bind(0);
     BindTileMesh();
     DrawTileMesh();
 }
-void AstroInstance::SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material, const Engine::mat4 &vp) const {
+void AstroInstance::SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material) const {
     const mat4 m = GetModelTransform();
-    const mat4 mvp = vp * m;
-    SetUniform(material.mvpLoc, mvp);
     SetUniform(material.mLoc, m);
 
     diffuseColor.SetUniformRGB(material.diffuseColorLoc);
@@ -261,7 +263,7 @@ void AstroInstance::SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &
 
     const mat4 mvp = vp * GetModelTransform();
     SetUniform(material.transformLoc, mvp);
-    light.diffuse.SetUniformRGB(material.colorLoc);
+    light.color.SetUniformRGB(material.colorLoc);
     SetUniform(material.intensityLoc, light.intensity);
     SetUniform(material.colorPowerLoc, (float)generator.GetAstroConfig(data.type).colorPower);
     generator.GetAstroConfigColorGradientTextureBuffer(data.type).Bind(0);

@@ -66,8 +66,13 @@ void StarSystemScene::Init() {
     {
         graphics.sphere.Init(Mesh3D::SphereCubemap({}, 1.0f, 12));
     }
-    // TEXTURES
+    // BUFFERS
     {
+        graphics.cameraUniformBuffer.Init(sizeof(graphics.cameraMatrices));
+        graphics.cameraUniformBuffer.Bind(UNIFORM_BLOCK_BINDING_CAMERA_MATRICES);
+
+        graphics.pointLightsUniformBuffer.Init(sizeof(PointLightsUniformBlock));
+        graphics.pointLightsUniformBuffer.Bind(UNIFORM_BLOCK_BINDING_POINT_LIGHTS);
     }
 
     skybox.Init({"images/skybox/space_right.png",
@@ -101,6 +106,8 @@ void StarSystemScene::Free() {
     _gasGiantMaterial.Free();
     _starMaterial.Free();
 
+    graphics.cameraUniformBuffer.Free();
+    graphics.pointLightsUniformBuffer.Free();
     graphics.sphere.Free();
 
     Clear();
@@ -152,13 +159,21 @@ void StarSystemScene::Draw() {
     // glCullFace(GL_FRONT);
     // glFrontFace(GL_CW);
 
-    const mat4 proj = camera.PerspectiveProjection();
-    // const mat4 proj = camera.OrthogonalProjection();
-    const mat4 view = camera.View();
-    const mat4 vp = proj * view;
+    graphics.cameraMatrices[0] = camera.PerspectiveProjection();
+    graphics.cameraMatrices[1] = camera.View();
+    graphics.cameraMatrices[2] = graphics.cameraMatrices[0] * graphics.cameraMatrices[1];
+    const mat4 &proj = graphics.cameraMatrices[0];
+    const mat4 &view = graphics.cameraMatrices[1];
+    const mat4 &vp = graphics.cameraMatrices[2];
+    graphics.cameraUniformBuffer.Set(graphics.cameraMatrices, sizeof(graphics.cameraMatrices), 0);
+    SetLightsUniforms();
+
     primitive.SetViewProjection(vp);
 
-    DrawAstros(vp);
+    DrawRockyPlanetAstros();
+    DrawGasGiantAstros();
+    DrawStarAstros(vp);
+
     skybox.Draw(proj, view);
 
     {
@@ -193,15 +208,11 @@ void StarSystemScene::Draw() {
 #pragma endregion
 
 #pragma region DRAWING UTILITY
-void StarSystemScene::DrawAstros(const mat4 &vp) const {
-    DrawRockyPlanetAstros(vp);
-    DrawGasGiantAstros(vp);
-    DrawStarAstros(vp);
-}
-void StarSystemScene::DrawRockyPlanetAstros(const mat4 &vp) const {
+
+void StarSystemScene::DrawRockyPlanetAstros() const {
     _rockyPlanetMaterial.program.Use();
     graphics.ambientColor.SetUniformRGB(_rockyPlanetMaterial.ambientColorLoc);
-    SetLightsUniforms(_rockyPlanetMaterial.lightsLocs, _rockyPlanetMaterial.lightCountLoc);
+    // SetLightsUniforms(_rockyPlanetMaterial.lightsLocs, _rockyPlanetMaterial.lightCountLoc);
     SetUniform(_rockyPlanetMaterial.viewPosLoc, camera.position);
 
     for (int i = 0; i < astroInstanceTrees.size(); ++i) {
@@ -210,13 +221,12 @@ void StarSystemScene::DrawRockyPlanetAstros(const mat4 &vp) const {
         const AstroInstance &astroInstance = astroInstanceTrees[i].instance;
         if (AstroType::ROCKY_PLANET != astroInstance.data.type)
             continue;
-        astroInstance.DrawRockyPlanet(_rockyPlanetMaterial, vp);
+        astroInstance.DrawRockyPlanet(_rockyPlanetMaterial);
     }
 }
-void StarSystemScene::DrawGasGiantAstros(const mat4 &vp) const {
+void StarSystemScene::DrawGasGiantAstros() const {
     _gasGiantMaterial.program.Use();
     graphics.ambientColor.SetUniformRGB(_gasGiantMaterial.ambientColorLoc);
-    SetLightsUniforms(_gasGiantMaterial.lightsLocs, _gasGiantMaterial.lightCountLoc);
     SetUniform(_gasGiantMaterial.viewPosLoc, camera.position);
     SetUniform(_gasGiantMaterial.heightScaleLoc, graphics.astroHeightScale);
 
@@ -228,7 +238,7 @@ void StarSystemScene::DrawGasGiantAstros(const mat4 &vp) const {
         const AstroInstance &astroInstance = astroInstanceTrees[i].instance;
         if (AstroType::GAS_GIANT != astroInstance.data.type)
             continue;
-        astroInstance.SetUntiledShadedAstroUniforms(_gasGiantMaterial, vp);
+        astroInstance.SetUntiledShadedAstroUniforms(_gasGiantMaterial);
         graphics.sphere.Draw();
     }
 }
@@ -248,16 +258,16 @@ void StarSystemScene::DrawStarAstros(const mat4 &vp) const {
     }
 }
 
-void StarSystemScene::SetLightsUniforms(const ShaderLightLocsArray &lightLocsArray, const int lightCountLoc) const {
-    int lightSourceCount = 0;
+void StarSystemScene::SetLightsUniforms() const {
+    PointLightsUniformBlock pointLights;
+    pointLights.count = 0;
     for (size_t i = 0; i < astroInstanceTrees.size(); ++i) {
         const AstroInstance &astroInstance = astroInstanceTrees[i].instance;
         if (astroInstance.data.type != AstroType::STAR)
             continue;
-        astroInstance.light.SetUniforms(lightLocsArray[lightSourceCount]);
-        lightSourceCount++;
+        pointLights.lights[pointLights.count++] = astroInstance.light;
     }
-    SetUniform(lightCountLoc, lightSourceCount);
+    graphics.pointLightsUniformBuffer.Set(&pointLights, sizeof(pointLights), 0);
 }
 
 #pragma endregion
@@ -353,6 +363,7 @@ void StarSystemScene::UpdateAstroModelTransforms() {
         if (astro.GetLevel() > showOrbitDepth)
             continue;
         // astroModelTransforms[i] = astro.instance.GetModelTransform();
+        astro.instance.UpdateRotation();
         astro.instance.ComputeModelTransform();
     }
 }

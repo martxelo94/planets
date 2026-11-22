@@ -5,10 +5,6 @@
 #include <algorithm>
 #include <imgui.h>
 
-#if HOT_RELOAD
-#include "input/keyboard_device.hpp"
-#endif
-
 namespace Engine {
 
 GameSystemManager &GameSystemManager::Instance() {
@@ -21,12 +17,6 @@ void GameSystemManager::Init() {
         gs->Init();
 }
 void GameSystemManager::Update() {
-#if HOT_RELOAD
-    if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
-        // Free();  // no queremos guardar
-        Init();
-    }
-#endif
 for (GameSystem *gs : gameSystems)
         gs->Update();
 }

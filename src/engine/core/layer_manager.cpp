@@ -8,9 +8,6 @@
 #include "file_system.hpp"
 #include "defines.hpp"
 
-#if HOT_RELOAD
-#include "input/keyboard_device.hpp"
-#endif
 #if DEBUG_MODE
 #include <imgui.h>
 #endif
@@ -37,13 +34,6 @@ void LayerManager::Free() {
 }
 
 void LayerManager::Update() {
-#if HOT_RELOAD
-    if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
-        debug.info("[LayerManager] HOT RELOAD");
-        ClearActiveLayers();
-        OpenScene(startScene);
-    }
-#endif
     for (const ActiveLayer &al : activeLayers)
         al.second->Update();
 }

@@ -8,16 +8,13 @@
 namespace Game {
 struct AstroMaterials {
 
-    typedef std::array<Engine::PointLight::ShaderProgramLocations, FORWARD_LIGHTNING_MAX_LIGHTS> ShaderLightLocsArray;
-
     struct TiledPlanet {
         Engine::ShaderProgram program;
-        int mvpLoc, mLoc;
+        int cameraBlockIndex, lightsBlockIndex;
+        int mLoc;
         int viewPosLoc;
         int ambientColorLoc;
         int heightGradientTextureLoc;
-        ShaderLightLocsArray lightsLocs;
-        int lightCountLoc;
         int layerHeightCountLoc;
 
         void Init();
@@ -25,14 +22,13 @@ struct AstroMaterials {
     };
     struct UntiledShadedAstro {
         Engine::ShaderProgram program;
-        int mvpLoc, mLoc;
+        int cameraBlockIndex, lightsBlockIndex;
+        int mLoc;
         int viewPosLoc;
         int ambientColorLoc;
         int diffuseTextureLoc, normalsTextureLoc, specularTextureLoc;
         int heightTextureLoc;
         int diffuseColorLoc, specularColorLoc;
-        ShaderLightLocsArray lightsLocs;
-        int lightCountLoc;
         int heightScaleLoc;
 
         void Init();

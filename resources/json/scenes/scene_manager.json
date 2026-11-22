@@ -10,6 +10,6 @@
 	], //VECTOR
 	"startScene" : 
 	[
-		"DelaunayDataGenerationScene"
+		"StarSystemScene"
 	] //VECTOR
 }

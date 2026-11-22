@@ -20,6 +20,8 @@ public:
     inline bool IsValid() const { return _id != 0; }
 
     int GetUniformLocation(const char *name) const;
+    int GetUniformBlockIndex(const char* name) const;
+    void BindUniformBlock(const int uniformBlockIndex, const int uniformBlockBinding) const;
 #if OPEN_GL_CONTEXT_VERSION_MAJOR >= 4
     int GetSubroutineIndex(unsigned int shaderType, const char *name) const;
     int GetSubroutineUniformLocation(unsigned int shaderType, const char *name) const;

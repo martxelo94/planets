@@ -25,7 +25,12 @@ using TriangleIndexType = uint8_t;
 #define UNIFORM_COLOR "color"
 #define UNIFORM_DIFFUSE_TEXTURE "diffuseTexture"
 
-#define FORWARD_LIGHTNING_MAX_LIGHTS 16
+#define UNIFORM_BLOCK_CAMERA_MATRICES "CameraMatricesBlock"
+#define UNIFORM_BLOCK_POINT_LIGHTS "PointLightsBlock"
+#define UNIFORM_BLOCK_BINDING_CAMERA_MATRICES 0
+#define UNIFORM_BLOCK_BINDING_POINT_LIGHTS 1
+
+#define MAX_POINT_LIGHTS 16
 
 } // namespace Engine
 

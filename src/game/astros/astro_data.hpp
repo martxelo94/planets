@@ -27,7 +27,7 @@ public:
                            // (https://en.wikipedia.org/wiki/Hill_sphere)
   float startOffsetOrbitAngleRadians = 0.0f; // Where spawns around the parent astro
   float orbitSpeed = 0.0f;                   // Orbit speed in radians per second
-  float rotationSpeed = 0.0f;
+  float rotationSpeed = 0.0f;               // radians per second
 
   // Hierarchy
   std::vector<AstroData> children; // Has ownership

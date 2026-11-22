@@ -71,6 +71,7 @@ public:
 public:
     AstroInstance(const AstroData &data);
     virtual ~AstroInstance();
+    void UpdateRotation();
     const Engine::mat4 &GetModelTransform() const;
     void ComputeModelTransform();
     void BindTileMesh() const;
@@ -93,8 +94,8 @@ private:
     // void SetMeshBuffer();
 
 public:
-    void DrawRockyPlanet(const AstroMaterials::TiledPlanet &material, const Engine::mat4 &vp) const;
-    void SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material, const Engine::mat4 &vp) const;
+    void DrawRockyPlanet(const AstroMaterials::TiledPlanet &material) const;
+    void SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material) const;
     void SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &material, const Engine::mat4 &vp) const;
     
     JSON_PARSE_DECL

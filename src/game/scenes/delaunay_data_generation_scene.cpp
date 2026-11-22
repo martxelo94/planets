@@ -53,6 +53,7 @@ void DelaunayDataGenerationScene::Update() {
     pointSphereSimulation.Update();
     cameraController.Update();
     if (astroInstance) {
+        astroInstance->UpdateRotation();
         astroInstance->ComputeModelTransform();
     }
 }
@@ -63,15 +64,13 @@ void DelaunayDataGenerationScene::Draw() {
     const mat4 vp = proj * view;
     primitive.SetViewProjection(vp);
 
-    primitive.DrawSphere(pointLight.position, 1, pointLight.diffuse);
+    primitive.DrawSphere(pointLight.position, 1, pointLight.color);
 
     if (astroInstance) {
         astroMaterial.program.Use();
-        pointLight.SetUniforms(astroMaterial.lightsLocs[0]);
-        SetUniform(astroMaterial.lightCountLoc, 1);
         Color32(vec4{0.3f, 0.3f, 0.3f, 1.f}).SetUniformRGB(astroMaterial.ambientColorLoc);
         SetUniform(astroMaterial.viewPosLoc, camera.position);
-        astroInstance->DrawRockyPlanet(astroMaterial, vp);
+        astroInstance->DrawRockyPlanet(astroMaterial);
     } else
         pointSphereSimulation.Draw();
 

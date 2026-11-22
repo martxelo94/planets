@@ -6,12 +6,12 @@
 		"flagStates" : 
 		[
 			//ANTIALIASING
-			false,
+			true,
 			//BLOOM
-			false
+			true
 		],
 		"gaussBlurPassCount" : 10,
 		"gaussianDeviation" : 10.0,
-		"hdrThreshold" : 5.1999998092651367
+		"hdrThreshold" : 50000.0
 	}
 }

@@ -11,6 +11,7 @@ Json::Value AstroConfig::ToJson() const {
     jsonObject[VAR_NAME(relativeOrbitingMassRatioRange)] = JsonUtility::ToJson(relativeOrbitingMassRatioRange);
     jsonObject[VAR_NAME(massThreshold)] = JsonUtility::ToJson(massThreshold);
     jsonObject[VAR_NAME(densityRange)] = JsonUtility::ToJson(densityRange);
+    jsonObject[VAR_NAME(rotationSpeedRange)] = JsonUtility::ToJson(rotationSpeedRange);
     jsonObject[VAR_NAME(heightLayerRange)] = JsonUtility::ToJson(heightLayerRange);
     jsonObject[VAR_NAME(textureScaleRange)] = JsonUtility::ToJson(textureScaleRange);
     jsonObject[VAR_NAME(surfaceNoiseConfigRanges)] = JsonUtility::ToJson(surfaceNoiseConfigRanges);
@@ -24,6 +25,7 @@ void AstroConfig::FromJson(const Json::Value &jsonObject) {
     assert(relativeOrbitingMassRatioRange.end > 0);
     JsonUtility::FromJson(jsonObject[VAR_NAME(massThreshold)], massThreshold);
     JsonUtility::FromJson(jsonObject[VAR_NAME(densityRange)], densityRange);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(rotationSpeedRange)], rotationSpeedRange);
     assert(densityRange.start > 0);
     assert(densityRange.end > 0);
     JsonUtility::FromJson(jsonObject[VAR_NAME(heightLayerRange)], heightLayerRange);

@@ -15,9 +15,6 @@
 #include <imgui.h>
 #include <json/value.h>
 
-#if HOT_RELOAD
-#include "core/input/keyboard_device.hpp"
-#endif
 #if DEBUG_MODE
 #include "core/input/keyboard_device.hpp"
 #endif
@@ -316,13 +313,6 @@ bool Postprocessing::DEBUG_Draw() {
 #pragma region DRAW
 
 void Postprocessing::Draw() {
-#if HOT_RELOAD
-    if (keyboard.Mod(GLFW_MOD_CONTROL) && keyboard.Triggered(GLFW_KEY_R)) {
-        debug.info("[Postprocessing] HOT RELOAD");
-        Free();
-        Init();
-    }
-#endif
     GLuint outputTexture = _textureHdr; // hack para dibujar la textura correcta
     GLuint outputFramebuffer = _framebuffer;
     glDisable(GL_DEPTH_TEST);

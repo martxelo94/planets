@@ -30,6 +30,7 @@ vec3 Camera3D::ScreenToWorld(const vec2 &screenPos, float distanceFromCamera) co
     return NdcToWorld(ndcPos);
 }
 
+
 Json::Value Camera3D::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(position)] = JsonUtility::ToJson(position);

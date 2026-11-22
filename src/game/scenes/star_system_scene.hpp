@@ -11,6 +11,7 @@
 #include "engine/graphics/shader_program.hpp"
 #include "engine/graphics/material.hpp"
 #include "engine/graphics/mesh_buffer.hpp"
+#include "engine/graphics/uniform_buffer.hpp"
 
 #include "game/astros/astro_materials.hpp"
 #include "game/astros/astro_data.hpp"
@@ -52,13 +53,15 @@ class StarSystemScene : public Engine::Layer {
     std::string seed;
 
     // GRAPHICS
-    typedef std::array<PointLight::ShaderProgramLocations, FORWARD_LIGHTNING_MAX_LIGHTS> ShaderLightLocsArray;
+    typedef std::array<PointLight::ShaderProgramLocations, MAX_POINT_LIGHTS> ShaderLightLocsArray;
 
     AstroMaterials::TiledPlanet _rockyPlanetMaterial;
     AstroMaterials::UntiledShadedAstro _gasGiantMaterial;
     AstroMaterials::GlowingAstro _starMaterial;
 
     struct {
+        Engine::UniformBuffer cameraUniformBuffer, pointLightsUniformBuffer;
+        mat4 cameraMatrices[3];
         Color32 backgroundColor = 0x000000ff;
         Color32 ambientColor = 0x888888ff;
         float astroHeightScale = 1.0f;
@@ -77,11 +80,10 @@ public:
 
 private:
     // Drawing
-    void DrawAstros(const mat4 &vp) const;
-    void DrawRockyPlanetAstros(const mat4 &vp) const;
-    void DrawGasGiantAstros(const mat4 &vp) const;
+    void DrawRockyPlanetAstros() const;
+    void DrawGasGiantAstros() const;
     void DrawStarAstros(const mat4 &vp) const;
-    void SetLightsUniforms(const ShaderLightLocsArray &lightLocsArray, const int lightCountLoc) const;
+    void SetLightsUniforms() const;
 
     // Logic
     void UpdateCameraOrbit();
