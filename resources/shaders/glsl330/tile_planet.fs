@@ -1,7 +1,7 @@
 #version 330 core
 #include "point_lights_block.glsl"
 
-in VERTEX {
+in FS_IN {
     vec3 position;
     vec3 normal;
     float layerHeight;

@@ -57,7 +57,7 @@ AstroInstance::~AstroInstance() {
         generator.UnusePlanetData(tileCount);
     }
 }
-void AstroInstance::UpdateRotation(){
+void AstroInstance::UpdateRotation() {
     rotation += data.rotationSpeed * Engine::time.deltaTime;
     int completeRotations = (int)(std::abs(rotation) / (M_PI * 2));
     rotation = rotation - (completeRotations * M_PI * 2 * glm::sign(rotation));
@@ -207,14 +207,12 @@ void AstroInstance::GenerateTiles() {
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
     // tile data
     const int attribStartIdx = 1;
-    MeshBuffer::CreateAttributeBuffer(_tileBuffers.vbo + TileDataVBO::NORMAL, pd.GetPoints().data(),
-                                      attribStartIdx + TileDataVBO::NORMAL, sizeof(vec3), 3, tileCount,
-                                      GL_FLOAT, GL_TRUE);
-    // MeshBuffer::CreateAttributeBuffer(_tileBuffers.vbo + TileDataVBO::LAYER_HEIGHT, tileLayerCount.data(),
-    //                                   attribStartIdx + TileDataVBO::LAYER_HEIGHT, sizeof(uint8_t), 1, tileCount,
-    //                                   GL_UNSIGNED_BYTE, GL_FALSE);
-    glGenBuffers(1, _tileBuffers.vbo + TileDataVBO::NORMAL);
-    glBindBuffer(GL_ARRAY_BUFFER, *(_tileBuffers.vbo + TileDataVBO::NORMAL));
+
+    // MeshBuffer::CreateAttributeBuffer(_tileBuffers.vbo + TileDataVBO::NORMAL, pd.GetPoints().data(),
+    //                                   attribStartIdx + TileDataVBO::NORMAL, sizeof(vec3), 3, tileCount,
+    //                                   GL_FLOAT, GL_TRUE);
+    glGenBuffers(1, _tileBuffers.vbo + TileDataVBO::LAYER_HEIGHT);
+    glBindBuffer(GL_ARRAY_BUFFER, *(_tileBuffers.vbo + TileDataVBO::LAYER_HEIGHT));
     glBufferData(GL_ARRAY_BUFFER, sizeof(uint8_t) * tileCount, tileLayerCount.data(),
                  GL_STATIC_DRAW);
     glEnableVertexAttribArray(attribStartIdx + TileDataVBO::LAYER_HEIGHT);

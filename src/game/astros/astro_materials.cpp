@@ -14,7 +14,8 @@ void AstroMaterials::TiledPlanet::Init() {
     shaders[0].Compile(ResourcesPath("shaders/glsl330/tile_planet.vs").c_str(), GL_VERTEX_SHADER);
     shaders[1].Compile(ResourcesPath("shaders/glsl330/tile_planet.fs").c_str(), GL_FRAGMENT_SHADER);
     shaders[2].Compile(ResourcesPath("shaders/glsl330/tile_planet.gs").c_str(), GL_GEOMETRY_SHADER);
-    program.Compile(shaders, 3);
+    bool result = program.Compile(shaders, 3);
+    assert(result);
     shaders[0].Free();
     shaders[1].Free();
     shaders[2].Free();
@@ -30,7 +31,8 @@ void AstroMaterials::TiledPlanet::Init() {
     program.BindUniformBlock(cameraBlockIndex, UNIFORM_BLOCK_BINDING_CAMERA_MATRICES);
     program.BindUniformBlock(lightsBlockIndex, UNIFORM_BLOCK_BINDING_POINT_LIGHTS);
     SetUniform(heightGradientTextureLoc, 0);
-    assert(program.Validate());
+    result = program.Validate();
+    assert(result);
     ShaderProgram::Unuse();
 }
 
@@ -42,7 +44,8 @@ void AstroMaterials::UntiledShadedAstro::Init() {
     Shader shaders[2];
     shaders[0].Compile(ResourcesPath("shaders/glsl330/system_model_planet.vs").c_str(), GL_VERTEX_SHADER);
     shaders[1].Compile(ResourcesPath("shaders/glsl330/system_model_planet.fs").c_str(), GL_FRAGMENT_SHADER);
-    program.Compile(shaders, 2);
+    bool result = program.Compile(shaders, 2);
+    assert(result);
     shaders[0].Free();
     shaders[1].Free();
     cameraBlockIndex = program.GetUniformBlockIndex(UNIFORM_BLOCK_CAMERA_MATRICES);
@@ -65,7 +68,8 @@ void AstroMaterials::UntiledShadedAstro::Init() {
     SetUniform(normalsTextureLoc, 1);
     SetUniform(specularTextureLoc, 2);
     SetUniform(heightTextureLoc, 3);
-    assert(program.Validate());
+    result = program.Validate();
+    assert(result);
     ShaderProgram::Unuse();
 }
 
@@ -77,7 +81,8 @@ void AstroMaterials::GlowingAstro::Init() {
     Shader shaders[2];
     shaders[0].Compile(ResourcesPath("shaders/glsl330/star.vs").c_str(), GL_VERTEX_SHADER);
     shaders[1].Compile(ResourcesPath("shaders/glsl330/star.fs").c_str(), GL_FRAGMENT_SHADER);
-    program.Compile(shaders, 2);
+    bool result = program.Compile(shaders, 2);
+    assert(result);
     shaders[0].Free();
     shaders[1].Free();
     transformLoc = program.GetUniformLocation(UNIFORM_TRANSFORM);
@@ -87,7 +92,8 @@ void AstroMaterials::GlowingAstro::Init() {
     program.Use();
     SetUniform(program.GetUniformLocation("colorGradient"), 0);
     SetUniform(program.GetUniformLocation("heightMap"), 1);
-    assert(program.Validate());
+    result = program.Validate();
+    assert(result);
     ShaderProgram::Unuse();
 }
 

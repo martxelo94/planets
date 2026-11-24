@@ -35,7 +35,7 @@ public:
     Engine::PointLight light; // if Star
 private:
     enum TileDataVBO : int8_t { NONE = -1,
-                                NORMAL,
+                                // NORMAL,
                                 LAYER_HEIGHT,
                                 COUNT };
     struct {
@@ -97,11 +97,11 @@ public:
     void DrawRockyPlanet(const AstroMaterials::TiledPlanet &material) const;
     void SetUntiledShadedAstroUniforms(const AstroMaterials::UntiledShadedAstro &material) const;
     void SetGlowingAstroUniforms(const AstroMaterials::GlowingAstro &material, const Engine::mat4 &vp) const;
-    
+
     JSON_PARSE_DECL
-    #if DEBUG_MODE
-        IMGUI_UTILITY_EDIT_DECL;
-    #endif
+#if DEBUG_MODE
+    IMGUI_UTILITY_EDIT_DECL;
+#endif
 };
 } // namespace Game
 
