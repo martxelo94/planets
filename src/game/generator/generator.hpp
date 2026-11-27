@@ -53,6 +53,8 @@ public:
 
     float tileArea = 1.0f; // el area que idealmente ocupa una casilla
 
+    float tilePlanetSlope = 1.0f;
+
 private:
     std::array<std::string, AstroType::Count> astroConfigPaths;
     std::array<AstroConfig, AstroType::Count> astroConfigs;
@@ -69,7 +71,7 @@ public:
     inline const AstroConfig &GetAstroConfig(AstroType type) const {
         return astroConfigs[type];
     }
-    inline const Engine::TextureBuffer& GetAstroConfigColorGradientTextureBuffer(AstroType type) const {
+    inline const Engine::TextureBuffer &GetAstroConfigColorGradientTextureBuffer(AstroType type) const {
         return astroConfigHeightGradientTextureBuffers[type];
     }
     AstroType GetAstroTypeFromMass(float mass) const;

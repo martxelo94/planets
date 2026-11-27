@@ -5,6 +5,7 @@ in FS_IN {
     vec3 position;
     vec3 normal;
     float layerHeight;
+    // vec3 color;
 } fs_in;
 
 out vec4 FragColor;
@@ -36,6 +37,7 @@ void main()
 
     vec3 lightSum = ambientColor + diffuse + specular;
     vec3 result = lightSum * color.rgb;
+    // result *= fs_in.color;
 
     FragColor = vec4(result, 1.0);
 

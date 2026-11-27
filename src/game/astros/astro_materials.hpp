@@ -16,6 +16,7 @@ struct AstroMaterials {
         int ambientColorLoc;
         int heightGradientTextureLoc;
         int layerHeightCountLoc;
+        int slopeLoc;
 
         void Init();
         void Free();

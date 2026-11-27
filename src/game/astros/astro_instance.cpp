@@ -1,6 +1,8 @@
 #include "astro_instance.hpp"
 #include "core/json_utility.hpp"
 #include "game/generator/generator.hpp"
+#include "game/physics/physics.hpp"
+
 #include "engine/core/debug.hpp"
 #include "engine/graphics/mesh_3d.hpp"
 #include "engine/graphics/texture.hpp"
@@ -58,7 +60,7 @@ AstroInstance::~AstroInstance() {
     }
 }
 void AstroInstance::UpdateRotation() {
-    rotation += data.rotationSpeed * Engine::time.deltaTime;
+    rotation += data.rotationSpeed * Engine::time.deltaTime * physics.timeScale;
     int completeRotations = (int)(std::abs(rotation) / (M_PI * 2));
     rotation = rotation - (completeRotations * M_PI * 2 * glm::sign(rotation));
 }
@@ -96,7 +98,7 @@ void AstroInstance::Generate() {
     case AstroType::STAR: {
         // set light
         light.color = Color32::white;
-        light.intensity = data.mass;
+        light.intensity = data.mass / 1000;
         light.attenuation = vec3(1.0f, 0.007f, 0.0002f);
     }
     case AstroType::GAS_GIANT:
@@ -241,6 +243,7 @@ void AstroInstance::DrawRockyPlanet(const AstroMaterials::TiledPlanet &material)
     const mat4 m = GetModelTransform();
     SetUniform(material.mLoc, m);
     SetUniform(material.layerHeightCountLoc, _maxLayerCount);
+    SetUniform(material.slopeLoc, generator.tilePlanetSlope);
     generator.GetAstroConfigColorGradientTextureBuffer(data.type).Bind(0);
     BindTileMesh();
     DrawTileMesh();

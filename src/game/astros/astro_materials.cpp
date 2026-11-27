@@ -26,6 +26,7 @@ void AstroMaterials::TiledPlanet::Init() {
     ambientColorLoc = program.GetUniformLocation(UNIFORM_AMBIENT_COLOR);
     heightGradientTextureLoc = program.GetUniformLocation("heightGradientTexture");
     layerHeightCountLoc = program.GetUniformLocation("layerHeightCount");
+    slopeLoc = program.GetUniformLocation("slope");
 
     program.Use();
     program.BindUniformBlock(cameraBlockIndex, UNIFORM_BLOCK_BINDING_CAMERA_MATRICES);

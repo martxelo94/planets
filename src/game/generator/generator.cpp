@@ -185,6 +185,7 @@ Json::Value Generator::ToJson() const {
     jsonObject[VAR_NAME(orbitSpeedMultiplier)] =
         JsonUtility::ToJson(orbitSpeedMultiplier);
     jsonObject[VAR_NAME(tileArea)] = JsonUtility::ToJson(tileArea);
+    jsonObject[VAR_NAME(tilePlanetSlope)] = JsonUtility::ToJson(tilePlanetSlope);
     jsonObject[VAR_NAME(astroConfigPaths)] = JsonUtility::ToJson(astroConfigPaths);
     return jsonObject;
 }
@@ -201,6 +202,7 @@ void Generator::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(orbitSpeedMultiplier)],
                           orbitSpeedMultiplier);
     JsonUtility::FromJson(jsonObject[VAR_NAME(tileArea)], tileArea);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(tilePlanetSlope)], tilePlanetSlope);
     JsonUtility::FromJson(jsonObject[VAR_NAME(astroConfigPaths)], astroConfigPaths);
 }
 bool Generator::ToFile(const char *path) const {

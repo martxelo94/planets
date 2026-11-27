@@ -37,5 +37,6 @@
 	"minOrbitableOffsetDistance" : 0.0,
 	"orbitScale" : 0.0099999997764825821,
 	"orbitSpeedMultiplier" : 0.0,
-	"tileArea" : 1.0
+	"tileArea" : 1.0,
+	"tilePlanetSlope" : 0.0
 }
