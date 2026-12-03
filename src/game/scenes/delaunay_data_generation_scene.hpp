@@ -6,6 +6,7 @@
 #include "game/camera/orbit_camera_controller.hpp"
 #include "game/astros/astro_instance.hpp"
 #include "game/astros/astro_materials.hpp"
+#include "game/astros/astro_data_tree.hpp"
 #include "engine/graphics/camera_3d.hpp"
 #include "engine/editor/imgui_utility.hpp"
 
@@ -26,7 +27,7 @@ class DelaunayDataGenerationScene : public Engine::Layer {
     bool repeatSimulationForFailedPoints = true;
 
     // Draw astro
-    AstroData astroData;
+    AstroDataTree astroDataTree;
     std::unique_ptr<AstroInstance> astroInstance;
     AstroMaterials::TiledPlanet astroMaterial;
     Engine::PointLight pointLight;

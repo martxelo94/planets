@@ -3,7 +3,7 @@
 
 #include "engine/core/json_utility.hpp"
 #include "engine/core/range.hpp"
-#include "engine/core/animation_curve.hpp"
+#include "engine/math/animation_curve.hpp"
 #include "game/astros/astro_type.hpp"
 
 #include <array>
@@ -12,11 +12,9 @@
 
 using namespace Engine;
 
-namespace Game
-{
-  class StarSystemConfig
-  {
-  public:
+namespace Game {
+class StarSystemConfig {
+public:
     AnimationCurve massDistributionCurve;
     float radiusDistMultiplier = 1.0f; // minimal distance for next orbit
     // Range<int> astrosInOrbitRange;     // Max additional astros sharing orbit
@@ -35,6 +33,6 @@ namespace Game
     int GetRandomAstroCountFromRange(AstroType type) const;
 
     JSON_PARSE_DECL
-  };
-} // namespace TP
+};
+} // namespace Game
 #endif

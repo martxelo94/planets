@@ -116,7 +116,7 @@ void StarSystemScene::Free() {
     JsonUtility::ToFile(TestResourcesPath(
                             "json/star_system_scene_astoData.json")
                             .c_str(),
-                        astroData.ToJson());
+                        astroDataTree.ToJson());
 #endif
 }
 #pragma endregion
@@ -412,20 +412,22 @@ void StarSystemScene::SetupKeybinds() const {
 void StarSystemScene::Generate() {
     // load AstroData
     float mass = generator.config.mainAstroMassRange.GetRandomValue();
-    astroData = AstroData::Generate(mass, generator.config.maxRecursionDepth);
-    int astroCount = astroData.GetTreeAstroCount();
+    astroDataTree = AstroDataTree::Generate(mass, generator.config.maxRecursionDepth);
+    int astroCount = astroDataTree.GetTreeAstroCount();
     astroInstanceTrees.reserve(astroCount);
-    GenerateAstroTree(astroData);
+    CreateAstroTree(astroDataTree);
+    astroInstanceTrees[0].UpdateOrbitPosition(-1, 0, vec3_zero);
+    for (AstroInstanceTree &tree : astroInstanceTrees)
+        tree.instance.Generate();
     assert(astroInstanceTrees.size() == astroCount);
     astroInstanceTrees[0].SetTreeLevelRecursive(1);
 }
-AstroInstanceTree &StarSystemScene::GenerateAstroTree(const AstroData &data) {
+AstroInstanceTree &StarSystemScene::CreateAstroTree(const AstroDataTree &dataTree) {
 
-    AstroInstanceTree &astroInstanceTree = astroInstanceTrees.emplace_back(data);
-    astroInstanceTree.instance.Generate();
-    astroInstanceTree.SetModelOrbitRadius(data.orbitRadius);
-    for (int i = 0; i < data.children.size(); ++i) {
-        AstroInstanceTree &astroInstanceTreeChild = GenerateAstroTree(data.children[i]);
+    AstroInstanceTree &astroInstanceTree = astroInstanceTrees.emplace_back(dataTree);
+    astroInstanceTree.SetModelOrbitRadius(dataTree.data.orbitRadius);
+    for (int i = 0; i < dataTree.children.size(); ++i) {
+        AstroInstanceTree &astroInstanceTreeChild = CreateAstroTree(dataTree.children[i]);
         astroInstanceTree.AddChild(astroInstanceTreeChild);
     }
     return astroInstanceTree;
@@ -499,7 +501,14 @@ bool StarSystemScene::FromFile(const char *path) {
 #pragma region EDITOR
 #if DEBUG_MODE
 void StarSystemScene::Edit() {
-    IMGUI_UTILITY_EDIT_JSON("Json")
+    {
+        IMGUI_UTILITY_EDIT_JSON("Json")
+    }
+    {
+        Json::Value jsonObject = astroDataTree.ToJson();
+        if (Editor::Gui::Edit("Astro Data Tree", jsonObject))
+            astroDataTree.FromJson(jsonObject);
+    }
     if (astroInstanceTrees.empty())
         return;
     if (ImGui::CollapsingHeader("AstroInstanceTrees"))

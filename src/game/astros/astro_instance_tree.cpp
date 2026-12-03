@@ -23,9 +23,9 @@ vec2 ComputeCircularOrbitPosition(float time, float angleOffsetRadians,
 //     children.reserve(instance.data.children.size());
 //     // childrenTransform.reserve(instance.data.children.size());
 // }
-AstroInstanceTree::AstroInstanceTree(const AstroData &data)
-    : instance(data) {
-    children.reserve(data.children.size());
+AstroInstanceTree::AstroInstanceTree(const AstroDataTree &dataTree)
+    : instance(dataTree.data) {
+    children.reserve(dataTree.children.size());
 }
 AstroInstanceTree::~AstroInstanceTree() {
     // for (int i = 0; i < children.size(); ++i)
@@ -36,7 +36,7 @@ AstroInstanceTree::~AstroInstanceTree() {
 //   if (parent == nullptr)
 //     return vec3{0,0,0};
 //   float orbitSpeedRadians = instance.data.orbitSpeed;
-//   float offsetRadians = instance.data.startOffsetOrbitAngleRadians;
+//   float offsetRadians = instance.data.startOffsetOrbitAngle;
 //   vec2 localPos = ComputeCircularOrbitPosition(
 //       time, offsetRadians, orbitSpeedRadians, modelOrbitRadius);
 //   return {localPos.x, 0.0f, localPos.y};
@@ -114,7 +114,7 @@ AstroInstanceTree *AstroInstanceTree::GetChildWithSmallestModelBodySize() const 
 // }
 vec2 AstroInstanceTree::GetOrbitLocalPosition2D(float time) const {
     return ComputeCircularOrbitPosition(
-        time, instance.data.startOffsetOrbitAngleRadians,
+        time, instance.data.startOffsetOrbitAngle,
         instance.data.orbitSpeed, _modelOrbitRadius);
 }
 vec3 AstroInstanceTree::GetOrbitLocalPosition3D(float time) const {
@@ -229,7 +229,7 @@ void AstroInstanceTree::DrawChildrenOrbitLines(uint32_t treeDepth) const {
 //     vec3 center = instance.position;
 //     int sections = std::max((int)astro._modelOrbitRadius, 12);
 //     float step = 2.0f * M_PI / sections;
-//     float currentStep = astro.instance.data.startOffsetOrbitAngleRadians;
+//     float currentStep = astro.instance.data.startOffsetOrbitAngle;
 //     std::vector<vec3> line(2, vec3());
 //     line[0] = center + vec3{cosf(currentStep), 0, sinf(currentStep)} *
 //                            astro._modelOrbitRadius;

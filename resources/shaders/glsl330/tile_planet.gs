@@ -52,7 +52,7 @@ vec3 Projection(vec3 a, vec3 b){
     return (dot(a, b) / dot(b, b)) * b;
 }
 
-void EmmitQuad(VERTEX v0, VERTEX v1, VERTEX v2, VERTEX v3)
+void EmitQuad(VERTEX v0, VERTEX v1, VERTEX v2, VERTEX v3)
 {
     v0.position = vec3(m * vec4(v0.position, 1));
     v1.position = vec3(m * vec4(v1.position, 1));
@@ -84,7 +84,7 @@ void EmmitQuad(VERTEX v0, VERTEX v1, VERTEX v2, VERTEX v3)
 
 }
 
-void EmmitTriangle(VERTEX v0, VERTEX v1, VERTEX v2){
+void EmitTriangle(VERTEX v0, VERTEX v1, VERTEX v2){
     v0.position = vec3(m * vec4(v0.position, 1));
     v1.position = vec3(m * vec4(v1.position, 1));
     v2.position = vec3(m * vec4(v2.position, 1));
@@ -119,16 +119,16 @@ void CreateWall(VERTEX v0, VERTEX v1, VERTEX v2, VERTEX v3, VERTEX v11){
 
         normal = normalize(cross(p0p1, p0p3));
         v0.normal = v1.normal = v3.normal = normal;
-        EmmitTriangle(v0, v1, v3);
+        EmitTriangle(v0, v1, v3);
 
         vec3 p1p11 = v11.position - v1.position;
         normal = normalize(cross(p1p11, v3.position - v1.position));
         v1.normal = v11.normal = v3.normal = normal;
-        EmmitTriangle(v1, v11, v3);
+        EmitTriangle(v1, v11, v3);
 
         normal = normalize(cross(v2.position - v1.position, p1p11));
         v1.normal = v2.normal = v11.normal = normal;
-        EmmitTriangle(v1, v2, v11);
+        EmitTriangle(v1, v2, v11);
 
         return;
     }
@@ -136,7 +136,7 @@ void CreateWall(VERTEX v0, VERTEX v1, VERTEX v2, VERTEX v3, VERTEX v11){
     normal = normalize(cross(v1.position - v0.position, v3.position - v0.position));
     v0.normal = v1.normal = v2.normal = v3.normal = mat3(m) * normal;
 
-    EmmitQuad(v0, v1, v2, v3);
+    EmitQuad(v0, v1, v2, v3);
 }
 void CreateTilePiece(int i0, int i1, int i2, vec3 circumcenter, out VERTEX v0, out VERTEX v1, out VERTEX v2, out VERTEX v3){
 
@@ -184,13 +184,45 @@ void CreateTilePiece(int i0, int i1, int i2, vec3 circumcenter, out VERTEX v0, o
     v0.layerHeight = v1.layerHeight = v2.layerHeight = v3.layerHeight = gs_in[i0].layerHeight;
         // v0.position = normalize(v0.position) * dot(v0.position, v2.position);
 
-    EmmitQuad(v0, v1, v2, v3);
+    EmitQuad(v0, v1, v2, v3);
+}
+
+void CreateFlatTriangle(){
+    vec3 v[3];
+    for(int i = 0; i < 3; i++)
+        v[i] = gs_in[i].position * gs_in[i].pointLen;
+    vec3 p0p1 = v[1] - v[0];
+    vec3 p0p2 = v[2] - v[0];
+    vec3 normal = mat3(m) * normalize(cross(p0p1, p0p2));
+
+    gs_out.position = vec3(m * vec4(v[0], 1)) ;
+    gs_out.normal = normal;
+    gs_out.layerHeight = gs_in[0].layerHeight;
+    gl_Position =  block_cameraMatrices.vp * vec4(gs_out.position, 1);
+    EmitVertex();
+
+    gs_out.position = vec3(m * vec4(v[1], 1)) ;
+    gs_out.normal = normal;
+    gs_out.layerHeight = gs_in[1].layerHeight;
+    gl_Position =  block_cameraMatrices.vp * vec4(gs_out.position, 1);
+    EmitVertex();
+
+    gs_out.position = vec3(m * vec4(v[2], 1)) ;
+    gs_out.normal = normal;
+    gs_out.layerHeight = gs_in[2].layerHeight;
+    gl_Position =  block_cameraMatrices.vp * vec4(gs_out.position, 1);
+    EmitVertex();
+
+    EndPrimitive();
 }
 
 void main()
 {
-    VERTEX v0[3], v1[3], v2[3], v3[3];
+    CreateFlatTriangle();
 
+    return;
+
+    VERTEX v0[3], v1[3], v2[3], v3[3];
     // vec3 circumcenter = Circumcenter(gs_in[0].position, gs_in[1].position, gs_in[2].position);
     vec3 circumcenter = (gs_in[0].position + gs_in[1].position + gs_in[2].position) / 3;
 

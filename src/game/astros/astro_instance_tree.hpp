@@ -2,6 +2,7 @@
 #define ASTRO_INSTANCE_TREE_HPP
 
 #include "astro_instance.hpp"
+#include "astro_data_tree.hpp"
 
 #include "engine/graphics/mesh_buffer.hpp"
 #include "engine/math/types.hpp"
@@ -38,7 +39,7 @@ private:
 
 public:
     // AstroInstanceTree(AstroInstance &instance);
-    AstroInstanceTree(const AstroData &data);
+    AstroInstanceTree(const AstroDataTree &dataTree);
     ~AstroInstanceTree();
 
     inline int GetLevel() const {
@@ -79,9 +80,9 @@ public:
     // private:
     //     void DrawOrbitLine(const AstroInstanceTree &astro) const;
 
-    #if DEBUG_MODE
+#if DEBUG_MODE
     IMGUI_UTILITY_EDIT_DECL;
-    #endif
+#endif
 };
 } // namespace Game
 

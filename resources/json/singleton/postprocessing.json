@@ -8,7 +8,7 @@
 			//ANTIALIASING
 			true,
 			//BLOOM
-			true
+			false
 		],
 		"gaussBlurPassCount" : 10,
 		"gaussianDeviation" : 10.0,

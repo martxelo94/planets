@@ -14,7 +14,7 @@
 #include "engine/graphics/uniform_buffer.hpp"
 
 #include "game/astros/astro_materials.hpp"
-#include "game/astros/astro_data.hpp"
+#include "game/astros/astro_data_tree.hpp"
 #include "game/astros/astro_instance_tree.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
 #include "game/camera/first_person_camera_controller.hpp"
@@ -31,7 +31,7 @@ namespace Game {
 class StarSystemScene : public Engine::Layer {
     // ASTROS
     std::vector<AstroInstanceTree> astroInstanceTrees;
-    AstroData astroData;
+    AstroDataTree astroDataTree;
 
     // CAMERA
     vec3 focusedAstroMovement = {0, 0, 0};
@@ -93,7 +93,7 @@ private:
     void SetupKeybinds() const;
     // Generation
     void Generate();
-    AstroInstanceTree &GenerateAstroTree(const AstroData &data);
+    AstroInstanceTree &CreateAstroTree(const AstroDataTree &dataTree);
     void Clear();
 
 public:

@@ -182,7 +182,7 @@ Json::Value DelaunayDataGenerationScene::ToJson() const {
     jsonObject[VAR_NAME(repeatSimulationForFailedPoints)] =
         JsonUtility::ToJson(repeatSimulationForFailedPoints);
 
-    jsonObject[VAR_NAME(astroData)] = JsonUtility::ToJson(astroData);
+    jsonObject[VAR_NAME(astroDataTree)] = JsonUtility::ToJson(astroDataTree);
     jsonObject[VAR_NAME(pointLight)] = JsonUtility::ToJson(pointLight);
     return jsonObject;
 }
@@ -199,7 +199,7 @@ void DelaunayDataGenerationScene::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(repeatSimulationForFailedPoints)],
                           repeatSimulationForFailedPoints);
 
-    JsonUtility::FromJson(jsonObject[VAR_NAME(astroData)], astroData);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(astroDataTree)], astroDataTree);
     JsonUtility::FromJson(jsonObject[VAR_NAME(pointLight)], pointLight);
 }
 
@@ -236,12 +236,12 @@ void DelaunayDataGenerationScene::Edit() {
         if (astroInstance) {
             astroInstance.reset();
         }
-        astroData.radius = pointSphereSimulation.radius;
-        astroInstance = std::make_unique<AstroInstance>(astroData);
+        astroDataTree.data.radius = pointSphereSimulation.radius;
+        astroInstance = std::make_unique<AstroInstance>(astroDataTree.data);
         astroInstance->Generate();
     }
     if (ImGui::Button("Generate AstroData")) {
-        astroData = AstroData::Generate(100, 0);
+        astroDataTree = AstroDataTree::Generate(100, 0);
     }
 }
 

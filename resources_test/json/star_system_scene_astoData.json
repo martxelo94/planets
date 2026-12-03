@@ -3,300 +3,354 @@
 	[
 		{
 			"children" : [], //VECTOR
-			"density" : 0.80000269412994385,
-			"gravityWellRadius" : 2.7726781368255615,
-			"mass" : 71.42962646484375,
-			"name" : "ROCKY_PLANETA",
-			"nameAlias" : "",
-			"orbitRadius" : 16.137702941894531,
-			"orbitSpeed" : 55.662685394287109,
-			"path" : "STAR/ROCKY_PLANETA",
-			"radius" : 2.7726781368255615,
-			"rocheRadius" : 2.7726781368255615,
-			"rotationSpeed" : -0.17452853918075562,
-			"startOffsetOrbitAngleRadians" : 8.5896703239995986e-05,
-			"type" : 0 //ROCKY_PLANET
+			"data" : 
+			{
+				"density" : 0.80000269412994385,
+				"gravityWellRadius" : 2.7726781368255615,
+				"mass" : 71.42962646484375,
+				"name" : "ROCKY_PLANETA",
+				"nameAlias" : "",
+				"orbitRadius" : 16.137702941894531,
+				"orbitSpeed" : 197.62646484375,
+				"path" : "STAR/ROCKY_PLANETA",
+				"radius" : 2.7726781368255615,
+				"rocheRadius" : 2.7726781368255615,
+				"rotationSpeed" : -9.9997491836547852,
+				"startOffsetOrbitAngle" : 0.0049215187318623066,
+				"type" : 0 //ROCKY_PLANET
+			}
 		},
 		{
 			"children" : 
 			[
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000072717666626,
-					"gravityWellRadius" : 1.2869644165039062,
-					"mass" : 7.1429657936096191,
-					"name" : "ROCKY_PLANETA",
-					"nameAlias" : "",
-					"orbitRadius" : 4.0596380233764648,
-					"orbitSpeed" : 13.264641761779785,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETA",
-					"radius" : 1.2869644165039062,
-					"rocheRadius" : 1.2869644165039062,
-					"rotationSpeed" : -0.17453214526176453,
-					"startOffsetOrbitAngleRadians" : 3.494033808237873e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000072717666626,
+						"gravityWellRadius" : 1.2869644165039062,
+						"mass" : 7.1429657936096191,
+						"name" : "ROCKY_PLANETA",
+						"nameAlias" : "",
+						"orbitRadius" : 4.0596380233764648,
+						"orbitSpeed" : 187.21076965332031,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETA",
+						"radius" : 1.2869644165039062,
+						"rocheRadius" : 1.2869644165039062,
+						"rotationSpeed" : -9.9999551773071289,
+						"startOffsetOrbitAngle" : 0.0020019339863210917,
+						"type" : 0 //ROCKY_PLANET
+					}
 				}
 			], //VECTOR
-			"density" : 0.80000656843185425,
-			"gravityWellRadius" : 5.3466024398803711,
-			"mass" : 71.42962646484375,
-			"name" : "ROCKY_PLANETB",
-			"nameAlias" : "",
-			"orbitRadius" : 24.256984710693359,
-			"orbitSpeed" : 45.401123046875,
-			"path" : "STAR/ROCKY_PLANETB",
-			"radius" : 2.7726736068725586,
-			"rocheRadius" : 2.7726736068725586,
-			"rotationSpeed" : -0.17453019320964813,
-			"startOffsetOrbitAngleRadians" : 6.8116394686512649e-05,
-			"type" : 0 //ROCKY_PLANET
+			"data" : 
+			{
+				"density" : 0.80000656843185425,
+				"gravityWellRadius" : 5.3466024398803711,
+				"mass" : 71.42962646484375,
+				"name" : "ROCKY_PLANETB",
+				"nameAlias" : "",
+				"orbitRadius" : 24.256984710693359,
+				"orbitSpeed" : 107.23891448974609,
+				"path" : "STAR/ROCKY_PLANETB",
+				"radius" : 2.7726736068725586,
+				"rocheRadius" : 2.7726736068725586,
+				"rotationSpeed" : -9.9998435974121094,
+				"startOffsetOrbitAngle" : 0.0039027819875627756,
+				"type" : 0 //ROCKY_PLANET
+			}
 		},
 		{
 			"children" : 
 			[
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000007152557373,
-					"gravityWellRadius" : 1.021464467048645,
-					"mass" : 3.5714819431304932,
-					"name" : "ROCKY_PLANETA",
-					"nameAlias" : "",
-					"orbitRadius" : 3.7941441535949707,
-					"orbitSpeed" : 13.720890045166016,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETA",
-					"radius" : 1.021464467048645,
-					"rocheRadius" : 1.021464467048645,
-					"rotationSpeed" : -0.17453008890151978,
-					"startOffsetOrbitAngleRadians" : 3.6227706004865468e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000007152557373,
+						"gravityWellRadius" : 1.021464467048645,
+						"mass" : 3.5714819431304932,
+						"name" : "ROCKY_PLANETA",
+						"nameAlias" : "",
+						"orbitRadius" : 3.7941441535949707,
+						"orbitSpeed" : 207.20063781738281,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETA",
+						"radius" : 1.021464467048645,
+						"rocheRadius" : 1.021464467048645,
+						"rotationSpeed" : -9.9998378753662109,
+						"startOffsetOrbitAngle" : 0.0020756947342306376,
+						"type" : 0 //ROCKY_PLANET
+					}
 				},
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000436305999756,
-					"gravityWellRadius" : 1.0214626789093018,
-					"mass" : 3.5714819431304932,
-					"name" : "ROCKY_PLANETB",
-					"nameAlias" : "",
-					"orbitRadius" : 5.837071418762207,
-					"orbitSpeed" : 11.062204360961914,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETB",
-					"radius" : 1.0214626789093018,
-					"rocheRadius" : 1.0214626789093018,
-					"rotationSpeed" : -0.17452970147132874,
-					"startOffsetOrbitAngleRadians" : 5.7691639085533097e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000436305999756,
+						"gravityWellRadius" : 1.0214626789093018,
+						"mass" : 3.5714819431304932,
+						"name" : "ROCKY_PLANETB",
+						"nameAlias" : "",
+						"orbitRadius" : 5.837071418762207,
+						"orbitSpeed" : 108.58486938476562,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETB",
+						"radius" : 1.0214626789093018,
+						"rocheRadius" : 1.0214626789093018,
+						"rotationSpeed" : -9.9998149871826172,
+						"startOffsetOrbitAngle" : 0.0033054875675588846,
+						"type" : 0 //ROCKY_PLANET
+					}
 				}
 			], //VECTOR
-			"density" : 0.80000126361846924,
-			"gravityWellRadius" : 6.8585338592529297,
-			"mass" : 71.42962646484375,
-			"name" : "ROCKY_PLANETC",
-			"nameAlias" : "",
-			"orbitRadius" : 36.462120056152344,
-			"orbitSpeed" : 37.030879974365234,
-			"path" : "STAR/ROCKY_PLANETC",
-			"radius" : 2.7726798057556152,
-			"rocheRadius" : 2.7726798057556152,
-			"rotationSpeed" : -0.17453055083751678,
-			"startOffsetOrbitAngleRadians" : 9.4770759460516274e-05,
-			"type" : 0 //ROCKY_PLANET
+			"data" : 
+			{
+				"density" : 0.80000126361846924,
+				"gravityWellRadius" : 6.8585338592529297,
+				"mass" : 71.42962646484375,
+				"name" : "ROCKY_PLANETC",
+				"nameAlias" : "",
+				"orbitRadius" : 36.462120056152344,
+				"orbitSpeed" : 58.189517974853516,
+				"path" : "STAR/ROCKY_PLANETC",
+				"radius" : 2.7726798057556152,
+				"rocheRadius" : 2.7726798057556152,
+				"rotationSpeed" : -9.9998636245727539,
+				"startOffsetOrbitAngle" : 0.0054299645125865936,
+				"type" : 0 //ROCKY_PLANET
+			}
 		},
 		{
 			"children" : 
 			[
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000466108322144,
-					"gravityWellRadius" : 1.0214630365371704,
-					"mass" : 3.5714874267578125,
-					"name" : "ROCKY_PLANETA",
-					"nameAlias" : "",
-					"orbitRadius" : 3.7941427230834961,
-					"orbitSpeed" : 13.720891952514648,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETA",
-					"radius" : 1.0214630365371704,
-					"rocheRadius" : 1.0214630365371704,
-					"rotationSpeed" : -0.17452864348888397,
-					"startOffsetOrbitAngleRadians" : 7.5097435910720378e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000466108322144,
+						"gravityWellRadius" : 1.0214630365371704,
+						"mass" : 3.5714874267578125,
+						"name" : "ROCKY_PLANETA",
+						"nameAlias" : "",
+						"orbitRadius" : 3.7941427230834961,
+						"orbitSpeed" : 207.20074462890625,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETA",
+						"radius" : 1.0214630365371704,
+						"rocheRadius" : 1.0214630365371704,
+						"rotationSpeed" : -9.9997549057006836,
+						"startOffsetOrbitAngle" : 0.0043027661740779877,
+						"type" : 0 //ROCKY_PLANET
+					}
 				},
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000400543212891,
-					"gravityWellRadius" : 1.0214633941650391,
-					"mass" : 3.5714874267578125,
-					"name" : "ROCKY_PLANETB",
-					"nameAlias" : "",
-					"orbitRadius" : 5.837069034576416,
-					"orbitSpeed" : 11.062207221984863,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETB",
-					"radius" : 1.0214633941650391,
-					"rocheRadius" : 1.0214633941650391,
-					"rotationSpeed" : -0.17452825605869293,
-					"startOffsetOrbitAngleRadians" : 2.894822318921797e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000400543212891,
+						"gravityWellRadius" : 1.0214633941650391,
+						"mass" : 3.5714874267578125,
+						"name" : "ROCKY_PLANETB",
+						"nameAlias" : "",
+						"orbitRadius" : 5.837069034576416,
+						"orbitSpeed" : 108.58493804931641,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETB",
+						"radius" : 1.0214633941650391,
+						"rocheRadius" : 1.0214633941650391,
+						"rotationSpeed" : -9.9997329711914062,
+						"startOffsetOrbitAngle" : 0.001658610999584198,
+						"type" : 0 //ROCKY_PLANET
+					}
 				}
 			], //VECTOR
-			"density" : 0.80000126361846924,
-			"gravityWellRadius" : 6.8585324287414551,
-			"mass" : 71.42962646484375,
-			"name" : "ROCKY_PLANETD",
-			"nameAlias" : "",
-			"orbitRadius" : 50.179187774658203,
-			"orbitSpeed" : 31.566263198852539,
-			"path" : "STAR/ROCKY_PLANETD",
-			"radius" : 2.7726798057556152,
-			"rocheRadius" : 2.7726798057556152,
-			"rotationSpeed" : -0.1745305210351944,
-			"startOffsetOrbitAngleRadians" : 6.356671656249091e-05,
-			"type" : 0 //ROCKY_PLANET
+			"data" : 
+			{
+				"density" : 0.80000126361846924,
+				"gravityWellRadius" : 6.8585324287414551,
+				"mass" : 71.42962646484375,
+				"name" : "ROCKY_PLANETD",
+				"nameAlias" : "",
+				"orbitRadius" : 50.179187774658203,
+				"orbitSpeed" : 36.043102264404297,
+				"path" : "STAR/ROCKY_PLANETD",
+				"radius" : 2.7726798057556152,
+				"rocheRadius" : 2.7726798057556152,
+				"rotationSpeed" : -9.9998626708984375,
+				"startOffsetOrbitAngle" : 0.0036421045660972595,
+				"type" : 0 //ROCKY_PLANET
+			}
 		},
 		{
 			"children" : 
 			[
 				{
 					"children" : [], //VECTOR
-					"density" : 0.8000035285949707,
-					"gravityWellRadius" : 1.2869645357131958,
-					"mass" : 7.1429934501647949,
-					"name" : "ROCKY_PLANETA",
-					"nameAlias" : "",
-					"orbitRadius" : 4.0596394538879395,
-					"orbitSpeed" : 13.264639854431152,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETA",
-					"radius" : 1.2869645357131958,
-					"rocheRadius" : 1.2869645357131958,
-					"rotationSpeed" : -0.1745283305644989,
-					"startOffsetOrbitAngleRadians" : 2.2561123842024244e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.8000035285949707,
+						"gravityWellRadius" : 1.2869645357131958,
+						"mass" : 7.1429934501647949,
+						"name" : "ROCKY_PLANETA",
+						"nameAlias" : "",
+						"orbitRadius" : 4.0596394538879395,
+						"orbitSpeed" : 187.210693359375,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETA",
+						"radius" : 1.2869645357131958,
+						"rocheRadius" : 1.2869645357131958,
+						"rotationSpeed" : -9.9997367858886719,
+						"startOffsetOrbitAngle" : 0.0012926572235301137,
+						"type" : 0 //ROCKY_PLANET
+					}
 				}
 			], //VECTOR
-			"density" : 0.80000555515289307,
-			"gravityWellRadius" : 5.3466038703918457,
-			"mass" : 71.42962646484375,
-			"name" : "ROCKY_PLANETE",
-			"nameAlias" : "",
-			"orbitRadius" : 62.384323120117188,
-			"orbitSpeed" : 28.310483932495117,
-			"path" : "STAR/ROCKY_PLANETE",
-			"radius" : 2.7726747989654541,
-			"rocheRadius" : 2.7726747989654541,
-			"rotationSpeed" : -0.17452800273895264,
-			"startOffsetOrbitAngleRadians" : 9.1643043560907245e-05,
-			"type" : 0 //ROCKY_PLANET
+			"data" : 
+			{
+				"density" : 0.80000555515289307,
+				"gravityWellRadius" : 5.3466038703918457,
+				"mass" : 71.42962646484375,
+				"name" : "ROCKY_PLANETE",
+				"nameAlias" : "",
+				"orbitRadius" : 62.384323120117188,
+				"orbitSpeed" : 26.001262664794922,
+				"path" : "STAR/ROCKY_PLANETE",
+				"radius" : 2.7726747989654541,
+				"rocheRadius" : 2.7726747989654541,
+				"rotationSpeed" : -9.9997177124023438,
+				"startOffsetOrbitAngle" : 0.0052507598884403706,
+				"type" : 0 //ROCKY_PLANET
+			}
 		},
 		{
 			"children" : 
 			[
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000466108322144,
-					"gravityWellRadius" : 1.0214728116989136,
-					"mass" : 3.5715901851654053,
-					"name" : "ROCKY_PLANETA",
-					"nameAlias" : "",
-					"orbitRadius" : 3.7941522598266602,
-					"orbitSpeed" : 13.720874786376953,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETA",
-					"radius" : 1.0214728116989136,
-					"rocheRadius" : 1.0214728116989136,
-					"rotationSpeed" : -0.17453150451183319,
-					"startOffsetOrbitAngleRadians" : 3.7623329262714833e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000466108322144,
+						"gravityWellRadius" : 1.0214728116989136,
+						"mass" : 3.5715901851654053,
+						"name" : "ROCKY_PLANETA",
+						"nameAlias" : "",
+						"orbitRadius" : 3.7941522598266602,
+						"orbitSpeed" : 207.19996643066406,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETA",
+						"radius" : 1.0214728116989136,
+						"rocheRadius" : 1.0214728116989136,
+						"rotationSpeed" : -9.9999189376831055,
+						"startOffsetOrbitAngle" : 0.0021556580904871225,
+						"type" : 0 //ROCKY_PLANET
+					}
 				},
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000227689743042,
-					"gravityWellRadius" : 1.0214738845825195,
-					"mass" : 3.5715901851654053,
-					"name" : "ROCKY_PLANETB",
-					"nameAlias" : "",
-					"orbitRadius" : 5.8370990753173828,
-					"orbitSpeed" : 11.062178611755371,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETB",
-					"radius" : 1.0214738845825195,
-					"rocheRadius" : 1.0214738845825195,
-					"rotationSpeed" : -0.17453278601169586,
-					"startOffsetOrbitAngleRadians" : 8.0545345554128289e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000227689743042,
+						"gravityWellRadius" : 1.0214738845825195,
+						"mass" : 3.5715901851654053,
+						"name" : "ROCKY_PLANETB",
+						"nameAlias" : "",
+						"orbitRadius" : 5.8370990753173828,
+						"orbitSpeed" : 108.58409881591797,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETB",
+						"radius" : 1.0214738845825195,
+						"rocheRadius" : 1.0214738845825195,
+						"rotationSpeed" : -9.9999923706054688,
+						"startOffsetOrbitAngle" : 0.0046149082481861115,
+						"type" : 0 //ROCKY_PLANET
+					}
 				}
 			], //VECTOR
-			"density" : 0.80000162124633789,
-			"gravityWellRadius" : 6.8585729598999023,
-			"mass" : 71.42962646484375,
-			"name" : "ROCKY_PLANETF",
-			"nameAlias" : "",
-			"orbitRadius" : 74.589500427246094,
-			"orbitSpeed" : 25.890840530395508,
-			"path" : "STAR/ROCKY_PLANETF",
-			"radius" : 2.772679328918457,
-			"rocheRadius" : 2.772679328918457,
-			"rotationSpeed" : -0.17452843487262726,
-			"startOffsetOrbitAngleRadians" : 7.4746341852005571e-05,
-			"type" : 0 //ROCKY_PLANET
+			"data" : 
+			{
+				"density" : 0.80000162124633789,
+				"gravityWellRadius" : 6.8585729598999023,
+				"mass" : 71.42962646484375,
+				"name" : "ROCKY_PLANETF",
+				"nameAlias" : "",
+				"orbitRadius" : 74.589500427246094,
+				"orbitSpeed" : 19.887998580932617,
+				"path" : "STAR/ROCKY_PLANETF",
+				"radius" : 2.772679328918457,
+				"rocheRadius" : 2.772679328918457,
+				"rotationSpeed" : -9.9997425079345703,
+				"startOffsetOrbitAngle" : 0.0042826500721275806,
+				"type" : 0 //ROCKY_PLANET
+			}
 		},
 		{
 			"children" : 
 			[
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000704526901245,
-					"gravityWellRadius" : 1.0214616060256958,
-					"mass" : 3.5714824199676514,
-					"name" : "ROCKY_PLANETA",
-					"nameAlias" : "",
-					"orbitRadius" : 3.7941393852233887,
-					"orbitSpeed" : 13.720898628234863,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETA",
-					"radius" : 1.0214616060256958,
-					"rocheRadius" : 1.0214616060256958,
-					"rotationSpeed" : -0.1745314747095108,
-					"startOffsetOrbitAngleRadians" : 2.6449559300090186e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000704526901245,
+						"gravityWellRadius" : 1.0214616060256958,
+						"mass" : 3.5714824199676514,
+						"name" : "ROCKY_PLANETA",
+						"nameAlias" : "",
+						"orbitRadius" : 3.7941393852233887,
+						"orbitSpeed" : 207.20103454589844,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETA",
+						"radius" : 1.0214616060256958,
+						"rocheRadius" : 1.0214616060256958,
+						"rotationSpeed" : -9.9999170303344727,
+						"startOffsetOrbitAngle" : 0.0015154480934143066,
+						"type" : 0 //ROCKY_PLANET
+					}
 				},
 				{
 					"children" : [], //VECTOR
-					"density" : 0.80000448226928711,
-					"gravityWellRadius" : 1.0214626789093018,
-					"mass" : 3.5714824199676514,
-					"name" : "ROCKY_PLANETB",
-					"nameAlias" : "",
-					"orbitRadius" : 5.8370637893676758,
-					"orbitSpeed" : 11.062211990356445,
-					"path" : "ROCKY_PLANET/ROCKY_PLANETB",
-					"radius" : 1.0214626789093018,
-					"rocheRadius" : 1.0214626789093018,
-					"rotationSpeed" : -0.17452846467494965,
-					"startOffsetOrbitAngleRadians" : 6.6264336055610329e-05,
-					"type" : 0 //ROCKY_PLANET
+					"data" : 
+					{
+						"density" : 0.80000448226928711,
+						"gravityWellRadius" : 1.0214626789093018,
+						"mass" : 3.5714824199676514,
+						"name" : "ROCKY_PLANETB",
+						"nameAlias" : "",
+						"orbitRadius" : 5.8370637893676758,
+						"orbitSpeed" : 108.5850830078125,
+						"path" : "ROCKY_PLANET/ROCKY_PLANETB",
+						"radius" : 1.0214626789093018,
+						"rocheRadius" : 1.0214626789093018,
+						"rotationSpeed" : -9.9997444152832031,
+						"startOffsetOrbitAngle" : 0.0037966668605804443,
+						"type" : 0 //ROCKY_PLANET
+					}
 				}
 			], //VECTOR
-			"density" : 0.80000287294387817,
-			"gravityWellRadius" : 6.8585262298583984,
-			"mass" : 71.42962646484375,
-			"name" : "ROCKY_PLANETG",
-			"nameAlias" : "",
-			"orbitRadius" : 88.306602478027344,
-			"orbitSpeed" : 23.795146942138672,
-			"path" : "STAR/ROCKY_PLANETG",
-			"radius" : 2.7726778984069824,
-			"rocheRadius" : 2.7726778984069824,
-			"rotationSpeed" : -0.1745293140411377,
-			"startOffsetOrbitAngleRadians" : 8.8799133663997054e-06,
-			"type" : 0 //ROCKY_PLANET
+			"data" : 
+			{
+				"density" : 0.80000287294387817,
+				"gravityWellRadius" : 6.8585262298583984,
+				"mass" : 71.42962646484375,
+				"name" : "ROCKY_PLANETG",
+				"nameAlias" : "",
+				"orbitRadius" : 88.306602478027344,
+				"orbitSpeed" : 15.438953399658203,
+				"path" : "STAR/ROCKY_PLANETG",
+				"radius" : 2.7726778984069824,
+				"rocheRadius" : 2.7726778984069824,
+				"rotationSpeed" : -9.9997930526733398,
+				"startOffsetOrbitAngle" : 0.00050878158072009683,
+				"type" : 0 //ROCKY_PLANET
+			}
 		}
 	], //VECTOR
-	"density" : 0.50000256299972534,
-	"gravityWellRadius" : 95.165130615234375,
-	"mass" : 5000.0,
-	"name" : "STAR",
-	"nameAlias" : "",
-	"orbitRadius" : 0.0,
-	"orbitSpeed" : 0.0,
-	"path" : "STAR",
-	"radius" : 13.365024566650391,
-	"rocheRadius" : 13.365024566650391,
-	"rotationSpeed" : -0.087264306843280792,
-	"startOffsetOrbitAngleRadians" : 1.853224603109993e-05,
-	"type" : 2 //STAR
+	"data" : 
+	{
+		"density" : 0.50000256299972534,
+		"gravityWellRadius" : 95.165130615234375,
+		"mass" : 5000.0,
+		"name" : "STAR",
+		"nameAlias" : "",
+		"orbitRadius" : 0.0,
+		"orbitSpeed" : 0.0,
+		"path" : "STAR",
+		"radius" : 13.365024566650391,
+		"rocheRadius" : 13.365024566650391,
+		"rotationSpeed" : -4.9998764991760254,
+		"startOffsetOrbitAngle" : 0.0010618194937705994,
+		"type" : 2 //STAR
+	}
 }
