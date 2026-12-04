@@ -2,5 +2,6 @@
     "C_Cpp.default.compilerPath": "cl.exe",
     "telemetry.feedback.enabled": false,
     "telemetry.editStats.enabled": false,
-    "dotnetAcquisitionExtension.enableTelemetry": false
+    "dotnetAcquisitionExtension.enableTelemetry": false,
+    "C_Cpp.errorSquiggles": "disabled"
 }

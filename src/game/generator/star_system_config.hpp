@@ -15,7 +15,7 @@ using namespace Engine;
 namespace Game {
 class StarSystemConfig {
 public:
-    AnimationCurve massDistributionCurve;
+    AnimationCurve<float> massDistributionCurve;
     float radiusDistMultiplier = 1.0f; // minimal distance for next orbit
     // Range<int> astrosInOrbitRange;     // Max additional astros sharing orbit
 

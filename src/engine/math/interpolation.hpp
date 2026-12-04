@@ -3,13 +3,12 @@
 
 namespace Engine {
 struct Interpolation {
-
-    enum Method : int { BLOCK = -1,
-                        LINEAR = 0,
-                        HERMITE,
-                        CATMULL,
-                        BEZIER };
-
+    typedef int Method_UnderlyingType;
+    enum Method : Method_UnderlyingType { BLOCK = -1,
+                                          LINEAR = 0,
+                                          HERMITE,
+                                          CATMULL,
+                                          BEZIER };
     template <typename T>
     static T Block(const T &s, const T &e, float t) {
         return t == 1.f ? e : s;
@@ -86,6 +85,11 @@ struct Interpolation {
         return s3 * p0 + 3 * (-4.f + 6.f * t) * m0 + 3 * (2.f - 6.f * t) * m1 + 6.f * t * p1;
     }
 };
+
+ENUM_NAME_DECL(Interpolation::Method)
+
 } // namespace Engine
+
+JSON_PARSE_OVERLOAD_DECL(Engine::Interpolation::Method)
 
 #endif
