@@ -1,6 +1,8 @@
 #include "star_system_config.hpp"
 #include "engine/defines.hpp"
 
+using namespace Engine;
+
 namespace Game {
 
 float StarSystemConfig::GetRandomMainAstroMassFromRange() const {
@@ -19,7 +21,7 @@ StarSystemConfig::GetOrbitMassDistribution(int elementCount) const {
         const float t = static_cast<float>(i) / elementCount;
         float value = 0;
         bool resultCurveEval = massDistributionCurve.Evaluate(value, t);
-        value = 1;
+        // value = 1; // TODO: quitar esto
         total += value;
         ratiosSum.push_back(value);
     }

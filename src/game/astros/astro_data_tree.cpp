@@ -3,6 +3,8 @@
 #include "game/physics/physics.hpp"
 #include "engine/core/debug.hpp"
 
+using namespace Engine;
+
 namespace Game {
 
 AstroDataTree AstroDataTree::Generate(float mass, int orbitDepth) {

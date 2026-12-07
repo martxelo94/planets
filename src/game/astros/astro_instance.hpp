@@ -89,7 +89,7 @@ private:
     void GenerateTexture();
     void GenerateTiles();
     void GenerateTileMeshBuffer();
-    void CreateTileMesh(TriangleIndexType tileIdx, std::vector<vec3> &points, std::vector<TriangleIndexType> &indices);
+    void CreateTileMesh(Engine::TriangleIndexType tileIdx, std::vector<Engine::vec3> &points, std::vector<Engine::TriangleIndexType> &indices);
     // void SetShaderProgram();
     // void SetMeshBuffer();
 

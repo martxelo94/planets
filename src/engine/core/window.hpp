@@ -74,6 +74,10 @@ public:
     inline mat4 Projection(float near = -1.0f, float far = 1.0f) const { return Projection(_size, near, far); }
 #pragma endregion
 
+#pragma region INPUT
+    int GetKey(int keyCode) const;
+#pragma endregion
+
 #pragma region CALLBACKS
     friend void WindowSizeCallback(GLFWwindow *handle, int xSize, int ySize);
     friend void WindowPosCallback(GLFWwindow *handle, int xoffset, int yoffset);

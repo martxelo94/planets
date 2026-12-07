@@ -16,11 +16,14 @@
     [^1]: You can change '--profile' argument to debug/release/default
 
 5. Run the program.
-    - On Linux
+    - On Linux (TODO: UPDATE)
 
     `./build/Debug/planetas`
     or
     `./build/Release/planetas`
 
     - On Windows
-    // TODO
+
+    `./build/src/game/[PROFILE][^2]/game_launcher.exe`
+
+    [^2]: Change "[PROFILE]" with "Debug" or "Release"

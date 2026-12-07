@@ -10,20 +10,18 @@
 #include <string>
 #include <vector>
 
-using namespace Engine;
-
 namespace Game {
 class StarSystemConfig {
 public:
-    AnimationCurve<float> massDistributionCurve;
+    Engine::AnimationCurve<float> massDistributionCurve;
     float radiusDistMultiplier = 1.0f; // minimal distance for next orbit
     // Range<int> astrosInOrbitRange;     // Max additional astros sharing orbit
 
     int maxRecursionDepth = 0; // Depth of spawned sub systems (moons)
-    std::array<Range<int>, AstroType::Count>
+    std::array<Engine::Range<int>, AstroType::Count>
         childAstroCountRanges; // How many orbiting astros each astro type should
                                // have
-    Range<float> mainAstroMassRange;
+    Engine::Range<float> mainAstroMassRange;
 
     std::string seed;
 

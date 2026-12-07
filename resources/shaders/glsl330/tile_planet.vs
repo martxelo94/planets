@@ -13,7 +13,7 @@ out VS_OUT {
 // Input uniform values
 uniform mat4 m;     // model
 
-const float layerHeight = 0.2;
+const float layerHeight = 0.1;
 
 void main()
 {

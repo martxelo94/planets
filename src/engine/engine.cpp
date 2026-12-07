@@ -33,18 +33,8 @@ void Init() {
     // LOG SYSTEM
     // debug.Init();
     debug.log(Debug::ALL, PRINT_SEPARATOR_STR);
-    {
-        // GLFW SYSTEM
-        int waylandSupport = glfwPlatformSupported(GLFW_PLATFORM_WAYLAND);
-        int x11Support = glfwPlatformSupported(GLFW_PLATFORM_X11);
-        // glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
-        int success = glfwInit();
-        if (!success) {
-            const char *description;
-            int errorCode = glfwGetError(&description);
-            debug.fatal("[%s] glfwInit failed with code '%x': %s", __FILE__, errorCode, description);
-        }
-    }
+
+    InitGLFW();
     // Window
     window.Init();
     // Input
@@ -151,13 +141,28 @@ void Free() {
     mouse.Free();
     window.Free();
 
-    glfwTerminate();
+    FreeGLFW();
 
     debug.log(Debug::INFO, "Closing program");
     debug.log(Debug::ALL, PRINT_SEPARATOR_STR);
     // Engine::debug.Free();
 }
 
+void InitGLFW() {
+    // GLFW SYSTEM
+    int waylandSupport = glfwPlatformSupported(GLFW_PLATFORM_WAYLAND);
+    int x11Support = glfwPlatformSupported(GLFW_PLATFORM_X11);
+    // glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
+    int success = glfwInit();
+    if (!success) {
+        const char *description;
+        int errorCode = glfwGetError(&description);
+        debug.fatal("[%s] glfwInit failed with code '%x': %s", __FILE__, errorCode, description);
+    }
+}
+void FreeGLFW() {
+    glfwTerminate();
+}
 namespace {
 #if DEBUG_MODE
 void EditorGui() {

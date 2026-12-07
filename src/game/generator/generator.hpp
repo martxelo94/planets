@@ -27,14 +27,14 @@ public:
         GLuint _pointsVBO = 0;
         GLuint _ibo = 0; // index buffer object
 
-        Math::SphericalDelaunay::Data _delaunay;
-        std::vector<vec3> _points;
+        Engine::Math::SphericalDelaunay::Data _delaunay;
+        std::vector<Engine::vec3> _points;
 
     public:
         inline GLuint GetPointsVBO() const { return _pointsVBO; }
         inline GLuint GetIBO() const { return _ibo; }
-        inline const Math::SphericalDelaunay::Data &GetDelaunayData() const { return _delaunay; }
-        inline const std::vector<vec3> &GetPoints() const { return _points; }
+        inline const Engine::Math::SphericalDelaunay::Data &GetDelaunayData() const { return _delaunay; }
+        inline const std::vector<Engine::vec3> &GetPoints() const { return _points; }
         void FreeBuffers();
     };
 

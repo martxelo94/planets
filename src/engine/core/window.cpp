@@ -240,6 +240,12 @@ mat4 Window::Projection(const vec2 &windowSize, float near, float far) {
 }
 #pragma endregion
 
+#pragma region INPUT
+int Window::GetKey(int keyCode) const {
+    return glfwGetKey(_window, keyCode);
+}
+#pragma endregion
+
 #pragma region JSON
 Json::Value Window::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);

@@ -11,6 +11,8 @@
 #include <glm/trigonometric.hpp>
 #include <json/value.h>
 
+using namespace Engine;
+
 namespace Game {
 
 // void AstroData::TreeComputeOrbitSpeed() {

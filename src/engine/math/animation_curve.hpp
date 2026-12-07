@@ -21,12 +21,11 @@ struct AnimationCurve {
         return idx;
     }
 
-    T Evaluate(float t) const {
-        int idx = FindFrameIndexByTime(t);
-        const KeyFrame &f0 = frames[glm::clamp(idx - 1, 0, (int)frames.size() - 1)];
-        const KeyFrame &f1 = frames[idx];
-        const KeyFrame &f2 = frames[glm::clamp(idx + 1, 0, (int)frames.size() - 1)];
-        const KeyFrame &f3 = frames[glm::clamp(idx + 2, 0, (int)frames.size() - 1)];
+    T Evaluate(float t, int frameIdx) const {
+        const KeyFrame &f0 = frames[glm::clamp(frameIdx - 1, 0, (int)frames.size() - 1)];
+        const KeyFrame &f1 = frames[frameIdx];
+        const KeyFrame &f2 = frames[glm::clamp(frameIdx + 1, 0, (int)frames.size() - 1)];
+        const KeyFrame &f3 = frames[glm::clamp(frameIdx + 2, 0, (int)frames.size() - 1)];
         t = t - f1.first;
         switch (method) {
         case Interpolation::Method::BLOCK:
@@ -41,6 +40,11 @@ struct AnimationCurve {
             return Interpolation::Bezier(f0.second, f1.second, f2.second, f3.second, t);
         }
         return T();
+    }
+
+    T Evaluate(float t) const {
+        int idx = FindFrameIndexByTime(t);
+        return Evaluate(t, idx);
     }
     // with Sanity Checks
     bool Evaluate(T &value, float t) const {
@@ -59,6 +63,9 @@ struct AnimationCurve {
         }
         value = Evaluate(t);
         return true;
+    }
+
+    std::vector<T> Evaluate(uint8_t detailLevel) const {
     }
 
     Json::Value ToJson() const {

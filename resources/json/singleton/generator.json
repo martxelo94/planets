@@ -29,17 +29,35 @@
 		],
 		"massDistributionCurve" : 
 		{
-			"frames" : [], //VECTOR
-			"method" : 0 //LINEAR
+			"frames" : 
+			[
+				[
+					0.0,
+					0.10000000149011612
+				],
+				[
+					0.25,
+					1.0
+				],
+				[
+					0.75,
+					1.0
+				],
+				[
+					1.0,
+					0.10000000149011612
+				]
+			], //VECTOR
+			"method" : 3 //BEZIER
 		},
 		"maxRecursionDepth" : 2,
-		"radiusDistMultiplier" : 0.0,
+		"radiusDistMultiplier" : 1.0,
 		"seed" : ""
 	},
 	"lowOrbitRadiusMultiplier" : 0.10000000149011612,
 	"minMassToHaveOrbits" : 0.0,
-	"minOrbitableOffsetDistance" : 0.0,
-	"orbitScale" : 0.0099999997764825821,
+	"minOrbitableOffsetDistance" : 1.0,
+	"orbitScale" : 1.0099999904632568,
 	"orbitSpeedMultiplier" : 0.0,
 	"tileArea" : 1.0,
 	"tilePlanetSlope" : 0.0

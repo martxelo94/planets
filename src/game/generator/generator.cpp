@@ -16,6 +16,8 @@
 
 #define JSON_PATH "json/singleton/generator.json"
 
+using namespace Engine;
+
 namespace Game {
 
 Generator generator;
