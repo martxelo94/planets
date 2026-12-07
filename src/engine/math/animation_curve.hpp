@@ -64,7 +64,7 @@ struct AnimationCurve {
     Json::Value ToJson() const {
         Json::Value jsonObject = Json::Value(Json::objectValue);
         jsonObject[VAR_NAME(frames)] = JsonUtility::ToJson(frames);
-        jsonObject[VAR_NAME(frames)] = JsonUtility::ToJson(method);
+        jsonObject[VAR_NAME(method)] = JsonUtility::ToJson(method);
         return jsonObject;
     }
     void FromJson(const Json::Value &jsonObject) {
