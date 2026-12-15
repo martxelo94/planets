@@ -36,7 +36,7 @@ TEST(AnimationTestGroup, BlockInterpolation) {
 
     AnimationCurve<float> curve;
     curve.frames = {
-        {0f, 0f}, {1f, 1f}};
+        {0.0f, 0.0f}, {1.0f, 1.0f}};
 
     ShutdownGraphics();
 }

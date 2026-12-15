@@ -3,6 +3,7 @@ set(LIBRARY ${NAME})
 set(TARGET "${NAME}_launcher")
 
 file(GLOB_RECURSE SOURCES_CPP "./*.cpp")
+print_sources_cpp(${NAME} "${SOURCES_CPP}")
 
 include_directories("${PROJECT_SOURCE_DIR}/src")
 

@@ -37,7 +37,7 @@ struct AnimationCurve {
         case Interpolation::Method::CATMULL:
             return Interpolation::Catmull<T>(f0.second, f1.second, f2.second, f3.second, t);
         case Interpolation::Method::BEZIER:
-            return Interpolation::Bezier(f0.second, f1.second, f2.second, f3.second, t);
+            return Interpolation::Bezier<T>(f0.second, f1.second, f2.second, f3.second, t);
         }
         return T();
     }

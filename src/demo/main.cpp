@@ -1,6 +1,6 @@
-#include "defines.hpp"
-#include "engine.hpp"
-#include "core/debug.hpp"
+#include "engine/defines.hpp"
+#include "engine/engine.hpp"
+#include "engine/core/debug.hpp"
 
 // #if DEBUG_MODE
 // #include "unit_test/run.hpp"

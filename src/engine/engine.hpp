@@ -8,6 +8,9 @@ void Free();
 
 void InitGLFW();
 void FreeGLFW();
+
+void SerializeFromFile(const char *jsonFolderPath);
+void SerializeToFile(const char *jsonFolderPath);
 } // namespace Engine
 
 #endif

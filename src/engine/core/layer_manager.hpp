@@ -61,10 +61,12 @@ private:
     void ClearActiveLayers();
 
     JSON_PARSE_DECL;
-    JSON_FILE_IO_DECL;
 
 public:
+    JSON_FILE_IO_DECL;
+
 #if DEBUG_MODE
+public:
     void InpectorEditorGui() const;
     IMGUI_UTILITY_EDIT_DECL;
 #endif

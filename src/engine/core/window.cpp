@@ -83,14 +83,14 @@ void Window::Init() {
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, DEVELOP_MODE);
 
 #if DEVELOP_MODE
-    std::string windowName = _name;
+    std::string windowName = _title;
 #if DEBUG_MODE
     windowName += " - DEBUG";
 #else
     windowName += " - RELEASE";
 #endif
 #else
-    const std::string &windowName = _name;
+    const std::string &windowName = _title;
 #endif
     _window = glfwCreateWindow(_size.x, _size.y, windowName.c_str(), NULL, NULL);
     if (_window == NULL)
@@ -137,25 +137,6 @@ void Window::Free() {
 
 #pragma region METHODS
 void Window::PollEvents() { glfwPollEvents(); }
-void Window::SetFullScreen(bool isFullScreen) {
-    if (isFullScreen == _isFullScreen)
-        return;
-    GLFWmonitor *monitor = glfwGetPrimaryMonitor();
-
-    const GLFWvidmode *mode = glfwGetVideoMode(monitor);
-    glfwSetWindowMonitor(_window, isFullScreen ? monitor : NULL, _position.x,
-                         _position.y, _size.x, _size.y, mode->refreshRate);
-    glViewport(0, 0, _size.x, _size.y);
-    _isFullScreen = isFullScreen;
-}
-
-void Window::Resize(const ivec2 &size) {
-    _size = {size.x, size.y};
-    _aspectRatio = float(_size.x) / _size.y;
-
-    glfwSetWindowSize(_window, size.x, size.y);
-    glViewport(0, 0, size.x, size.y);
-}
 void Window::SwapBuffers() const {
     glfwSwapBuffers(_window);
 }
@@ -193,18 +174,55 @@ void Window::Screenshot(const char *path) const {
     outputFile.close();
 }
 
-void Window::SetVsync(bool value) {
-    _isVsync = value;
-    glfwSwapInterval(value);
-}
 void Window::WindowHandleFunctionCall(void(fn)(GLFWwindow *)) const {
     fn(_window);
 }
 #pragma endregion
 
-#pragma region GETTORS
-bool Window::ShouldClose() const { return glfwWindowShouldClose(_window); }
+#pragma region SETTORS
+void Window::SetTitle(const char *title) {
+    _title = title;
+    glfwSetWindowTitle(_window, title);
+}
+void Window::SetVsync(bool value) {
+    _isVsync = value;
+    glfwSwapInterval(value);
+}
+void Window::SetFullScreen(bool isFullScreen) {
+    if (isFullScreen == _isFullScreen)
+        return;
+    GLFWmonitor *monitor = glfwGetPrimaryMonitor();
 
+    const GLFWvidmode *mode = glfwGetVideoMode(monitor);
+    glfwSetWindowMonitor(_window, isFullScreen ? monitor : NULL, _position.x,
+                         _position.y, _size.x, _size.y, mode->refreshRate);
+    glViewport(0, 0, _size.x, _size.y);
+    _isFullScreen = isFullScreen;
+}
+
+void Window::Resize(const ivec2 &size) {
+    _size = {size.x, size.y};
+    _aspectRatio = float(_size.x) / _size.y;
+
+    glfwSetWindowSize(_window, size.x, size.y);
+    glViewport(0, 0, size.x, size.y);
+}
+
+#pragma endregion
+
+#pragma region GETTORS
+
+bool Window::ShouldClose() const { return glfwWindowShouldClose(_window); }
+int Window::GetKey(int keyCode) const {
+    return glfwGetKey(_window, keyCode);
+}
+const char *Window::GetTitle() const {
+#if DEBUG_MODE
+    const std::string glfwTitle = glfwGetWindowTitle(_window);
+    assert(glfwTitle == _title);
+#endif
+    return _title.c_str();
+}
 #pragma endregion
 
 #pragma region TRANSFORMS
@@ -240,12 +258,6 @@ mat4 Window::Projection(const vec2 &windowSize, float near, float far) {
 }
 #pragma endregion
 
-#pragma region INPUT
-int Window::GetKey(int keyCode) const {
-    return glfwGetKey(_window, keyCode);
-}
-#pragma endregion
-
 #pragma region JSON
 Json::Value Window::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
@@ -254,7 +266,7 @@ Json::Value Window::ToJson() const {
     jsonObject[VAR_NAME(_monitorIdx)] = JsonUtility::ToJson(_monitorIdx);
     jsonObject[VAR_NAME(_isFullScreen)] = JsonUtility::ToJson(_isFullScreen);
     jsonObject[VAR_NAME(_isVsync)] = JsonUtility::ToJson(_isVsync);
-    jsonObject[VAR_NAME(_name)] = JsonUtility::ToJson(_name);
+    jsonObject[VAR_NAME(_title)] = JsonUtility::ToJson(_title);
     jsonObject[VAR_NAME(_isResizable)] = JsonUtility::ToJson(_isResizable);
     jsonObject[VAR_NAME(_isDecorated)] = JsonUtility::ToJson(_isDecorated);
     jsonObject[VAR_NAME(_isMaximized)] = JsonUtility::ToJson(_isMaximized);
@@ -267,7 +279,7 @@ void Window::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(_monitorIdx)], _monitorIdx);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isFullScreen)], _isFullScreen);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isVsync)], _isVsync);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_name)], _name);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(_title)], _title);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isResizable)], _isResizable);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isDecorated)], _isDecorated);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_isMaximized)], _isMaximized);

@@ -163,6 +163,12 @@ void InitGLFW() {
 void FreeGLFW() {
     glfwTerminate();
 }
+
+void SerializeFromFile(const char *jsonFolderPath) {
+    debug.F
+}
+void SerializeToFile(const char *jsonFolderPath) {
+}
 namespace {
 #if DEBUG_MODE
 void EditorGui() {

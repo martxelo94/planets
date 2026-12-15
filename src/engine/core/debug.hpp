@@ -56,6 +56,7 @@ public:
 
 private:
     JSON_PARSE_DECL
+public:
     JSON_FILE_IO_DECL
 
 #if DEBUG_MODE

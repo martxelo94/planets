@@ -10,15 +10,17 @@ namespace Engine {
 
 class Window {
     GLFWwindow *_window = nullptr;
-    float _aspectRatio = 800.f / 450;
-    bool _isFocus = false;
     // settings
     ivec2 _size = {800, 450};
     ivec2 _position = {0, 0};
+    float _aspectRatio = 800.f / 450;
     int _monitorIdx = 0;
+
+    std::string _title;
+
+    bool _isFocus = false;
     bool _isFullScreen = false;
     bool _isVsync = false;
-    std::string _name = "WINDOW NAME";
 
     // flags
     bool _isResizable = true;
@@ -37,19 +39,27 @@ public:
 #pragma region METHODS
 public:
     static void PollEvents();
-    void SetFullScreen(bool isFullScreen);
-    void Resize(const ivec2 &size);
     void SwapBuffers() const;
     // void MakeContextCurrent() const;
     void Screenshot(const char *path) const;
-    void SetVsync(bool value);
     // Calls a function passing the GLFWwindow pointer as parameter
     void WindowHandleFunctionCall(void(fn)(GLFWwindow *)) const;
+#pragma endregion
+
+    void SetTitle(const char *title);
+    void SetVsync(bool value);
+    void SetFullScreen(bool isFullScreen);
+    void Resize(const ivec2 &size);
+#pragma region SETTORS
+
 #pragma endregion
 
 #pragma region GETTORS
 
     bool ShouldClose() const;
+    int GetKey(int keyCode) const;
+    const char *GetTitle() const;
+
     inline int GetWidth() const { return _size.x; }
     inline int GetHeight() const { return _size.y; }
     inline const ivec2 &GetSize() const { return _size; }
@@ -72,10 +82,6 @@ public:
     inline mat3 TransformNdcToWindow() const { return TransformNdcToWindow(_size); }
     static mat4 Projection(const vec2 &windowSize, float near = -1.0f, float far = 1.0f);
     inline mat4 Projection(float near = -1.0f, float far = 1.0f) const { return Projection(_size, near, far); }
-#pragma endregion
-
-#pragma region INPUT
-    int GetKey(int keyCode) const;
 #pragma endregion
 
 #pragma region CALLBACKS
