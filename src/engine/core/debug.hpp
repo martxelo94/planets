@@ -2,15 +2,11 @@
 #define DEBUG_HPP
 
 #include "json_utility.hpp"
-#include <fstream>
+#include "defines.hpp"
 #include <string>
 #include <array>
 
 #define CODE_LOCATION_TEXT_FORMAT "%s Line %d", __FILE__, __LINE__
-// #if DEBUG_MODE
-// #else
-// #define CODE_LOCATION_TEXT_FORMAT ""
-// #endif
 
 namespace Engine {
 class Debug {
@@ -23,35 +19,32 @@ public:
                  NONE };
 
 private:
-    std::string _outputPath;
-    size_t _bufferSize = 256;
     Level _currentLogLevel = ALL;
     // https://www.geeksforgeeks.org/cpp/how-to-change-console-color-in-cpp/
     std::array<uint8_t, NONE> _levelColorAnsiCodes = {97, 97, 97, 97, 97};
-    char *_buffer = nullptr;
-    std::ofstream _outputFile;
+    std::string _outputPath = "log.txt";
 
 public:
-    Debug();
+    Debug() = default;
     ~Debug();
-
-    // void Init();
-    // void Free();
+    void Init();
+    void Free();
     void SetLogLevel(Level level);
     inline Level GetLogLevel() const { return _currentLogLevel; }
 
 private:
     void SetConsoleColor(Level level) const;
-    void log(Level level, const char *msg, va_list args);
+    void log(Level level, const char *format, va_list args) const;
 
 public:
-    void log(Level level, const char *msg, ...);
-    void info(const char *msg, ...);
-    void warning(const char *msg, ...);
-    void error(const char *msg, ...);
-    void fatal(const char *msg, ...);
+    void log(Level level, const char *format, ...) const;
+    void info(const char *format, ...) const;
+    void warning(const char *format, ...) const;
+    void error(const char *format, ...) const;
+    void fatal(const char *format, ...) const;
 
-    unsigned PopGlErrors(const char *msgHeader, ...);
+    void PrintCodeLocation(Level level) const;
+    unsigned PopGlErrors(const char *headerFormat, ...) const;
     static void SetGlDebugCallback();
 
 private:
@@ -64,7 +57,9 @@ public:
     IMGUI_UTILITY_EDIT_DECL;
 #endif
 };
+
 extern Debug debug;
+
 const char *TextFormat(const char *fmt, ...);
 } // namespace Engine
 

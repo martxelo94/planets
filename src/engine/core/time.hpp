@@ -2,13 +2,15 @@
 #define TIME_HPP
 
 #include <cstdint>
+#include <jpeglib.h>
 #include "json_utility.hpp"
+#include "defines.hpp"
 
 #define DEFAULT_FPS 60
 
 namespace Engine {
 struct Time {
-    // public set
+public:
     float timeScale = 1.f;             // time scale of the app
     bool isControlledFrameRate = true; // cap frame rate
 
@@ -42,16 +44,15 @@ public:
 
 private:
     JSON_PARSE_DECL
+public:
+    JSON_FILE_IO_DECL
 
 #if DEBUG_MODE
 public:
     IMGUI_UTILITY_EDIT_DECL;
 #endif
 };
-
-// Frame Rate Controller
-extern Time time; // TODO: make singleton
-
+extern Time time;
 } // namespace Engine
 
 #endif

@@ -50,15 +50,29 @@ TEST(GraphicsTestGroup, ColorGradientGetUpperBound) {
     g.Add(0.5f, Color32::green);
     g.Add(1.0f, Color32::blue);
 
-    Color32 c1 = Color32::green;
-    Color32 c2 = g.GetUpper(0.01f);
+    Color32 c1 = Color32::red;
+    Color32 c2 = g.GetUpper(0.0f);
+    CHECK_EQUAL(c1.r, c2.r);
+    CHECK_EQUAL(c1.g, c2.g);
+    CHECK_EQUAL(c1.b, c2.b);
+    CHECK_EQUAL(c1.a, c2.a);
+
+    c1 = Color32::green;
+    c2 = g.GetUpper(0.01f);
+    CHECK_EQUAL(c1.r, c2.r);
+    CHECK_EQUAL(c1.g, c2.g);
+    CHECK_EQUAL(c1.b, c2.b);
+    CHECK_EQUAL(c1.a, c2.a);
+
+    c1 = Color32::green;
+    c2 = g.GetUpper(0.5f);
     CHECK_EQUAL(c1.r, c2.r);
     CHECK_EQUAL(c1.g, c2.g);
     CHECK_EQUAL(c1.b, c2.b);
     CHECK_EQUAL(c1.a, c2.a);
 
     c1 = Color32::blue;
-    c2 = g.GetUpper(0.9f);
+    c2 = g.GetUpper(0.51f);
     CHECK_EQUAL(c1.r, c2.r);
     CHECK_EQUAL(c1.g, c2.g);
     CHECK_EQUAL(c1.b, c2.b);

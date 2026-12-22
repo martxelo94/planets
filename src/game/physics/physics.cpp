@@ -22,7 +22,7 @@ void Physics::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 void Physics::Update() {
-    time += Engine::time.deltaTime * timeScale;
+    time +=  Engine::time.deltaTime * timeScale;
 }
 
 float Physics::ComputeEscapeSpeedSq(float mass, float invRadius) {

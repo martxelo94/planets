@@ -28,9 +28,6 @@ Text::TextElement::TextElement(const std::string &str, const vec2 &pos, Color32 
     , fontSize(fontSize) {}
 
 void Text::Init() {
-
-    FromFile(ResourcesPath(JSON_PATH).c_str());
-
     Shader shaders[2];
     shaders[0].Compile(ResourcesPath(_vertexShaderPath).c_str(), GL_VERTEX_SHADER);
     shaders[1].Compile(ResourcesPath(_fragmentShaderPath).c_str(), GL_FRAGMENT_SHADER);
@@ -79,7 +76,9 @@ void Text::Free() {
     _shader.program.Free();
     _quad.Free();
 
-    ToFile(ResourcesPath(JSON_PATH).c_str());
+    _drawCalls.clear();
+    _vertexShaderPath.clear();
+    _fragmentShaderPath.clear();
 }
 
 // TUTORIAL: https://www.youtube.com/watch?v=S0PyZKX4lyI
@@ -163,20 +162,21 @@ vec2 Text::DrawSegment(const std::string &str, int strStart, int strEnd, const v
     return p;
 }
 
-bool Text::ToFile(const char *path) const {
+#pragma region JSON
+
+Json::Value Text::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
-    jsonObject[VAR_NAME(_font)] = JsonUtility::ToJson(_font);
+        jsonObject[VAR_NAME(_font)] = JsonUtility::ToJson(_font);
     jsonObject[VAR_NAME(_vertexShaderPath)] = JsonUtility::ToJson(_vertexShaderPath);
     jsonObject[VAR_NAME(_fragmentShaderPath)] = JsonUtility::ToJson(_fragmentShaderPath);
-    return JsonUtility::ToFile(path, jsonObject);
+    return jsonObject;
 }
-bool Text::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
+void Text::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(_font)], _font);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_vertexShaderPath)], _vertexShaderPath);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_fragmentShaderPath)], _fragmentShaderPath);
-    return true;
 }
+JSON_FILE_IO_IMPL(Text)
+
+#pragma endregion
 } // namespace Engine

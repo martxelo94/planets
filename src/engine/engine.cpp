@@ -148,6 +148,20 @@ void Free() {
     // Engine::debug.Free();
 }
 
+
+void LoadFromFile(const char *resourcesPath){
+    debug.FromFile(TextFormat("%sjson/singleton/debug.json", resourcesPath));
+    window.FromFile(TextFormat("%sjson/singleton/window.json", resourcesPath));
+    text.FromFile(TextFormat("%sjson/singleton/text.json", resourcesPath));
+    postprocessing.FromFile(TextFormat("%sjson/singleton/postprocessing.json", resourcesPath));
+}
+void SaveToFile(const char* resourcesPath){
+    debug.ToFile(TextFormat("%sjson/singleton/debug.json", resourcesPath));
+    window.ToFile(TextFormat("%sjson/singleton/window.json", resourcesPath));
+    text.ToFile(TextFormat("%sjson/singleton/text.json", resourcesPath));
+    postprocessing.ToFile(TextFormat("%sjson/singleton/postprocessing.json", resourcesPath));
+}
+
 void InitGLFW() {
     // GLFW SYSTEM
     int waylandSupport = glfwPlatformSupported(GLFW_PLATFORM_WAYLAND);
@@ -164,11 +178,6 @@ void FreeGLFW() {
     glfwTerminate();
 }
 
-void SerializeFromFile(const char *jsonFolderPath) {
-    debug.F
-}
-void SerializeToFile(const char *jsonFolderPath) {
-}
 namespace {
 #if DEBUG_MODE
 void EditorGui() {

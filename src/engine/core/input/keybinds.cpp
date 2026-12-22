@@ -1,6 +1,5 @@
 #include "keybinds.hpp"
 #include "core/debug.hpp"
-#include "core/file_system.hpp"
 #include "keyboard_device.hpp"
 #include "mouse_device.hpp"
 #include <algorithm>
@@ -15,6 +14,7 @@
 #define JSON_PATH "json/input/keybinds.json"
 
 namespace Engine {
+
 Keybinds keybinds;
 
 Keybinds::Keybinds()
@@ -32,10 +32,8 @@ Keybinds::Keybinds()
              std::bind(&MouseDevice::Up, &mouse, std::placeholders::_1)}}}) {}
 
 void Keybinds::Init() {
-    FromFile(ResourcesPath(JSON_PATH).c_str());
 }
 void Keybinds::Free() {
-    ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
 bool Keybinds::IsKey(const std::string &keyAction, int callbackIdx) const {
@@ -123,7 +121,9 @@ bool Keybinds::RemoveKeyAction(const std::string &keyAction) {
 bool Keybinds::HasAction(const std::string &keyAction) const {
     return keymap.find(keyAction) != keymap.cend();
 }
-bool Keybinds::ToFile(const char *path) const {
+
+#pragma region JSON
+Json::Value Keybinds::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(allowDuplicateKeyCombos)] = JsonUtility::ToJson(allowDuplicateKeyCombos);
     jsonObject[VAR_NAME(keymap)] = Json::Value(Json::objectValue);
@@ -131,20 +131,18 @@ bool Keybinds::ToFile(const char *path) const {
     for (KeyMap::const_iterator it = keymap.cbegin(); it != keymap.cend(); ++it) {
         keymapJsonObject[it->first] = JsonUtility::ToJson(it->second);
     }
-    return JsonUtility::ToFile(path, jsonObject);
+    return jsonObject;
 }
-bool Keybinds::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
+void Keybinds::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(allowDuplicateKeyCombos)], allowDuplicateKeyCombos);
-    Json::Value &keymapJsonObject = jsonObject[VAR_NAME(keymap)];
+    const Json::Value &keymapJsonObject = jsonObject[VAR_NAME(keymap)];
     Json::Value::Members members = keymapJsonObject.getMemberNames();
     for (int i = 0; i < members.size(); ++i) {
         KeyOptions &keyOptions = keymap[members[i]];
         JsonUtility::FromJson(keymapJsonObject[members[i]], keyOptions);
     }
-    return true;
 }
+JSON_FILE_IO_IMPL(Keybinds)
 
+#pragma endregion
 } // namespace Engine

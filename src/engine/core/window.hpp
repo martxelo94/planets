@@ -47,8 +47,8 @@ public:
 #pragma endregion
 
     void SetTitle(const char *title);
-    void SetVsync(bool value);
-    void SetFullScreen(bool isFullScreen);
+    void SetVsync(const bool value);
+    void SetFullScreen(const bool isFullScreen);
     void Resize(const ivec2 &size);
 #pragma region SETTORS
 
@@ -101,6 +101,7 @@ public:
 #pragma region JSON
 private:
     JSON_PARSE_DECL
+public:
     JSON_FILE_IO_DECL
 #pragma endregion
 

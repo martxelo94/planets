@@ -87,7 +87,7 @@ void OrbitCameraController::MoveOrbit() {
         return;
     if (fastMode)
         move *= fastModeMultiplier;
-    vec2 moveDelta = move * Engine::time.deltaTime;
+    vec2 moveDelta = move *  Engine::time.deltaTime;
 
     // debug.info("Move delta: {%f, %f}", moveDelta.x, moveDelta.y);
     quat vQuaternion = mat4(1);
@@ -119,7 +119,7 @@ void OrbitCameraController::Zoom() {
         return;
     if (fastMode)
         zoom *= fastModeMultiplier;
-    float zoomDelta = zoom * Engine::time.deltaTime;
+    float zoomDelta = zoom *  Engine::time.deltaTime;
     vec3 dir = glm::normalize(camera.target - camera.position);
     vec3 pos = camera.position + dir * zoomDelta;
     float dist2 = glm::distance2(camera.target, pos);

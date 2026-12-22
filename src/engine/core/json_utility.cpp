@@ -134,7 +134,7 @@ void AddEnumNameAsComment(Json::Value &integerValue, const EnumNameMap &enumMap)
         const std::string &str = enumMap.at(value);
         integerValue.setComment("//" + str, Json::CommentPlacement::commentAfterOnSameLine);
     } catch (const std::out_of_range &ex) {
-        debug.error(CODE_LOCATION_TEXT_FORMAT);
+        debug.PrintCodeLocation(Debug::ERROR);
     }
 }
 void AddEnumNamesAsComments(Json::Value &integerArrayValue, const EnumNameMap &enumMap) {
@@ -152,7 +152,7 @@ void AddEnumNamesToIndexAsComments(Json::Value &arrayValue, const EnumNameMap &e
             const std::string &str = enumMap.at(i);
             arrayValue[i].setComment("//" + str, Json::commentBefore);
         } catch (const std::out_of_range &ex) {
-            debug.error(CODE_LOCATION_TEXT_FORMAT);
+            debug.PrintCodeLocation(Debug::ERROR);
         }
     }
 }

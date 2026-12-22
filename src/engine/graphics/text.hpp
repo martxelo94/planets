@@ -54,6 +54,7 @@ private:
     void DrawTextElement(const TextElement &textElement);
     vec2 DrawSegment(const std::string &str, int strStart, int strEnd, const vec2 &pos, float fontSize, Color32 color);
 
+    JSON_PARSE_DECL
 public:
     JSON_FILE_IO_DECL
 };

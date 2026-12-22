@@ -1,20 +1,23 @@
 {
-	"astroData" : 
+	"astroDataTree" : 
 	{
 		"children" : [], //VECTOR
-		"density" : 0.80000627040863037,
-		"gravityWellRadius" : 3.1017444133758545,
-		"mass" : 100.0,
-		"name" : "ROCKY_PLANET",
-		"nameAlias" : "",
-		"orbitRadius" : 0.0,
-		"orbitSpeed" : 0.0,
-		"path" : "ROCKY_PLANET",
-		"radius" : 2.8209478855133057,
-		"rocheRadius" : 3.1017444133758545,
-		"rotationSpeed" : 0.0,
-		"startOffsetOrbitAngleRadians" : 7.1577655035071075e-05,
-		"type" : 0 //ROCKY_PLANET
+		"data" : 
+		{
+			"density" : 0.0,
+			"gravityWellRadius" : 0.0,
+			"mass" : 0.0,
+			"name" : "",
+			"nameAlias" : "",
+			"orbitRadius" : 0.0,
+			"orbitSpeed" : 0.0,
+			"path" : "",
+			"radius" : 0.0,
+			"rocheRadius" : 0.0,
+			"rotationSpeed" : 0.0,
+			"startOffsetOrbitAngle" : 0.0,
+			"type" : 0 //ROCKY_PLANET
+		}
 	},
 	"camera" : 
 	{

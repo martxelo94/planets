@@ -3,7 +3,9 @@
 #include "core/window.hpp"
 
 namespace Engine {
+
 MouseDevice mouse;
+
 void MouseButtonsCallback(GLFWwindow *windowHandle, int button, int action,
                           int mods) {
     // not used yet...
@@ -39,7 +41,7 @@ void MouseDevice::Init() {
         window.SetInputMode(GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
     else
         debug.error("Current MACHINE does not support RAW_MOUSE_MOTION! Please, "
-                    "consider upgrading your MACHINE.");
+                     "consider upgrading your MACHINE.");
 }
 
 void MouseDevice::Free() {

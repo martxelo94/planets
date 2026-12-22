@@ -1,7 +1,6 @@
 #include "debug.hpp"
 #include "core/json_utility.hpp"
 #include "defines.hpp"
-#include "file_system.hpp"
 
 // #include <GLFW/glfw3.h>
 #include <cstdarg>
@@ -11,45 +10,22 @@
 #define JSON_PATH "json/singleton/debug.json"
 
 namespace Engine {
+
 Debug debug;
 
-Debug::Debug() {
-    size_t defaultBufferSize = _bufferSize;
-    _buffer = new char[_bufferSize];
-    FromFile(ResourcesPath(JSON_PATH).c_str());
-    try {
-
-        _outputFile.open(_outputPath,
-                         std::ios::out | std::ios::trunc);
-    } catch (std::ios_base::failure &e) {
-        debug.fatal(e.what());
-    }
-    // assert(_outputFile.is_open());
-    if (_bufferSize != defaultBufferSize) {
-        delete[] _buffer;
-        _buffer = new char[_bufferSize];
-    }
-}
-
 Debug::~Debug() {
-    ToFile(ResourcesPath(JSON_PATH).c_str());
-    _outputFile.close();
-    delete[] _buffer;
-    _buffer = nullptr;
+    FILE *file = std::freopen(_outputPath.c_str(), "a+", stdout);
+    if (NULL == file) {
+        debug.error("File '%s' does not exist!", _outputPath.c_str());
+        return;
+    }
+    std::fclose(file);
 }
 
-// void Debug::Init(){
-// FromFile(ResourcesPath(JSON_PATH).c_str());
-// _buffer = new char[_bufferSize];
-// _outputFile.open(_outputPath,
-//                  std::ios::trunc | std::ios::out | std::ios::app);
-// }
-// void Debug::Free(){
-// _outputFile.close();
-// delete[] _buffer;
-// _buffer = nullptr;
-// ToFile(ResourcesPath(JSON_PATH).c_str());
-// }
+void Debug::Init() {
+}
+void Debug::Free() {
+}
 
 void Debug::SetLogLevel(Level level) { _currentLogLevel = level; }
 void Debug::SetConsoleColor(Level level) const {
@@ -58,51 +34,53 @@ void Debug::SetConsoleColor(Level level) const {
 
 #pragma region LOGGING
 
-void Debug::log(Level level, const char *msg, va_list args) {
+void Debug::log(Level level, const char *format, va_list args) const {
     if (level >= NONE)
         return;
     if (level < _currentLogLevel)
         return;
 
-    vsnprintf(_buffer, _bufferSize, msg, args);
     SetConsoleColor(level);
-    std::cout << _buffer << std::endl;
-    _outputFile << _buffer << std::endl;
+    int result = vprintf(format, args);
 
+    if (result < 0)
+        log(ERROR, "[Debug::log] Wrong format '%s'", format);
     if (level == FATAL)
         exit(1);
 }
-void Debug::log(Level level, const char *msg, ...) {
+void Debug::log(Level level, const char *format, ...) const {
     va_list args;
-    va_start(args, msg);
-    log(level, msg, args);
+    va_start(args, format);
+    log(level, format, args);
     va_end(args);
 }
-void Debug::info(const char *msg, ...) {
+void Debug::info(const char *format, ...) const {
     va_list args;
-    va_start(args, msg);
-    log(INFO, msg, args);
+    va_start(args, format);
+    log(INFO, format, args);
     va_end(args);
 }
-void Debug::warning(const char *msg, ...) {
+void Debug::warning(const char *format, ...) const {
     va_list args;
-    va_start(args, msg);
-    log(WARNING, msg, args);
+    va_start(args, format);
+    log(WARNING, format, args);
     va_end(args);
 }
-void Debug::error(const char *msg, ...) {
+void Debug::error(const char *format, ...) const {
     va_list args;
-    va_start(args, msg);
-    log(ERROR, msg, args);
+    va_start(args, format);
+    log(ERROR, format, args);
     va_end(args);
 }
-void Debug::fatal(const char *msg, ...) {
+void Debug::fatal(const char *format, ...) const {
     va_list args;
-    va_start(args, msg);
-    log(FATAL, msg, args);
+    va_start(args, format);
+    log(FATAL, format, args);
     va_end(args);
 }
-
+void Debug::PrintCodeLocation(Level level) const {
+    log(level, "%s Line %d", __FILE__, __LINE__);
+}
 #pragma endregion
 
 #pragma region OPEN_GL ERROR LOGGING
@@ -198,9 +176,9 @@ void APIENTRY glDebugOutput(GLenum source,
 }
 } // namespace
 
-unsigned Debug::PopGlErrors(const char *msgHeader, ...) {
+unsigned Debug::PopGlErrors(const char *headerFormat, ...) const {
     va_list argptr;
-    va_start(argptr, msgHeader);
+    va_start(argptr, headerFormat);
     unsigned errorCount = 0;
     std::ostringstream errorCodes;
     GLenum errorCode;
@@ -211,7 +189,7 @@ unsigned Debug::PopGlErrors(const char *msgHeader, ...) {
                    << errorName << std::endl;
     }
     if (errorCount > 0) {
-        std::string errorMsg(msgHeader);
+        std::string errorMsg(headerFormat);
         errorMsg.append("\n");
         errorMsg.append(errorCodes.str());
         log(Debug::ERROR, errorMsg.c_str(), argptr);
@@ -233,13 +211,13 @@ void Debug::SetGlDebugCallback() {
 #pragma endregion
 
 #pragma region UTILITY
-const char *TextFormat(const char *fmt, ...) {
+const char *TextFormat(const char *format, ...) {
     const size_t SIZE = 256;
     static char buffer[SIZE];
     memset(buffer, 0, SIZE);
     va_list args;
-    va_start(args, fmt);
-    vsnprintf(buffer, SIZE, fmt, args);
+    va_start(args, format);
+    vsnprintf(buffer, SIZE, format, args);
     va_end(args);
     return buffer;
 }
@@ -249,7 +227,6 @@ const char *TextFormat(const char *fmt, ...) {
 Json::Value Debug::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(_outputPath)] = JsonUtility::ToJson(_outputPath);
-    jsonObject[VAR_NAME(_bufferSize)] = JsonUtility::ToJson(_bufferSize);
     jsonObject[VAR_NAME(_currentLogLevel)] =
         JsonUtility::ToJson((int)_currentLogLevel);
     jsonObject[VAR_NAME(_levelColorAnsiCodes)] =
@@ -258,23 +235,13 @@ Json::Value Debug::ToJson() const {
 }
 void Debug::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(_outputPath)], _outputPath);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(_bufferSize)], _bufferSize);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_currentLogLevel)],
                           (int &)_currentLogLevel);
     JsonUtility::FromJson(jsonObject[VAR_NAME(_levelColorAnsiCodes)],
                           _levelColorAnsiCodes);
 }
-bool Debug::ToFile(const char *path) const {
-    Json::Value jsonObject = ToJson();
-    return JsonUtility::ToFile(path, jsonObject);
-}
-bool Debug::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
-    FromJson(jsonObject);
-    return true;
-}
+JSON_FILE_IO_IMPL(Debug)
+
 #pragma endregion
 
 #pragma region EDITOR

@@ -1,6 +1,5 @@
 #include "window.hpp"
 #include "debug.hpp"
-#include "file_system.hpp"
 #include "defines.hpp"
 #include "graphics/postprocessing.hpp"
 
@@ -69,7 +68,6 @@ Window::~Window() {
     assert(_window == nullptr);
 }
 void Window::Init() {
-    FromFile(ResourcesPath(JSON_PATH).c_str());
     _aspectRatio = float(_size.x) / _size.y;
 
     // set OpenGL context version
@@ -83,16 +81,14 @@ void Window::Init() {
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, DEVELOP_MODE);
 
 #if DEVELOP_MODE
-    std::string windowName = _title;
+    std::string windowTitle = _title;
 #if DEBUG_MODE
-    windowName += " - DEBUG";
-#else
-    windowName += " - RELEASE";
+    windowTitle += " - DEBUG";
 #endif
 #else
     const std::string &windowName = _title;
 #endif
-    _window = glfwCreateWindow(_size.x, _size.y, windowName.c_str(), NULL, NULL);
+    _window = glfwCreateWindow(_size.x, _size.y, windowTitle.c_str(), NULL, NULL);
     if (_window == NULL)
         return;
     {
@@ -129,8 +125,6 @@ void Window::Init() {
 void Window::Free() {
     glfwDestroyWindow(_window);
     _window = nullptr;
-    if (_saveChangesToFile)
-        ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
 #pragma endregion
@@ -182,15 +176,21 @@ void Window::WindowHandleFunctionCall(void(fn)(GLFWwindow *)) const {
 #pragma region SETTORS
 void Window::SetTitle(const char *title) {
     _title = title;
+    if(nullptr == _window){
+        debug.warning("Window not initialized. Cannot change window title. Only changed internal variable.");
+        return;
+    }
     glfwSetWindowTitle(_window, title);
 }
-void Window::SetVsync(bool value) {
+void Window::SetVsync(const bool value) {
     _isVsync = value;
     glfwSwapInterval(value);
 }
-void Window::SetFullScreen(bool isFullScreen) {
+void Window::SetFullScreen(const bool isFullScreen) {
     if (isFullScreen == _isFullScreen)
         return;
+    assert(nullptr != _window);
+
     GLFWmonitor *monitor = glfwGetPrimaryMonitor();
 
     const GLFWvidmode *mode = glfwGetVideoMode(monitor);
@@ -201,6 +201,8 @@ void Window::SetFullScreen(bool isFullScreen) {
 }
 
 void Window::Resize(const ivec2 &size) {
+    assert(nullptr != _window);
+
     _size = {size.x, size.y};
     _aspectRatio = float(_size.x) / _size.y;
 
@@ -286,6 +288,9 @@ void Window::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(_saveChangesToFile)], _saveChangesToFile);
 }
 bool Window::ToFile(const char *path) const {
+    if (!_saveChangesToFile)
+        return false;
+
     Json::Value jsonObject = ToJson();
     return JsonUtility::ToFile(path, jsonObject);
 }

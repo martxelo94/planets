@@ -40,7 +40,7 @@ AstroInstance::AstroInstance(const AstroData &data)
     : data(data) {}
 AstroInstance::~AstroInstance() {
 #if DEBUG_MODE
-    Engine::debug.info("[%s] type=%s; name=%s", __FUNCTION__, EnumName(data.type), data.name.c_str());
+    debug.info("[%s] type=%s; name=%s", __FUNCTION__, EnumName(data.type), data.name.c_str());
 #endif
 
     // if (diffuseTexture.IsValid())
@@ -60,7 +60,7 @@ AstroInstance::~AstroInstance() {
     }
 }
 void AstroInstance::UpdateRotation() {
-    rotation += data.rotationSpeed * Engine::time.deltaTime * physics.timeScale;
+    rotation += data.rotationSpeed *  Engine::time.deltaTime * physics.timeScale;
     int completeRotations = (int)(std::abs(rotation) / (M_PI * 2));
     rotation = rotation - (completeRotations * M_PI * 2 * glm::sign(rotation));
 }

@@ -3,7 +3,6 @@
 
 #include "math/types.hpp"
 #include "input_device.hpp"
-// #include <GLFW/glfw3.h>
 
 namespace Engine {
 
@@ -24,6 +23,7 @@ private:
                               // frame to the current frame.
     bool _isOverWindow =
         false; // Specifies whether the mouse is inside the window or not.
+
 public:
     void Init();
     void Free();

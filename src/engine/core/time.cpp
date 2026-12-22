@@ -60,6 +60,8 @@ void Time::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(targetFrameRate)], _targetFrameRate);
     SetTargetFrameRate(_targetFrameRate);
 }
+JSON_FILE_IO_IMPL(Time)
+
 #pragma endregion
 
 #pragma region EDITOR

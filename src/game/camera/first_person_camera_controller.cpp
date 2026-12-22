@@ -94,7 +94,7 @@ void FirstPersonCameraController::SetDefaultKeybinds() {
 }
 
 void FirstPersonCameraController::Move() {
-    const float dt = Engine::time.deltaTime;
+    const float dt =  Engine::time.deltaTime;
 
     camera.position += velocity * dt;
     camera.target += velocity * dt;
@@ -161,7 +161,7 @@ void FirstPersonCameraController::Zoom() {
     if (move == 0.0f)
         return;
     float degreesFov = glm::degrees(camera.fovy);
-    degreesFov += move * zoomSpeed * Engine::time.deltaTime;
+    degreesFov += move * zoomSpeed *  Engine::time.deltaTime;
     degreesFov = glm::clamp(degreesFov, minZoom, maxZoom);
     camera.fovy = glm::radians(degreesFov);
 }
@@ -196,8 +196,8 @@ void FirstPersonCameraController::LookAt() {
         move.x -= 1;
     if (glm::epsilonEqual(glm::length2(move), 0.0f, FLT_EPSILON))
         return;
-    move.y *= axisSpeed.y * Engine::time.deltaTime;
-    move.x *= axisSpeed.x * Engine::time.deltaTime;
+    move.y *= axisSpeed.y *  Engine::time.deltaTime;
+    move.x *= axisSpeed.x *  Engine::time.deltaTime;
     const float CAM_ROTATION_MAGIC_NUM = 3;
     move *= CAM_ROTATION_MAGIC_NUM;
     move = glm::radians(move);

@@ -43,17 +43,17 @@
     bool ToFile(const char *path) const; \
     bool FromFile(const char *path);
 
-#define JSON_FILE_IO_IMPL(TYPE)                                  \
-    bool TYPE::ToFile(const char *path) const {                  \
-        Json::Value jsonObject = Json::Value(Json::objectValue); \
-        /*TODO: implement me*/                                   \
-        return JsonUtility::ToFile(path, jsonObject);            \
-    }                                                            \
-    bool TYPE::FromFile(const char *path) {                      \
-        Json::Value jsonObject = JsonUtility::FromFile(path);    \
-        if (jsonObject.isNull())                                 \
-            return false; /*TODO: implement me*/                 \
-        return true;                                             \
+#define JSON_FILE_IO_IMPL(TYPE)                               \
+    bool TYPE::ToFile(const char *path) const {               \
+        Json::Value jsonObject = ToJson();                    \
+        return JsonUtility::ToFile(path, jsonObject);         \
+    }                                                         \
+    bool TYPE::FromFile(const char *path) {                   \
+        Json::Value jsonObject = JsonUtility::FromFile(path); \
+        if (jsonObject.isNull())                              \
+            return false;                                     \
+        FromJson(jsonObject);                                 \
+        return true;                                          \
     }
 
 #pragma endregion

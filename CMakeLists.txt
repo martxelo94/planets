@@ -1,6 +1,6 @@
 set(CMAKE_MIN_VERSION 3.16)
 cmake_minimum_required(VERSION ${CMAKE_MIN_VERSION})
-cmake_policy(SET CMP0111 OLD)   # supress many warnings
+#cmake_policy(SET CMP0111 OLD)   # supress many warnings
 
 if(CMAKE_VERSION VERSION_LESS ${CMAKE_MIN_VERSION})
      message("Please consider to switch to CMake ${CMAKE_MIN_VERSION}")

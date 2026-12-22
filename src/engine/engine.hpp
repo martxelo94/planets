@@ -6,11 +6,12 @@ void Init();
 void Loop();
 void Free();
 
+void LoadFromFile(const char *resourcesPath);
+void SaveToFile(const char* resourcesPath);
+
 void InitGLFW();
 void FreeGLFW();
 
-void SerializeFromFile(const char *jsonFolderPath);
-void SerializeToFile(const char *jsonFolderPath);
 } // namespace Engine
 
 #endif

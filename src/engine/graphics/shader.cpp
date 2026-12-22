@@ -2,6 +2,7 @@
 #include "core/debug.hpp"
 // #include <glad/gl.h>
 #include <filesystem>
+#include <fstream>
 #include <numeric>
 
 namespace Engine {

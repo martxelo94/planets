@@ -8,7 +8,6 @@
 #include <vector>
 #include <functional>
 #include "core/json_utility.hpp"
-#include "defines.hpp"
 
 #define FN_CALLBACK_COUNT 4
 
@@ -38,7 +37,7 @@ private:
 
 public:
     Keybinds();
-    
+
     void Init();
     void Free();
 
@@ -56,11 +55,10 @@ public:
     bool RemoveKeyAction(const std::string &keyAction);
     bool HasAction(const std::string &keyAction) const;
 
+    JSON_PARSE_DECL
     JSON_FILE_IO_DECL
 };
-
 extern Keybinds keybinds;
-
 } // namespace Engine
 
 #undef FN_CALLBACK_COUNT

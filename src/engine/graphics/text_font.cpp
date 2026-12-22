@@ -19,6 +19,7 @@ void TextFont::Init(const char *relativePath, uint16_t pixelSize) {
     Init();
 }
 void TextFont::Init() {
+    assert(!_path.empty());
     assert(_pixelSize > 0);
 
     int errorCount = 0;
@@ -96,6 +97,7 @@ void TextFont::Free() {
         return;
     glDeleteTextures(1, &_texture);
     _texture = 0;
+    _path.clear();
 }
 void TextFont::Bind(uint8_t bindLocation) const {
     assert(_texture != 0);

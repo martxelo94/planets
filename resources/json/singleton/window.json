@@ -5,16 +5,16 @@
 	"_isResizable" : true,
 	"_isVsync" : false,
 	"_monitorIdx" : 0,
-	"_name" : "WINDOW NAME",
 	"_position" : 
 	[
-		2182,
-		102
+		421,
+		164
 	],
 	"_saveChangesToFile" : true,
 	"_size" : 
 	[
-		1144,
-		692
-	]
+		1174,
+		701
+	],
+	"_title" : ""
 }

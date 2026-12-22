@@ -24,13 +24,11 @@ LayerManager &LayerManager::Instance() {
 }
 
 void LayerManager::Init() {
-    FromFile(ResourcesPath(JSON_PATH).c_str());
     OpenScene(startScene);
 }
 
 void LayerManager::Free() {
     ClearActiveLayers();
-    ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
 void LayerManager::Update() {
@@ -148,18 +146,8 @@ void LayerManager::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(startScene)], startScene);
     JsonUtility::FromJson(jsonObject[VAR_NAME(scenes)], scenes);
 }
+JSON_FILE_IO_IMPL(LayerManager)
 
-bool LayerManager::ToFile(const char *path) const {
-    Json::Value jsonObject = ToJson();
-    return JsonUtility::ToFile(path, jsonObject);
-}
-bool LayerManager::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
-    FromJson(jsonObject);
-    return true;
-}
 #pragma endregion
 
 #pragma region EDITOR

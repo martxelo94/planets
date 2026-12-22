@@ -183,7 +183,7 @@ bool Delaunay::InsertPoint(IndexType pointIdx) {
         return true;
     }
 #if DEBUG_MODE
-    Engine::debug.error("Failed to insert point %i", pointIdx);
+    debug.error("Failed to insert point %i", pointIdx);
 #endif
     return false;
 }
@@ -209,7 +209,7 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
 
     if (circle.radius2 == -1.0f) {
 #if DEBUG_MODE
-        Engine::debug.warning("Failed to create circumcircle with point idexes "
+        debug.warning("Failed to create circumcircle with point idexes "
                               "{%i,%i,%i}. These points form a line.",
                               pointIdx, pointA, pointB);
 #endif
@@ -477,7 +477,7 @@ void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
     if (edgeAdjacency.find(key) != edgeAdjacency.cend()) {
 #if DEBUG_MODE
         Delaunay::IndexType containIdx = edgeAdjacency.at(key);
-        Engine::debug.warning("Key (%i,%i) already exists with point %i. Can't "
+        debug.warning("Key (%i,%i) already exists with point %i. Can't "
                               "add for point %i",
                               i0, i1, containIdx, i);
 #endif
@@ -490,7 +490,7 @@ Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
         const VectorIndexType &iEdges = edges[i];
 #if DEBUG_MODE
         if (iEdges.size() < 2) {
-            Engine::debug.error("Failed %i point triangulation: Point %i should "
+            debug.error("Failed %i point triangulation: Point %i should "
                                 "have 2 edges at least!",
                                 points.size(), i);
             assert(false);
@@ -544,7 +544,7 @@ void Delaunay::SortEdgesByAngle(IndexType pointIdx) {
 }
 bool Delaunay::SanityChecks() {
     if (points.size() < 3) {
-        Engine::debug.error("Less than 3 points to triangulate");
+        debug.error("Less than 3 points to triangulate");
         return false;
     }
     for (int i = 0; i < points.size() - 1; ++i) {
@@ -552,7 +552,7 @@ bool Delaunay::SanityChecks() {
             float distSqr = glm::distance2(points[i], points[j]);
             if (!glm::epsilonEqual(distSqr, 0.0f, FLT_EPSILON))
                 continue;
-            Engine::debug.error(
+            debug.error(
                 "Points %i and %i are too close. Triangulation may fail...", i, j);
             return false;
         }

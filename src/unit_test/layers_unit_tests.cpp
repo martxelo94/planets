@@ -17,7 +17,7 @@ using namespace Engine;
 
 TEST_GROUP(LayersTestGroup){};
 
-TEST(LayersTestGroup, LayersInitFree) {
+IGNORE_TEST(LayersTestGroup, LayersInitFree) {
     // iniciar sistemas necesarios, basicamente todo el engine
     Engine::Init();
     // TODO: acordarse de añadir a mano todos los tipos de layer

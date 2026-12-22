@@ -86,8 +86,6 @@ void CreateDepthbuffer(GLuint &depthbuffer, uint32_t width, uint32_t height) {
 #pragma region SETUP
 void Postprocessing::Init() {
 
-    FromFile(ResourcesPath(JSON_PATH).c_str());
-
     InitBuffers();
     InitShaders();
 
@@ -104,8 +102,6 @@ void Postprocessing::Free() {
 
     FreeShaders();
     _quad.Free();
-
-    ToFile(ResourcesPath(JSON_PATH).c_str());
 }
 
 void Postprocessing::InitBuffers() {
@@ -564,17 +560,8 @@ void Postprocessing::FromJson(const Json::Value &jsonObject) {
     for (int i = 0; i < _config.flagStates.size(); ++i)
         SetFlag((Type)i, _config.flagStates[i]);
 }
-bool Postprocessing::ToFile(const char *path) const {
-    Json::Value jsonObject = ToJson();
-    return JsonUtility::ToFile(path, jsonObject);
-}
-bool Postprocessing::FromFile(const char *path) {
-    Json::Value jsonObject = JsonUtility::FromFile(path);
-    if (jsonObject.isNull())
-        return false;
-    FromJson(jsonObject);
-    return true;
-}
+JSON_FILE_IO_IMPL(Postprocessing)
+
 #pragma endregion
 
 #pragma region EDITOR
