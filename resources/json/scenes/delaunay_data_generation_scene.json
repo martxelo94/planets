@@ -4,18 +4,18 @@
 		"children" : [], //VECTOR
 		"data" : 
 		{
-			"density" : 0.0,
-			"gravityWellRadius" : 0.0,
-			"mass" : 0.0,
-			"name" : "",
+			"density" : 0.80000072717666626,
+			"gravityWellRadius" : 12.40700626373291,
+			"mass" : 100.0,
+			"name" : "ROCKY_PLANET",
 			"nameAlias" : "",
 			"orbitRadius" : 0.0,
 			"orbitSpeed" : 0.0,
-			"path" : "",
-			"radius" : 0.0,
-			"rocheRadius" : 0.0,
-			"rotationSpeed" : 0.0,
-			"startOffsetOrbitAngle" : 0.0,
+			"path" : "ROCKY_PLANET",
+			"radius" : 3.1017515659332275,
+			"rocheRadius" : 6.2035031318664551,
+			"rotationSpeed" : -9.9999551773071289,
+			"startOffsetOrbitAngle" : 0.0020019339863210917,
 			"type" : 0 //ROCKY_PLANET
 		}
 	},
@@ -31,9 +31,9 @@
 		],
 		"position" : 
 		[
-			-10.065546035766602,
-			7.7775716781616211,
-			-12.014133453369141
+			0.071521326899528503,
+			5.0303153991699219,
+			13.507186889648438
 		],
 		"target" : 
 		[
@@ -63,7 +63,20 @@
 		"minZoom" : 1.0,
 		"zoomSpeed" : 1.0
 	},
+	"cubeSphereGenerator" : 
+	{
+		"edgeCountRange" : 
+		[
+			0,
+			0
+		],
+		"faceGridSize" : 11,
+		"radius" : 5.0,
+		"randomPointMoveScale" : 0.0,
+		"randomizeEdges" : false
+	},
 	"maxPoints" : 500,
+	"method" : 0, //POINT_SPHERE_SIM
 	"minPoints" : 100,
 	"pointLight" : 
 	{

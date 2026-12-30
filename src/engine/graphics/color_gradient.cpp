@@ -36,7 +36,9 @@ ColorGradient::ColorType ColorGradient::GetUpper(float t) const {
 
 ColorGradient::Array::const_iterator ColorGradient::GetLowerIterator(float t) const {
     Array::const_iterator it = std::lower_bound(_gradient.cbegin(), _gradient.cend(), t, CompareLowerBound);
-    if(it->first == t)
+    if (_gradient.cend() == it)
+        return std::prev(_gradient.cend());
+    if (it->first == t)
         return it;
     // if (it != _gradient.begin() && t < it->first)
     if (it > _gradient.cbegin())
@@ -46,9 +48,11 @@ ColorGradient::Array::const_iterator ColorGradient::GetLowerIterator(float t) co
 }
 ColorGradient::Array::const_iterator ColorGradient::GetUpperIterator(float t) const {
     Array::const_iterator it = std::lower_bound(_gradient.cbegin(), _gradient.cend(), t, CompareLowerBound);
-    if(it->first == t)
+    if (_gradient.cend() == it)
+        return std::prev(_gradient.cend());
+    if (it->first == t)
         return it;
-    if(t < it->first)
+    if (t < it->first)
         return it;
     // if(it < std::prev(_gradient.cend()))
     //     return std::next(it);

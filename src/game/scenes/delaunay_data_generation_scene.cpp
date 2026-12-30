@@ -13,6 +13,8 @@
 #include "engine/math/geometry.hpp"
 #include "engine/graphics/light.hpp"
 #include "engine/graphics/utility.hpp"
+#include "engine/graphics/mesh_3d.hpp"
+#include "engine/graphics/shader.hpp"
 
 #include <functional>
 
@@ -20,14 +22,14 @@
 
 // using namespace Engine;
 
-namespace Game{
+namespace Game {
 const Engine::EnumNameMap nameGeneratorType = {
     {DelaunayDataGenerationScene::Method::POINT_SPHERE_SIM, "POINT_SPHERE_SIM"},
     {DelaunayDataGenerationScene::Method::CUBE_SPHERE, "CUBE_SPHERE"}};
 
 ENUM_NAME_IMPL(DelaunayDataGenerationScene::Method, nameGeneratorType)
 
-}
+} // namespace Game
 
 namespace Engine::JsonUtility {
 Json::Value ToJson(const Game::DelaunayDataGenerationScene::Method &object) {
@@ -36,7 +38,7 @@ Json::Value ToJson(const Game::DelaunayDataGenerationScene::Method &object) {
     return jsonObject;
 }
 void FromJson(const Json::Value &jsonObject, Game::DelaunayDataGenerationScene::Method &object) {
-    FromJson(jsonObject, reinterpret_cast<int&>(object));
+    FromJson(jsonObject, reinterpret_cast<int &>(object));
 }
 } // namespace Engine::JsonUtility
 
@@ -62,11 +64,25 @@ void DelaunayDataGenerationScene::Init() {
         StartToSimulateAll();
 
     astroMaterial.Init();
+    {
+        Shader shaders[2];
+        shaders[0].Compile(ResourcesPath("shaders/glsl330/basic_texture_3d.vs").c_str(), GL_VERTEX_SHADER);
+        shaders[1].Compile(ResourcesPath("shaders/glsl330/uv_color.fs").c_str(), GL_FRAGMENT_SHADER);
+        uvShader.program.Compile(shaders, 2);
+        shaders[0].Free();
+        shaders[1].Free();
+        uvShader.transformLoc = uvShader.program.GetUniformLocation(UNIFORM_TRANSFORM);
+    }
 }
 
 void DelaunayDataGenerationScene::Free() {
     ToFile(ResourcesPath(JSON_PATH).c_str());
     astroMaterial.Free();
+
+    if (cubeSphereMeshBuffer.IsValid())
+        cubeSphereMeshBuffer.Free();
+
+    uvShader.program.Free();
 }
 
 void DelaunayDataGenerationScene::Update() {
@@ -93,6 +109,15 @@ void DelaunayDataGenerationScene::Draw() {
         astroInstance->DrawRockyPlanet(astroMaterial);
     } else
         pointSphereSimulation.Draw();
+
+    if (cubeSphereMeshBuffer.IsValid()) {
+        glPointSize(10);
+        uvShader.program.Use();
+        cubeSphereMeshBuffer.Bind();
+        mat4 transform = vp;
+        SetUniform(uvShader.transformLoc, transform);
+        cubeSphereMeshBuffer.DrawArrays(GL_POINTS);
+    }
 
     Editor::DrawEditorSceneElements(camera.position, view, VAR_NAME(DelaunayDataGenerationScene));
 }
@@ -184,6 +209,31 @@ void DelaunayDataGenerationScene::RemakeAllTriangulations() {
             delaunay.GetData().ToFile(generator.GetPlanetDataTriangulationPath(pointSphereSimulation.pointCount).c_str());
     }
 }
+void DelaunayDataGenerationScene::GenerateCubeSphere() {
+    std::vector<vec3> points = cubeSphereGenerator.GeneratePoints();
+    Mesh3D mesh;
+    mesh.positions = points;
+    // generate uvs
+    mesh.uvs = std::vector<vec2>(points.size());
+    const uint16_t faceGridSize = cubeSphereGenerator.GetFaceGridSize();
+    const size_t faceVtxCount = glm::pow(faceGridSize, 2);
+    const float invFaceGridSize = 1.0f / float(faceGridSize);
+    for (size_t face = 0; face < 6; ++face) {
+        const size_t faceIdxOffset = face * faceVtxCount;
+        for (size_t y = 0; y < faceGridSize; ++y) {
+            const size_t rowIdx = faceIdxOffset + y * faceGridSize;
+            const float v = float(y) * invFaceGridSize;
+            for (size_t x = 0; x < faceGridSize; ++x) {
+                const size_t idx = rowIdx + x;
+                const float u = float(x) * invFaceGridSize;
+                mesh.uvs[idx] = {u, v};
+            }
+        }
+    }
+    if (cubeSphereMeshBuffer.IsValid())
+        cubeSphereMeshBuffer.Free();
+    cubeSphereMeshBuffer.Init(mesh);
+}
 #pragma endregion
 
 #pragma region FILE IO
@@ -206,9 +256,9 @@ Json::Value DelaunayDataGenerationScene::ToJson() const {
     return jsonObject;
 }
 void DelaunayDataGenerationScene::FromJson(const Json::Value &jsonObject) {
-    JsonUtility::FromJson(jsonObject[VAR_NAME(method)],method);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(cubeSphereGenerator)],cubeSphereGenerator);
-    JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)],pointSphereSimulation);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(method)], method);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(cubeSphereGenerator)], cubeSphereGenerator);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)], pointSphereSimulation);
     JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
     JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)],
                           cameraController);
@@ -262,6 +312,9 @@ void DelaunayDataGenerationScene::Edit() {
     }
     if (ImGui::Button("Generate AstroData")) {
         astroDataTree = AstroDataTree::Generate(100, 0);
+    }
+    if (ImGui::Button("Generate Cube Sphere")) {
+        GenerateCubeSphere();
     }
 }
 

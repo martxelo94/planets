@@ -18,6 +18,9 @@ class CubeSphereGenerator {
     std::vector<Engine::vec3> points;
 
 public:
+    inline uint16_t GetFaceGridSize() const { return faceGridSize; }
+    inline float GetRadius() const { return radius; }
+
     void Generate();
 
     std::vector<Engine::vec3> GeneratePoints() const;

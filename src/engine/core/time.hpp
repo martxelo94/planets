@@ -2,7 +2,6 @@
 #define TIME_HPP
 
 #include <cstdint>
-#include <jpeglib.h>
 #include "json_utility.hpp"
 #include "defines.hpp"
 

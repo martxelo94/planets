@@ -10,6 +10,8 @@
 #include "game/astros/astro_data_tree.hpp"
 #include "engine/graphics/camera_3d.hpp"
 #include "engine/editor/imgui_utility.hpp"
+#include "engine/graphics/mesh_buffer.hpp"
+#include "engine/graphics/shader_program.hpp"
 
 #include <memory>
 
@@ -18,7 +20,7 @@ namespace Game {
 class DelaunayDataGenerationScene : public Engine::Layer {
 public:
     enum Method : int { POINT_SPHERE_SIM,
-                  CUBE_SPHERE };
+                        CUBE_SPHERE };
 
 private:
     Method method;
@@ -40,6 +42,13 @@ private:
     AstroMaterials::TiledPlanet astroMaterial;
     Engine::PointLight pointLight;
 
+    // dibujar los puntos de cubeSphere (temporal)
+    Engine::MeshBuffer cubeSphereMeshBuffer;
+    struct {
+        Engine::ShaderProgram program;
+        int transformLoc;
+    } uvShader;
+
 #pragma region Scene
 public:
     void Init() override;
@@ -57,6 +66,8 @@ private:
     void OnSimulateCurrentStop();
     bool GeneratePlanetPointData();
     void RemakeAllTriangulations();
+
+    void GenerateCubeSphere();
 #pragma endregion
     JSON_PARSE_DECL
 public:

@@ -31,7 +31,7 @@ private:
     Scene startScene;
     std::vector<Scene> scenes;
     std::map<std::string, CreateLayerFn> layerCreatorMap;
-
+    bool useLastSceneAsStartScene = false;
 #pragma region LayerManager
 public:
     // Singleton pattern

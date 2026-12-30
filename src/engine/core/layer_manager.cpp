@@ -140,13 +140,27 @@ Json::Value LayerManager::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
     jsonObject[VAR_NAME(startScene)] = JsonUtility::ToJson(startScene);
     jsonObject[VAR_NAME(scenes)] = JsonUtility::ToJson(scenes);
+    jsonObject[VAR_NAME(useLastSceneAsStartScene)] = JsonUtility::ToJson(useLastSceneAsStartScene);
     return jsonObject;
 }
 void LayerManager::FromJson(const Json::Value &jsonObject) {
     JsonUtility::FromJson(jsonObject[VAR_NAME(startScene)], startScene);
     JsonUtility::FromJson(jsonObject[VAR_NAME(scenes)], scenes);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(useLastSceneAsStartScene)], useLastSceneAsStartScene);
 }
-JSON_FILE_IO_IMPL(LayerManager)
+bool LayerManager::ToFile(const char *path) const {
+    Json::Value jsonObject = ToJson();
+    if (useLastSceneAsStartScene)
+        jsonObject[VAR_NAME(startScene)] = JsonUtility::ToJson(GetActiveScene());
+    return JsonUtility::ToFile(path, jsonObject);
+}
+bool LayerManager::FromFile(const char *path) {
+    Json::Value jsonObject = JsonUtility::FromFile(path);
+    if (jsonObject.isNull())
+        return false;
+    FromJson(jsonObject);
+    return true;
+}
 
 #pragma endregion
 
