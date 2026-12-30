@@ -5,6 +5,7 @@
 #include "defines.hpp"
 #include <string>
 #include <array>
+#include <cstdarg>
 
 #define CODE_LOCATION_TEXT_FORMAT "%s Line %d", __FILE__, __LINE__
 
@@ -34,7 +35,7 @@ public:
 
 private:
     void SetConsoleColor(Level level) const;
-    void log(Level level, const char *format, va_list args) const;
+    void log(Level level, const char *format, std::va_list args) const;
 
 public:
     void log(Level level, const char *format, ...) const;

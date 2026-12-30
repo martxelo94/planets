@@ -154,12 +154,14 @@ void LoadFromFile(const char *resourcesPath){
     window.FromFile(TextFormat("%sjson/singleton/window.json", resourcesPath));
     text.FromFile(TextFormat("%sjson/singleton/text.json", resourcesPath));
     postprocessing.FromFile(TextFormat("%sjson/singleton/postprocessing.json", resourcesPath));
+    layerManager.FromFile(TextFormat("%sjson/singleton/layer_manager.json", resourcesPath));
 }
 void SaveToFile(const char* resourcesPath){
     debug.ToFile(TextFormat("%sjson/singleton/debug.json", resourcesPath));
     window.ToFile(TextFormat("%sjson/singleton/window.json", resourcesPath));
     text.ToFile(TextFormat("%sjson/singleton/text.json", resourcesPath));
     postprocessing.ToFile(TextFormat("%sjson/singleton/postprocessing.json", resourcesPath));
+    layerManager.ToFile(TextFormat("%sjson/singleton/layer_manager.json", resourcesPath));
 }
 
 void InitGLFW() {

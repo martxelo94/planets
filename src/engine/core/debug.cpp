@@ -34,46 +34,46 @@ void Debug::SetConsoleColor(Level level) const {
 
 #pragma region LOGGING
 
-void Debug::log(Level level, const char *format, va_list args) const {
+void Debug::log(Level level, const char *format, std::va_list args) const {
     if (level >= NONE)
         return;
     if (level < _currentLogLevel)
         return;
 
     SetConsoleColor(level);
-    int result = vprintf(format, args);
-
+    int result = std::vprintf(format, args);
+    std::cout << std::endl;
     if (result < 0)
         log(ERROR, "[Debug::log] Wrong format '%s'", format);
     if (level == FATAL)
         exit(1);
 }
 void Debug::log(Level level, const char *format, ...) const {
-    va_list args;
+    std::va_list args;
     va_start(args, format);
     log(level, format, args);
     va_end(args);
 }
 void Debug::info(const char *format, ...) const {
-    va_list args;
+    std::va_list args;
     va_start(args, format);
     log(INFO, format, args);
     va_end(args);
 }
 void Debug::warning(const char *format, ...) const {
-    va_list args;
+    std::va_list args;
     va_start(args, format);
     log(WARNING, format, args);
     va_end(args);
 }
 void Debug::error(const char *format, ...) const {
-    va_list args;
+    std::va_list args;
     va_start(args, format);
     log(ERROR, format, args);
     va_end(args);
 }
 void Debug::fatal(const char *format, ...) const {
-    va_list args;
+    std::va_list args;
     va_start(args, format);
     log(FATAL, format, args);
     va_end(args);
@@ -214,10 +214,10 @@ void Debug::SetGlDebugCallback() {
 const char *TextFormat(const char *format, ...) {
     const size_t SIZE = 256;
     static char buffer[SIZE];
-    memset(buffer, 0, SIZE);
-    va_list args;
+    std::memset(buffer, 0, SIZE);
+    std::va_list args;
     va_start(args, format);
-    vsnprintf(buffer, SIZE, format, args);
+    std::vsnprintf(buffer, SIZE, format, args);
     va_end(args);
     return buffer;
 }

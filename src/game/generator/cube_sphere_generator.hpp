@@ -10,16 +10,17 @@ class CubeSphereGenerator {
     uint16_t faceGridSize = 1; // cuantas casillas de ancho y alto en cada cara del cubo
     float radius = 0;          // radius of the sphere
 
-    float randomPointMoveScale = 0; // cuanto se mueve el punto de su posicion original
-    // se mueve en direccion aleatoria hacia sus puntos adyacentes
-    bool randomizeEdges = false;
+    float randomPointMoveScale = 0;        // cuanto se mueve el punto de su posicion original
+                                           // se mueve en direccion aleatoria hacia sus puntos adyacentes
+    bool randomizeEdges = false;           // elimina algunas conexiones entre puntos para que las casillas tengan lados diferentes
     Engine::Range<uint8_t> edgeCountRange; // a cuantos puntos se puede conectar cada punto
 
     std::vector<Engine::vec3> points;
-    Engine::Math::Delaunay delaunay;
 
 public:
     void Generate();
+
+    std::vector<Engine::vec3> GeneratePoints() const;
 
     JSON_PARSE_DECL
 

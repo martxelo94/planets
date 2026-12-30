@@ -1,4 +1,5 @@
 #include "delaunay_data_generation_scene.hpp"
+#include "core/json_utility.hpp"
 #include "game/generator/generator.hpp"
 #include "game/defines.hpp"
 
@@ -19,8 +20,27 @@
 
 // using namespace Engine;
 
-namespace Game {
+namespace Game{
+const Engine::EnumNameMap nameGeneratorType = {
+    {DelaunayDataGenerationScene::Method::POINT_SPHERE_SIM, "POINT_SPHERE_SIM"},
+    {DelaunayDataGenerationScene::Method::CUBE_SPHERE, "CUBE_SPHERE"}};
 
+ENUM_NAME_IMPL(DelaunayDataGenerationScene::Method, nameGeneratorType)
+
+}
+
+namespace Engine::JsonUtility {
+Json::Value ToJson(const Game::DelaunayDataGenerationScene::Method &object) {
+    Json::Value jsonObject = ToJson(static_cast<int>(object));
+    AddEnumNameAsComment(jsonObject, Game::nameGeneratorType);
+    return jsonObject;
+}
+void FromJson(const Json::Value &jsonObject, Game::DelaunayDataGenerationScene::Method &object) {
+    FromJson(jsonObject, reinterpret_cast<int&>(object));
+}
+} // namespace Engine::JsonUtility
+
+namespace Game {
 #pragma region SCENE
 
 ADD_LAYER(DelaunayDataGenerationScene)
@@ -170,25 +190,25 @@ void DelaunayDataGenerationScene::RemakeAllTriangulations() {
 
 Json::Value DelaunayDataGenerationScene::ToJson() const {
     Json::Value jsonObject = Json::Value(Json::objectValue);
-    jsonObject[VAR_NAME(pointSphereSimulation)] =
-        JsonUtility::ToJson(pointSphereSimulation);
+    jsonObject[VAR_NAME(method)] = JsonUtility::ToJson(method);
+    jsonObject[VAR_NAME(cubeSphereGenerator)] = JsonUtility::ToJson(cubeSphereGenerator);
+    jsonObject[VAR_NAME(pointSphereSimulation)] = JsonUtility::ToJson(pointSphereSimulation);
     jsonObject[VAR_NAME(camera)] = JsonUtility::ToJson(camera);
-    jsonObject[VAR_NAME(cameraController)] =
-        JsonUtility::ToJson(cameraController);
+    jsonObject[VAR_NAME(cameraController)] = JsonUtility::ToJson(cameraController);
     jsonObject[VAR_NAME(minPoints)] = JsonUtility::ToJson(minPoints);
     jsonObject[VAR_NAME(maxPoints)] = JsonUtility::ToJson(maxPoints);
     jsonObject[VAR_NAME(step)] = JsonUtility::ToJson(step);
     jsonObject[VAR_NAME(saveResults)] = JsonUtility::ToJson(saveResults);
-    jsonObject[VAR_NAME(repeatSimulationForFailedPoints)] =
-        JsonUtility::ToJson(repeatSimulationForFailedPoints);
+    jsonObject[VAR_NAME(repeatSimulationForFailedPoints)] = JsonUtility::ToJson(repeatSimulationForFailedPoints);
 
     jsonObject[VAR_NAME(astroDataTree)] = JsonUtility::ToJson(astroDataTree);
     jsonObject[VAR_NAME(pointLight)] = JsonUtility::ToJson(pointLight);
     return jsonObject;
 }
 void DelaunayDataGenerationScene::FromJson(const Json::Value &jsonObject) {
-    JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)],
-                          pointSphereSimulation);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(method)],method);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(cubeSphereGenerator)],cubeSphereGenerator);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(pointSphereSimulation)],pointSphereSimulation);
     JsonUtility::FromJson(jsonObject[VAR_NAME(camera)], camera);
     JsonUtility::FromJson(jsonObject[VAR_NAME(cameraController)],
                           cameraController);

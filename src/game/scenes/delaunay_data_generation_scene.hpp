@@ -3,6 +3,7 @@
 
 #include "engine/core/layer.hpp"
 #include "game/generator/point_sphere_simulation.hpp"
+#include "game/generator/cube_sphere_generator.hpp"
 #include "game/camera/orbit_camera_controller.hpp"
 #include "game/astros/astro_instance.hpp"
 #include "game/astros/astro_materials.hpp"
@@ -15,6 +16,13 @@
 namespace Game {
 
 class DelaunayDataGenerationScene : public Engine::Layer {
+public:
+    enum Method : int { POINT_SPHERE_SIM,
+                  CUBE_SPHERE };
+
+private:
+    Method method;
+    CubeSphereGenerator cubeSphereGenerator;
     PointSphereSimulation pointSphereSimulation;
     Camera3D camera;
     OrbitCameraController cameraController = OrbitCameraController(camera);

@@ -1,5 +1,6 @@
 #include "cube_sphere_generator.hpp"
 #include "engine/graphics/mesh_3d.hpp"
+#include "engine/math/types.hpp"
 
 using namespace Engine;
 
@@ -7,8 +8,45 @@ namespace Game {
 
 void CubeSphereGenerator::Generate() {
 
-    Mesh3D cube = Mesh3D::Cube({}, {1, 1, 1});
-    // TODO
+    points = GeneratePoints();
+    // connect edges
+
+}
+
+std::vector<Engine::vec3> CubeSphereGenerator::GeneratePoints() const{
+
+    const size_t faceVtxCount = glm::pow(faceGridSize, 2);
+    const size_t faceCount = 6;
+    std::vector<vec3> positions(faceVtxCount * faceCount);
+    const float cellSize = radius / faceGridSize;
+    const float halfCellSize = cellSize * 0.5f;
+    const vec3 normals[faceCount] = {
+        {1, 0, 0}, {-1, 0, 0}, // +X, -X
+        {0, 1, 0},
+        {0, -1, 0}, // +Y, -Y
+        {0, 0, 1},
+        {0, 0, -1} // +Z, -Z
+    };
+    const vec3 defaultDirection = {0, 0, 1};
+
+    for(size_t face = 0; face < faceCount; ++face){
+        const quat rotation = glm::rotation(defaultDirection, normals[face]);
+        const vec3 center = normals[face] * radius * 0.5f;
+        const mat4 transform = glm::translate(center) * mat4(rotation);
+        const size_t idxOffset = face * faceVtxCount;
+        for(size_t y = 0; y < faceGridSize; ++y){
+            const size_t rowIdx = idxOffset + y * faceGridSize;
+            const float yPos = halfCellSize + cellSize * y;
+            for(size_t x = 0; x < faceGridSize; ++x){
+                const size_t idx = rowIdx + x;
+                const float xPos = halfCellSize + cellSize * x;
+                vec4 p = {xPos, yPos, 0, 1};
+                p = transform * p;
+                positions[idx] = vec3{p};
+            }
+        }
+    }
+    return positions;
 }
 
 #pragma region JSON
