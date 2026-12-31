@@ -210,8 +210,8 @@ void Delaunay::InspectEdge(IndexType pointIdx, IndexType pointA,
     if (circle.radius2 == -1.0f) {
 #if DEBUG_MODE
         debug.warning("Failed to create circumcircle with point idexes "
-                              "{%i,%i,%i}. These points form a line.",
-                              pointIdx, pointA, pointB);
+                      "{%i,%i,%i}. These points form a line.",
+                      pointIdx, pointA, pointB);
 #endif
         // RemoveEdge(pointA, pointB);
         // AddEdge(pointIdx, pointA);
@@ -363,7 +363,7 @@ bool Delaunay::Triangulate() {
         assert(IsEdgesSortedByAngle(i) &&
                TextFormat("Point %i has not edges sorted by angle", i));
 #endif
-    AdjacencyMap edgeAdjacency = GetEdgeAdjacency(data.edges);
+    AdjacencyMap edgeAdjacency = GetEdgeAdjacency(data.edges, points);
     if (edgeAdjacency.empty())
         return false;
     data.triangles = MakeTrianglesFromEdgeAdjacency((IndexType)data.edges.size(),
@@ -470,6 +470,11 @@ Delaunay::MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles) {
     }
     return adjacencyTriangles;
 }
+// asume que los edges ya estan ordenados en sentido anti-horario
+Delaunay::VectorIndexType Delaunay::MakeTrianglesFromEdges(const AdjacencyArray& edges){
+    AdjacencyMap edgeAdjacency = GetEdgeAdjacency(edges);
+    return MakeTrianglesFromEdgeAdjacency(edges.size(), edgeAdjacency);
+}
 void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
                                Delaunay::IndexType i1,
                                Delaunay::AdjacencyMap &edgeAdjacency) {
@@ -478,21 +483,21 @@ void AddPointIdxToAdjacencyMap(Delaunay::IndexType i, Delaunay::IndexType i0,
 #if DEBUG_MODE
         Delaunay::IndexType containIdx = edgeAdjacency.at(key);
         debug.warning("Key (%i,%i) already exists with point %i. Can't "
-                              "add for point %i",
-                              i0, i1, containIdx, i);
+                      "add for point %i",
+                      i0, i1, containIdx, i);
 #endif
     } else
         edgeAdjacency[key] = i;
 }
-Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
+Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges, const std::vector<vec2> &points) {
     AdjacencyMap edgeAdjacency;
     for (int i = 0; i < edges.size(); ++i) {
         const VectorIndexType &iEdges = edges[i];
 #if DEBUG_MODE
         if (iEdges.size() < 2) {
             debug.error("Failed %i point triangulation: Point %i should "
-                                "have 2 edges at least!",
-                                points.size(), i);
+                        "have 2 edges at least!",
+                        edges.size(), i);
             assert(false);
         }
 #else
@@ -507,6 +512,28 @@ Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
             line = {points[iEdges[j]], points[iEdges[j + 1]]};
             if (!line.IsAtLeftSide(points[i]))
                 continue;
+            AddPointIdxToAdjacencyMap(i, edges[i][j], edges[i][j + 1], edgeAdjacency);
+        }
+    }
+    return edgeAdjacency;
+}
+// asume que los edges ya estan ordenados en sentido anti-horario
+Delaunay::AdjacencyMap Delaunay::GetEdgeAdjacency(const AdjacencyArray &edges) {
+    AdjacencyMap edgeAdjacency;
+    for (int i = 0; i < edges.size(); ++i) {
+        const VectorIndexType &iEdges = edges[i];
+#if DEBUG_MODE
+        if (iEdges.size() < 2) {
+            debug.error("Failed %i point triangulation: Point %i should "
+                        "have 2 edges at least!",
+                        edges.size(), i);
+            assert(false);
+        }
+#else
+        assert((iEdges.size() >= 2));
+#endif
+        AddPointIdxToAdjacencyMap(i, edges[i].back(), edges[i].front(), edgeAdjacency);
+        for (int j = 0; j < edges[i].size() - 1; ++j) {
             AddPointIdxToAdjacencyMap(i, edges[i][j], edges[i][j + 1], edgeAdjacency);
         }
     }

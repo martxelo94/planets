@@ -24,7 +24,7 @@ public:
     void Generate();
 
     std::vector<Engine::vec3> GeneratePoints() const;
-
+    Engine::Math::Delaunay::AdjacencyArray GenerateEdges() const;
     JSON_PARSE_DECL
 
 #if DEBUG_MODE

@@ -113,10 +113,12 @@ void StarSystemScene::Free() {
     Clear();
     ToFile(ResourcesPath(JSON_PATH).c_str());
 #if DEBUG_MODE
-    JsonUtility::ToFile(TestResourcesPath(
-                            "json/star_system_scene_astoData.json")
-                            .c_str(),
-                        astroDataTree.ToJson());
+    if (saveAstroData) {
+        JsonUtility::ToFile(TestResourcesPath(
+                                "json/star_system_scene_astoData.json")
+                                .c_str(),
+                            astroDataTree.ToJson());
+    }
 #endif
 }
 #pragma endregion
@@ -461,7 +463,7 @@ Json::Value StarSystemScene::ToJson() const {
     jsonObject[VAR_NAME(backgroundColor)] = JsonUtility::ToJson(graphics.backgroundColor);
     jsonObject[VAR_NAME(ambientColor)] = JsonUtility::ToJson(graphics.ambientColor);
     jsonObject[VAR_NAME(astroHeightScale)] = JsonUtility::ToJson(graphics.astroHeightScale);
-
+    jsonObject[VAR_NAME(saveAstroData)] = JsonUtility::ToJson(saveAstroData);
     return jsonObject;
 }
 void StarSystemScene::FromJson(const Json::Value &jsonObject) {
@@ -484,6 +486,7 @@ void StarSystemScene::FromJson(const Json::Value &jsonObject) {
                           graphics.backgroundColor);
     JsonUtility::FromJson(jsonObject[VAR_NAME(ambientColor)], graphics.ambientColor);
     JsonUtility::FromJson(jsonObject[VAR_NAME(astroHeightScale)], graphics.astroHeightScale);
+    JsonUtility::FromJson(jsonObject[VAR_NAME(saveAstroData)], saveAstroData);
 }
 bool StarSystemScene::ToFile(const char *path) const {
     Json::Value jsonObject = ToJson();

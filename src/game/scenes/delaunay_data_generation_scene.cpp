@@ -15,6 +15,7 @@
 #include "engine/graphics/utility.hpp"
 #include "engine/graphics/mesh_3d.hpp"
 #include "engine/graphics/shader.hpp"
+#include "math/delaunay.hpp"
 
 #include <functional>
 
@@ -211,8 +212,9 @@ void DelaunayDataGenerationScene::RemakeAllTriangulations() {
 }
 void DelaunayDataGenerationScene::GenerateCubeSphere() {
     std::vector<vec3> points = cubeSphereGenerator.GeneratePoints();
+    Math::Delaunay::AdjacencyArray edges = cubeSphereGenerator.GenerateEdges();
+    Math::Delaunay::VectorIndexType triangleIndices = Math::Delaunay::MakeTrianglesFromEdges(edges);
     Mesh3D mesh;
-    mesh.positions = points;
     // generate uvs
     mesh.uvs = std::vector<vec2>(points.size());
     const uint16_t faceGridSize = cubeSphereGenerator.GetFaceGridSize();
@@ -230,6 +232,8 @@ void DelaunayDataGenerationScene::GenerateCubeSphere() {
             }
         }
     }
+    mesh.positions = std::move(points);
+    mesh.indices = std::move(triangleIndices);
     if (cubeSphereMeshBuffer.IsValid())
         cubeSphereMeshBuffer.Free();
     cubeSphereMeshBuffer.Init(mesh);

@@ -32,8 +32,8 @@ public:
     };
 
 protected:
-    const IndexType INVALID_VALUE = -1;
-    const LongIndexType LONG_INVALID_VALUE = -1;
+    const static IndexType INVALID_VALUE = -1;
+    const static LongIndexType LONG_INVALID_VALUE = -1;
 
 private:
     struct ComparableTriangle {
@@ -100,15 +100,16 @@ private:
 
 public:
     bool Triangulate(const AdjacencyArray &edges);
-    AdjacencyArray MakeEdgesFromTriangles(const VectorIndexType &triangles);
-    VectorIndexType MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
+    static AdjacencyArray MakeEdgesFromTriangles(const VectorIndexType &triangles);
+    static VectorIndexType MakeTrianglesFromEdgeAdjacency(IndexType vertexCount,
                                                    AdjacencyMap &edgeAdjacency);
-    VectorIndexType
-    MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles);
+    static VectorIndexType MakeTriangleAdjacencyFromTriangles(const VectorIndexType &triangles);
+    static VectorIndexType MakeTrianglesFromEdges(const AdjacencyArray& edges);
 
 private:
-    AdjacencyMap GetEdgeAdjacency(const AdjacencyArray &edges);
-    AdjacencyMap GetEdgeAdjacency(const VectorIndexType &triangles);
+    static AdjacencyMap GetEdgeAdjacency(const AdjacencyArray &edges, const std::vector<vec2>& points);
+    static AdjacencyMap GetEdgeAdjacency(const AdjacencyArray &edges);
+    static AdjacencyMap GetEdgeAdjacency(const VectorIndexType &triangles);
 #pragma endregion
 
 #pragma region UTILITY

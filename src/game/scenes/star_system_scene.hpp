@@ -51,6 +51,7 @@ class StarSystemScene : public Engine::Layer {
     const static int SEED_MAX_LENGTH = 16;
     char seedBuffer[SEED_MAX_LENGTH] = {'\0'};
     std::string seed;
+    bool saveAstroData = false;
 
     // GRAPHICS
     typedef std::array<PointLight::ShaderProgramLocations, MAX_POINT_LIGHTS> ShaderLightLocsArray;
